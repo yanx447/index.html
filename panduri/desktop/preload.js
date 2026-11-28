@@ -43,3 +43,6 @@ contextBridge.exposeInMainWorld('Capacitor', {
     }
   }
 });
+
+// Creator Pro: a real PDF file of the printable lesson (Electron's printToPDF), nothing else
+contextBridge.exposeInMainWorld('panduriDesktop', { pdf: (html, landscape) => ipcRenderer.invoke('print-pdf', String(html), !!landscape) });

@@ -12,7 +12,7 @@ const RETURN_SCHEME = 'com.yanx.panduri', RETURN = `${RETURN_SCHEME}://auth`;   
 const WEB = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..', 'source', 'dist', 'app');
 const DEVELOPER_KA = 'ნუკრი ბერიძე', DEVELOPER_EN = 'Nukri Beridze';
 const COPYRIGHT = `© 2026 ${DEVELOPER_KA} (${DEVELOPER_EN})`;
-const ALLOWED = new Set(['media', 'notifications', 'fullscreen', 'clipboard-sanitized-write']);
+const ALLOWED = new Set(['media', 'notifications', 'fullscreen', 'clipboard-sanitized-write', 'midi']);   // midi: Creator Pro's keyboards (Chromium's CoreMIDI / Windows MIDI layer)
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.wav': 'audio/wav', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
 
 // secure: the microphone only works in a secure context; stream: audio and video can seek
@@ -102,6 +102,13 @@ else {
   ipcMain.on('app-url-ready', () => { pageListens = true; waitingLinks.splice(0).forEach(deliver); });
   ipcMain.on('focus', focusWindow);
   ipcMain.handle('open-external', (_e, url) => { try { if (new URL(url).protocol === 'https:') return shell.openExternal(url); } catch (_) {} });
+  // Creator Pro's printable lesson: the page hands over finished HTML (no scripts run), the PDF comes back as bytes
+  ipcMain.handle('print-pdf', async (e, html, landscape) => {
+    if (!win || e.sender !== win.webContents || typeof html !== 'string' || html.length > 8e6) return null;
+    const w = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true, contextIsolation: true } });
+    try { await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)); return await w.webContents.printToPDF({ pageSize: 'A4', landscape: !!landscape, printBackground: true }); }
+    finally { w.destroy(); }
+  });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(() => {
     protocol.handle(SCHEME, serve);
