@@ -127,6 +127,19 @@ Owner authorized publishing the updated frontend and testing checkout. Prepared 
 The release contains only billing-related frontend/source changes, privacy disclosures, billing client tests and cache-versioning/build changes. Existing i18n compatibility and a 65-second billing timeout were added in the release. Eight billing client tests passed, as did browser DOM checks for EUR prices, provider/plan selection, checkout availability, no unverified Premium access, and absence of JavaScript errors. Checked service-worker precache URLs, generated/source equality and preservation of the remote Sima module. Live checkout verification follows the GitHub Pages deployment.
 
 
+## Profile notifications
+
+Apply `202611280001_profile_notifications.sql` and redeploy the `push` Edge Function. The migration keeps the existing notification history and adds the public profile banner, motion previews, and account-level dismissal.
+
+| Client | Delivery and setup |
+| --- | --- |
+| Web and installable PWA | Uses the existing VAPID registration. On iPhone and iPad, add the app to the Home Screen and enable notifications from its settings. System image support depends on the browser. |
+| Android | Add the Firebase project's `google-services.json` to the generated `android/app/`, and set the matching `FCM_SERVICE_ACCOUNT` Edge Function secret. Run `scripts/native-setup.sh android`. Expanded notifications show an avatar and banner poster. |
+| iOS | Enable Push Notifications and Communication Notifications for the app ID and Communication Notifications for the notification extension. Provision both targets. Set the `APNS_CONFIG` Edge Function secret to a JSON object with `team_id`, `key_id`, `private_key` and a boolean `sandbox`. Match the value of `sandbox` to the app's provisioning environment. Run `scripts/native-setup.sh ios` and test the signed build on a device. The expanded alert can attach the profile's image, GIF or MP4. |
+| macOS and Windows Electron | Shows system notifications while its process is running. A supported browser or installed PWA can receive Web Push after Electron exits. |
+
+The sender's original media plays in the app's history. The public avatar and banner files have an 8 MiB upload limit for GIF and MP4. Push credentials belong in the platform configuration or server secrets.
+
 ## Community and Sima's notifications (2026-11-09)
 
 **Status:** written and tested locally (`node --test social-sql.test.mjs push.test.mjs`; the Web Push encryption was also decrypted by the independent `http_ece` library). **Not yet applied to the live project.** The live database (checked 2026-11-09) has neither `202611080003_moderation.sql` nor `202611090001_device_sessions.sql`; the social migration needs the moderation one first.

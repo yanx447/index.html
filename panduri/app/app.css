@@ -4598,6 +4598,14 @@ input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px va
 }
 
 @layer ds {
+/* chord page: the favourite ☆ sits in the name box's top-right corner, left of "›". app.css places it absolutely,
+   but `.btn { position: relative }` above wins over that layer, which turned its right: 52px into a 52-px shift
+   to the LEFT — half off the screen on every phone and iPad. */
+.ce-namebox .ce-fav { position: absolute; top: 0; right: 52px; left: auto; }
+@media (max-width: 420px) { .ce-namebox .ce-fav { right: 46px; } }
+}
+
+@layer ds {
 /* Checkout (checkout.js). The build puts this file in the `ds` layer after design.css.
    One column, at most 560 px: a payment page reads top to bottom — what it is, plan, total, how to pay, why it is safe. */
 .wrap.pay { max-width: 560px; gap: var(--s4, 16px); }
@@ -5035,6 +5043,9 @@ button.xp-tile:active { background: var(--surface2); }
 .welcome-note{min-width:0;min-height:0}
 @media(max-width:720px){.welcome-note{width:1.8%;height:1.3%}}
 }
+
+/* the welcome screen's third way in (iPhone / iPad): a quiet text button under "Have an account? Sign in" */
+.ag-card.splash .sp-guest{min-height:44px;padding:8px 12px;border:0;background:transparent;color:#c9c9cf;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25)}
 
 /* Isolated to the transcription workspace; the tuner geometry is untouched. */
 .as-workspace { --as-copper: #c58b62; min-width: 0; }

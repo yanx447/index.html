@@ -11,5 +11,10 @@
   },
   "android": {
     "backgroundColor": "#08090B"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["list"]
+    }
   }
 }

@@ -34,6 +34,7 @@ if [[ "$PLATFORM" == "android" || "$PLATFORM" == "all" ]]; then
     --iconBackgroundColor '#08090B' --iconBackgroundColorDark '#08090B' \
     --splashBackgroundColor '#08090B' --splashBackgroundColorDark '#08090B'
   npx cap sync android
+  node scripts/push/setup.cjs android
 fi
 
 if [[ "$PLATFORM" == "ios" || "$PLATFORM" == "all" ]]; then
@@ -55,6 +56,8 @@ if [[ "$PLATFORM" == "ios" || "$PLATFORM" == "all" ]]; then
   npx @capacitor/assets generate --ios \
     --iconBackgroundColor '#08090B' --iconBackgroundColorDark '#08090B' \
     --splashBackgroundColor '#08090B' --splashBackgroundColorDark '#08090B'
+  node scripts/push/setup.cjs ios
+  node scripts/ios-localize.cjs
   npx cap sync ios
 fi
 echo "native setup done ($PLATFORM, v$VERSION_NAME build $BUILD_NUMBER)"

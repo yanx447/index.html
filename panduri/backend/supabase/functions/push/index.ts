@@ -1,10 +1,12 @@
-// Sima's notifications, delivered. The database calls this function (pg_net, with a secret only the database and
+// Account notifications, delivered. The database calls this function (pg_net, with a secret only the database and
 // this function can read) whenever it writes a notification; it sends each one to every device of that account:
 // browsers and the installed PWA by Web Push, the native app by FCM once the owner has configured it.
 // GET ?vapid=1 returns the public half of the Web Push key, which the app needs to subscribe. The key pair is made
 // here on first use and kept in server_config: the private half never leaves the server.
 import { vapidKeys, send as webSend } from '../_shared/webpush.js';
 import { send as fcmSend } from '../_shared/fcm.js';
+import { send as apnsSend } from '../_shared/apns.js';
+import { notificationPayload } from '../_shared/notification-payload.js';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const reply = (status: number, body: unknown, extra: Record<string, string> = {}) =>
@@ -48,7 +50,7 @@ function same(a: string, b: string) { if (!a || !b || a.length !== b.length) ret
 
 // which switch in Settings › Notifications each kind belongs to
 const CAT: Record<string, string> = { message: 'social', chat_reaction: 'social', friend_request: 'social', friend_accept: 'social',
-  friend_post: 'feed', post_reaction: 'feed', comment: 'feed', record: 'records', record_app: 'records', record_top: 'records',
+  friend_post: 'feed', post_reaction: 'feed', comment: 'feed', share: 'feed', repost: 'feed', follow: 'feed', record: 'records', record_app: 'records', record_top: 'records',
   reminder: 'practice', streak: 'practice', weekly: 'practice', idle: 'idle', update: 'news', test: '',
   market_active: 'market', market_extended: 'market', market_expiring: 'market', market_expired: 'market', market_pending: 'market', market_rejected: 'market', market_removed: 'market', market_message: 'market' };
 const URGENT = new Set(['message', 'chat_reaction', 'friend_request', 'friend_accept', 'test']);
@@ -58,46 +60,65 @@ function quiet(tz: string) {
 }
 const fcmAccount = (() => { try { const s = Deno.env.get('FCM_SERVICE_ACCOUNT'); return s ? JSON.parse(s) : null; } catch { return null; } })();
 
-type Note = { id: number; user_id: string; kind: string; title: string; body: string; go: string | null; tag: string | null };
+const apnsAccount = (() => { try { const s = Deno.env.get('APNS_CONFIG'); return s ? JSON.parse(s) : null; } catch { return null; } })();
+
+type Profile = { id: string; display_name: string | null; nickname: string | null; avatar_url: string | null;
+  avatar_poster?: string; banner_url?: string; banner_poster?: string };
+type Note = { id: number; user_id: string; actor: string | null; params: Record<string, unknown>; kind: string; title: string; body: string; go: string | null; tag: string | null };
 type Device = { id: number; user_id: string; kind: string; endpoint: string; p256dh: string; auth: string };
-type Pref = { user_id: string; enabled: boolean; kinds: Record<string, boolean>; quiet: boolean; tz: string };
+type Pref = { user_id: string; enabled: boolean; kinds: Record<string, boolean>; quiet: boolean; tz: string; lang: string };
 
 async function deliver(ids: number[]) {
   const list = ids.filter(n => Number.isInteger(n)).slice(0, 500);
   if (!list.length) return { sent: 0 };
-  const notes: Note[] = await json(await rest('notifications?pushed_at=is.null&id=in.(' + list.join(',') + ')&select=id,user_id,kind,title,body,go,tag'));
+  const notes: Note[] = await json(await rest('notifications?pushed_at=is.null&read_at=is.null&id=in.(' + list.join(',') + ')&select=id,user_id,actor,params,kind,title,body,go,tag'));
   if (!notes.length) return { sent: 0 };
   const users = [...new Set(notes.map(n => n.user_id))].join(',');
-  const [prefs, devices]: [Pref[], Device[]] = await Promise.all([
-    json(await rest('notify_settings?user_id=in.(' + users + ')&select=user_id,enabled,kinds,quiet,tz')),
+  const actors = [...new Set(notes.map(n => n.actor).filter(Boolean))];
+  const readProfiles = async (): Promise<Profile[]> => {
+    const all = [];
+    for (let i = 0; i < actors.length; i += 80) {
+      const path = 'profiles?id=in.(' + actors.slice(i, i + 80).join(',') + ')&select=id,display_name,nickname,avatar_url';
+      const response = await rest(path + ',avatar_poster,banner_url,banner_poster');
+      all.push(...await (response.status === 400 ? rest(path).then(json) : json(response)));
+    }
+    return all;
+  };
+  const [prefs, devices, profiles]: [Pref[], Device[], Profile[]] = await Promise.all([
+    json(await rest('notify_settings?user_id=in.(' + users + ')&select=user_id,enabled,kinds,quiet,tz,lang')),
     json(await rest('push_devices?user_id=in.(' + users + ')&select=id,user_id,kind,endpoint,p256dh,auth')),
+    readProfiles(),
   ]);
   const pref = new Map(prefs.map(p => [p.user_id, p]));
+  const people = new Map(profiles.map(p => [p.id, p]));
   const k = devices.some(d => d.kind === 'web') ? await loadKeys() : null;
   const ok = new Set<number>(), gone = new Set<number>();
   let sent = 0;
   const jobs: (() => Promise<void>)[] = [];
+  const pending = new Set<number>();
   for (const n of notes) {
     const p = pref.get(n.user_id), cat = CAT[n.kind] ?? 'news';
     if (p && n.kind !== 'test' && (!p.enabled || (cat && p.kinds && p.kinds[cat] === false) || (p.quiet && quiet(p.tz)))) continue;
-    const payload = { id: n.id, title: n.title, body: n.body, go: n.go, tag: n.tag || n.kind, kind: n.kind };
+    const payload = notificationPayload(n, n.actor ? people.get(n.actor) : undefined, URL0, p?.lang);
     for (const d of devices.filter(x => x.user_id === n.user_id)) {
       jobs.push(async () => {
         let status = 0;
         try {
-          if (d.kind === 'web' && k) status = await webSend(d, payload, k, SUBJECT, { urgency: URGENT.has(n.kind) ? 'high' : 'normal', topic: n.tag || undefined });
+          if (d.kind === 'web' && k) status = await webSend(d, payload, k, SUBJECT, { urgency: URGENT.has(n.kind) ? 'high' : 'normal', topic: payload.tag || undefined });
           else if (d.kind === 'fcm' && fcmAccount) status = await fcmSend(fcmAccount, d.endpoint, payload);
-          else return;   // apns, or fcm without the owner's Firebase project: the app shows it when opened
-        } catch (e) { console.warn('push', d.kind, String(e)); return; }
+          else if (d.kind === 'apns' && apnsAccount) status = await apnsSend(apnsAccount, d.endpoint, payload);
+          else return;
+        } catch (e) { pending.add(n.id); console.warn('push', d.kind, String(e)); return; }
         if (status === 404 || status === 410) gone.add(d.id);
         else if (status >= 200 && status < 300) { ok.add(d.id); sent++; }
-        else console.warn('push', d.kind, status);
+        else { if (status === 429 || status >= 500) pending.add(n.id); console.warn('push', d.kind, status); }
       });
     }
   }
   for (let i = 0; i < jobs.length; i += 20) await Promise.all(jobs.slice(i, i + 20).map(f => f()));
   const now = new Date().toISOString();
-  await rest('notifications?id=in.(' + notes.map(n => n.id).join(',') + ')', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ pushed_at: now }) });
+  const completed = notes.filter(n => !pending.has(n.id));
+  if (completed.length) await rest('notifications?id=in.(' + completed.map(n => n.id).join(',') + ')', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ pushed_at: now }) });
   if (gone.size) await rest('push_devices?id=in.(' + [...gone].join(',') + ')', { method: 'DELETE' });
   if (ok.size) await rest('push_devices?id=in.(' + [...ok].join(',') + ')', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_ok: now, fails: 0 }) });
   return { sent, gone: gone.size };
@@ -120,7 +141,7 @@ Deno.serve(async req => {
     const u = new URL(req.url);
     if (req.method === 'GET' && u.searchParams.has('vapid')) {
       const kp = await loadKeys();
-      return reply(200, { key: kp!.publicKey, fcm: !!fcmAccount }, { 'Cache-Control': 'public, max-age=3600' });
+      return reply(200, { key: kp!.publicKey, fcm: !!fcmAccount, apns: !!apnsAccount }, { 'Cache-Control': 'public, max-age=3600' });
     }
     if (req.method !== 'POST') return reply(405, { error: 'method' });
     if (!same(req.headers.get('x-push-secret') || '', await hookSecret() || '')) return reply(401, { error: 'unauthorized' });

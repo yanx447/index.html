@@ -19,18 +19,21 @@ PD.i18n.add({
 
 PD.camera = (() => {
   const h = PD.h, LS = PD.lessons;
-  let pending = false, stream = null, facing = PD.store.get('cam.facing', 'user');
+  let pending = false, stream = null, request = 0, facing = PD.store.get('cam.facing', 'user');
   /** start the camera into a <video>; resolves true / false (never throws) */
   async function attach(video, facingMode) {
     stop();
+    const id = request;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { PD.ui.toast(t('cam.none'), 4000); return false; }
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facingMode || facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false });
+      const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facingMode || facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false });
+      if (id !== request) { next.getTracks().forEach(tr => tr.stop()); return false; }
+      stream = next;
       video.srcObject = stream; video.muted = true; video.playsInline = true; await video.play().catch(() => {});
       return true;
-    } catch (e) { PD.ui.toast(t(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'cam.denied' : 'cam.none'), 5000); return false; }
+    } catch (e) { if (id === request) PD.ui.toast(t(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'cam.denied' : 'cam.none'), 5000); return false; }
   }
-  function stop() { if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; } }
+  function stop() { request++; if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; } }
   function flip(video) { facing = facing === 'user' ? 'environment' : 'user'; PD.store.set('cam.facing', facing); return attach(video, facing); }
   /** the frame guide: where to sit, how to hold the panduri (drawn for the current hand) */
   function frameSVG(lefty) {

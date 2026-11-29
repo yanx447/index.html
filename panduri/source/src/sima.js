@@ -547,6 +547,24 @@ PD.sima = (() => {
   }
   /** "play me …": the first thing she can sound starts by itself (the tap that sent the question allows the sound) */
   function autoPlay(el) { const b = el && el.querySelector('.sm-pl, .rh-pvl'); if (b) setTimeout(() => b.click(), 120); }
+  /* consent for the AI answers: asked once per account, before the first question leaves the device. "No" keeps
+     Sima on the app's own material; she offers to ask again under that answer. */
+  const consentKey = () => 'sima.ai.' + ((PD.cloud && PD.cloud.user && PD.cloud.user.id) || '');
+  function aiConsent() {
+    const v = PD.store.get(consentKey(), null);
+    if (v === 'yes' || v === 'no') return Promise.resolve(v === 'yes');
+    return new Promise(res => PD.ui.sheet((b, close) => {
+      let done = false; const pick = yes => { if (done) return; done = true; PD.store.set(consentKey(), yes ? 'yes' : 'no'); close(); res(yes); };
+      b.append(h('h2', { 'data-t': 'sm.consentT' }), h('p', { class: 'fg2', 'data-t': 'sm.consentD' }),
+        h('div', { class: 'row' }, [h('button', { class: 'btn primary', 'data-t': 'sm.consentYes', onclick: () => pick(true) }), h('button', { class: 'btn', 'data-t': 'sm.consentNo', onclick: () => pick(false) })]));
+      return () => { if (!done) { done = true; res(false); } };   // closed without an answer: nothing is sent, and she asks again next time
+    }));
+  }
+  function aiOffNote() {
+    const el = bubble(t('sm.consentOff'), null);
+    if (el && PD.store.get(consentKey(), null) === 'no') el.append(h('button', { class: 'btn small', 'data-t': 'sm.consentAsk', onclick: () => { PD.store.del(consentKey()); PD.i18n.apply(el); aiConsent(); } }));
+    if (el) PD.i18n.apply(el);
+  }
   async function put(q) {
     if (!box) open();
     if (pending) return;
@@ -559,6 +577,8 @@ PD.sima = (() => {
     const showLocal = () => { const el = bubble(local.lines.join('\n'), local); keep({ who: 'her', text: local.lines.join('\n'), meta: pack(local) }); if (wantsSound) autoPlay(el); };
     if (local.conversational && !signed) return showLocal();
     if (!signed) { bubble(t(PD.cloud && PD.cloud.configured ? 'sm.signIn' : 'sm.notConnected'), null); return showLocal(); }
+    // App Store 5.1.2(i): the learner's words go to a third-party AI only after they have said yes to it
+    if (!(await aiConsent())) { aiOffNote(); return showLocal(); }
     pending = true;
     const current = generation, panel = box;
     panel.querySelectorAll('.sm-row button, .sm-chips button').forEach(b => b.disabled = true);
@@ -667,6 +687,12 @@ PD.i18n.add({
   'sm.who': ['მე {n} ვარ, შენი AI სასწავლო დამხმარე. შეგიძლია ჩვეულებრივად მომწერო — კითხვები დამისვა და მითხრა, რისი გაგება გინდა.', 'I am {n}, your AI learning helper. You can write naturally, ask questions and tell me what you want to understand.'],
   'sm.fine': ['მიხარია! რაზე გინდა ვისაუბროთ?', 'Glad to hear it! What would you like to talk about?'],
   'sm.aiLabel': ['AI პასუხი • შეიძლება შეცდეს', 'AI response • may make mistakes'],
+  'sm.consentT': ['AI პასუხები', 'AI answers'],
+  'sm.consentD': ['სიმას AI პასუხისთვის ჩვენი სერვერის გავლით OpenRouter-ს, AI მომსახურებას (ამჟამად Google Gemini მოდელი), გადაეცემა: შენი კითხვა, ბოლო რამდენიმე შეტყობინება, აპის შესაბამისი მასალა და სწავლის კონტექსტი — შემდეგი ნაბიჯი და AI სტუდიაში ბოლოს გაანალიზებული ფაილის სახელი და შედეგი. შენი სახელი, ელფოსტა და ანგარიშის ID არ იგზავნება. თუ უარს იტყვი, სიმა მხოლოდ აპის მასალით გიპასუხებს.', 'For an AI answer, the following go through our server to OpenRouter, an AI service (currently a Google Gemini model): your question, your last few messages, the matching material from the app and your learning context — your next step, and the file name and result of your last AI-studio analysis. Your name, email and account ID are not sent. If you say no, Sima answers only from the app’s own material.'],
+  'sm.consentYes': ['დიახ, ჩართე', 'Allow'],
+  'sm.consentNo': ['არა', 'Not now'],
+  'sm.consentOff': ['AI პასუხები გამორთულია. ქვემოთ აპის სასწავლო მასალაა.', 'AI answers are off. Below is material from the app.'],
+  'sm.consentAsk': ['AI პასუხების ჩართვა', 'Turn on AI answers'],
   'sm.thinking': ['სიმა პასუხს ამზადებს…', 'Sima is preparing an answer…'],
   'sm.notConnected': ['AI სერვერი ჯერ არ არის დაკავშირებული. ქვემოთ აპის სასწავლო მასალაა.', 'The AI server is not connected yet. Below is material from the app.'],
   'sm.signIn': ['AI საუბრისთვის შედი ანგარიშში. ქვემოთ აპის სასწავლო მასალაა.', 'Sign in for AI conversation. Below is material from the app.'],

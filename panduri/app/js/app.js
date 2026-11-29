@@ -62,6 +62,7 @@ PD.i18n.add({
   'set.quality': ['გრაფიკის ხარისხი', 'Graphics quality'], 'q.auto': ['ავტო', 'Auto'], 'q.high': ['მაღალი', 'High'], 'q.medium': ['საშუალო', 'Medium'], 'q.low': ['დაბალი', 'Low'],
   'set.hc': ['მაღალი კონტრასტი', 'High contrast'], 'set.text': ['ტექსტის ზომა', 'Text size'], 'ts.m': ['ჩვეულებრივი', 'Normal'], 'ts.l': ['დიდი', 'Large'], 'ts.xl': ['ძალიან დიდი', 'Extra large'],
   'set.motion': ['მოძრაობის შემცირება სისტემის პარამეტრით კონტროლდება.', 'Reduced motion follows your system setting.'],
+  'set.terms': ['მომსახურების პირობები', 'Terms of Service'], 'set.termsD': ['საზოგადოების წესები, გამოწერა, Marketplace, გასაჩივრება და კონტაქტი.', 'Community rules, subscriptions, the Marketplace, appeals and contact.'],
   'set.privacyD': ['გაკვეთილის, ვარჯიშისა და ტიუნერის მიკროფონი მხოლოდ ამ მოწყობილობაზე ანალიზდება: არაფერი იწერება და არაფერი იგზავნება. ანალიტიკა არ გროვდება. სტუდიის მიკროფონის ჩანაწერები ამ მოწყობილობაზე ინახება. ჩათში გაგზავნილი ხმოვანი შეტყობინება და ზარის ხმა მიმღებს მიეწოდება.', 'The microphone in lessons, practice and the tuner is analysed only on this device: nothing is recorded and nothing is sent. No analytics are collected. Studio microphone recordings are stored on this device. Voice messages you send and audio during calls are shared with their recipients.'],
   'set.micNow': ['მიკროფონი ახლა: {s}', 'Microphone now: {s}'], 'set.micStop': ['მიკროფონის გამორთვა', 'Turn microphone off'], 'set.wipe': ['ყველა მონაცემის წაშლა', 'Delete all data'], 'set.wipeD': ['პროგრესი, პარამეტრები, შენი გაკვეთილები.', 'Progress, settings, your lessons.'],
   'set.authorD': ['ჩართავს სტუდიას: გაკვეთილების შექმნა და რედაქტირება.', 'Enables the Studio: create and edit lessons.'], 'set.onboard': ['საწყისი გაცნობა თავიდან', 'Run the welcome again'], 'set.keys': ['კლავიატურა', 'Keyboard'],
@@ -264,7 +265,7 @@ PD.app = (() => {
       if (['ai', 'pstudio', 'studio3'].includes(route)) go('studio3', null, true);
     });
     let cloudT = 0, cloudSig = '';
-    PD.bus.on('cloud', e => { if (!(e && e.session) && !document.querySelector('.ag')) setTimeout(() => { if (!PD.cloud.session && !document.querySelector('.ag')) signInAgain(); }, 0); });
+    PD.bus.on('cloud', e => { if (!(e && e.session) && !document.querySelector('.ag') && !PD.auth.guest) setTimeout(() => { if (!PD.cloud.session && !document.querySelector('.ag') && !PD.auth.guest) signInAgain(); }, 0); });
     PD.bus.on('cloud', e => { const sig = (e && e.session && e.session.user ? e.session.user.id : '-') + ':' + JSON.stringify(e && e.profile ? [e.profile.role, e.profile.vip_until, e.profile.display_name, e.profile.owner, e.profile.premium_banned] : 0); if (sig === cloudSig) return; cloudSig = sig; clearTimeout(cloudT); cloudT = setTimeout(() => { if (['profile', 'settings', 'community', 'home', 'learn', 'songs'].includes(route) && !PD.practice.active && !document.querySelector('.sheet-back:not(.out)')) render(true); }, 60); });
     const net = on => { PD.ui.toast(t(on ? 'net.back' : 'net.lost'), on ? 2500 : 5000); if (NET[route]) render(); };
     window.addEventListener('offline', () => net(false)); window.addEventListener('online', () => net(true));
@@ -1202,6 +1203,13 @@ PD.app = (() => {
     location.reload();
   }
   /* ---------- Settings: Audio · Learning · Visual · Language · Accessibility · Account ---------- */
+  /** a policy page of the app (privacy.html, terms.html) in a sheet, in the language the app speaks */
+  function policy(file, key) {
+    PD.ui.sheet((box, close) => {
+      box.append(h('iframe', { src: file + '#' + (PD.i18n.lang === 'ka' ? 'ka' : 'en'), title: t(key), style: 'width:100%;height:68vh;border:0;border-radius:12px;background:#08090B' }),
+        h('button', { class: 'btn', 'data-t': 'close', onclick: close }));
+    });
+  }
   function settings(w) {
     w.classList.add('settings-page');
     w.append(h('div', { class: 'row pg-head settings-head' }, [h('button', { class: 'btn small backbtn', html: ic.back + '<span class="sr" data-t="back"></span>', onclick: () => back('profile') }), h('h1', { 'data-t': 'set.title', style: 'margin:0' })]));
@@ -1296,9 +1304,12 @@ PD.app = (() => {
           row('au.sync', C.session ? t('au.syncOn') : C.configured ? t('au.guestD') : t('au.syncOff'), null),
           row('au.subscription', PM.active ? PM.status() || t('pm.title') : t('pm.none'), h('button', { class: 'btn small', 'data-t': 'pm.title', onclick: () => PM.paywall() }))];
       })(),
-      row('set.privacy', t('set.privacyD'), null),
+      // the policies open inside the app (App Store 5.1.1: the privacy policy must be reachable in the app itself)
+      row('set.privacy', t('set.privacyD'), h('button', { class: 'btn small', 'data-t': 'learn.open', onclick: () => policy('privacy.html', 'set.privacy') })),
+      row('set.terms', t('set.termsD'), h('button', { class: 'btn small', 'data-t': 'learn.open', onclick: () => policy('terms.html', 'set.terms') })),
       row('set.onboard', null, h('button', { class: 'btn small', 'data-t': 'learn.open', onclick: () => PD.onboard.open() })),
-      row('set.install', t('set.installD'), null),
+      // "Add to Home Screen" is about the web app; the installed iOS / Android app is already installed
+      (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? null : row('set.install', t('set.installD'), null),
       row('set.wipeLocal', t('set.wipeD'), h('button', { class: 'btn small', style: 'color:var(--fix)', 'data-t': 'delete', onclick: () => PD.ui.confirm(t('set.wipeD'), () => wipeAll()) }))]));
     if (PD.cloud.isOwner) w.append(sect('set.author', [row('set.author', t('set.authorD'), toggle('author', false))]));   // the owner's account only (the server's is_owner())
     const cc = PD.cloud.config(), su = h('input', { class: 'input', placeholder: 'https://xxxx.supabase.co', value: cc.url, 'aria-label': 'Supabase URL' }), sk2 = h('input', { class: 'input', placeholder: 'anon public key', value: cc.key ? cc.key.slice(0, 12) + '…' : '', 'aria-label': 'Supabase key' });
@@ -1408,5 +1419,5 @@ PD.app = (() => {
     return h('div', { class: 'ls-foot' }, [h('button', { class: 'btn ls-path', html: ic.learn + '<span data-t="ls.path"></span>', onclick: () => go('learn', pn ? pn.path : null) }),
       pn && pn.next ? h('button', { class: 'btn primary ls-next', onclick: () => { if (markDone) markDone(); pn.next.go(); } }, [h('small', { 'data-t': 'ls.next' }), h('b', { text: pn.next.title })]) : null]);
   }
-  return { shell, go, back, signOut, render, profileExtras, oneProfile, glyph, meta, lessonRow, startStage, coverSVG, theoryProgram, pathNav, pathBar, stepDone, stepTitle, stepGo, get route() { return route; }, get param() { return param; } };
+  return { shell, go, back, signOut, render, policy, profileExtras, oneProfile, glyph, meta, lessonRow, startStage, coverSVG, theoryProgram, pathNav, pathBar, stepDone, stepTitle, stepGo, get route() { return route; }, get param() { return param; } };
 })();

@@ -118,7 +118,7 @@ PD.cloud = (() => {
     async deleteAccount() {
       const owner = uid();
       if (owner && PD.studioSync) await storage.clearStudio(owner).catch(e => { if (e.code !== '404' && e.code !== 'http-404' && !/bucket not found/i.test(e.message)) throw e; });
-      await storage.removeMine().catch(() => {}); await http('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {}, user: owner });
+      await storage.removeMine(); await http('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {}, user: owner });
       PD.studioSync?.eraseAccount(owner);
       setSession(null); PD.store.set('account.mode', 'local'); PD.store.del('push.endpoint');
     }
@@ -527,15 +527,26 @@ PD.cloud = (() => {
         if (paths.length < 100) return;
       }
     },
-    /** every file of this account (before the account itself is deleted) */
+    /** every file of this account, before the account itself is deleted (App Store 5.1.1(v)): the community's media
+        (social/<me>/…, chat and post folders), the profile photo and banner (avatars/<me>/…) and Marketplace listings
+        (market/<me>/<listing>/…). Storage lists one folder level at a time, so folders are walked. A bucket this server
+        does not have is skipped; any other failure stops the deletion, so the account is never removed with files left. */
     async removeMine() {
       const me = uid(); if (!me) return;
-      for (const dir of ['p', 'c', 'h']) {
-        const rows = await http('/storage/v1/object/list/' + BUCKET, { method: 'POST', body: { prefix: me + '/' + dir + '/', limit: 1000 } }).catch(() => []);
-        const names = (rows || []).filter(r => r && r.id).map(r => me + '/' + dir + '/' + r.name);
-        if (names.length) await storage.remove(names);
-      }
+      const purge = async (bucket, prefix, depth) => {
+        if (depth > 4) return;
+        for (let round = 0; round < 50; round++) {
+          const rows = (await http('/storage/v1/object/list/' + bucket, { method: 'POST', body: { prefix, limit: 1000 }, user: me })) || [];
+          for (const d of rows.filter(r => r && !r.id && r.name)) await purge(bucket, prefix + d.name + '/', depth + 1);
+          const files = rows.filter(r => r && r.id).map(r => prefix + r.name);
+          if (files.length) await storage.remove(files, bucket);
+          if (files.length < 1000) return;
+        }
+      };
+      for (const bucket of ['social', 'avatars', 'market'])
+        await purge(bucket, me + '/', 0).catch(e => { if (!/bucket not found|http-404|^404$/i.test((e && (e.message + ' ' + e.code)) || '')) throw e; });
     }
+
   };
   /* ---------- Sima's notifications: the server writes them, every signed-in device reads and receives them ---------- */
   const notes = {

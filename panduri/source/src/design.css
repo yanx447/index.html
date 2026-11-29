@@ -806,3 +806,11 @@ input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px va
 @layer ds {
   .tp-src.general, .tp-src.fact, .cf-src { display: none !important; }
 }
+
+@layer ds {
+/* chord page: the favourite ☆ sits in the name box's top-right corner, left of "›". app.css places it absolutely,
+   but `.btn { position: relative }` above wins over that layer, which turned its right: 52px into a 52-px shift
+   to the LEFT — half off the screen on every phone and iPad. */
+.ce-namebox .ce-fav { position: absolute; top: 0; right: 52px; left: auto; }
+@media (max-width: 420px) { .ce-namebox .ce-fav { right: 46px; } }
+}

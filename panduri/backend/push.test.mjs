@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import { notificationPayload } from './supabase/functions/_shared/notification-payload.js';
 import { encrypt, vapidKeys, vapidHeader, send, unb64u } from './supabase/functions/_shared/webpush.js';
 
 const b64u = b => Buffer.from(b).toString('base64url');
@@ -58,4 +59,51 @@ test('send() posts the encrypted body with the headers push services require', a
   assert.equal(seen.init.headers.Topic, 'c1234-ab');
   assert.match(seen.init.headers.Authorization, /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=[\w-]+$/);
   assert.deepEqual(JSON.parse(receive(Buffer.from(seen.init.body), ua, auth)), { title: 'T', body: 'B' });
+});
+
+test('social push uses the sender, text and media from the project profile', () => {
+  const base = 'https://project.supabase.co';
+  const root = base + '/storage/v1/object/public/avatars/actor/';
+  const note = { id: 12, user_id: 'viewer', actor: 'actor', kind: 'message', title: 'Sima · New message',
+    go: 'community:c:x', body: 'old title and body', tag: 'c:x', params: { name: 'Nino', what: 'video' } };
+  const profile = { display_name: 'ნინო', avatar_url: root + 'avatar.gif', avatar_poster: root + 'still.jpg',
+    banner_url: root + 'concert.mp4', banner_poster: root + 'wide.jpg' };
+  const payload = notificationPayload(note, profile, base, 'en');
+  assert.deepEqual([payload.title, payload.body, payload.tag, payload.uid], ['ნინო', 'Sent you a video', 'pd-12', 'viewer']);
+  assert.deepEqual([payload.icon, payload.image, payload.avatar, payload.banner], [profile.avatar_poster, profile.banner_poster, profile.avatar_url, profile.banner_url]);
+  const other = notificationPayload(note, { ...profile, banner_url: root.replace('actor', 'other') + 'x.mp4',
+    banner_poster: profile.banner_poster.replace(base, 'https://example.org') }, base, 'en');
+  assert.equal(other.banner, undefined); assert.equal(other.image, undefined);
+  const comment = notificationPayload({ ...note, kind: 'comment', go: 'community:p:3' }, profile, base, 'en');
+  assert.equal(comment.go, 'community:p:3:comments');
+});
+
+test('apns.send signs an ES256 provider token and posts an alert to the device (no network: fetch is mocked)', async () => {
+  const { send } = await import('./supabase/functions/_shared/apns.js');
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const der = Buffer.from(await crypto.subtle.exportKey('pkcs8', pair.privateKey)).toString('base64');
+  const config = { key_id: 'ABC123DEFG', team_id: 'TEAM123456', private_key: `-----BEGIN PRIVATE KEY-----\n${der}\n-----END PRIVATE KEY-----`, sandbox: true };
+  const calls = [], realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push({ url, init }); return new Response(null, { status: 200 }); };
+  try {
+    const device = 'a'.repeat(64);
+    const status = await send(config, device, { id: 7, title: 'ბექა', body: 'hello', go: 'community:chats', tag: 'pd-7', thread: 'chat-1', kind: 'message' });
+    assert.equal(status, 200);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://api.sandbox.push.apple.com/3/device/' + device);
+    const h = calls[0].init.headers;
+    assert.equal(h['apns-topic'], 'com.yanx.panduri');
+    assert.equal(h['apns-push-type'], 'alert');
+    const [head, claims, sig] = h.authorization.replace(/^bearer /, '').split('.');
+    const dec = s => JSON.parse(Buffer.from(s, 'base64url').toString());
+    assert.deepEqual(dec(head), { alg: 'ES256', kid: 'ABC123DEFG' });
+    assert.equal(dec(claims).iss, 'TEAM123456');
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pair.publicKey, Buffer.from(sig, 'base64url'), new TextEncoder().encode(head + '.' + claims));
+    assert.ok(ok, 'the provider token verifies with the public key');
+    const body = JSON.parse(calls[0].init.body);
+    assert.deepEqual(body.aps.alert, { title: 'ბექა', body: 'hello' });
+    assert.equal(body.go, 'community:chats', 'the app reads go to open the right screen');
+    assert.equal(await send(config, 'not-a-token', { tag: 'x' }), 410, 'a malformed token is dropped without a request');
+    assert.equal(calls.length, 1);
+  } finally { globalThis.fetch = realFetch; }
 });

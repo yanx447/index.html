@@ -37,7 +37,7 @@
   </header>
 
   <!-- ===================== ქართული ===================== -->
-  <article data-l="ka">
+  <article id="ka" data-l="ka">
     <h1>კონფიდენციალურობის პოლიტიკა</h1>
     <p class="date">ძალაშია: 2026 წლის 9 ნოემბრიდან</p>
 
@@ -61,7 +61,9 @@
       <li><b>ფოტო, ვიდეო და აუდიო, რომელსაც თავად ირჩევ</b> პოსტისთვის, ჩატისთვის ან კითხვისთვის: ფაილი სერვერზე ინახება. „ყველასთვის" გამოქვეყნებულ პოსტს ხედავს ყველა შესული მომხმარებელი, „მხოლოდ მეგობრებისთვის" — შენი მეგობრები, ჩატის ფაილს — მხოლოდ ჩატის მონაწილეები (პირად საუბარში ან ჯგუფში). აპი მიკროფონით თავისით არაფერს წერს და არ ტვირთავს — იტვირთება მხოლოდ ის ფაილი, რომელსაც შენ აირჩევ. პოსტის ან შეტყობინების წაშლისას მისი ფაილიც იშლება (არაუგვიანეს ერთი დღისა).</li>
       <li><b>ჩათის პარამეტრები:</b> თემა, შრიფტი, დადუმება, შეზღუდვა, წაკითხვის დასტური და წერის ინდიკატორი ანგარიშისა და ჩათის მიხედვით ინახება. წერის აქტივობა ექვს წამში ქრება. დასტურის გამორთვა ან შეზღუდვა შენს წაკითხვის სტატუსს მალავს. „ჩათის წაშლა ჩემთვის“ ადრინდელ შეტყობინებებს შენთვის მალავს; სხვა მონაწილეებს მათი ასლები რჩებათ.</li>
       <li><b>შეტყობინებები</b> (თუ ჩართავ): თითოეული მოწყობილობის push-მისამართი, სადაც შეტყობინებები დაუშვი (გასვლისას იშლება), და სიმას მიერ გამოგზავნილი შეტყობინებები. ყოველდღიური შეხსენების სწორ დროს გამოსაგზავნად აპი სერვერს უგზავნის: ბოლო ვარჯიშის დროს, ზედიზედ დღეების რაოდენობას, კვირის წუთებს, შეხსენების საათს, დროის სარტყელს, ენას და იმის სახელს, რაც გელოდება (გამოცდა, სიმღერა, თეორიის თავი).</li>
-      <li><b>პრემიუმი</b> (თუ შეიძენ): შესყიდვის ჩანაწერი — მაღაზია, პაკეტი, სტატუსი, ვადა. ბარათის მონაცემებს ჩვენ ვერ ვხედავთ — გადახდას Google Play / App Store ამუშავებს.</li>
+      <li><b>პრემიუმი</b> (თუ შეიძენ): შესყიდვის ჩანაწერი — მაღაზია, პაკეტი, სტატუსი, ვადა. ბარათის მონაცემებს ჩვენ ვერ ვხედავთ — აპში გადახდას App Store / Google Play ამუშავებს, ვებში PayPal ან TBC Bank.</li>
+      <li><b>Marketplace</b> (თუ განცხადებას აქვეყნებ): განცხადების ტექსტი, ფასი, ფოტოები, ვადა და მყიდველებთან მიმოწერა.</li>
+      <li><b>AI სტუდია:</b> ანალიზი (აკორდები, ტემპი, ინსტრუმენტების დაყოფა) შენს მოწყობილობაზე სრულდება; სერვერიდან მხოლოდ ანალიზის მოდელები ჩამოდის. თუ ანგარიშით ხარ შესული, სტუდიის პროექტები და 50 მბ-მდე შემოტანილი ფაილები შენს ანგარიშთან სინქრონიზდება, რომ სხვა მოწყობილობაზეც გქონდეს. მიკროფონით ჩაწერილი პროექტები მხოლოდ მოწყობილობაზე რჩება.</li>
     </ul>
     <p><b>სხვა მოსწავლეები ხედავენ:</b> შენს სახელს, nickname-ს, ფოტოს, დონეს, შენ მიერ გამოქვეყნებულ კითხვებს და პასუხებს, და პოსტებს — იმის მიხედვით, ვისთვის გამოაქვეყნე. საზოგადოებაში მხოლოდ შენი მეგობრები ჩანან; მეგობრად დამატება შესაძლებელია მხოლოდ ზუსტი nickname-ით. ელფოსტას და ტელეფონს ვერ ხედავენ.</p>
     <p><b>ანგარიშის გარეშე</b> პროგრესი მხოლოდ შენს მოწყობილობაზე ინახება.</p>
@@ -77,10 +79,13 @@
     <ul>
       <li><b>Supabase</b> — ანგარიშები, მონაცემთა ბაზა და მომხმარებლების ფაილები.</li>
       <li><b>GIPHY</b> — მხოლოდ მაშინ, როცა ჩატში GIF-ს ეძებ ან ხედავ: GIF-ის სურათი GIPHY-ის სერვერიდან ჩაიტვირთება. საძიებო სიტყვა ჩვენი სერვერის გავლით იგზავნება, შენი ანგარიშის გარეშე.</li>
-      <li><b>შენი ბრაუზერის ან ტელეფონის push-სერვისი</b> (Google, Apple, Mozilla ან Microsoft) — შეტყობინებას შენს მოწყობილობამდე მიიტანს. შეტყობინება დაშიფრულია ისე, რომ მხოლოდ შენს მოწყობილობას შეუძლია მისი წაკითხვა.</li>
-      <li><b>Google, Facebook</b> — მხოლოდ თუ მათით შედიხარ.</li>
+      <li><b>შენი ბრაუზერის ან ტელეფონის push-სერვისი</b> (Google, Apple, Mozilla ან Microsoft) — შეტყობინებას შენს მოწყობილობამდე მიიტანს. ბრაუზერში (Web Push) შეტყობინება დაშიფრულია ისე, რომ მხოლოდ შენს მოწყობილობას შეუძლია მისი წაკითხვა. iPhone/iPad-ისა და Android-ის აპში შეტყობინებას Apple Push Notification service ან Firebase Cloud Messaging დაცული კავშირით მიიტანს — სათაური და მოკლე ტექსტი ამ სერვისს გადის.</li>
+      <li><b>Apple, Google, Facebook</b> — მხოლოდ თუ მათით შედიხარ. „Sign in with Apple“-ით შეგიძლია ელფოსტა დამალო.</li>
       <li><b>GitHub Pages</b> — ვებ-აპის ჰოსტინგი.</li>
       <li><b>Google Fonts</b> — ქართული შრიფტი.</li>
+      <li><b>OpenRouter</b> (ამჟამად Google Gemini მოდელი) — სიმას AI პასუხები, მხოლოდ თუ შესული ხარ და თანხმობას მისცემ. იგზავნება შენი კითხვა, ბოლო რამდენიმე შეტყობინება, აპის შესაბამისი მასალა და სწავლის კონტექსტი; სახელი, ელფოსტა და ანგარიშის ID არა. ჩვენი სერვერი AI-ს სთხოვს, მოთხოვნა არ შეინახოს.</li>
+      <li><b>App Store / Google Play და RevenueCat</b> — აპში შესყიდვები (პრემიუმი, Marketplace-ის განცხადების ვადა): RevenueCat-ს გადაეცემა შენი ანგარიშის ID და შესყიდვის ჩანაწერი, რომ შესყიდვა ანგარიშს მიებას.</li>
+      <li><b>PayPal, TBC Bank</b> — მხოლოდ ვებ-ვერსიაში გადახდისას. ბარათის მონაცემებს თავად ისინი ამუშავებენ.</li>
       <li><b>Google STUN</b> — ვიდეო-ზარის დაკავშირება (ზარის შინაარსი მას არ გადის).</li>
       <li><b>Google / Apple მეტყველების ამოცნობა</b> — მხოლოდ თუ „სიმას სახელით გამოძახებას" ჩართავ.</li>
     </ul>
@@ -108,7 +113,7 @@
   </article>
 
   <!-- ===================== English ===================== -->
-  <article data-l="en">
+  <article id="en" data-l="en">
     <h1>Privacy Policy</h1>
     <p class="date">Effective 9 November 2026</p>
 
@@ -132,7 +137,9 @@
       <li><b>Photos, videos and audio that you choose</b> for a post, a chat or a question: the file is kept on the server. A post published for “Everyone” is seen by every signed-in member, a “Friends only” post by your friends, a chat file only by the members of that direct conversation or group. The app never records with the microphone on its own and never uploads anything you did not choose. When a post or message is deleted, its file is deleted too (within a day).</li>
       <li><b>Chat preferences:</b> themes, fonts, mute, restrictions, read receipts and typing settings are stored per account and chat. Typing activity expires after six seconds. Turning off read receipts or restricting a chat hides your read status. “Delete chat for me” hides earlier messages for your account; other members retain their copies.</li>
       <li><b>Notifications</b> (if you switch them on): the push address of each device where you allowed notifications (removed when you sign out), and the notifications Sima sends you. To send the daily reminder at the right time, the app sends the server the time of your last practice, your streak, this week’s minutes, your reminder hour, time zone, language and the names of what is waiting for you (an exam, a song, a theory chapter).</li>
-      <li><b>Premium</b> (if you buy it): the purchase record — store, plan, status, expiry. We never see card details — Google Play / App Store handle the payment.</li>
+      <li><b>Premium</b> (if you buy it): the purchase record — store, plan, status, expiry. We never see card details — in the app the App Store / Google Play handle the payment, on the web PayPal or TBC Bank.</li>
+      <li><b>Marketplace</b> (if you publish a listing): the listing text, price, photos, its run time and messages with buyers.</li>
+      <li><b>AI studio:</b> the analysis (chords, tempo, separating instruments) runs on your device; only the analysis models are downloaded from the server. When you are signed in, Studio projects and imported files up to 50 MB sync with your account so you have them on another device. Projects recorded with the microphone stay on the device.</li>
     </ul>
     <p><b>Other learners can see</b> your name, nickname, photo, level, the questions and replies you post, and your posts — according to who you published them for. Only your friends are listed in the community; someone can add you as a friend only by your exact nickname. They cannot see your e-mail or phone.</p>
     <p><b>Without an account</b> your progress stays only on your device.</p>
@@ -148,10 +155,13 @@
     <ul>
       <li><b>Supabase</b> — accounts, database and the members’ files.</li>
       <li><b>GIPHY</b> — only when you search for or see a GIF in a chat: the GIF picture is loaded from GIPHY’s servers. The search word goes through our server, without your account.</li>
-      <li><b>The push service of your browser or phone</b> (Google, Apple, Mozilla or Microsoft) — delivers notifications to your device. The message is encrypted so that only your device can read it.</li>
-      <li><b>Google, Facebook</b> — only if you sign in with them.</li>
+      <li><b>The push service of your browser or phone</b> (Google, Apple, Mozilla or Microsoft) — delivers notifications to your device. In a browser (Web Push) the message is encrypted so that only your device can read it. In the iPhone/iPad and Android app, Apple Push Notification service or Firebase Cloud Messaging delivers it over a secure connection — the title and short text pass through that service.</li>
+      <li><b>Apple, Google, Facebook</b> — only if you sign in with them. With Sign in with Apple you can hide your e-mail.</li>
       <li><b>GitHub Pages</b> — hosting of the web app.</li>
       <li><b>Google Fonts</b> — the Georgian typeface.</li>
+      <li><b>OpenRouter</b> (currently a Google Gemini model) — Sima’s AI answers, only when you are signed in and have agreed. It receives your question, your last few messages, the matching app material and your learning context — not your name, e-mail or account ID. Our server asks the AI service not to store the request.</li>
+      <li><b>App Store / Google Play and RevenueCat</b> — in-app purchases (Premium, Marketplace listing time): RevenueCat receives your account ID and the purchase record so the purchase is tied to your account.</li>
+      <li><b>PayPal, TBC Bank</b> — only when you pay in the web version. They handle the card details themselves.</li>
       <li><b>Google STUN</b> — connecting video calls (the call itself does not pass through it).</li>
       <li><b>Google / Apple speech recognition</b> — only if you switch on “Call Sima by name”.</li>
     </ul>

@@ -8,7 +8,7 @@ PD.i18n.add({'welcome.motionPause':['ფონის მოძრაობის
    so, and "continue without an account" keeps progress on this device.
    ===================================================================== */
 PD.i18n.add({
-  'au.tagline': ['ისწავლე · დაუკარი · იმღერე', 'Learn · play · sing'], 'au.brand': ['ᲤᲐᲜᲓᲣᲠᲘ', 'FANDURI'], 'au.start': ['დაწყება', 'Get started'], 'au.signinLink': ['უკვე გაქვს ანგარიში? შესვლა', 'Have an account? Sign in'], 'au.signinTitle': ['შესვლა ან რეგისტრაცია', 'Sign in or register'], 'au.methodsD': ['პირველად შესვლისას ანგარიში ავტომატურად შეიქმნება.', 'Signing in the first time creates your account.'],
+  'au.tagline': ['ისწავლე · დაუკარი · იმღერე', 'Learn · play · sing'], 'au.brand': ['ᲤᲐᲜᲓᲣᲠᲘ', 'FANDURI'], 'au.start': ['დაწყება', 'Get started'], 'au.guest': ['გაგრძელება ანგარიშის გარეშე', 'Continue without an account'], 'au.signinLink': ['უკვე გაქვს ანგარიში? შესვლა', 'Have an account? Sign in'], 'au.signinTitle': ['შესვლა ან რეგისტრაცია', 'Sign in or register'], 'au.methodsD': ['პირველად შესვლისას ანგარიში ავტომატურად შეიქმნება.', 'Signing in the first time creates your account.'],
   'au.delete': ['ანგარიშის წაშლა', 'Delete account'], 'au.deleteD': ['სერვერიდან სამუდამოდ წაიშლება ანგარიში, მიმოწერა, კითხვები და პროგრესის ასლი. ამ მოწყობილობაზე პროგრესი დარჩება.', 'Permanently removes the account, messages, questions and the progress backup from the server. Progress on this device stays.'],
   'au.deleteGo': ['წაშლა', 'Delete'], 'au.deleteQ': ['ნამდვილად წავშალო ანგარიში? ამის დაბრუნება შეუძლებელია.', 'Really delete the account? This cannot be undone.'], 'au.deleted': ['ანგარიში წაიშალა.', 'The account was deleted.'],
   'au.signin': ['შესვლა', 'Sign in'], 'au.signup': ['ანგარიშის შექმნა', 'Create account'], 'au.email': ['ელფოსტა', 'Email'], 'au.password': ['პაროლი', 'Password'], 'au.name': ['სახელი', 'Name'],
@@ -52,6 +52,9 @@ PD.auth = (() => {
   }
 
   /** the sign-in screen; onDone(true) after a real sign-in, onDone(false) when the learner continues without an account */
+  /** the native iOS app lets anyone learn without an account; the web and Android keep the account-first start */
+  function guestAllowed() { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); }
+  const guest = () => guestAllowed() && PD.store.get('auth.guest', false) === true;
   function gate(onDone, opts) {
     opts = opts || {};
     document.querySelectorAll('.ag').forEach(x => x.remove());
@@ -125,7 +128,10 @@ PD.auth = (() => {
           h('div', { class: 'sp-brand' }, [h('h1', { class: 'sp-name', 'data-t': 'au.brand' }), h('p', { class: 'sp-tag', 'data-t': 'au.tagline' })]),
           h('div', { class: 'sp-go' }, [
             h('button', { class: 'sp-start', html: '<span data-t="au.start"></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>', onclick: enter }),
-            h('button', { class: 'sp-signin', 'data-t': 'au.signinLink', onclick: enter })])
+            h('button', { class: 'sp-signin', 'data-t': 'au.signinLink', onclick: enter }),
+            // iPhone / iPad: learning never waits for an account (App Store 5.1.1(v)); the community, chat, the
+            // Marketplace and Premium ask for one when they are opened
+            guestAllowed() ? h('button', { class: 'sp-guest', 'data-t': 'au.guest', onclick: () => { PD.store.set('auth.guest', true); finish(false); } }) : null].filter(Boolean))
         );
         if (opts.closable) card.prepend(h('button', { class: 'ag-x', 'aria-label': t('close'), html: PD.ic.close, onclick: () => finish(false) }));
         PD.i18n.apply(card); return;
@@ -148,7 +154,10 @@ PD.auth = (() => {
         // show only the sign-in methods that are switched on in the server
         // Google / Facebook need a real top-level page to come back to: not inside another site's frame, not from a local file
         const noOAuth = window.top !== window || location.protocol === 'file:';
-        const showOnly = v => { if (!v) return; ['apple', 'google', 'facebook', 'phone'].forEach(k => { const b = card.querySelector('.ag-btn.' + k); if (b) b.hidden = !v[k] || (noOAuth && k !== 'phone'); }); };
+        // App Store 4.8: on iPhone/iPad, Google and Facebook appear only beside Sign in with Apple; until the server has
+        // Apple switched on, the app offers e-mail and phone there (the web and Android keep Google and Facebook)
+        const ios = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
+        const showOnly = v => { if (!v) return; ['apple', 'google', 'facebook', 'phone'].forEach(k => { const b = card.querySelector('.ag-btn.' + k); if (b) b.hidden = !v[k] || (noOAuth && k !== 'phone') || (ios && (k === 'google' || k === 'facebook') && !v.apple); }); };
         if (noOAuth) showOnly({ google: false, facebook: false, phone: true });
         if (C.configured) { showOnly(C.knownProviders); C.providers().then(showOnly).catch(() => {}); }
         card.prepend(back());
@@ -227,5 +236,5 @@ PD.auth = (() => {
       setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 380); onDone && onDone(); }, Math.max(0, 1100 - (Date.now() - t0)));
     });
   }
-  return { gate, arrive, newPassword, open: v => gate(null, { closable: !!PD.cloud.session, view: v === 'signin' ? 'signin' : 'methods' }) };   // closable only for someone already signed in
+  return { gate, arrive, newPassword, get guest() { return guest(); }, open: v => gate(null, { closable: !!PD.cloud.session, view: v === 'signin' ? 'signin' : 'methods' }) };   // closable only for someone already signed in
 })();

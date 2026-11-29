@@ -1,5 +1,7 @@
 node_modules/
-android/
-ios/
+# the generated native projects only (scripts/push/android and scripts/push/ios are sources and stay in git)
+/android/
+/ios/
+store-build/
 *.apk
 *.aab

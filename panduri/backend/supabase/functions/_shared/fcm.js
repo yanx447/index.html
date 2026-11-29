@@ -30,10 +30,8 @@ export async function send(sa, deviceToken, n) {
     method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
     body: JSON.stringify({ message: {
       token: deviceToken,
-      notification: { title: n.title, body: n.body },
-      data: { go: n.go || '', kind: n.kind || '', id: String(n.id) },
-      android: { priority: 'HIGH', notification: { tag: n.tag || n.kind || 'pd', channel_id: 'sima' } },
-      apns: { payload: { aps: { 'thread-id': n.tag || n.kind || 'pd', sound: 'default' } } }
+      data: Object.fromEntries(Object.entries(n).filter(([, value]) => value != null).map(([key, value]) => [key, String(value)])),
+      android: { priority: 'HIGH', ttl: '3600s' }
     } })
   });
   if (r.status === 404) return 410;

@@ -181,6 +181,7 @@ if os.path.exists(app): shutil.rmtree(app)
 shutil.copytree('assets/emoji', app + '/emoji'); os.makedirs(app + '/js'); shutil.copytree('pwa/icons', app + '/icons')
 shutil.copy('pwa/manifest.webmanifest', app + '/manifest.webmanifest')
 shutil.copy('pwa/privacy.html', app + '/privacy.html')   # the privacy policy and data-deletion page Google and Meta link to
+shutil.copy('pwa/terms.html', app + '/terms.html')   # the terms of service (Settings and the paywall link to it)
 # the install prompt on Android, Windows and macOS shows these; without them it is a bare line of text
 if os.path.isdir('pwa/shots'):
     shutil.rmtree(app + '/shots', ignore_errors=True)
