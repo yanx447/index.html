@@ -12,6 +12,9 @@
 
 Push არ გაკეთებულა. App Store Connect-ზე არაფერი გაგზავნილა.
 
+
+> **განახლება, 29.11 საღამო.** Signing, Sign in with Apple (ნატიური), ხელმოწერილი `.ipa`, ნამდვილ iPhone-ზე დაყენება, Supabase-ის უსაფრთხოების migration და საჯარო გვერდები უკვე გაკეთებულია. დარჩენილი ნაბიჯები: [PANDURI_RELEASE_OWNER_STEPS.md](PANDURI_RELEASE_OWNER_STEPS.md).
+
 ## მოკლედ
 
 - **რატომ შეიქმნა სასწავლო ვერსია.** Build 2 სასწავლო ვერსიად შეიქმნა ორი მიზეზით:

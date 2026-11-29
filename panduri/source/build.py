@@ -94,7 +94,7 @@ css_single = re.sub(
 
 css = css + src('market.css') + '\n'
 for n in ORDER: assert '</script' not in src(n + '.js'), n
-TITLE = 'ფანდური — Fanduri Learning'
+TITLE = 'ფანდური — PANDURI'
 DESC = 'Learn the Georgian three-string panduri: lessons that wait for you, teacher video, tuner, chords, 3D instrument and a studio for teachers.'
 # the languages other than Georgian and English: one pack per language, arrays aligned with a shared list of the
 # English source, so the single-file build does not carry the English once per language
@@ -182,6 +182,7 @@ shutil.copytree('assets/emoji', app + '/emoji'); os.makedirs(app + '/js'); shuti
 shutil.copy('pwa/manifest.webmanifest', app + '/manifest.webmanifest')
 shutil.copy('pwa/privacy.html', app + '/privacy.html')   # the privacy policy and data-deletion page Google and Meta link to
 shutil.copy('pwa/terms.html', app + '/terms.html')   # the terms of service (Settings and the paywall link to it)
+for page in ('support.html', 'delete-account.html', 'community-guidelines.html'): shutil.copy('pwa/' + page, app + '/' + page)   # the public pages App Store Connect links to
 # the install prompt on Android, Windows and macOS shows these; without them it is a bare line of text
 if os.path.isdir('pwa/shots'):
     shutil.rmtree(app + '/shots', ignore_errors=True)

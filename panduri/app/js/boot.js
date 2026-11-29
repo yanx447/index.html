@@ -20,7 +20,7 @@
     PD.store.del('auth.skip');   // the old "continue without an account" choice no longer exists
     // signing in or registering ends on the loading screen, which waits for the profile and the progress to arrive
     const enter = () => {
-      if (!PD.cloud.session && PD.auth.guest) afterAuth();   // iOS: chose to learn without an account (Profile still offers sign-in)
+      if (!PD.cloud.session && PD.auth.guest) afterAuth();
       else if (!PD.cloud.session) PD.auth.gate(ok => ok ? PD.auth.arrive(afterAuth) : afterAuth());
       else if (PD.cloud.arriving) PD.auth.arrive(afterAuth);   // back from Google / Facebook: the session came with the page
       else afterAuth();

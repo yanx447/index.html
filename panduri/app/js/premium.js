@@ -224,7 +224,7 @@ PD.premium = (() => {
         finally { restore.disabled = false; }
       } });
       box.append(...[B.native ? methods : null, plans, fxn, terms, buy, msg, restore].filter(Boolean));
-      // App Store 3.1.2: the purchase screen always links the Terms of Use and the Privacy Policy, signed in or not
+      // App Store 3.1.2
       if (PD.app.policy) box.append(h('div', { class: 'row pm-policies' }, [['terms', 'pm.termsLink', 'set.terms'], ['privacy', 'pm.privacyLink', 'set.privacy']]
         .map(([kind, key, title]) => h('button', { class: 'btn quiet pm-policy-' + kind, text: t(key), onclick: () => PD.app.policy(kind + '.html', title) }))));
       if (B.native) box.append(h('button', { class: 'btn quiet', 'data-t': 'pm.manageSub', onclick: () => {
@@ -239,7 +239,6 @@ PD.premium = (() => {
         const available = result.providers.filter(p => p.prices.monthly || p.prices.yearly);
         if (!available.length) { say(t('pm.noPay')); return; }
         provider = available[0].id;
-        // the server's own addresses, when it has them, take the place of the app's pages (see below)
         for (const [kind] of [['terms'], ['privacy']]) {
           const link = result.policies && result.policies[kind], btn = box.querySelector('.pm-policy-' + kind);
           if (link && /^https:\/\//.test(link) && btn) btn.replaceWith(h('a', { class: 'btn quiet pm-policy-' + kind, href: link, target: '_blank', rel: 'noopener noreferrer', text: btn.textContent }));

@@ -22,7 +22,7 @@ PD.i18n.add({'v2.emoji':['ემოჯის სტილი','Emoji appearance'
    (paths), Lesson page (stages), Progress, Settings, Account.
    ===================================================================== */
 PD.i18n.add({
-  'room.eyebrow': ['ფანდური · შენი მუსიკალური სივრცე', 'FANDURI · YOUR PRACTICE SPACE'],
+  'room.eyebrow': ['ფანდური · შენი მუსიკალური სივრცე', 'PANDURI · YOUR PRACTICE SPACE'],
   'room.welcome': ['ყოველი შეხებით, ერთი ნაბიჯით წინ.', 'One touch. One step closer.'],
   'room.tuner': ['იპოვე სწორი ჟღერადობა', 'Find your sound'],
   'room.metronome': ['შეინარჩუნე ტემპი', 'Keep your tempo'],
@@ -1203,7 +1203,7 @@ PD.app = (() => {
     location.reload();
   }
   /* ---------- Settings: Audio · Learning · Visual · Language · Accessibility · Account ---------- */
-  /** a policy page of the app (privacy.html, terms.html) in a sheet, in the language the app speaks */
+  /** privacy.html / terms.html in a sheet */
   function policy(file, key) {
     PD.ui.sheet((box, close) => {
       box.append(h('iframe', { src: file + '#' + (PD.i18n.lang === 'ka' ? 'ka' : 'en'), title: t(key), style: 'width:100%;height:68vh;border:0;border-radius:12px;background:#08090B' }),
@@ -1304,11 +1304,9 @@ PD.app = (() => {
           row('au.sync', C.session ? t('au.syncOn') : C.configured ? t('au.guestD') : t('au.syncOff'), null),
           row('au.subscription', PM.active ? PM.status() || t('pm.title') : t('pm.none'), h('button', { class: 'btn small', 'data-t': 'pm.title', onclick: () => PM.paywall() }))];
       })(),
-      // the policies open inside the app (App Store 5.1.1: the privacy policy must be reachable in the app itself)
       row('set.privacy', t('set.privacyD'), h('button', { class: 'btn small', 'data-t': 'learn.open', onclick: () => policy('privacy.html', 'set.privacy') })),
       row('set.terms', t('set.termsD'), h('button', { class: 'btn small', 'data-t': 'learn.open', onclick: () => policy('terms.html', 'set.terms') })),
       row('set.onboard', null, h('button', { class: 'btn small', 'data-t': 'learn.open', onclick: () => PD.onboard.open() })),
-      // "Add to Home Screen" is about the web app; the installed iOS / Android app is already installed
       (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? null : row('set.install', t('set.installD'), null),
       row('set.wipeLocal', t('set.wipeD'), h('button', { class: 'btn small', style: 'color:var(--fix)', 'data-t': 'delete', onclick: () => PD.ui.confirm(t('set.wipeD'), () => wipeAll()) }))]));
     if (PD.cloud.isOwner) w.append(sect('set.author', [row('set.author', t('set.authorD'), toggle('author', false))]));   // the owner's account only (the server's is_owner())

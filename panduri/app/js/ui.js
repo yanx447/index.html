@@ -3,7 +3,7 @@
    icons and small UI helpers: toast, sheet, confirm.
    ===================================================================== */
 PD.i18n.add({
-  'app.name': ['ფანდური', 'Fanduri'],
+  'app.name': ['ფანდური', 'PANDURI'],
   'nav.home': ['მთავარი', 'Home'], 'nav.learn': ['სწავლა', 'Learn'], 'nav.tools': ['ხელსაწყოები', 'Tools'], 'nav.progress': ['პროგრესი', 'Progress'], 'nav.settings': ['პარამეტრები', 'Settings'],
   'cat.song': ['სიმღერები', 'Songs'], 'cat.melody': ['მელოდიები', 'Melodies'], 'cat.solo': ['სოლოები', 'Solos'], 'cat.exercise': ['სავარჯიშოები', 'Exercises'],
   'type.song': ['სიმღერა', 'Song'], 'type.melody': ['მელოდია', 'Melody'], 'type.solo': ['სოლო', 'Solo'], 'type.exercise': ['სავარჯიშო', 'Exercise'],

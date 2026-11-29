@@ -520,7 +520,13 @@ PD.social = (() => {
           fresh.forEach(r => { st.before = st.before == null ? r.id : Math.min(st.before, r.id); });
           const vids = fresh.filter(r => M.mediums(r) && r.media_path);
           fresh.filter(r => vids.indexOf(r) < 0).forEach(r => st.ids.add(r.id));
-          if (vids.length) { await urls(vids); if (mine !== tab) return; if (sk) sk.remove(); vids.forEach(p => add(p)); }
+          if (vids.length) {
+            await urls(vids);
+            if (mine !== tab || !stage.isConnected) return;
+            if (sk) sk.remove();
+            vids.forEach(p => add(p));
+            if (one && opt.comments && !document.querySelector('.fd-comments-sheet')) scroll.querySelector('.fd-cm')?.click();
+          }
           if (list) { st.off += rows.length; if (rows.length < 6) { st.done = true; break; } if (vids.length) break; continue; }
           if (one || !fresh.length) { st.done = true; break; }
           if (vids.length) break;

@@ -138,7 +138,8 @@ PD.community = (() => {
     // everything else is the feed, edge to edge
     w.innerHTML = ''; if (pg) pg.classList.add('fd-mode');
     const box = h('div', { class: 'fd' }); w.append(box);
-    PD.social.feed(box, own, param.indexOf('p:') === 0 ? { one: +param.slice(2) } : param === 'saved' ? { saved: true } : param === 'ff' ? { friends: true } : null);
+    const post = /^p:(\d+)(:comments)?$/.exec(param);
+    PD.social.feed(box, own, post ? { one: +post[1], comments: !!post[2] } : param === 'saved' ? { saved: true } : param === 'ff' ? { friends: true } : null);
   }
   /** someone seen in the last five minutes counts as here now (the server's own last_seen, nothing guessed) */
   const online = iso => !!iso && Date.now() - new Date(iso).getTime() < 5 * 60000;

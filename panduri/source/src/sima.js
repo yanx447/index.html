@@ -547,8 +547,7 @@ PD.sima = (() => {
   }
   /** "play me …": the first thing she can sound starts by itself (the tap that sent the question allows the sound) */
   function autoPlay(el) { const b = el && el.querySelector('.sm-pl, .rh-pvl'); if (b) setTimeout(() => b.click(), 120); }
-  /* consent for the AI answers: asked once per account, before the first question leaves the device. "No" keeps
-     Sima on the app's own material; she offers to ask again under that answer. */
+  /* AI consent (App Store 5.1.2(i)): once per account, before anything is sent */
   const consentKey = () => 'sima.ai.' + ((PD.cloud && PD.cloud.user && PD.cloud.user.id) || '');
   function aiConsent() {
     const v = PD.store.get(consentKey(), null);
@@ -557,7 +556,7 @@ PD.sima = (() => {
       let done = false; const pick = yes => { if (done) return; done = true; PD.store.set(consentKey(), yes ? 'yes' : 'no'); close(); res(yes); };
       b.append(h('h2', { 'data-t': 'sm.consentT' }), h('p', { class: 'fg2', 'data-t': 'sm.consentD' }),
         h('div', { class: 'row' }, [h('button', { class: 'btn primary', 'data-t': 'sm.consentYes', onclick: () => pick(true) }), h('button', { class: 'btn', 'data-t': 'sm.consentNo', onclick: () => pick(false) })]));
-      return () => { if (!done) { done = true; res(false); } };   // closed without an answer: nothing is sent, and she asks again next time
+      return () => { if (!done) { done = true; res(false); } };
     }));
   }
   function aiOffNote() {
@@ -577,7 +576,6 @@ PD.sima = (() => {
     const showLocal = () => { const el = bubble(local.lines.join('\n'), local); keep({ who: 'her', text: local.lines.join('\n'), meta: pack(local) }); if (wantsSound) autoPlay(el); };
     if (local.conversational && !signed) return showLocal();
     if (!signed) { bubble(t(PD.cloud && PD.cloud.configured ? 'sm.signIn' : 'sm.notConnected'), null); return showLocal(); }
-    // App Store 5.1.2(i): the learner's words go to a third-party AI only after they have said yes to it
     if (!(await aiConsent())) { aiOffNote(); return showLocal(); }
     pending = true;
     const current = generation, panel = box;

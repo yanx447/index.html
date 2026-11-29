@@ -214,7 +214,6 @@ PD.notify = (() => {
     const p = prefs();
     try {
       const ln = LN(), pn = native() && !electron() ? PN() : null;
-      // the native app: the push plugin asks iOS / Android itself (a WKWebView has no window.Notification)
       if (pn) { const r = await pn.requestPermissions(); p.on = !!r && r.receive === 'granted'; }
       else if (ln) { const r = await ln.requestPermissions(); p.on = r && /granted/i.test(r.display || r.receive || ''); }
       else if (window.Notification) { const r = await Notification.requestPermission(); p.on = r === 'granted'; }
@@ -312,14 +311,12 @@ PD.notify = (() => {
     if (!c || !c.session || !c.configured || !prefs().on) return null;
     try {
       if (native()) {
-        const pn = PN(); if (!pn || electron()) return null;   // Android: present only once Firebase is configured (scripts/push/setup.cjs)
-        // never prompts here (this also runs at start-up): the question is asked only from Settings, by ask()
+        const pn = PN(); if (!pn || electron()) return null;   // no prompt here: ask() asks
         const perm = await pn.checkPermissions().catch(() => null);
         if (!perm || perm.receive !== 'granted') return null;
-        // iOS hands the app an APNs device token, Android an FCM token: the server sends each through its own service
         const kind = window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios' ? 'apns' : 'fcm';
         if (!nativeHooked) {
-          nativeHooked = true;   // one listener each for the life of the app, however often this runs
+          nativeHooked = true;
           await pn.addListener('registration', tk => { const s = C(); if (!s || !s.session) return; s.notes.register(kind, tk.value, null, null, PD.i18n.lang, deviceLabel()).then(() => { PD.store.set('push.endpoint', tk.value); srv.push = true; }).catch(() => {}); });
           await pn.addListener('registrationError', () => { srv.push = false; });
           await pn.addListener('pushNotificationActionPerformed', a => { const d = a && a.notification && a.notification.data; if (d && d.go) openFrom(d.go); });

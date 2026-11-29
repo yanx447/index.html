@@ -58,6 +58,7 @@ if [[ "$PLATFORM" == "ios" || "$PLATFORM" == "all" ]]; then
     --splashBackgroundColor '#08090B' --splashBackgroundColorDark '#08090B'
   node scripts/push/setup.cjs ios
   node scripts/ios-localize.cjs
+  node scripts/ios-setup.cjs
   npx cap sync ios
 fi
 echo "native setup done ($PLATFORM, v$VERSION_NAME build $BUILD_NUMBER)"

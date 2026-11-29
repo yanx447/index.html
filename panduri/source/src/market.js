@@ -594,6 +594,7 @@ PD.market = (() => {
     async function act() {
       go.disabled = true; go.classList.add('is-loading'); msg.hidden = true;
       try {
+        if (PD.billing.native && method !== 'store') throw new Error('billing-not-configured');
         if (method === 'store') {
           const product = cat.stores.products[choice];
           const tx = await PD.billing.consumable(product);

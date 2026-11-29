@@ -93,6 +93,20 @@ PD.cloud = (() => {
     async recover(email) { await http('/auth/v1/recover' + (location.protocol === 'file:' && !native() ? '' : '?redirect_to=' + encodeURIComponent(back())), { method: 'POST', auth: false, body: { email } }); return true; },
     async resend(email) { await http('/auth/v1/resend', { method: 'POST', auth: false, body: { type: 'signup', email } }); return true; },
     async setPassword(password) { await http('/auth/v1/user', { method: 'PUT', body: { password } }); return true; },
+    /** Sign in with Apple: on iOS Apple's sheet + id_token grant with a nonce; elsewhere the web page */
+    async apple() {
+      if (!configured()) throw err('no-backend');
+      const P = window.Capacitor && window.Capacitor.Plugins, A = native() && P && P.PanduriAppleSignIn;
+      if (!A) return this.oauth('apple');
+      const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+      const hashed = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
+      let r;
+      try { r = await A.authorize({ nonce: hashed }); }
+      catch (e) { if (e && e.code === 'cancelled') return false; throw err('apple-failed'); }
+      setSession(await http('/auth/v1/token?grant_type=id_token', { method: 'POST', auth: false, body: { provider: 'apple', id_token: r.identityToken, nonce: raw } }));
+      const name = [r.givenName, r.familyName].filter(Boolean).join(' ').trim();
+      await afterSignIn(name || undefined); return true;
+    },
     /** Google / Facebook: the provider's own page, then back here with the session in the URL fragment */
     async oauth(provider) {
       const c = conf(); if (!configured()) throw err('no-backend');
@@ -527,10 +541,7 @@ PD.cloud = (() => {
         if (paths.length < 100) return;
       }
     },
-    /** every file of this account, before the account itself is deleted (App Store 5.1.1(v)): the community's media
-        (social/<me>/…, chat and post folders), the profile photo and banner (avatars/<me>/…) and Marketplace listings
-        (market/<me>/<listing>/…). Storage lists one folder level at a time, so folders are walked. A bucket this server
-        does not have is skipped; any other failure stops the deletion, so the account is never removed with files left. */
+    /** all my files (social, avatars, market; folders walked) before the account goes; a failure stops the deletion */
     async removeMine() {
       const me = uid(); if (!me) return;
       const purge = async (bucket, prefix, depth) => {

@@ -244,4 +244,16 @@ test('profiles, following, reposts, history, hashtags and search', async () => {
   assert.equal((await as(D, `select * from public.faces(array['${A}']::uuid[])`))[0].avatar_url, null);
   assert.equal((await as('', `select count(*)::int as n from public.faces(array['${A}']::uuid[])`))[0].n, 0);   // not signed in: nobody
   assert.equal((await as(B, `select count(*)::int as n from public.faces((select array_agg(gen_random_uuid()) from generate_series(1, 300)) || array['${A}']::uuid[])`))[0].n, 0);
+
+  // security hardening: trigger functions are no longer callable over the API, and the triggers still run
+  const hard = await mig('202611290001_security_hardening.sql');
+  await db.exec(hard); await db.exec(hard);   // running it twice changes nothing
+  await refused(A, `select public.count_comment()`, /permission denied|only be called as triggers/);
+  await refused('', `select public.handle_new_user()`, /permission denied|only be called as triggers/);
+  const comments = async () => (await one(`select comments from public.feed_posts where id = ${audio.id}`)).comments;
+  const before = await comments();
+  await as(B, `insert into public.feed_comments(post_id, body) values (${audio.id}, 'hardening check')`);
+  assert.equal(await comments(), before + 1, 'count_comment still fires');
+  assert.equal((await as(A, `select public.community_banned('${A}'::uuid) as b`))[0].b, false, 'RLS helpers stay callable');
+  assert.match((await one(`select array_to_string(proconfig, ',') c from pg_proc where proname = 'sima_emoji'`)).c || '', /search_path=public/);
 });
