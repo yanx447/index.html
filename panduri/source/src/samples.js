@@ -90,6 +90,7 @@ PD.samples = (() => {
     if (item.art !== 'chord') { const same = index.filter(x => x.art === item.art && x.s === item.s && x.f === item.f && x.dyn === item.dyn); item.take = Math.max(item.take || 1, same.length + 1); }
     index.push(item); save(); return item;
   }
+  function update(id, patch) { const it = index.find(x => x.id === id); if (!it) return null; Object.assign(it, patch || {}); if (patch && ('trim' in patch || 'gainDb' in patch)) buf.delete(id); save(); return it; }
   function remove(id) { const it = index.find(x => x.id === id); if (!it) return; PD.blobs.del(it.blobId); buf.delete(id); index = index.filter(x => x.id !== id); save(); }
   /** coverage per (string, fret) for an articulation: number of takes */
   function coverage(art) { const out = {}; index.filter(x => x.art === (art || 'pluck')).forEach(x => { const k = x.s + ':' + x.f; out[k] = (out[k] || 0) + 1; }); return out; }
@@ -155,5 +156,5 @@ PD.samples = (() => {
   function bankState() { let n = 0, ok = 0; [1, 2, 3].forEach(s => (bankList(s) || []).forEach(it => { if (!bankUrl(it)) return; n++; const r = bank.get(s + ':' + it.f); if (r && r.buf) ok++; })); return { n, ok }; }
 
   async function play(id) { const it = index.find(x => x.id === id); if (!it) return; const b = await decode(it); const ctx = PD.audio.ensure(); if (!b || !ctx) return; const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(); }
-  return { ARTS, DYNS, get list() { return index.slice(); }, get count() { return index.length; }, pick, pickChord, add, remove, coverage, preload, parseName, play, maxRepitch, warm, waitFor, bankState, get hasBank() { return bankState().n > 0; }, setMaxRepitch(v) { PD.store.set('samples.maxRepitch', v); } };
+  return { ARTS, DYNS, get list() { return index.slice(); }, get count() { return index.length; }, pick, pickChord, add, update, remove, coverage, preload, parseName, play, maxRepitch, warm, waitFor, bankState, get hasBank() { return bankState().n > 0; }, setMaxRepitch(v) { PD.store.set('samples.maxRepitch', v); } };
 })();

@@ -189,7 +189,7 @@ PD.i18n = (() => {
     /** true when the text on screen is a translation nobody has checked against the Georgian original */
     get translated() { return lang !== 'ka' && lang !== 'en'; },
     add(dict) { for (const k in dict) if (D[k] && D[k][1] !== dict[k][1]) console.error('i18n key collision: ' + k + ' — "' + D[k][1] + '" replaced by "' + dict[k][1] + '"'); Object.assign(D, dict); },   // two modules on one key would silently show the wrong text
-    has: k => !!D[k],
+    has: k => !!D[k], en: k => D[k] ? D[k][1] : null,
     t(k, v) {
       const e = D[k]; let s = e ? (lang === 'ka' ? e[0] : tr(e[1])) : k;
       if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]);

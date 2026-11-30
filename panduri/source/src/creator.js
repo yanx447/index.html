@@ -503,6 +503,7 @@ PD.creator = (() => {
   const TRACK = { analysis: 'chords', chords: 'chords', melody: 'notes', rhythm: 'rhythm', tempo: 'tempo' };
   function home(w) {
     w.append(h('div', { class: 'cr-hero' }, [h('h1', { 'data-t': 'cr.title' }), h('p', { 'data-t': 'cr.lead' })]),
+      PD.cpro && PD.cpro.desktop && PD.cpro.desktop() ? h('button', { class: 'cr-pro', style: 'display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border-radius:18px;border:1px solid rgba(208,138,92,.6);background:linear-gradient(160deg,rgba(208,138,92,.32),rgba(169,96,58,.14));color:inherit;cursor:pointer;font:inherit', onclick: () => PD.cpro.ui.open() }, [h('b', { 'data-t': 'cpro.cr.open' }), h('small', { 'data-t': 'cpro.cr.openD', style: 'color:#c9b8a8' })]) : null,
       h('div', { class: 'cr-grid' }, MENU.map(([k, key], i) => h('button', { class: 'cr-card' + (i === 0 ? ' main' : ''), onclick: () => PD.app.go('creator', k) }, [h('b', { 'data-t': key }), h('small', { 'data-t': key + 'D' })]))));
     const recent = h('div', { class: 'cr' }); w.append(h('h3', { 'data-t': 'cr.m.projects' }), recent); rows(recent, null, 6);
   }
