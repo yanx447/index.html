@@ -612,6 +612,9 @@ PD.cloud = (() => {
     async providers() {
       const j = await http('/auth/v1/settings', { auth: false });
       const ex = (j && j.external) || {}; const v = { email: ex.email !== false, phone: !!ex.phone, google: !!ex.google, facebook: !!ex.facebook, apple: !!ex.apple };
+      // Apple off the iPhone app is the web flow, which also needs the server's OAuth secret: without it /authorize answers 400, not a redirect to Apple
+      const P = window.Capacitor && window.Capacitor.Plugins;
+      if (v.apple && !(native() && P && P.PanduriAppleSignIn)) v.apple = await fetch(conf().url + '/auth/v1/authorize?provider=apple', { redirect: 'manual' }).then(r => r.type === 'opaqueredirect', () => false);
       PD.store.set('auth.providers', v); return v;
     },
     get knownProviders() { return PD.store.get('auth.providers', null); },

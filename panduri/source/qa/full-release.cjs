@@ -47,7 +47,19 @@ const OUT = process.argv[2] || require('node:os').tmpdir();
   const fav = await page.evaluate(() => { const f = document.querySelector('.ce-fav').getBoundingClientRect(), n = document.querySelector('.ce-namebox').getBoundingClientRect(); return f.left >= n.left && f.right <= n.right; });
   results.push(['ce-fav inside the name box', fav]);
   await page.screenshot({ path: `${OUT}/qa-chord.png`, clip: { x: 0, y: 0, width: 430, height: 520 } });
+  // 4. off the iPhone app, Apple is offered only when the server really sends the browser on to Apple:
+  //    without the web flow's OAuth secret /authorize answers 400 and the button would open an error page
+  const apple = await page.evaluate(async () => {
+    const real = window.fetch, out = [];
+    for (const answer of [{ type: 'cors', status: 400 }, { type: 'opaqueredirect', status: 0 }]) {
+      window.fetch = async (u, o) => /\/auth\/v1\/settings/.test(u) ? new Response(JSON.stringify({ external: { email: true, google: true, apple: true } }), { headers: { 'Content-Type': 'application/json' } })
+        : /authorize\?provider=apple/.test(u) && o && o.redirect === 'manual' ? answer : real(u, o);
+      out.push((await PD.cloud.providers()).apple);
+    }
+    window.fetch = real; return out;
+  });
+  results.push(['apple offered: secret missing, secret set', apple]);
   console.log(JSON.stringify(results, null, 1)); console.log('page errors:', errs.filter(e => !/ResizeObserver/.test(e)));
-  assert.equal(sheet1, true); assert.equal(before, 0); assert.deepEqual(afterNo, [0, '"no"', true]); assert.deepEqual(afterYes, [1, '"yes"']); assert.equal(fav, true);
+  assert.equal(sheet1, true); assert.equal(before, 0); assert.deepEqual(afterNo, [0, '"no"', true]); assert.deepEqual(afterYes, [1, '"yes"']); assert.equal(fav, true); assert.deepEqual(apple, [false, true]);
   await b.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

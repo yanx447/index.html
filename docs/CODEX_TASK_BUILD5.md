@@ -51,7 +51,7 @@
 |---|---|---|
 | Archive (ერთადერთი) | `~/Library/Developer/Xcode/Archives/2026-11-30/PANDURI 1.1.1 (5) Full.xcarchive` | Organizer-ში ჩანს როგორც „PANDURI 1.1.1 (5) Full“ |
 | IPA | `~/Library/Application Support/panduri-release/build-5/export/App.ipa` | Apple Distribution, `aps-environment = production` |
-| ორივეში | | `com.yanx.panduri`, 1.1.1 (5), `NotificationService.appex`, ვები `app.css?v=8af144948c` (= `main`), 12 ფაილი `cpro*.js` (DAW) |
+| ორივეში | | `com.yanx.panduri`, 1.1.1 (5), `NotificationService.appex`, ვები `app.css?v=8af144948c` (= `main` 3fdb0a0), 12 ფაილი `cpro*.js` (DAW) |
 | Info.plist | | `ITSAppUsesNonExemptEncryption = false`, ამიტომ export compliance-ის კითხვა არ უნდა გამოჩნდეს |
 | Push სერვერი | `push?vapid=1` | `"apns": true` |
 
@@ -62,13 +62,20 @@ A="$HOME/Library/Developer/Xcode/Archives/2026-11-30/PANDURI 1.1.1 (5) Full.xcar
 /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' -c 'Print CFBundleShortVersionString' -c 'Print CFBundleVersion' "$A/Info.plist"
 #   → com.yanx.panduri / 1.1.1 / 5
 grep -o 'app.css?v=[0-9a-f]*' "$A/public/index.html" | head -1       # → app.css?v=8af144948c
-grep -o 'app.css?v=[0-9a-f]*' panduri/app/index.html | head -1       # → იგივე უნდა იყოს
 ls "$A/public/js" | grep -c '^cpro'                                  # → 12
+git diff --stat 3fdb0a0 HEAD -- panduri/source/src                  # build 5-ის შემდეგ კოდში რა შეიცვალა
 node --test panduri/source/qa/logo-lock.cjs                          # → pass 4, fail 0
 curl -s 'https://tecynfffgjgrcafmfqty.supabase.co/functions/v1/push?vapid=1'   # → ... "apns":true
 ```
 
-თუ `main`-ის `app.css` hash archive-ისას არ ემთხვევა (ანუ 30.11-ის შემდეგ `main` შეიცვალა): **გაჩერდი და ჰკითხე მფლობელს.** ორი გზაა: build 5 ატვირთო ისე, როგორც არის, ან ააწყო build 6 ახალი `main`-იდან (ნაწილი 7).
+build 5 აწყობილია `main`-ის 3fdb0a0-მდე არსებული კოდიდან (`?v=8af144948c`).
+
+მისი შემდეგი ერთადერთი ცვლილება არის `src/cloud.js` → `providers()`.
+- რას აკეთებს: ვებზე, desktop-სა და Android-ზე „Apple-ით შესვლა“ მხოლოდ მაშინ ჩანს, როცა Supabase-ში Apple-ის web OAuth secret დაყენებულია.
+- iPhone-ზე ეს შემოწმება არ ეშვება, რადგან იქ ნატიური plugin მუშაობს. ამიტომ ამ ცვლილების გამო build 6 **არ** არის საჭირო.
+- `main`-ის `?v=` ამის გამო განსხვავდება და ეს ნორმალურია.
+
+თუ `git diff` ამის გარდა სხვა ცვლილებასაც აჩვენებს: **გაჩერდი და ჰკითხე მფლობელს.** ორი გზაა: build 5 ატვირთო ისე, როგორც არის, ან ააწყო build 6 ახალი `main`-იდან (ნაწილი 7).
 
 ---
 
@@ -188,6 +195,36 @@ xcodebuild -exportArchive \
 - Premium monthly → Premium ირთვება;
 - RevenueCat-ში ჩანს ტრანზაქცია, webhook-ის პასუხი 200;
 - Marketplace-ში consumable-ის შესყიდვა → განცხადება ხდება რეკლამირებული (ad).
+
+**5.7 Apple-ით შესვლა ვებზე, desktop-სა და Android-ზე.**
+
+iPhone-ზე Apple-ით შესვლა უკვე მუშაობს: ნატიური ფანჯარაა, secret არ სჭირდება. სხვაგან web OAuth გამოიყენება, რომელსაც Supabase-ში **Secret Key** სჭირდება. მის გარეშე `/auth/v1/authorize?provider=apple` აბრუნებს 400-ს: „missing OAuth secret“.
+
+ამიტომ აპი ღილაკს ამ მოწყობილობებზე მალავს, სანამ secret არ დაყენდება. Secret-ის დაყენების შემდეგ ღილაკი თავისით გამოჩნდება. ნაბიჯები მფლობელთან ერთად:
+
+1. developer.apple.com → Identifiers → **+** → **Services IDs**.
+   - Description „PANDURI Web“, Identifier `com.yanx.panduri.web` → Register.
+2. გახსენი ეს Services ID → ჩართე **Sign in with Apple** → Configure:
+   - Primary App ID: `com.yanx.panduri`;
+   - Domains: `tecynfffgjgrcafmfqty.supabase.co`;
+   - Return URLs: `https://tecynfffgjgrcafmfqty.supabase.co/auth/v1/callback`;
+   - შემდეგ Save.
+3. Keys → **+** → „PANDURI Sign in with Apple“ → მონიშნე **Sign in with Apple** → Configure:
+   - Primary App ID `com.yanx.panduri` → Register;
+   - **Download** `.p8` (მხოლოდ ერთხელ იტვირთება);
+   - ჩაინიშნე Key ID.
+4. Secret (JWT) გენერაცია: https://supabase.com/docs/guides/auth/social-login/auth-apple → ინსტრუმენტი „Generate a client secret“.
+   - გასაღები ბრაუზერს არ ტოვებს. Safari-ში არ მუშაობს, Chrome გამოიყენე.
+   - შეიყვანე: Team ID `63LGA5CZBM`, Key ID, Services ID `com.yanx.panduri.web`, `.p8`.
+5. Supabase → Authentication → Sign In / Providers → **Apple**:
+   - **Client IDs** = `com.yanx.panduri.web,com.yanx.panduri`. **Services ID აუცილებლად პირველი უნდა იყოს**: web-ისთვის პირველი ID გამოიყენება, iPhone-ი კი სიის ნებისმიერ ID-ს იღებს.
+   - **Secret Key** = JWT.
+   - Save.
+6. შემოწმება: `curl -s -o /dev/null -w '%{http_code}' 'https://tecynfffgjgrcafmfqty.supabase.co/auth/v1/authorize?provider=apple'` → `302` (ახლა `400`-ია).
+   - მერე ვებ-აპში: Apple-ით შესვლა → Apple-ის გვერდი → უკან, შესულ მდგომარეობაში.
+7. ⚠️ Apple-ის secret **6 თვეში იწურება.** შეახსენე მფლობელს, კალენდარში ჩაწეროს განახლება 6 თვის შემდეგ. ვადის გასვლის შემდეგ ღილაკი თავისით დაიმალება.
+
+**Apple Pay / Google Pay ამ დავალებაში არ შედის.** მათ ჯერ ბანკის (TBC/BOG) პასუხი სჭირდება. იხ. `panduri/backend/supabase/WALLETS.md`.
 
 ---
 
