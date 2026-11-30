@@ -20,3 +20,8 @@ panduri/desktop/out/
 
 # the song-lesson pipeline's stems (sounds/lessons, several GB)
 panduri/source/sounds/lessons/cache/
+
+# private keys (Apple .p8, signing) never belong in git
+*.p8
+*.p12
+*.mobileprovision
