@@ -2,6 +2,18 @@
 
 **29 ნოემბერი, 2026.** Branch: `claude/full-ios-release`. ქვემოთ ჩამოთვლილია მხოლოდ ის მოქმედებები, რომლებსაც შენი ანგარიში, გასაღები ან გადაწყვეტილება სჭირდება. საიდუმლო გასაღებები (`.p8`, RevenueCat secret) **ჩატში არ ჩასვა**. პირდაპირ იმ საიტზე ჩაწერე, რომელიც ქვემოთ წერია.
 
+## 30 ნოემბერი, საღამო
+
+- **Sign in with Apple** ჩართულია Supabase-ში. შემოწმდა `/auth/v1/settings`-ით: `apple: true`.
+- **საჯარო გვერდები გამოქვეყნდა** (`main` `8670dc9`, GitHub Pages, ხუთივე HTTP 200):
+  - Privacy: https://yanx447.github.io/index.html/panduri/app/privacy.html
+  - Terms: https://yanx447.github.io/index.html/panduri/app/terms.html
+  - Support: https://yanx447.github.io/index.html/panduri/app/support.html
+  - Account Deletion: https://yanx447.github.io/index.html/panduri/app/delete-account.html
+  - Community Guidelines: https://yanx447.github.io/index.html/panduri/app/community-guidelines.html
+- Terms-ში მიმწოდებელია ნუკრი ბერიძე (ფიზიკური პირი), ბონის კულტურის სახლი, ბათუმი, +995 514 12 81 81, nukri514.2002@gmail.com. შენს თანხმობას ჯერ კიდევ ელის დაბრუნების წესი და წაშლის 30-დღიანი ვადა.
+- build 2-ის გვერდები (`support/panduri-ios/`, `cc66f71`) უცვლელია.
+
 ## 30 ნოემბერი — შესრულდა შენი ნებართვით
 
 | რა | შედეგი (შემოწმდა) |
