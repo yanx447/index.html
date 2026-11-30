@@ -2,6 +2,16 @@
 
 **29 ნოემბერი, 2026.** Branch: `claude/full-ios-release`. ქვემოთ ჩამოთვლილია მხოლოდ ის მოქმედებები, რომლებსაც შენი ანგარიში, გასაღები ან გადაწყვეტილება სჭირდება. საიდუმლო გასაღებები (`.p8`, RevenueCat secret) **ჩატში არ ჩასვა**. პირდაპირ იმ საიტზე ჩაწერე, რომელიც ქვემოთ წერია.
 
+## 30 ნოემბერი — სრული ვერსია, build 5
+
+- **რატომ ჩანდა TestFlight-ში ძველი ვერსია.** 29.11-ის 21:28-ზე სხვა სესიამ App Store Connect-ზე ატვირთა **build 4 — Learning** (მხოლოდ სასწავლო ვერსია). TestFlight-მა ის დააყენა. build 3 (სრული) არასოდეს ატვირთულა. ამიტომ სრული ვერსია ახლა **build 5**-ია.
+- **iPhone 14 Pro-ზე ახლა სრული ვერსიაა** (Debug, build 5): Community, AI სტუდია, თამაშები, Marketplace, შესვლა Apple/Google/Facebook/ელფოსტით.
+  ⚠️ TestFlight-ში ჩართული ავტომატური განახლება ტელეფონზე build 4-ს ისევ დააყენებს. TestFlight → PANDURI → **Automatic Updates: Off**. App Store Connect-ში build 4 გააუქმე: TestFlight → build 4 → **Expire Build**.
+- **Creator Pro V3 (DAW)** შეერთდა სრულ ვერსიას შენი თხოვნით. იხსნება მხოლოდ მფლობელის ანგარიშით, კომპიუტერის აპში. ტესტები: 55/55, 40/40, e2e 57/57.
+- **ვები განახლდა** (`main` `4556b5f`): https://yanx447.github.io/index.html/panduri/app/
+- **Terms დამტკიცებულია.** „პროექტის“ ნიშნები მოხსნილია.
+- **Build 5-ის ატვირთვა.** Xcode → Window → Organizer → **„PANDURI 1.1.1 (5) Full“** → Distribute App → App Store Connect → Upload. ⚠️ „(4) Learning“ **არ** აირჩიო.
+
 ## 30 ნოემბერი, საღამო
 
 - **Sign in with Apple** ჩართულია Supabase-ში. შემოწმდა `/auth/v1/settings`-ით: `apple: true`.
