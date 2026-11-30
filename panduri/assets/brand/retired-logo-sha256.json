@@ -1,0 +1,29 @@
+{
+  "note": "Fingerprints of the retired simplified-silhouette logo (main before 2026-11-30). qa/logo-lock.cjs fails if any of them appears again.",
+  "sha256": {
+    "d06629e5fb91ddafc0daeadfdb91bb79a535033cc5c57fca5f1e2e7656d55368": "old assets/icon-background.png",
+    "5a30897d203df74c713f9845600d28b389dee32a1b8e2875b695af63eccb83a7": "old assets/icon-foreground.png",
+    "f2a7148586270bd0805f0c4a0422ab1225a90289f42d292b64579dd6aec98839": "old assets/icon-only.png",
+    "68881146dc4463a09d0e9e07ccebb20196dfd3358e555ee1eb123823168d57ac": "old assets/splash-dark.png",
+    "6fe2e428b9126ab99e0b9b2e051356bc1210389c195d8d18a1fdab8ace54a915": "old assets/tv-banner.png",
+    "8f859e26a7faa5e7ca020ce085dab0eecfa039952c45b5954d43dad153bf568f": "old assets/tv-banner-en.png",
+    "fd31c1647841973aaf4a4628e06452c24340b0a0339607b53df029a81f3d82da": "old desktop/build/icon-mac.png",
+    "a126e389f5cabdaf1ffb81d612f24b18744033ba6d0b4fb2fb166c01899c9dc3": "old desktop/build/icon.ico",
+    "2f03bcad1ac697606d510c55142564920e25fdca0bac1d8d80f6412f19dee867": "old desktop/build/installer-sidebar.bmp",
+    "20d9c323334a5d5a2e39df3faa8b44f0fee5eb6799740a8796d0c98232cf42e0": "old desktop/build/appx/Square150x150Logo.png",
+    "8ddc232ff16262bfc933fb3e6d1a239fff7eee2c9a61fc58bf26256975b19aed": "old desktop/build/appx/Square310x310Logo.png",
+    "ef75f2018e841d2fde59e947b7b57cf58a517ab7c079c4d4ca4f126519272adf": "old desktop/build/appx/Square44x44Logo.png",
+    "8d62686c18d21829a4cc0f314a759f66b2c6aa6aaf402f6b790f6d1809efa9f4": "old desktop/build/appx/StoreLogo.png",
+    "439465f679c14dbac2be1dcfc24442b9e8c4bdd98e9e22c705f6418509ec2788": "old desktop/build/appx/Wide310x150Logo.png",
+    "ce809df2bae5b46c006c49655dba4a5ff99b546f27c86bd133c2e6462d1ffadd": "old desktop/build/store/play-icon-512.png",
+    "cb8bde56f0490cc8ef24c23d34dbe69fd838916b2f6f5368788c7f827d6c0bb2": "old desktop/build/store/play-feature-graphic-1024x500.png",
+    "7736d7ea704e32320ae83d310d76576491a54c1b6414d18dde87913b492cd889": "old desktop/build/store/play-tv-banner-1280x720.png",
+    "5aa74ddb9216ceefef6ac267730c1192a9bf5bd613e5f3c974c460b28c9eeaf7": "old source/pwa/icons/apple-touch-icon.png",
+    "e232bfe6338c91b1f3effdb2dcabda985cab2d4337ee0218d05fde6e22146a41": "old source/pwa/icons/icon-192.png",
+    "6d92d073102912f5691a5a0e56ed0e1ac2cd9047f3cb71836dc173cb23920de3": "old source/pwa/icons/icon-512.png",
+    "5b72140e9b0713a35a05068797d9f5c67f4e52932a9d52bf0a1e14cd1cbe7837": "old source/pwa/icons/maskable-512.png",
+    "3a06f5a7015f57ccb41bdfee6d7690a7fbcc88df00e32bb2f8ade2031548101e": "old generated ios/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+    "1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530": "old generated ios/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png",
+    "17313f94d7dabd043cde80aad4c77da3c9879258d2aaea56200fef1416658f25": "old generated ios/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png"
+  }
+}

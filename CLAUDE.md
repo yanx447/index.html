@@ -41,6 +41,21 @@ over `panduri/app/` → commit → push. **Agents do not do the last two steps.*
   exact order, strokes and accents. Khorumi counts **5/8 = 3/8 + 2/8**, „1-2-3,
   1-2".
 
+## The logo — protected, never change it
+
+PANDURI-ის ოფიციალური ლოგო დაცული დიზაინერული რესურსია. აკრძალულია მისი შეცვლა, ხელახლა დახატვა, გამარტივება, ფერების ცვლილება ან სხვა ლოგოთი ჩანაცვლება მფლობელის პირდაპირი ნებართვის გარეშე.
+
+ეს წესი ვრცელდება ყველა მომავალ დავალებაზე, განახლებაზე, რედიზაინზე, Build-ზე, Commit-ზე და Release-ზე.
+
+* The one source: `panduri/assets/brand/panduri-logo-master.png` (the owner's final logo of 2026-11-28, 1254×1254) and
+  the approved platform renditions in `panduri/assets/brand/renditions/`, all locked by SHA-256 in `logo-lock.json`.
+* Every build copies them to where the platforms read them (`build.py`, `scripts/native-setup.sh`,
+  `desktop/scripts/build-installers.js` run `python3 scripts/logo/sync_logo.py --write` and `--check` first): iOS/iPadOS
+  and Android icons and splash (Capacitor, from `assets/`), PWA icons and favicon, macOS/Windows installers, Google Play.
+* `node --test panduri/source/qa/logo-lock.cjs` fails on any change and on any file matching the retired
+  simplified-silhouette logo (`assets/brand/retired-logo-sha256.json`). The pre-commit hook refuses such a commit.
+* A change needs the owner's explicit word, then `PANDURI_LOGO_APPROVED=1 python3 scripts/logo/sync_logo.py --relock`.
+
 ## What may be said, and how it must be marked
 
 Nothing about panduri technique may be invented. Every card, chapter and tip

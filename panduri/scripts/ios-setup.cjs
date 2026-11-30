@@ -19,6 +19,11 @@ for (const file of ['PanduriAppleSignInPlugin.swift', 'MainViewController.swift'
 const board = base + '/App/Base.lproj/Main.storyboard';
 fs.writeFileSync(board, fs.readFileSync(board, 'utf8').replace('customClass="CAPBridgeViewController" customModule="Capacitor"', 'customClass="MainViewController" customModule="App" customModuleProvider="target"'));
 
+// the iOS template's own splash images: unused once @capacitor/assets has written the app's (they are not in
+// Contents.json) — removed so no stale artwork stays in the project (the logo rule, CLAUDE.md)
+for (const file of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png'])
+  fs.rmSync(path.join(base, 'App', 'Assets.xcassets', 'Splash.imageset', file), { force: true });
+
 // Capacitor 8 makes the root view controller in SceneDelegate (the storyboard is not used for it): ours there too
 const scene = base + '/App/SceneDelegate.swift';
 if (fs.existsSync(scene)) fs.writeFileSync(scene, fs.readFileSync(scene, 'utf8').replace('rootViewController = CAPBridgeViewController()', 'rootViewController = MainViewController()'));

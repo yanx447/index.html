@@ -1,6 +1,11 @@
 """Build: one modular PWA (dist/app/) + one self-contained HTML file + the artifact fragment.
 Module order = dependency order. three3d.js is embedded as inert text and parsed only when 3D is first used."""
 import base64, os, re, json, hashlib, shutil
+import subprocess as _logo_sp, sys as _logo_sys
+# The official PANDURI logo (assets/brand, locked — CLAUDE.md): restore every icon from it, then refuse to build on a mismatch
+for _mode in ('--write', '--check'):
+    if _logo_sp.run([_logo_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts', 'logo', 'sync_logo.py'), _mode]).returncode:
+        raise SystemExit('build stopped: the PANDURI logo does not match assets/brand/logo-lock.json')
 from io import BytesIO
 from PIL import Image
 ORDER = ['core','instrument','theory','geom','songdata','sounddata','pianodata','curriculum','lessons','audio','samples','media','music-community','detector','engine','coach','ui','motion','fx','cloud','devices','auth','billing','premium','paywallet','checkout','tv','rhythms','neck','lanes','trainers','three3d','practice','camera','community','guard','social','cmprofile','market','mixrack','vedit','stickers','chatkit','chatui','voicewave','messenger','tools','notesart','simple','notes','fig','tips','solfege','exam','notify','shapes','circle','genres','mtheory','advdata','advjazz','advtheory','pstcore','pstudio','book','install','simatheory','sima','simaplus','aiworker','aispl','aideck','aiscore','aipiano','airoll','aitab3d','aimus','ailesson','aistage','songbook','musiclib','lessoned','crdsp','creator','cprocore','cproaudio','cprovi','cpromidi','cproui','cproproj','cproarr','cproed','cprowsmus','cprows','cprolesson','cprocmds','ai','s3core','studio-sync','studio3','samisimi','studio','authortools','onboard','intro','pwa','practice-streak','gamecore','gameaudio','gameplay','games','app','boot']

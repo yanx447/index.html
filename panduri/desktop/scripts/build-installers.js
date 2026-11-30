@@ -75,8 +75,11 @@ function findMakensis() {
 }
 
 const version = syncVersion();
+// the official logo first (assets/brand, locked): a stale icon can never reach an installer
+run('python3', [path.join(DESKTOP, '..', 'scripts', 'logo', 'sync_logo.py'), '--write'], DESKTOP);
+run('python3', [path.join(DESKTOP, '..', 'scripts', 'logo', 'sync_logo.py'), '--check'], DESKTOP);
 if (!flags.has('--skip-web')) run('python3', ['build.py'], SOURCE);
-makeIco();
+// icon.ico is one of the locked renditions now; makeIco() stays for a deliberate, owner-approved regeneration only
 const builder = path.join(DESKTOP, 'node_modules', '.bin', 'electron-builder');
 
 if (wantMac) {

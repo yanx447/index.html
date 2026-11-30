@@ -3,6 +3,8 @@
 # Usage: bash scripts/native-setup.sh [android|ios|all]      (BUILD_NUMBER=… optional)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# the official logo (assets/brand, locked) before Capacitor generates the native icons and splash from assets/
+python3 scripts/logo/sync_logo.py --write && python3 scripts/logo/sync_logo.py --check
 PLATFORM="${1:-all}"
 VERSION_NAME="$(node -p "require('./package.json').version")"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"

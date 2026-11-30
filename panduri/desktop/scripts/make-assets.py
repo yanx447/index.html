@@ -1,5 +1,5 @@
 """The installers' artwork, drawn from the app's own icon. Run by hand when the icon changes (needs Pillow):
-   python3 scripts/make-assets.py   → build/icon-mac.png, dmg-background(@2x).png, installer-sidebar.bmp, appx/*.png, ../assets/tv-banner-en.png"""
+   python3 scripts/make-assets.py   → build/icon-mac.png, dmg-background(@2x).png, installer-sidebar.bmp, appx/*.png, ../assets/tv-banner*.png"""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
@@ -13,8 +13,8 @@ os.makedirs(os.path.join(BUILD, 'appx'), exist_ok=True)
 
 
 def art(size):
-    """the instrument, a little closer than in the phone icon"""
-    return ICON.crop((92, 92, 932, 932)).resize((size, size), Image.LANCZOS)
+    """Keep the whole headstock inside the platform's icon frame."""
+    return ICON.resize((size, size), Image.LANCZOS)
 
 
 def gradient(w, h, top=(44, 24, 12), bottom=(13, 8, 5)):
@@ -72,6 +72,7 @@ side = gradient(164, 314)
 side.paste(rounded(art(116), 26), (24, 72), rounded(art(116), 26))
 d = ImageDraw.Draw(side)
 centred(d, 82, 204, 'ფანდური', font(GEORGIAN, 21), (240, 226, 208))
+centred(d, 82, 236, '/PANDURI', font(SERIF, 16), (213, 170, 120))
 side.convert('RGB').save(os.path.join(BUILD, 'installer-sidebar.bmp'))
 
 # Microsoft Store tiles
@@ -81,14 +82,19 @@ wide = gradient(310, 150)
 wide.paste(art(110), (100, 20))
 wide.save(os.path.join(BUILD, 'appx', 'Wide310x150Logo.png'))
 
-# Android TV: the banner needs the app's name in the device's language; assets/tv-banner.png is the Georgian one
-banner = gradient(320, 180, (58, 34, 18), (22, 12, 7))
+# Android TV: the launcher displays the localized banner.
 icon = rounded(art(96), 22)
-banner.paste(icon, (22, 42), icon)
-d = ImageDraw.Draw(banner)
-d.text((134, 58), 'Panduri', font=font(SERIF, 34), fill=(245, 228, 200))
-d.text((136, 104), 'Learn to play', font=font(LATIN, 16), fill=(213, 170, 120))
-banner.save(os.path.join(HERE, '..', 'assets', 'tv-banner-en.png'))
+for name, tagline, tagline_face in [
+    ('tv-banner.png', 'ისწავლე დაკვრა', GEORGIAN),
+    ('tv-banner-en.png', 'Learn to play', LATIN),
+]:
+    banner = gradient(320, 180, (58, 34, 18), (22, 12, 7))
+    banner.paste(icon, (22, 42), icon)
+    d = ImageDraw.Draw(banner)
+    d.text((134, 42), 'ფანდური', font=font(GEORGIAN, 30), fill=(245, 228, 200))
+    d.text((134, 82), '/PANDURI', font=font(SERIF, 23), fill=(245, 228, 200))
+    d.text((136, 119), tagline, font=font(tagline_face, 16), fill=(213, 170, 120))
+    banner.save(os.path.join(HERE, '..', 'assets', name))
 
 # Google Play's store graphics
 store = os.path.join(BUILD, 'store')
@@ -104,7 +110,7 @@ def poster(w, h, name):
     d = ImageDraw.Draw(img)
     x = int(w * .08) + size + int(w * .06)
     d.text((x, int(h * .27)), 'ფანდური', font=font(GEORGIAN, int(h * .2)), fill=(245, 228, 200))
-    d.text((x, int(h * .55)), 'Panduri Learning', font=font(SERIF, int(h * .09)), fill=(213, 170, 120))
+    d.text((x, int(h * .55)), '/PANDURI', font=font(SERIF, int(h * .09)), fill=(213, 170, 120))
     img.save(os.path.join(store, name))
 
 
