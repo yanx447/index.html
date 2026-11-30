@@ -1,0 +1,1866 @@
+{
+  "appstore": [
+    {
+      "file": "exports/en-US/iphone-6.9/01-hero.png",
+      "bytes": 1492375,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1404.4,
+      "sha256": "fc13da89752375e2",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/02-learning.png",
+      "bytes": 1526853,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1362.4,
+      "sha256": "8949357f3e8373c5",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/03-chords.png",
+      "bytes": 1444064,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1084.0,
+      "sha256": "5b705b9dfd748146",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/04-tuner.png",
+      "bytes": 1309020,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1018.0,
+      "sha256": "0496f8a56c3e8780",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/05-rhythm.png",
+      "bytes": 1291757,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1441.2,
+      "sha256": "0b7f115542bc80fc",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/06-note-trainer.png",
+      "bytes": 1449064,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1427.6,
+      "sha256": "72a17e18a28d90db",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/07-music-theory.png",
+      "bytes": 1339117,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1224.1,
+      "sha256": "d558c79ba706767a",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/08-panduri-3d.png",
+      "bytes": 1645187,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 838.9,
+      "sha256": "376bf0d3cdfba4b9",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/09-play-along.png",
+      "bytes": 1575221,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1453.4,
+      "sha256": "e41aade68b3734e3",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.9/10-songs.png",
+      "bytes": 1355851,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1097.4,
+      "sha256": "8dabbb3ea593c320",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/01-hero.png",
+      "bytes": 1421172,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1389.4,
+      "sha256": "485d45a28f1c195d",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/02-learning.png",
+      "bytes": 1461013,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1312.4,
+      "sha256": "defb7e2c078005f9",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/03-chords.png",
+      "bytes": 1375635,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1045.5,
+      "sha256": "ce9b512087d62187",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/04-tuner.png",
+      "bytes": 1247556,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 996.2,
+      "sha256": "c999b815c882d8af",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/05-rhythm.png",
+      "bytes": 1230810,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1435.8,
+      "sha256": "790702fe047e28f5",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/06-note-trainer.png",
+      "bytes": 1382609,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1427.5,
+      "sha256": "7e23bdd55e8f76d0",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/07-music-theory.png",
+      "bytes": 1275921,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1206.8,
+      "sha256": "c860e04ab3590537",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/08-panduri-3d.png",
+      "bytes": 1567609,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 815.6,
+      "sha256": "6214efcae01c0a56",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/09-play-along.png",
+      "bytes": 1507195,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1455.5,
+      "sha256": "ca69599667f630b9",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/iphone-6.5/10-songs.png",
+      "bytes": 1291806,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1067.4,
+      "sha256": "9c5a591c5a7c1c41",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/01-hero.png",
+      "bytes": 2449052,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 951.4,
+      "sha256": "b944a596d7ff21fd",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/02-learning.png",
+      "bytes": 2257057,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 911.8,
+      "sha256": "66a072fc6600fb6e",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/03-chords.png",
+      "bytes": 2290412,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 727.4,
+      "sha256": "831b73e040866fb8",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/04-tuner.png",
+      "bytes": 2279449,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 565.6,
+      "sha256": "6b7a302ce3200a97",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/05-rhythm.png",
+      "bytes": 2100505,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 1067.1,
+      "sha256": "13469d5ed5e66989",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/06-note-trainer.png",
+      "bytes": 2309263,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 917.1,
+      "sha256": "371eb8f90df19acc",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/07-music-theory.png",
+      "bytes": 2278386,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 954.2,
+      "sha256": "f6b3efd0656165d8",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/08-panduri-3d.png",
+      "bytes": 2449980,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 540.4,
+      "sha256": "13591eb28b20a03d",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/09-play-along.png",
+      "bytes": 2425413,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 970.8,
+      "sha256": "365287a51317a926",
+      "pass": true
+    },
+    {
+      "file": "exports/en-US/ipad-13/10-songs.png",
+      "bytes": 2209013,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 614.9,
+      "sha256": "1fee362028fba1b9",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/01-hero.png",
+      "bytes": 1596868,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1560.9,
+      "sha256": "3fc2632ae4a1f929",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/02-learning.png",
+      "bytes": 1618284,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1551.6,
+      "sha256": "aa355a8a28266077",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/03-chords.png",
+      "bytes": 1518253,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1238.9,
+      "sha256": "e1e4b424de18b330",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/04-tuner.png",
+      "bytes": 1359366,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1087.0,
+      "sha256": "f21e930500013ee2",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/05-rhythm.png",
+      "bytes": 1432884,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1698.7,
+      "sha256": "9f7ddf0c3715d396",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/06-note-trainer.png",
+      "bytes": 1518552,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1535.7,
+      "sha256": "c3f9095b8be5c3b9",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/07-music-theory.png",
+      "bytes": 1369101,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1195.3,
+      "sha256": "bc25e1176ed4efd8",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/08-panduri-3d.png",
+      "bytes": 1709552,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 981.3,
+      "sha256": "4572a48e0a655100",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/09-play-along.png",
+      "bytes": 1641303,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1628.1,
+      "sha256": "3aa6c6c4392c4c94",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.9/10-songs.png",
+      "bytes": 1469939,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1320,
+      "height": 2868,
+      "icc": "sRGB built-in",
+      "sharpness": 1323.9,
+      "sha256": "6f3b83246f04e482",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/01-hero.png",
+      "bytes": 1519901,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1544.3,
+      "sha256": "7711bffb3f75d905",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/02-learning.png",
+      "bytes": 1543647,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1528.1,
+      "sha256": "35d2e338bf9e56f4",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/03-chords.png",
+      "bytes": 1444977,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1215.3,
+      "sha256": "778b40740b329e1c",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/04-tuner.png",
+      "bytes": 1294440,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1067.0,
+      "sha256": "32f9cbd14df8266f",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/05-rhythm.png",
+      "bytes": 1371519,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1656.7,
+      "sha256": "e8eaf3784c5e1e4e",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/06-note-trainer.png",
+      "bytes": 1446305,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1541.0,
+      "sha256": "5f60a0b1076f8b50",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/07-music-theory.png",
+      "bytes": 1302286,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1191.1,
+      "sha256": "2938fe5aa4479771",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/08-panduri-3d.png",
+      "bytes": 1629708,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 971.9,
+      "sha256": "7f13de826cb2986f",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/09-play-along.png",
+      "bytes": 1566879,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1632.5,
+      "sha256": "d4d7983c280e50dd",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/iphone-6.5/10-songs.png",
+      "bytes": 1400820,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1284,
+      "height": 2778,
+      "icc": "sRGB built-in",
+      "sharpness": 1317.0,
+      "sha256": "a549190ecc461a15",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/01-hero.png",
+      "bytes": 2571530,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 1117.5,
+      "sha256": "2febb9951b0b5922",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/02-learning.png",
+      "bytes": 2391878,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 1099.9,
+      "sha256": "f7639f0f2657ebb3",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/03-chords.png",
+      "bytes": 2345079,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 824.6,
+      "sha256": "ed19dcc1e64603a7",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/04-tuner.png",
+      "bytes": 2314213,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 594.8,
+      "sha256": "b34a9fb3fe454cf0",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/05-rhythm.png",
+      "bytes": 2199427,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 1127.8,
+      "sha256": "5fc86e1ef83d5169",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/06-note-trainer.png",
+      "bytes": 2358077,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 968.5,
+      "sha256": "a9cd3ee3e9a30ea0",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/07-music-theory.png",
+      "bytes": 2329471,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 949.3,
+      "sha256": "f9d20868871fafa4",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/08-panduri-3d.png",
+      "bytes": 2509830,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 633.9,
+      "sha256": "a2e955ffef0f5f79",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/09-play-along.png",
+      "bytes": 2478802,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 1032.2,
+      "sha256": "647cf7aab093a3c2",
+      "pass": true
+    },
+    {
+      "file": "exports/ka/ipad-13/10-songs.png",
+      "bytes": 2283431,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2064,
+      "height": 2752,
+      "icc": "sRGB built-in",
+      "sharpness": 730.5,
+      "sha256": "66f0ac4714531df3",
+      "pass": true
+    }
+  ],
+  "social": [
+    {
+      "file": "social-media/post-launch/en/facebook-cover.png",
+      "bytes": 677554,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1640,
+      "height": 624,
+      "icc": "sRGB built-in",
+      "sharpness": 1512.4,
+      "sha256": "86550ecced90cb4f",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/en/instagram-portrait.png",
+      "bytes": 912539,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 1350,
+      "icc": "sRGB built-in",
+      "sharpness": 1801.0,
+      "sha256": "e06f5f67d756b2b1",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/en/instagram-story.png",
+      "bytes": 1140320,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 1920,
+      "icc": "sRGB built-in",
+      "sharpness": 1557.4,
+      "sha256": "9cdacc59e4b49d8c",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/en/launch-poster.png",
+      "bytes": 5504967,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 3000,
+      "height": 4000,
+      "icc": "sRGB built-in",
+      "sharpness": 1168.9,
+      "sha256": "975aced17d8dcc2f",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/en/website-hero.png",
+      "bytes": 1840805,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2880,
+      "height": 1200,
+      "icc": "sRGB built-in",
+      "sharpness": 1418.3,
+      "sha256": "f2007ae747472d41",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/ka/facebook-cover.png",
+      "bytes": 696982,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1640,
+      "height": 624,
+      "icc": "sRGB built-in",
+      "sharpness": 1535.1,
+      "sha256": "ca715f7a962b3040",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/ka/instagram-portrait.png",
+      "bytes": 933112,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 1350,
+      "icc": "sRGB built-in",
+      "sharpness": 1839.1,
+      "sha256": "a6590a4efe9e9dcf",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/ka/instagram-story.png",
+      "bytes": 1191068,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 1920,
+      "icc": "sRGB built-in",
+      "sharpness": 1653.5,
+      "sha256": "b449a5c9ca35d06a",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/ka/launch-poster.png",
+      "bytes": 5655188,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 3000,
+      "height": 4000,
+      "icc": "sRGB built-in",
+      "sharpness": 1262.5,
+      "sha256": "bd3c2bac4f98f6ec",
+      "pass": true
+    },
+    {
+      "file": "social-media/post-launch/ka/website-hero.png",
+      "bytes": 1920053,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2880,
+      "height": 1200,
+      "icc": "sRGB built-in",
+      "sharpness": 1493.1,
+      "sha256": "25b5af54933d94b6",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/en/facebook-cover.png",
+      "bytes": 678832,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1640,
+      "height": 624,
+      "icc": "sRGB built-in",
+      "sharpness": 1541.5,
+      "sha256": "5bdf2c85e6c68b43",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/en/instagram-portrait.png",
+      "bytes": 908623,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 1350,
+      "icc": "sRGB built-in",
+      "sharpness": 1835.4,
+      "sha256": "ca2dc44f1b3a5443",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/en/instagram-story.png",
+      "bytes": 1142793,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 1920,
+      "icc": "sRGB built-in",
+      "sharpness": 1590.7,
+      "sha256": "379a19597dc59b80",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/en/launch-poster.png",
+      "bytes": 5504804,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 3000,
+      "height": 4000,
+      "icc": "sRGB built-in",
+      "sharpness": 1188.4,
+      "sha256": "796e37113a9bda29",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/en/website-hero.png",
+      "bytes": 1844972,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2880,
+      "height": 1200,
+      "icc": "sRGB built-in",
+      "sharpness": 1447.4,
+      "sha256": "677373e3a32e1ef8",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/ka/facebook-cover.png",
+      "bytes": 697273,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1640,
+      "height": 624,
+      "icc": "sRGB built-in",
+      "sharpness": 1539.4,
+      "sha256": "d0bd97fc80e02466",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/ka/instagram-portrait.png",
+      "bytes": 929894,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 1350,
+      "icc": "sRGB built-in",
+      "sharpness": 1844.3,
+      "sha256": "455feaac4c63cd1f",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/ka/instagram-story.png",
+      "bytes": 1191333,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 1920,
+      "icc": "sRGB built-in",
+      "sharpness": 1653.1,
+      "sha256": "0d6430261791873a",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/ka/launch-poster.png",
+      "bytes": 5668573,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 3000,
+      "height": 4000,
+      "icc": "sRGB built-in",
+      "sharpness": 1264.6,
+      "sha256": "7915033fcbc278ad",
+      "pass": true
+    },
+    {
+      "file": "social-media/pre-launch/ka/website-hero.png",
+      "bytes": 1920409,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 2880,
+      "height": 1200,
+      "icc": "sRGB built-in",
+      "sharpness": 1496.5,
+      "sha256": "398913687369c749",
+      "pass": true
+    },
+    {
+      "file": "social-media/contact-sheet-en-US-ipad-13.png",
+      "bytes": 3282954,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 4064,
+      "height": 2496,
+      "icc": "sRGB built-in",
+      "sharpness": 1157.7,
+      "sha256": "35b3a17c28fb27fc",
+      "pass": true
+    },
+    {
+      "file": "social-media/contact-sheet-en-US-iphone-6.9.png",
+      "bytes": 3419277,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 3264,
+      "height": 3010,
+      "icc": "sRGB built-in",
+      "sharpness": 1530.8,
+      "sha256": "75c7fa4c05becbee",
+      "pass": true
+    },
+    {
+      "file": "social-media/contact-sheet-ka-ipad-13.png",
+      "bytes": 3440001,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 4064,
+      "height": 2496,
+      "icc": "sRGB built-in",
+      "sharpness": 1238.3,
+      "sha256": "6e14e3cddd505433",
+      "pass": true
+    },
+    {
+      "file": "social-media/contact-sheet-ka-iphone-6.9.png",
+      "bytes": 3672387,
+      "checks": {
+        "png": true,
+        "size": true,
+        "rgb_no_alpha": true,
+        "8bit": true,
+        "srgb_profile": true,
+        "sharp": true,
+        "not_blank": true
+      },
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 3264,
+      "height": 3010,
+      "icc": "sRGB built-in",
+      "sharpness": 1667.8,
+      "sha256": "37c6a203c2b81898",
+      "pass": true
+    }
+  ],
+  "sets": [
+    {
+      "set": "en-US/iphone-6.9",
+      "count": 10,
+      "apple_size_ok": true,
+      "count_ok": true,
+      "pass": true
+    },
+    {
+      "set": "en-US/iphone-6.5",
+      "count": 10,
+      "apple_size_ok": true,
+      "count_ok": true,
+      "pass": true
+    },
+    {
+      "set": "en-US/ipad-13",
+      "count": 10,
+      "apple_size_ok": true,
+      "count_ok": true,
+      "pass": true
+    },
+    {
+      "set": "ka/iphone-6.9",
+      "count": 10,
+      "apple_size_ok": true,
+      "count_ok": true,
+      "pass": true
+    },
+    {
+      "set": "ka/iphone-6.5",
+      "count": 10,
+      "apple_size_ok": true,
+      "count_ok": true,
+      "pass": true
+    },
+    {
+      "set": "ka/ipad-13",
+      "count": 10,
+      "apple_size_ok": true,
+      "count_ok": true,
+      "pass": true
+    }
+  ],
+  "raw": [
+    {
+      "folder": "raw-screenshots/ipad-en",
+      "build": "1.1.1 (2)",
+      "simulator": "iPad Pro 13-inch (M5)",
+      "lang": "en",
+      "shots": 14,
+      "sizes": [
+        "2064×2752"
+      ],
+      "pass": true
+    },
+    {
+      "folder": "raw-screenshots/ipad-ka",
+      "build": "1.1.1 (2)",
+      "simulator": "iPad Pro 13-inch (M5)",
+      "lang": "ka",
+      "shots": 14,
+      "sizes": [
+        "2064×2752"
+      ],
+      "pass": true
+    },
+    {
+      "folder": "raw-screenshots/iphone-en",
+      "build": "1.1.1 (2)",
+      "simulator": "iPhone 18 Pro Max",
+      "lang": "en",
+      "shots": 14,
+      "sizes": [
+        "1320×2868"
+      ],
+      "pass": true
+    },
+    {
+      "folder": "raw-screenshots/iphone-ka",
+      "build": "1.1.1 (2)",
+      "simulator": "iPhone 18 Pro Max",
+      "lang": "ka",
+      "shots": 14,
+      "sizes": [
+        "1320×2868"
+      ],
+      "pass": true
+    }
+  ],
+  "contrast": {
+    "headline #FFFFFF on #080808": 20.03,
+    "subtitle #A9A29B on #080808": 7.94,
+    "copper #DFB58C on #080808": 10.61
+  },
+  "pass": true
+}

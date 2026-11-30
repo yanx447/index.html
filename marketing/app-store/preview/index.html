@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PANDURI — App Store screenshot preview</title>
+<!-- A local tool for the marketing collection only (not part of the PANDURI app). Open this file in a browser.
+     "Exported" shows the PNGs in exports/; "Live" draws each slide from design/template.html so text edits show at once. -->
+<style>
+:root { color-scheme: dark; --bg: #080808; --s1: #121212; --s2: #1b1917; --line: #2c2622; --fg: #f5f1ec; --fg2: #a9a29b; --cu: #DFB58C; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans Georgian', sans-serif; }
+header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; padding: 14px 24px; background: rgba(8,8,8,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+header h1 { margin: 0 12px 0 0; font-size: 15px; letter-spacing: .24em; font-weight: 600; }
+header h1 small { display: block; letter-spacing: .04em; color: var(--fg2); font-weight: 400; font-size: 12px; }
+.seg { display: inline-flex; background: var(--s1); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--fg2); font: inherit; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--s2); color: var(--cu); box-shadow: inset 0 0 0 1px #4a3a2e; }
+label.sz { display: inline-flex; gap: 8px; align-items: center; color: var(--fg2); }
+main { padding: 28px 24px 80px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile, 260px), 1fr)); gap: 28px 22px; }
+figure { margin: 0; }
+.frame { position: relative; width: 100%; aspect-ratio: var(--ar); background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); cursor: zoom-in; }
+.frame img, .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.frame iframe { width: var(--W); height: var(--H); transform-origin: 0 0; pointer-events: none; }
+figcaption { margin-top: 10px; font-size: 12px; color: var(--fg2); display: flex; justify-content: space-between; gap: 8px; }
+figcaption b { color: var(--fg); font-weight: 500; }
+.edit { margin-top: 8px; display: grid; gap: 6px; }
+.edit input { width: 100%; background: var(--s1); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 12px; }
+.bar { display: flex; gap: 10px; align-items: center; margin: 0 0 22px; color: var(--fg2); font-size: 13px; }
+.bar button { background: var(--s2); color: var(--cu); border: 1px solid #4a3a2e; border-radius: 999px; padding: 7px 14px; font: inherit; cursor: pointer; }
+dialog { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+dialog::backdrop { background: rgba(0,0,0,.88); }
+dialog img { display: block; max-width: 96vw; max-height: 94vh; border-radius: 12px; }
+h2 { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--cu); font-weight: 600; margin: 48px 0 18px; }
+.social { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+.social img { width: 100%; display: block; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); cursor: zoom-in; }
+.empty { color: var(--fg2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>PANDURI<small>App Store screenshot preview · 1.1.1 (2)</small></h1>
+  <div class="seg" id="target"></div>
+  <div class="seg" id="lang"></div>
+  <div class="seg" id="mode"></div>
+  <label class="sz">Size <input type="range" id="size" min="180" max="520" value="260"></label>
+</header>
+<main>
+  <div class="bar" id="bar" hidden><span>Live mode: edit a headline or subtitle below a slide; the slide redraws. Copy the result into source/copy.json and run <code>node scripts/render.cjs</code>.</span><button id="copyJson">Copy edited JSON</button></div>
+  <div class="grid" id="grid"></div>
+  <h2>Social &amp; web</h2>
+  <div class="seg" id="phase" style="margin-bottom:18px"></div>
+  <div class="social" id="social"></div>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+<script src="data.js"></script>
+<script>
+(function () {
+  if (!window.PREVIEW) { document.getElementById('grid').innerHTML = '<p class="empty">preview/data.js is missing — run <code>node scripts/render.cjs</code> once.</p>'; return; }
+  var P = PREVIEW, copy = P.copy, state = { target: 'iphone-6.9', lang: 'en', mode: 'png', phase: 'pre-launch' };
+  try { Object.assign(state, JSON.parse(localStorage.getItem('pdPreview') || '{}')); } catch (_) {}
+  var edits = {};
+  var $ = function (id) { return document.getElementById(id); };
+  function seg(id, key, opts) {
+    var box = $(id); box.innerHTML = '';
+    opts.forEach(function (o) {
+      var b = document.createElement('button'); b.textContent = o[1]; b.setAttribute('aria-pressed', String(state[key] === o[0]));
+      b.onclick = function () { state[key] = o[0]; localStorage.setItem('pdPreview', JSON.stringify(state)); draw(); };
+      box.appendChild(b);
+    });
+  }
+  function cfgFor(slide, i) {
+    var t = copy.targets[state.target], tx = Object.assign({}, slide[state.lang], edits[state.lang + i] || {});
+    var s = Object.assign({}, slide, tx, { image: '../raw-screenshots/' + t.raw + '-' + state.lang + '/' + slide.raw + '.png' });
+    delete s.en; delete s.ka;
+    return { W: t.W, H: t.H, device: t.device, lang: state.lang, theme: copy.theme, layout: t.layout || {}, icon: 'assets/icon.png', slide: s,
+      panorama: slide.panorama != null ? { index: slide.panorama, count: 3 } : null };
+  }
+  function draw() {
+    seg('target', 'target', Object.keys(copy.targets).map(function (k) { return [k, k.replace('iphone-', 'iPhone ').replace('ipad-13', 'iPad 13″').replace(/(\d)$/, '$1″')]; }));
+    seg('lang', 'lang', [['en', 'English'], ['ka', 'ქართული']]);
+    seg('mode', 'mode', [['png', 'Exported PNG'], ['live', 'Live template']]);
+    seg('phase', 'phase', [['pre-launch', 'Pre-launch'], ['post-launch', 'Post-launch']]);
+    $('bar').hidden = state.mode !== 'live';
+    var t = copy.targets[state.target], grid = $('grid'); grid.innerHTML = '';
+    grid.style.setProperty('--tile', $('size').value + 'px');
+    copy.slides.forEach(function (slide, i) {
+      var fig = document.createElement('figure'), fr = document.createElement('div');
+      fr.className = 'frame'; fr.style.setProperty('--ar', t.W + '/' + t.H); fr.style.setProperty('--W', t.W + 'px'); fr.style.setProperty('--H', t.H + 'px');
+      var png = '../exports/' + P.langDir[state.lang] + '/' + state.target + '/' + slide.file + '.png?' + Date.now();
+      if (state.mode === 'png') {
+        var im = new Image(); im.src = png; im.alt = slide.file; im.loading = 'lazy'; fr.appendChild(im);
+      } else {
+        var f = document.createElement('iframe'); f.src = '../design/template.html#' + encodeURIComponent(JSON.stringify(cfgFor(slide, i)));
+        fr.appendChild(f);
+        requestAnimationFrame(function () { f.style.transform = 'scale(' + (fr.clientWidth / t.W) + ')'; });
+      }
+      fr.onclick = function () { $('zoom').querySelector('img').src = png; $('zoom').showModal(); };
+      fig.appendChild(fr);
+      var cap = document.createElement('figcaption'); cap.innerHTML = '<b>' + slide.file + '.png</b><span>' + t.W + ' × ' + t.H + '</span>'; fig.appendChild(cap);
+      if (state.mode === 'live') {
+        var ed = document.createElement('div'); ed.className = 'edit'; var cur = Object.assign({}, slide[state.lang], edits[state.lang + i] || {});
+        ['headline', 'subtitle'].forEach(function (k) {
+          var inp = document.createElement('input'); inp.value = cur[k] || ''; inp.placeholder = k;
+          inp.onchange = function () { edits[state.lang + i] = Object.assign(edits[state.lang + i] || {}, { [k]: inp.value }); draw(); };
+          ed.appendChild(inp);
+        });
+        fig.appendChild(ed);
+      }
+      grid.appendChild(fig);
+    });
+    var so = $('social'); so.innerHTML = '';
+    P.social.forEach(function (name) {
+      var src = '../social-media/' + state.phase + '/' + state.lang + '/' + name + '.png?' + Date.now(), fig = document.createElement('figure'), im = new Image();
+      im.src = src; im.alt = name; im.onclick = function () { $('zoom').querySelector('img').src = src; $('zoom').showModal(); };
+      fig.appendChild(im); var c = document.createElement('figcaption'); c.innerHTML = '<b>' + name + '.png</b>'; fig.appendChild(c); so.appendChild(fig);
+    });
+    ['contact-sheet-' + P.langDir[state.lang] + '-iphone-6.9', 'contact-sheet-' + P.langDir[state.lang] + '-ipad-13'].forEach(function (name) {
+      var src = '../social-media/' + name + '.png', fig = document.createElement('figure'), im = new Image();
+      im.src = src; im.alt = name; im.onclick = function () { $('zoom').querySelector('img').src = src; $('zoom').showModal(); };
+      fig.appendChild(im); var c = document.createElement('figcaption'); c.innerHTML = '<b>' + name + '.png</b>'; fig.appendChild(c); so.appendChild(fig);
+    });
+  }
+  $('size').oninput = draw;
+  window.addEventListener('resize', function () { if (state.mode === 'live') draw(); });
+  $('zoom').onclick = function () { $('zoom').close(); };
+  $('copyJson').onclick = function () {
+    var out = JSON.parse(JSON.stringify(copy));
+    Object.keys(edits).forEach(function (k) { var lang = k.slice(0, 2), i = +k.slice(2); Object.assign(out.slides[i][lang], edits[k]); });
+    navigator.clipboard.writeText(JSON.stringify(out, null, 2)).then(function () { $('copyJson').textContent = 'Copied'; setTimeout(function () { $('copyJson').textContent = 'Copy edited JSON'; }, 1500); });
+  };
+  draw();
+})();
+</script>
+</body>
+</html>

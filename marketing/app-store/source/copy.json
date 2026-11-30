@@ -1,0 +1,302 @@
+{
+  "_readme": "Edit headlines, subtitles and kickers here. <em>…</em> marks the copper-gradient words. `raw` names a file in raw-screenshots/<device>-<lang>/. Re-run: node scripts/render.cjs",
+  "theme": {
+    "bg": "#080808",
+    "bg2": "#121212",
+    "cu": "#B98150",
+    "bronze": "#92613D",
+    "cu-light": "#DFB58C",
+    "fg": "#FFFFFF",
+    "fg2": "#A9A29B"
+  },
+  "slides": [
+    {
+      "file": "01-hero",
+      "raw": "home",
+      "hero": true,
+      "panorama": 0,
+      "stringsY": 0.47,
+      "en": {
+        "headline": "Discover the <em>Sound of Georgia</em>",
+        "subtitle": "A new way to experience traditional music."
+      },
+      "ka": {
+        "headline": "აღმოაჩინე <em>საქართველოს ხმა</em>",
+        "subtitle": "ტრადიციული მუსიკა ახლებურად — შენსავე ფანდურზე."
+      }
+    },
+    {
+      "file": "02-learning",
+      "raw": "learn",
+      "panorama": 1,
+      "stringsY": 0.47,
+      "en": {
+        "kicker": "Lessons",
+        "headline": "Master the <em>Panduri</em>",
+        "subtitle": "Interactive lessons, from your first note to your next performance."
+      },
+      "ka": {
+        "kicker": "გაკვეთილები",
+        "headline": "დაეუფლე <em>ფანდურს</em>",
+        "subtitle": "ინტერაქტიული გაკვეთილები — პირველი ნოტიდან პირველ შესრულებამდე."
+      }
+    },
+    {
+      "file": "03-chords",
+      "raw": "chords3d",
+      "panorama": 2,
+      "stringsY": 0.47,
+      "en": {
+        "kicker": "Chords",
+        "headline": "Master <em>Every Chord</em>",
+        "subtitle": "Learn finger positions with visual guidance."
+      },
+      "ka": {
+        "kicker": "აკორდები",
+        "headline": "ისწავლე <em>ყველა აკორდი</em>",
+        "subtitle": "თითების განლაგება ვიზუალური მითითებებით."
+      }
+    },
+    {
+      "file": "04-tuner",
+      "raw": "tuner",
+      "stringsY": 0.36,
+      "seed": 11,
+      "glows": [
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "r": 1.0,
+          "c": "rgba(185,129,80,.5)"
+        },
+        {
+          "x": 0.92,
+          "y": 0.1,
+          "r": 0.5,
+          "c": "rgba(146,97,61,.35)"
+        }
+      ],
+      "en": {
+        "kicker": "Tuner",
+        "headline": "Tune with <em>Precision</em>",
+        "subtitle": "Real-time tuning for A · C♯ · E."
+      },
+      "ka": {
+        "kicker": "ტიუნერი",
+        "headline": "ააწყვე <em>ზუსტად</em>",
+        "subtitle": "ტიუნერი რეალურ დროში — A · C♯ · E."
+      }
+    },
+    {
+      "file": "05-rhythm",
+      "raw": "rhythm",
+      "stringsY": 0.42,
+      "seed": 3,
+      "glows": [
+        {
+          "x": 0.2,
+          "y": 0.55,
+          "r": 0.9,
+          "c": "rgba(185,129,80,.45)"
+        },
+        {
+          "x": 0.85,
+          "y": 0.8,
+          "r": 0.7,
+          "c": "rgba(146,97,61,.4)"
+        }
+      ],
+      "en": {
+        "kicker": "Rhythm",
+        "headline": "Feel the <em>Georgian Rhythm</em>",
+        "subtitle": "Kazbeguri, Mtiuluri, Khorumi and Acharuli, from the teacher."
+      },
+      "ka": {
+        "kicker": "რიტმი",
+        "headline": "იგრძენი <em>ქართული რიტმი</em>",
+        "subtitle": "ყაზბეგური, მთიულური, ხორუმი და აჭარული — მასწავლებლისგან."
+      }
+    },
+    {
+      "file": "06-note-trainer",
+      "raw": "trainer",
+      "stringsY": 0.4,
+      "seed": 19,
+      "glows": [
+        {
+          "x": 0.75,
+          "y": 0.45,
+          "r": 0.95,
+          "c": "rgba(185,129,80,.5)"
+        },
+        {
+          "x": 0.1,
+          "y": 0.85,
+          "r": 0.6,
+          "c": "rgba(146,97,61,.4)"
+        }
+      ],
+      "en": {
+        "kicker": "Note trainer",
+        "headline": "Learn <em>Through Play</em>",
+        "subtitle": "Find the note on your own panduri. The microphone checks it."
+      },
+      "ka": {
+        "kicker": "ნოტების ტრენაჟორი",
+        "headline": "ისწავლე <em>თამაშით</em>",
+        "subtitle": "იპოვე ნოტი შენს ფანდურზე — მიკროფონი შეამოწმებს."
+      }
+    },
+    {
+      "file": "07-music-theory",
+      "raw": "circle",
+      "stringsY": 0.38,
+      "seed": 23,
+      "glows": [
+        {
+          "x": 0.5,
+          "y": 0.55,
+          "r": 1.1,
+          "c": "rgba(185,129,80,.42)"
+        }
+      ],
+      "en": {
+        "kicker": "Music theory",
+        "headline": "Understand the <em>Language of Music</em>",
+        "subtitle": "Explore notes, chords, scales and the circle of fifths."
+      },
+      "ka": {
+        "kicker": "მუსიკის თეორია",
+        "headline": "გაიგე <em>მუსიკის ენა</em>",
+        "subtitle": "ნოტები, აკორდები, გამები და კვინტების წრე."
+      }
+    },
+    {
+      "file": "08-panduri-3d",
+      "raw": "explore",
+      "stringsY": 0.44,
+      "seed": 29,
+      "glows": [
+        {
+          "x": 0.5,
+          "y": 0.6,
+          "r": 1.0,
+          "c": "rgba(223,181,140,.38)"
+        },
+        {
+          "x": 0.1,
+          "y": 0.2,
+          "r": 0.5,
+          "c": "rgba(146,97,61,.35)"
+        }
+      ],
+      "en": {
+        "kicker": "3D instrument",
+        "headline": "Explore <em>Every Detail</em>",
+        "subtitle": "Turn, zoom and play a panduri in 3D."
+      },
+      "ka": {
+        "kicker": "3D ინსტრუმენტი",
+        "headline": "გაიცანი <em>ყველა დეტალი</em>",
+        "subtitle": "ფანდური 3D-ში — დაატრიალე, გაადიდე, დაუკარი."
+      }
+    },
+    {
+      "file": "09-play-along",
+      "raw": "practice",
+      "stringsY": 0.4,
+      "seed": 31,
+      "glows": [
+        {
+          "x": 0.3,
+          "y": 0.5,
+          "r": 1.0,
+          "c": "rgba(185,129,80,.5)"
+        },
+        {
+          "x": 0.9,
+          "y": 0.9,
+          "r": 0.6,
+          "c": "rgba(146,97,61,.4)"
+        }
+      ],
+      "en": {
+        "kicker": "Play along",
+        "headline": "Play Along with <em>the Song</em>",
+        "subtitle": "See every chord and stroke as the recording plays, then play it yourself."
+      },
+      "ka": {
+        "kicker": "დაკვრა ჩანაწერთან ერთად",
+        "headline": "დაუკარი <em>სიმღერასთან ერთად</em>",
+        "subtitle": "ნახე ყველა აკორდი და დარტყმა ჩანაწერთან ერთად — მერე თავად დაუკარი."
+      }
+    },
+    {
+      "file": "10-songs",
+      "raw": "songs",
+      "stringsY": 0.42,
+      "seed": 37,
+      "glows": [
+        {
+          "x": 0.6,
+          "y": 0.5,
+          "r": 1.0,
+          "c": "rgba(185,129,80,.45)"
+        },
+        {
+          "x": 0.05,
+          "y": 0.1,
+          "r": 0.5,
+          "c": "rgba(146,97,61,.35)"
+        }
+      ],
+      "en": {
+        "kicker": "Songs",
+        "headline": "Play the <em>Songs of Georgia</em>",
+        "subtitle": "Folk songs, melodies and solos, step by step."
+      },
+      "ka": {
+        "kicker": "სიმღერები",
+        "headline": "დაუკარი <em>ქართული სიმღერები</em>",
+        "subtitle": "ხალხური სიმღერები, მელოდიები და სოლოები — ნაბიჯ-ნაბიჯ."
+      }
+    }
+  ],
+  "targets": {
+    "iphone-6.9": {
+      "W": 1320,
+      "H": 2868,
+      "device": "iphone",
+      "raw": "iphone",
+      "layout": {
+        "deviceTop": 700,
+        "heroDeviceTop": 760
+      }
+    },
+    "iphone-6.5": {
+      "W": 1284,
+      "H": 2778,
+      "device": "iphone",
+      "raw": "iphone",
+      "layout": {
+        "deviceTop": 700,
+        "heroDeviceTop": 760
+      }
+    },
+    "ipad-13": {
+      "W": 2064,
+      "H": 2752,
+      "device": "ipad",
+      "raw": "ipad",
+      "layout": {
+        "scale": 1.15,
+        "copyTop": 120,
+        "copyWidth": 1400,
+        "deviceTop": 650,
+        "heroDeviceTop": 730,
+        "deviceBottom": 110,
+        "deviceMaxW": 1900
+      }
+    }
+  }
+}

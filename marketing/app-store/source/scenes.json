@@ -1,0 +1,109 @@
+{
+  "appBuild": "panduri/store-build/DerivedData-screens/Build/Products/Release-iphonesimulator/App.app",
+  "expectVersion": "1.1.1 (2)",
+  "devices": {
+    "iphone": {
+      "simulator": "iPhone 18 Pro Max"
+    },
+    "ipad": {
+      "simulator": "iPad Pro 13-inch (M5)"
+    }
+  },
+  "scenes": [
+    {
+      "id": "home",
+      "shot": {
+        "scene": "home"
+      }
+    },
+    {
+      "id": "learn",
+      "shot": {
+        "scene": "learn"
+      }
+    },
+    {
+      "id": "chords",
+      "shot": {
+        "scene": "chords"
+      }
+    },
+    {
+      "id": "chords3d",
+      "shot": {
+        "scene": "chords",
+        "view3d": true,
+        "waitMs": 11000
+      },
+      "device": {
+        "ipad": {
+          "waitMs": 20000
+        }
+      }
+    },
+    {
+      "id": "tuner",
+      "shot": {
+        "scene": "tuner",
+        "waitMs": 8000
+      }
+    },
+    {
+      "id": "rhythm",
+      "shot": {
+        "scene": "rhythm"
+      }
+    },
+    {
+      "id": "trainer",
+      "shot": {
+        "scene": "trainer"
+      }
+    },
+    {
+      "id": "circle",
+      "shot": {
+        "scene": "circle"
+      }
+    },
+    {
+      "id": "mtheory",
+      "shot": {
+        "scene": "mtheory"
+      }
+    },
+    {
+      "id": "explore",
+      "shot": {
+        "scene": "explore",
+        "waitMs": 10000
+      }
+    },
+    {
+      "id": "practice",
+      "shot": {
+        "scene": "practice",
+        "stage": "demo",
+        "waitMs": 14000
+      }
+    },
+    {
+      "id": "songs",
+      "shot": {
+        "scene": "songs"
+      }
+    },
+    {
+      "id": "metronome",
+      "shot": {
+        "scene": "metronome"
+      }
+    },
+    {
+      "id": "progress",
+      "shot": {
+        "scene": "progress"
+      }
+    }
+  ]
+}

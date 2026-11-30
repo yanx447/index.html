@@ -1,0 +1,104 @@
+{
+  "_readme": "The full release (build 3, branch claude/full-ios-release). QA captures now; App Store captures once the server features are switched on and confirmed on a real iPhone.",
+  "appBuild": "../panduri-full-ios/panduri/ios/DerivedData-sim/Build/Products/Release-iphonesimulator/App.app",
+  "expectVersion": "1.1.1 (3)",
+  "rawDir": "raw-screenshots-full",
+  "devices": {
+    "iphone": {
+      "simulator": "iPhone 18 Pro Max"
+    },
+    "ipad": {
+      "simulator": "iPad Pro 13-inch (M5)"
+    }
+  },
+  "scenes": [
+    {
+      "id": "first-launch",
+      "shot": {
+        "scene": "home",
+        "fresh": true,
+        "waitMs": 8000
+      }
+    },
+    {
+      "id": "signin",
+      "shot": {
+        "scene": "signin",
+        "waitMs": 8000
+      }
+    },
+    {
+      "id": "home",
+      "shot": {
+        "scene": "home"
+      }
+    },
+    {
+      "id": "games",
+      "shot": {
+        "scene": "games"
+      }
+    },
+    {
+      "id": "community",
+      "shot": {
+        "scene": "community",
+        "waitMs": 10000
+      }
+    },
+    {
+      "id": "market",
+      "shot": {
+        "scene": "market",
+        "waitMs": 10000
+      }
+    },
+    {
+      "id": "studio",
+      "shot": {
+        "scene": "studio",
+        "waitMs": 9000
+      }
+    },
+    {
+      "id": "paywall",
+      "shot": {
+        "scene": "paywall",
+        "waitMs": 9000
+      }
+    },
+    {
+      "id": "settings",
+      "shot": {
+        "scene": "settings"
+      }
+    },
+    {
+      "id": "chords3d",
+      "shot": {
+        "scene": "chords",
+        "view3d": true,
+        "waitMs": 12000
+      },
+      "device": {
+        "ipad": {
+          "waitMs": 22000
+        }
+      }
+    },
+    {
+      "id": "tuner",
+      "shot": {
+        "scene": "tuner",
+        "waitMs": 8000
+      }
+    },
+    {
+      "id": "profile",
+      "shot": {
+        "scene": "profile"
+      }
+    }
+  ],
+  "warmupMs": 25000
+}

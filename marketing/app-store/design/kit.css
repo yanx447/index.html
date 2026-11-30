@@ -1,0 +1,61 @@
+/* PANDURI marketing kit — shared styles (App Store template + social templates). */
+@import url("fonts/fonts.css");
+
+:root { --u: 1px; --bg: #080808; --bg2: #121212; --cu: #B98150; --bronze: #92613D; --cu-light: #DFB58C; --fg: #FFFFFF; --fg2: #A9A29B; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: var(--bg); overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+.canvas { position: relative; overflow: hidden; background: var(--bg); color: var(--fg); }
+.lang-en { --f-head: 'Fraunces', Georgia, serif; --f-text: 'Inter', 'Noto Sans Georgian', system-ui, sans-serif; }
+.lang-ka { --f-head: 'Noto Serif Georgian', 'Fraunces', serif; --f-text: 'Noto Sans Georgian', 'Inter', system-ui, sans-serif; }
+
+/* ---------- background ---------- */
+.bg, .bg > * { position: absolute; inset: 0; }
+.bg .base { background:
+  radial-gradient(120% 70% at 50% 0%, #15100c 0%, rgba(8,8,8,0) 60%),
+  linear-gradient(180deg, #0b0a09 0%, #080808 45%, #060606 100%); }
+.glow { position: absolute; border-radius: 50%; filter: blur(calc(var(--u) * 120)); opacity: .55; inset: auto; }
+.wood { opacity: .12; mix-blend-mode: screen; }
+.wood svg { width: 100%; height: 100%; display: block; }
+.ornament { opacity: .22; inset: auto 0 auto 0; }
+.ornament svg { width: 100%; height: 100%; display: block; }
+.strings { inset: 0; }
+.strings svg { position: absolute; top: 0; height: 100%; }
+.grain { opacity: .05; mix-blend-mode: overlay; }
+.vignette { background: radial-gradient(130% 90% at 50% 55%, rgba(0,0,0,0) 55%, rgba(0,0,0,.65) 100%); }
+
+/* ---------- copy ---------- */
+.copy { position: absolute; left: 0; right: 0; text-align: center; padding: 0 calc(var(--u) * 90); z-index: 5; }
+.brand { display: inline-flex; align-items: center; gap: calc(var(--u) * 22); margin-bottom: calc(var(--u) * 44); }
+.brand img { width: calc(var(--u) * 92); height: calc(var(--u) * 92); border-radius: calc(var(--u) * 22); box-shadow: 0 0 0 calc(var(--u) * 1.5) rgba(223,181,140,.25), 0 calc(var(--u) * 18) calc(var(--u) * 50) rgba(185,129,80,.35); }
+.brand .wm { text-align: left; line-height: 1; }
+.brand .wm b { display: block; font: 600 calc(var(--u) * 46)/1 var(--f-text); letter-spacing: .32em; color: var(--fg); margin-right: -.32em; }
+.brand .wm small { display: block; margin-top: calc(var(--u) * 12); font: 500 calc(var(--u) * 26)/1 'Noto Sans Georgian', var(--f-text); letter-spacing: .18em; color: var(--cu-light); }
+.kicker { display: inline-flex; align-items: center; gap: calc(var(--u) * 18); font: 600 calc(var(--u) * 27)/1 var(--f-text); letter-spacing: .3em; text-transform: uppercase; color: var(--cu-light); margin-bottom: calc(var(--u) * 34); }
+.lang-ka .kicker { letter-spacing: .12em; }
+.kicker i { display: block; width: calc(var(--u) * 54); height: 1px; background: linear-gradient(90deg, rgba(223,181,140,0), rgba(223,181,140,.9)); }
+.kicker i:last-child { transform: scaleX(-1); }
+h1 { font-family: var(--f-head); font-weight: 600; font-size: calc(var(--u) * 116); line-height: 1.02; letter-spacing: -.018em; color: var(--fg); font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 0; text-wrap: balance; }
+.lang-ka h1 { font-weight: 700; font-size: calc(var(--u) * 92); line-height: 1.16; letter-spacing: 0; }
+h1 em { font-style: normal; background: linear-gradient(100deg, #F3D2AC 0%, #DFB58C 35%, #B98150 75%, #DFB58C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { margin: calc(var(--u) * 34) auto 0; max-width: calc(var(--u) * 1060); font: 400 calc(var(--u) * 43)/1.36 var(--f-text); color: var(--fg2); letter-spacing: -.005em; text-wrap: balance; }
+.lang-ka .sub { font-size: calc(var(--u) * 38); line-height: 1.45; }
+.hero h1 { font-size: calc(var(--u) * 132); }
+.lang-ka.hero h1 { font-size: calc(var(--u) * 100); }
+
+/* ---------- device ---------- */
+.device { position: absolute; z-index: 4; }
+.device .halo { position: absolute; inset: -12% -18%; background: radial-gradient(50% 45% at 50% 40%, rgba(185,129,80,.32), rgba(185,129,80,0) 70%); filter: blur(calc(var(--u) * 30)); }
+.device .shadow { position: absolute; inset: 4% 3% -2% 3%; border-radius: 12%/6%; box-shadow: 0 calc(var(--u) * 70) calc(var(--u) * 140) rgba(0,0,0,.85), 0 calc(var(--u) * 20) calc(var(--u) * 50) rgba(0,0,0,.6); }
+.frame { position: absolute; inset: 0; border-radius: var(--r-out);
+  background: linear-gradient(145deg, #7a5940 0%, #3a2a1f 18%, #1c1612 40%, #2e221a 62%, #8c6a4e 82%, #3a2a1f 100%);
+  padding: var(--edge); box-shadow: inset 0 0 0 1px rgba(255,230,200,.18); }
+.frame .bezel { width: 100%; height: 100%; border-radius: calc(var(--r-out) - var(--edge)); background: #000; padding: var(--bezel); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.frame .screen { position: relative; width: 100%; height: 100%; border-radius: var(--r-in); overflow: hidden; background: #000; }
+.frame .screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.frame .island { position: absolute; left: 50%; transform: translateX(-50%); background: #000; border-radius: 999px; z-index: 2; }
+.frame .gloss { position: absolute; inset: 0; border-radius: var(--r-in); background: linear-gradient(115deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 28%); pointer-events: none; }
+.btn-side { position: absolute; width: var(--edge); background: linear-gradient(90deg, #5c4331, #2b2019); border-radius: 2px; }
+
+/* footnote for demo data / honest labels */
+.note { position: absolute; left: 0; right: 0; text-align: center; z-index: 6; font: 500 calc(var(--u) * 22)/1 var(--f-text); color: rgba(169,162,155,.75); letter-spacing: .04em; }

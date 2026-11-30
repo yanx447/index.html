@@ -1,0 +1,7 @@
+# Generated images live in the ZIP and in "~/Desktop/PANDURI — APP STORE READY"; regenerate with the scripts.
+exports/
+raw-screenshots/
+social-media/
+*.zip
+.DS_Store
+raw-screenshots-full/

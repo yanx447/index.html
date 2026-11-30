@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PANDURI — social / web composition</title>
+<!-- Posters, covers, posts, stories and the website hero. scripts/social.cjs passes window.__CFG:
+     { W, H, lang, layout, text, icon, images: {raw: url}, live } -->
+<link rel="stylesheet" href="kit.css">
+<style>
+.copy.left { text-align: left; padding: 0; }
+.copy.left .kicker i:first-child { display: none; }
+.copy.left .sub { margin-left: 0; }
+.cta { display: inline-flex; align-items: center; gap: calc(var(--u) * 26); margin-top: calc(var(--u) * 54); padding: calc(var(--u) * 26) calc(var(--u) * 46);
+  border-radius: 999px; border: calc(var(--u) * 2) solid rgba(223,181,140,.55); background: linear-gradient(180deg, rgba(185,129,80,.16), rgba(185,129,80,.05));
+  font: 600 calc(var(--u) * 36)/1 var(--f-text); letter-spacing: .02em; color: var(--cu-light); box-shadow: 0 0 calc(var(--u) * 60) rgba(185,129,80,.25); }
+.cta svg { width: calc(var(--u) * 40); height: calc(var(--u) * 40); fill: currentColor; }
+.cta small { font-weight: 500; color: var(--fg2); letter-spacing: .06em; }
+.cta .dot { width: calc(var(--u) * 6); height: calc(var(--u) * 6); border-radius: 50%; background: rgba(223,181,140,.6); }
+.tagline { position: absolute; left: 0; right: 0; text-align: center; z-index: 6; font: 500 calc(var(--u) * 30)/1 var(--f-text); letter-spacing: .34em; text-transform: uppercase; color: rgba(223,181,140,.8); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="kit.js"></script>
+<script>
+(function () {
+  var C = PDK.config(), el = PDK.el;
+  var W = C.W, H = C.H, Lo = C.layout, T = C.text, lang = C.lang;
+  var u = Lo.u;   // pixels per unit of the 1320-wide reference design, set per layout in source/social.json
+  var cv = el('div', 'canvas lang-' + lang + ' hero');
+  cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.setProperty('--u', u + 'px');
+  document.getElementById('root').appendChild(cv);
+  var glows = Lo.text === 'left'
+    ? [{ x: .76, y: .55, r: .55, c: 'rgba(185,129,80,.6)' }, { x: .1, y: .1, r: .35, c: 'rgba(146,97,61,.35)' }]
+    : [{ x: .5, y: .6, r: .95, c: 'rgba(185,129,80,.55)' }, { x: .1, y: .05, r: .55, c: 'rgba(146,97,61,.35)' }];
+  PDK.background(cv, { W: W, H: H, u: u, slide: { glows: glows, stringsY: Lo.text === 'left' ? .55 : .5, seed: 5 }, ornamentY: Lo.noOrnament ? null : .975 });
+
+  var copy = el('div', 'copy' + (Lo.text === 'left' ? ' left' : ''));
+  var b = el('div', 'brand'), ic = el('img'); ic.src = C.icon; b.appendChild(ic);
+  b.appendChild(el('div', 'wm', '<b>PANDURI</b><small>ფანდური</small>')); copy.appendChild(b); copy.appendChild(el('br'));
+  copy.appendChild(el('h1', null, Lo.short ? T.headlineShort : T.headline));
+  copy.appendChild(el('p', 'sub', Lo.short ? T.subtitleShort : T.subtitle));
+  copy.appendChild(el('br'));
+  copy.appendChild(el('div', 'cta', '<span>' + (C.live ? T.ctaLive : T.cta) + '</span><i class="dot"></i><small>' + T.devices + '</small>'));
+  if (Lo.text === 'left') {
+    copy.style.left = Lo.copyLeft * W + 'px'; copy.style.right = 'auto'; copy.style.width = Lo.copyWidth * W + 'px';
+  } else copy.style.top = Lo.copyTop * H + 'px';
+  cv.appendChild(copy);
+
+  var raws = Lo.devices.map(function (d) { return C.images[d.raw]; });
+  Promise.all(raws.map(PDK.load).concat([document.fonts.ready])).then(function (imgs) {
+    if (Lo.text === 'left') { var r = copy.getBoundingClientRect(); copy.style.top = (H - r.height) / 2 + 'px'; }
+    else if (Lo.devicesBelowCopy !== false) {
+      // keep the devices below the copy, whatever the language does to its height
+      var cb = copy.getBoundingClientRect().bottom + 60 * u, minY = Math.min.apply(null, Lo.devices.map(function (d) { return d.y * H; }));
+      if (cb > minY) Lo.devices.forEach(function (d) { d.y += (cb - minY) / H; });
+    }
+    Lo.devices.forEach(function (d, i) {
+      var dv = PDK.device(imgs[i], { w: d.w * W, halo: i === Lo.devices.length - 1 });
+      dv.el.style.left = (d.x * W - dv.w / 2) + 'px'; dv.el.style.top = d.y * H + 'px';
+      dv.el.style.transform = 'rotate(' + (d.rot || 0) + 'deg)'; dv.el.style.transformOrigin = '50% 100%';
+      if (d.rot) dv.el.style.filter = 'brightness(.78)';
+      cv.appendChild(dv.el);
+    });
+    PDK.ready();
+  }).catch(function () { PDK.ready(false); });
+})();
+</script>
+</body>
+</html>

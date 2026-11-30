@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PANDURI — App Store composition</title>
+<!-- One App Store screenshot. scripts/render.cjs (or preview/) passes the config as window.__CFG or as JSON in the
+     URL hash: { W, H, device, lang, theme, layout, icon, slide, panorama }. 1u = 1px of the 1320-wide reference. -->
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="kit.js"></script>
+<script>
+(function () {
+  var C = PDK.config(), el = PDK.el;
+  if (!C) { document.body.innerHTML = '<p style="color:#aaa;font:16px system-ui;padding:20px">Pass a config in the URL hash.</p>'; return; }
+  var W = C.W, H = C.H, s = C.slide, T = C.theme || {}, L = C.layout || {}, isPad = C.device === 'ipad';
+  var u = Math.min(W / 1320, H / 2868) * (L.scale || 1);
+  var cv = el('div', 'canvas lang-' + C.lang + (s.hero ? ' hero' : ''));
+  cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.setProperty('--u', u + 'px');
+  Object.keys(T).forEach(function (k) { cv.style.setProperty('--' + k, T[k]); });
+  document.getElementById('root').appendChild(cv);
+
+  PDK.background(cv, { W: W, H: H, u: u, slide: s, panorama: C.panorama, ornamentY: L.ornamentY });
+
+  var copy = el('div', 'copy'); copy.style.top = (L.copyTop != null ? L.copyTop : 150) * u + 'px';
+  if (s.hero) {
+    var b = el('div', 'brand'), ic = el('img'); ic.src = C.icon; b.appendChild(ic);
+    b.appendChild(el('div', 'wm', '<b>PANDURI</b><small>ფანდური</small>')); copy.appendChild(b); copy.appendChild(el('br'));
+  } else if (s.kicker) copy.appendChild(el('div', 'kicker', '<i></i><span>' + s.kicker + '</span><i></i>'));
+  copy.appendChild(el('h1', null, s.headline));
+  if (s.subtitle) copy.appendChild(el('p', 'sub', s.subtitle));
+  if (L.copyWidth) copy.style.padding = '0 ' + ((W - L.copyWidth * u) / 2) + 'px';
+  cv.appendChild(copy);
+
+  Promise.all([PDK.load(s.image), document.fonts.ready]).then(function (r) {
+    var img = r[0], copyBottom = copy.getBoundingClientRect().bottom;
+    var top = (s.hero ? (L.heroDeviceTop || L.deviceTop) : L.deviceTop);
+    var y = top ? top * u : copyBottom + 70 * u, bottom = (L.deviceBottom != null ? L.deviceBottom : 125) * u;
+    var maxW = (L.deviceMaxW || (isPad ? 1700 : 1060)) * u;
+    // the widest device that fits between y and the bottom margin
+    var probe = PDK.device(img, { w: 1000, ipad: isPad }), w = Math.min(maxW, 1000 * (H - y - bottom) / probe.h);
+    var d = PDK.device(img, { w: w, ipad: isPad });
+    d.el.style.left = (W - w) / 2 + 'px'; d.el.style.top = y + 'px';
+    cv.appendChild(d.el);
+    if (copyBottom > y - 24 * u) document.documentElement.dataset.overlap = '1';
+    PDK.ready();
+  }).catch(function () { PDK.ready(false); });
+})();
+</script>
+</body>
+</html>

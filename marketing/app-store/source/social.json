@@ -1,0 +1,175 @@
+{
+  "_readme": "Social and web layouts. Positions are fractions of the canvas (x = device centre, y = device top, w = device width as a share of canvas width). `raw` names a screenshot in raw-screenshots/iphone-<lang>/. `cta` is shown on pre-launch files; `ctaLive` replaces it in the post-launch folder. Re-run: node scripts/social.cjs",
+  "text": {
+    "en": {
+      "headline": "The <em>Sound of Georgia</em>",
+      "headlineShort": "The <em>Sound of Georgia</em>",
+      "subtitle": "Learn the three-string panduri on your own instrument — lessons, chords, Georgian rhythms and a tuner.",
+      "subtitleShort": "Lessons, chords, rhythms and a tuner for the Georgian panduri.",
+      "cta": "Coming soon to the App Store",
+      "ctaLive": "Now on the App Store",
+      "devices": "iPhone · iPad"
+    },
+    "ka": {
+      "headline": "<em>საქართველოს ხმა</em>",
+      "headlineShort": "<em>საქართველოს ხმა</em>",
+      "subtitle": "ისწავლე ფანდურზე დაკვრა შენსავე ინსტრუმენტზე — გაკვეთილები, აკორდები, ქართული რიტმები და ტიუნერი.",
+      "subtitleShort": "გაკვეთილები, აკორდები, რიტმები და ტიუნერი ფანდურისთვის.",
+      "cta": "მალე App Store-ში",
+      "ctaLive": "უკვე App Store-ში",
+      "devices": "iPhone · iPad"
+    }
+  },
+  "layouts": {
+    "launch-poster": {
+      "W": 3000,
+      "H": 4000,
+      "text": "top",
+      "align": "center",
+      "copyTop": 0.07,
+      "short": false,
+      "devices": [
+        {
+          "raw": "learn",
+          "x": 0.25,
+          "y": 0.47,
+          "w": 0.3,
+          "rot": -7
+        },
+        {
+          "raw": "tuner",
+          "x": 0.75,
+          "y": 0.47,
+          "w": 0.3,
+          "rot": 7
+        },
+        {
+          "raw": "home",
+          "x": 0.5,
+          "y": 0.41,
+          "w": 0.36,
+          "rot": 0
+        }
+      ],
+      "u": 2.1
+    },
+    "facebook-cover": {
+      "W": 1640,
+      "H": 624,
+      "text": "left",
+      "align": "left",
+      "copyLeft": 0.17,
+      "copyWidth": 0.4,
+      "short": true,
+      "noOrnament": true,
+      "devices": [
+        {
+          "raw": "chords3d",
+          "x": 0.63,
+          "y": 0.17,
+          "w": 0.15,
+          "rot": -6
+        },
+        {
+          "raw": "tuner",
+          "x": 0.81,
+          "y": 0.17,
+          "w": 0.15,
+          "rot": 6
+        },
+        {
+          "raw": "home",
+          "x": 0.72,
+          "y": 0.09,
+          "w": 0.175,
+          "rot": 0
+        }
+      ],
+      "u": 0.5
+    },
+    "instagram-portrait": {
+      "W": 1080,
+      "H": 1350,
+      "text": "top",
+      "align": "center",
+      "copyTop": 0.065,
+      "short": true,
+      "devices": [
+        {
+          "raw": "chords3d",
+          "x": 0.3,
+          "y": 0.47,
+          "w": 0.36,
+          "rot": -6
+        },
+        {
+          "raw": "tuner",
+          "x": 0.7,
+          "y": 0.47,
+          "w": 0.36,
+          "rot": 6
+        },
+        {
+          "raw": "home",
+          "x": 0.5,
+          "y": 0.42,
+          "w": 0.42,
+          "rot": 0
+        }
+      ],
+      "u": 0.78
+    },
+    "instagram-story": {
+      "W": 1080,
+      "H": 1920,
+      "text": "top",
+      "align": "center",
+      "copyTop": 0.11,
+      "short": false,
+      "devices": [
+        {
+          "raw": "home",
+          "x": 0.5,
+          "y": 0.43,
+          "w": 0.6,
+          "rot": 0
+        }
+      ],
+      "u": 0.84
+    },
+    "website-hero": {
+      "W": 2880,
+      "H": 1200,
+      "text": "left",
+      "align": "left",
+      "copyLeft": 0.08,
+      "copyWidth": 0.42,
+      "short": false,
+      "noOrnament": true,
+      "devices": [
+        {
+          "raw": "learn",
+          "x": 0.64,
+          "y": 0.2,
+          "w": 0.15,
+          "rot": -6
+        },
+        {
+          "raw": "tuner",
+          "x": 0.86,
+          "y": 0.2,
+          "w": 0.15,
+          "rot": 6
+        },
+        {
+          "raw": "home",
+          "x": 0.75,
+          "y": 0.12,
+          "w": 0.17,
+          "rot": 0
+        }
+      ],
+      "u": 1.05
+    }
+  }
+}
