@@ -142,7 +142,10 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: npm run installers:mac
+        run: |
+          # An unset GitHub secret is an empty string. Electron Builder treats an empty CSC_LINK as a local path.
+          if [[ -z "$CSC_LINK" ]]; then unset CSC_LINK; fi
+          npm run installers:mac
       - name: Package the Windows installer
         working-directory: panduri/desktop
         run: npm run installers:win -- --skip-web
