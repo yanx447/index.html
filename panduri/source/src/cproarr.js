@@ -94,7 +94,8 @@ PD.cpro = PD.cpro || {};
       group(action('undo', 'edit.undo'), action('redo', 'edit.redo')),
       h('span', { class: 'sp' }),
       group(action('wave', 'audio.import', t('cpro.b.import')), globals),
-      group(action('minus', 'view.zoomOut'), action('plus', 'view.zoomIn'), action(null, 'view.fit', PD.i18n.lang === 'ka' ? 'მორგება' : 'Fit'))
+      group(action('minus', 'view.zoomOut'), action('plus', 'view.zoomIn'), action(null, 'view.fit', PD.i18n.lang === 'ka' ? 'მორგება' : 'Fit')),
+      group(action('exp', 'view.maxTimeline'), action('arrange', 'view.fullscreen'))
     ]);
     ov = h('canvas', { class: 'ar-ov', 'aria-label': 'Overview' }); rv = h('canvas', { class: 'ar-ruler', 'aria-label': 'Ruler' });
     const add = ui().menuButton({ icon: 'plus', tip: t('cpro.a.addTrack') }, () =>
@@ -194,12 +195,12 @@ PD.cpro = PD.cpro || {};
       vol.oninput = () => { S().setTrack(tr.id, { vol: +vol.value }, { noUndo: true }); E().autoTouch(tr.id, 'vol', +vol.value, 'move'); }; vol.onchange = () => { E().autoTouch(tr.id, 'vol', +vol.value, 'end'); S().tx('Volume', () => S().setTrack(tr.id, { vol: +vol.value })); };
       pan.oninput = () => { S().setTrack(tr.id, { pan: +pan.value }, { noUndo: true }); E().autoTouch(tr.id, 'pan', +pan.value, 'move'); }; pan.onchange = () => { E().autoTouch(tr.id, 'pan', +pan.value, 'end'); S().tx('Pan', () => S().setTrack(tr.id, { pan: +pan.value })); }; pan.ondblclick = () => { pan.value = 0; pan.onchange(); };
       const meter = h('div', { class: 'mtr' }, [h('i'), h('i')]);
-      const sw = h('span', { class: 'sw', style: 'background:' + tr.color, 'data-tip': t('cpro.ctx.color') }); sw.onclick = e => { e.stopPropagation(); colorMenu(e.clientX, e.clientY, c => S().tx('Track color', () => S().setTrack(tr.id, { color: c }))); };
+      const sw = h('span', { class: 'sw', style: 'background:' + C.trackColor(tr), 'data-tip': t('cpro.ctx.color') }); sw.onclick = e => { e.stopPropagation(); colorMenu(e.clientX, e.clientY, c => S().tx('Track color', () => S().setTrack(tr.id, { color: c }))); };
       const controls = [mk('M', 'mute', 'Mute', 'm'), mk('S', 'solo', 'Solo', 's'),
         ['audio', 'rhythm', 'melody', 'solo', 'midi', 'chords'].includes(tr.kind) ? mk('R', 'arm', 'Record arm', 'r') : null,
         tr.kind === 'audio' ? mk('I', 'mon', PD.i18n.lang === 'ka' ? 'მონიტორინგი' : 'Monitoring', 'i') : null];
       const twoRows = r.h >= 44;
-      const box = h('div', { class: 'ah' + (C.sel.track === tr.id ? ' sel' : '') + (tr.collapsed ? ' col' : ''), 'data-id': tr.id, style: 'height:' + r.h + 'px;--tc:' + tr.color, draggable: 'true' }, [
+      const box = h('div', { class: 'ah' + (C.sel.track === tr.id ? ' sel' : '') + (tr.collapsed ? ' col' : ''), 'data-id': tr.id, style: 'height:' + r.h + 'px;--tc:' + C.trackColor(tr), draggable: 'true' }, [
         h('div', { class: 'r1' }, [h('button', { class: 'mini tw', text: tr.collapsed ? '▸' : '▾', 'data-tip': PD.i18n.lang === 'ka' ? 'ჩაკეცვა' : 'Collapse', onclick: e => { e.stopPropagation(); S().setTrack(tr.id, { collapsed: !tr.collapsed }, { noUndo: true }); layoutRows(); paintHeads(); A.mark(); } }), sw, ui().icon(ICON[tr.kind] || 'wave'), name, h('span', { class: 'sp' }),
           ...(!twoRows ? controls : []), tr.lock ? h('span', { class: 'cu', text: '🔒' }) : null,
           tr.group ? h('span', { class: 'cpr-badge', text: tr.group }) : null,
@@ -276,7 +277,7 @@ PD.cpro = PD.cpro || {};
   function rr(x, y, w, hh, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, hh, r) : g.rect(x, y, w, hh); }
   function drawRow(r, y, s0, s1) {
     if (r.g) return drawGlobal(r, y, s0, s1);
-    const tr = r.t, L = S().of(tr.id), hh = r.h, col = tr.color || '#A7A7AF';
+    const tr = r.t, L = S().of(tr.id), hh = r.h, col = C.trackColor(tr);
     if (C.sel.track === tr.id) { g.fillStyle = 'rgba(215,165,116,.035)'; g.fillRect(0, y, W, hh); }
     if (tr.collapsed) { L.forEach(e => { const a = C.ev.s(e), b = C.ev.e(e); if (b < s0 || a > s1) return; g.fillStyle = col + '66'; g.fillRect(xOf(a), y + 6, Math.max(2, (b - a) * A.pps), hh - 12); }); return; }
     const mid = y + hh / 2, notes = L.filter(e => e.type === 'note'), lo = notes.length ? Math.min(...notes.map(e => e.m)) - 1 : 55, hi = notes.length ? Math.max(...notes.map(e => e.m)) + 1 : 80;
@@ -284,9 +285,11 @@ PD.cpro = PD.cpro || {};
       const a = C.ev.s(e), b = C.ev.e(e); if (b < s0 - .5 || a > s1 + .5) continue;
       const x = xOf(a), w = Math.max(1, (b - a) * A.pps), sl = sel(e.id);
       if (e.type === 'audio') {
-        rr(x, y + 2, w, hh - 4, 4); g.fillStyle = col + '30'; g.fill(); g.strokeStyle = sl ? '#F3C89E' : col + 'AA'; g.lineWidth = sl ? 1.6 : 1; g.stroke(); g.lineWidth = 1;
-        wave(e, x, y + 14, w, hh - 18, col);
-        g.fillStyle = sl ? '#fff' : '#E8E8EC'; g.font = '600 10.5px system-ui'; g.fillText((e.lock ? '🔒 ' : '') + (e.name || '') + (e.gain ? '  ' + (e.gain > 0 ? '+' : '') + e.gain.toFixed(1) + ' dB' : ''), Math.max(x, 0) + 5, y + 12);
+        rr(x, y + 2, w, hh - 4, 5); g.fillStyle = col + (sl ? '33' : '1C'); g.fill();
+        g.save(); rr(x, y + 2, w, hh - 4, 5); g.clip(); g.fillStyle = col + (sl ? 'FF' : 'C8'); g.fillRect(x, y + 2, w, 14); g.restore();
+        rr(x, y + 2, w, hh - 4, 5); g.strokeStyle = sl ? '#F3C89E' : col + '99'; g.lineWidth = sl ? 1.6 : 1; g.stroke(); g.lineWidth = 1;
+        wave(e, x, y + 17, w, hh - 21, col);
+        g.fillStyle = '#101113'; g.font = '600 10.5px system-ui'; g.fillText((e.lock ? '🔒 ' : '') + (e.name || '') + (e.gain ? '  ' + (e.gain > 0 ? '+' : '') + e.gain.toFixed(1) + ' dB' : ''), Math.max(x, 0) + 5, y + 12);
         const fin = (e.fin || 0) * A.pps, fout = (e.fout || 0) * A.pps; g.strokeStyle = '#F3C89E'; if (fin > 1) { g.beginPath(); g.moveTo(x, y + hh - 3); g.lineTo(x + fin, y + 3); g.stroke(); } if (fout > 1) { g.beginPath(); g.moveTo(x + w - fout, y + 3); g.lineTo(x + w, y + hh - 3); g.stroke(); }
         const asset = P().assets.find(z => z.id === e.asset); if (asset && asset.missing) { g.fillStyle = '#FF8A82'; g.fillText('⚠ ' + (PD.i18n.lang === 'ka' ? 'ფაილი არ არის — Relink' : 'file missing — Relink'), Math.max(x, 0) + 5, y + 26); }
       } else if (e.type === 'chord') {
@@ -320,7 +323,7 @@ PD.cpro = PD.cpro || {};
   }
   function wave(e, x, y, w, hh, col) {
     const b = E().buffers.get(e.asset), pk = E().peaks.get(e.asset); if (!b) return; const sr = b.sampleRate, rs = C.ev.s(e), mid = y + hh / 2, amp = hh / 2 * C.dbToGain(e.gain || 0);
-    const xa = Math.max(0, Math.floor(x)), xb = Math.min(W, Math.ceil(x + w)), spp = sr / A.pps; g.fillStyle = col + 'CC'; g.strokeStyle = col;
+    const xa = Math.max(0, Math.floor(x)), xb = Math.min(W, Math.ceil(x + w)), spp = sr / A.pps; g.fillStyle = col + '40'; g.fillRect(xa, Math.round(mid), xb - xa, 1); g.fillStyle = col + 'E6'; g.strokeStyle = col;
     if (spp < 64 || !pk) {   // close: from the samples themselves
       const ch = b.getChannelData(0);
       if (spp < 2) { g.beginPath(); for (let px = xa; px < xb; px++) { const i = Math.floor(((e.off || 0) + sOf(px) - rs) * sr); if (i < 0 || i >= ch.length) continue; const v = ch[i]; px === xa ? g.moveTo(px, mid - v * amp) : g.lineTo(px, mid - v * amp); } g.stroke(); return; }
@@ -364,7 +367,7 @@ PD.cpro = PD.cpro || {};
   function drawOverview() {
     if (!og || !P()) return; const w = ov.width / dpr, hh = ov.height / dpr, end = Math.max(projEnd(), 10), k = w / end; og.setTransform(dpr, 0, 0, dpr, 0, 0); og.clearRect(0, 0, w, hh); og.fillStyle = '#0E0E10'; og.fillRect(0, 0, w, hh);
     const tracks = P().tracks, rh = Math.max(1, (hh - 2) / Math.max(1, tracks.length));
-    tracks.forEach((tr, i) => { og.fillStyle = (tr.color || '#888') + '99'; S().of(tr.id).forEach(e => { const a = C.ev.s(e), b = C.ev.e(e); og.fillRect(a * k, 1 + i * rh, Math.max(1, (b - a) * k), Math.max(1, rh - .5)); }); });
+    tracks.forEach((tr, i) => { og.fillStyle = C.trackColor(tr) + '99'; S().of(tr.id).forEach(e => { const a = C.ev.s(e), b = C.ev.e(e); og.fillRect(a * k, 1 + i * rh, Math.max(1, (b - a) * k), Math.max(1, rh - .5)); }); });
     const vx = A.x0 * k, vw = W / A.pps * k; og.strokeStyle = '#D7A574'; og.lineWidth = 1.2; og.strokeRect(vx + .5, .5, Math.max(3, vw), hh - 1); og.lineWidth = 1;
     og.fillStyle = '#F5F5F7'; og.fillRect(E().position() * k, 0, 1, hh);
   }

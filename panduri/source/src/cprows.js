@@ -61,7 +61,10 @@ PD.cpro = PD.cpro || {};
   C.transients = (a0, b0) => { const P_ = P(); if (!P_) return []; const out = []; P_.events.forEach(e => { if (e.type !== 'audio') return; const L = TR.get(e.asset); if (!L) { const as = P_.assets.find(x => x.id === e.asset); if (as && !as.missing) C.detectTransients(as); return; } const rs = C.ev.s(e), off = e.off || 0, re = C.ev.e(e); L.forEach(x => { const s = rs + x - off; if (s >= rs && s <= re && s >= a0 && s <= b0) out.push(s); }); }); return out.sort((x, y) => x - y); };
 
   /* ================= Beat Mapping ================= */
-  const BM = { asset: null, x0: 0, pps: 120, sel: null, tap: [] };
+  const BM = { asset: null, x0: 0, pps: 120, sel: null, tap: [], many: new Set() };
+  /** delete the selected beat anchors (or the one selected), one Undo step */
+  BM.delSel = () => { const L = BM.many.size ? [...BM.many] : BM.sel != null ? [BM.sel] : []; if (!L.length) return 0; S().tx(L.length > 1 ? 'Delete ' + L.length + ' anchors' : 'Delete anchor', () => S().tempo(M => L.forEach(tk => M.removeAnchor(tk)))); BM.many.clear(); BM.sel = null; return L.length; };
+  C.beatSel = BM;
   C.beat = {
     /** drag the beat line nearest to the pointer to a new audio time (it snaps to a transient unless Alt) */
     dragGrid(e0, s0, V) {
@@ -80,11 +83,11 @@ PD.cpro = PD.cpro || {};
     const P_ = P(), audioEvs = () => P_.events.filter(e => e.type === 'audio'), main = P_.assets.find(a => a.main) || P_.assets[0];
     if (!main) { host.append(h('div', { class: 'cpr-empty' }, [h('p', { text: t('cpro.bm.noAudio') }), U().btn({ text: ka() ? 'აუდიოს იმპორტი' : 'Import audio', cmd: 'audio.import', cls: 'pri' })])); return null; }
     BM.asset = BM.asset && P_.assets.find(a => a.id === BM.asset) ? BM.asset : main.id; C.detectTransients(P_.assets.find(a => a.id === BM.asset));
-    const cv = h('canvas', { style: 'display:block;width:100%;height:230px;cursor:ew-resize;border-radius:6px' }), info = h('div', { class: 'ar-info', hidden: true }), wrap = h('div', { style: 'position:relative' }, [cv, info]); host.append(wrap);
+    const cv = h('canvas', { tabindex: '0', 'aria-label': 'Beat mapping', style: 'display:block;width:100%;height:100%;cursor:ew-resize;outline:none' }), info = h('div', { class: 'ar-info', hidden: true }), wrap = h('div', { style: 'position:relative;height:100%;min-height:160px' }, [cv, info]); host.append(wrap);
     const g = cv.getContext('2d'); let W = 0, H = 230, dpr = 1, dirty = true; if (!BMv) { BM.x0 = Math.max(0, E().position() - 2); BM.pps = 140; }
     const xOf = s => (s - BM.x0) * BM.pps, sOf = x => BM.x0 + x / BM.pps;
     function draw() {
-      dpr = devicePixelRatio || 1; W = cv.getBoundingClientRect().width; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0B0B0D'; g.fillRect(0, 0, W, H);
+      dpr = devicePixelRatio || 1; const R0 = cv.getBoundingClientRect(); W = R0.width; H = Math.max(120, R0.height || 230); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0B0B0D'; g.fillRect(0, 0, W, H);
       const s0 = BM.x0, s1 = sOf(W), mid = H / 2 + 8, amp = H * .36, a = P_.assets.find(x => x.id === BM.asset), b = a && E().buffers.get(a.id), pk = a && E().peaks.get(a.id);
       // the waveform of the chosen audio, where its regions are
       audioEvs().filter(e => e.asset === BM.asset).forEach(e => { if (!b) return; const rs = C.ev.s(e), sr = b.sampleRate, spp = sr / BM.pps, ch = b.getChannelData(0); g.fillStyle = '#8F96A8';
@@ -96,24 +99,31 @@ PD.cpro = PD.cpro || {};
       C.transients(s0, s1).forEach(s => { const x = xOf(s); g.strokeStyle = 'rgba(255,214,120,.35)'; g.beginPath(); g.moveTo(x, mid - amp - 6); g.lineTo(x, mid + amp + 6); g.stroke(); });
       // the grid: bars and beats
       const T = tm(); T.getGridPositions(Math.max(-5, s0), s1, 'beat', 2000).forEach(q => { const x = Math.round(xOf(q.s)) + .5; g.strokeStyle = q.lvl === 0 ? '#D7A574' : 'rgba(215,165,116,.38)'; g.lineWidth = q.lvl === 0 ? 2 : 1; g.beginPath(); g.moveTo(x, 18); g.lineTo(x, H); g.stroke(); g.lineWidth = 1; if (q.lvl === 0) { const bb = T.ticksToBBT(q.tk); g.fillStyle = '#F3C89E'; g.font = '600 11px ui-monospace,monospace'; g.fillText(String(bb.bar), x + 3, 13); } if (BM.sel != null && Math.abs(q.tk - BM.sel) < 1) { g.fillStyle = 'rgba(215,165,116,.2)'; g.fillRect(x - 3, 18, 6, H - 18); } });
-      T.anchors.forEach(an => { const x = xOf(an.s); if (x < -6 || x > W + 6) return; g.fillStyle = '#30D158'; g.beginPath(); g.moveTo(x - 6, H - 2); g.lineTo(x + 6, H - 2); g.lineTo(x, H - 12); g.fill(); });
+      T.anchors.forEach(an => { const x = xOf(an.s); if (x < -6 || x > W + 6) return; const sl = BM.many.has(an.tk) || BM.sel === an.tk; if (sl) { g.fillStyle = 'rgba(216,165,115,.22)'; g.fillRect(x - 4, 18, 8, H - 18); } g.fillStyle = sl ? '#F3C89E' : an.ai ? '#9FB7E6' : '#45CB8A'; g.beginPath(); g.moveTo(x - 7, H - 2); g.lineTo(x + 7, H - 2); g.lineTo(x, H - 14); g.fill(); });
+      if (BM.marq) { const m = BM.marq; g.strokeStyle = '#D8A573'; g.setLineDash([4, 3]); g.strokeRect(Math.min(m.x0, m.x1), 18, Math.abs(m.x1 - m.x0), H - 20); g.setLineDash([]); }
       const ph = xOf(E().position()); g.fillStyle = '#fff'; g.fillRect(ph, 0, 1.5, H);
     }
     cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect(), x = e.clientX - r.left, s = sOf(x), T = tm(), an = T.anchors.find(q => Math.abs(xOf(q.s) - x) < 7);
+      cv.focus({ preventScroll: true });
       if (an && e.altKey) { S().tx('Delete anchor', () => S().tempo(M => M.removeAnchor(an.tk))); return; }
+      if (e.shiftKey && an) { if (BM.many.has(an.tk)) BM.many.delete(an.tk); else BM.many.add(an.tk); BM.sel = an.tk; dirty = true; E().emit('beatsel'); return; }
+      if (e.shiftKey) { BM.marq = { x0: x, x1: x }; const before = new Set(BM.many); const mv = m => { BM.marq.x1 = m.clientX - r.left; const a0 = sOf(Math.min(BM.marq.x0, BM.marq.x1)), b0 = sOf(Math.max(BM.marq.x0, BM.marq.x1)); BM.many = new Set([...before, ...tm().anchors.filter(q => q.s >= a0 && q.s <= b0).map(q => q.tk)]); dirty = true; }; const up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); BM.marq = null; dirty = true; E().emit('beatsel'); }; cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); return; }
+      if (an) { BM.many = new Set([an.tk]); BM.sel = an.tk; E().emit('beatsel'); } else if (BM.many.size) { BM.many.clear(); E().emit('beatsel'); }
       C.beat.dragGrid(e, s, { xOf, sOf, cv, mark: () => { dirty = true; }, info: (x2, y2, txt) => { info.hidden = false; info.textContent = txt; info.style.left = Math.min(W - 240, x2 + 12) + 'px'; info.style.top = y2 + 'px'; }, hide: () => { info.hidden = true; } }); });
+    cv.addEventListener('keydown', e => { if ((e.key === 'Delete' || e.key === 'Backspace') && (BM.many.size || BM.sel != null)) { e.preventDefault(); e.stopPropagation(); const n = BM.delSel(); U().toast((ka() ? 'წაიშალა: ' : 'Deleted: ') + n, { ms: 1200 }); dirty = true; } else if (e.key === 'Escape') { BM.many.clear(); dirty = true; } });
     cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(), s = sOf(e.clientX - r.left), tr = C.transients(s - .06, s + .06), at = tr.length ? tr.reduce((b, x) => Math.abs(x - s) < Math.abs(b - s) ? x : b) : s, T = tm(), tk = Math.round(T.secondsToTicks(at) / T.beatTicks(T.sigAtTime(at))) * T.beatTicks(T.sigAtTime(at)); S().tx('Add anchor', () => S().tempo(M => M.addAnchor(tk, at))); BM.sel = tk; });
     cv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) { const r = cv.getBoundingClientRect(), s = sOf(e.clientX - r.left); BM.pps = C.clamp(BM.pps * Math.exp(-e.deltaY * .0025), 8, 8000); BM.x0 = s - (e.clientX - r.left) / BM.pps; } else BM.x0 += (e.deltaX || e.deltaY) / BM.pps; dirty = true; }, { passive: false });
-    const un = [S().on(() => { dirty = true; }), E().on(k => { if (k === 'peaks' || k === 'assets') dirty = true; })];
+    const un = [S().on(() => { dirty = true; }), E().on(k => { if (k === 'peaks' || k === 'assets' || k === 'beatsel') dirty = true; })];
     return { frame(pos) { if (E().T.playing && (xOf(pos) > W * .9 || xOf(pos) < 0)) { BM.x0 = pos - W / BM.pps * .1; dirty = true; } if (dirty || E().T.playing) { dirty = false; draw(); } }, destroy() { un.forEach(f => f()); }, mark() { dirty = true; } };
   }
   function tempoCurve(host) {
-    const cv = h('canvas', { style: 'display:block;width:100%;height:170px' }); host.append(cv); const g = cv.getContext('2d'); let dirty = true;
-    function draw() { const dpr = devicePixelRatio || 1, W = cv.getBoundingClientRect().width, H = 170; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0E0E10'; g.fillRect(0, 0, W, H); const T = tm(), end = Math.max(10, ...P().assets.map(a => a.dur || 0), ...P().events.map(e => C.ev.e(e)).filter(isFinite)), bp = [];
+    const cv = h('canvas', { style: 'display:block;width:100%;height:100%;min-height:120px' }); host.append(cv); const g = cv.getContext('2d'); let dirty = true; new ResizeObserver(() => { dirty = true; }).observe(cv);
+    function draw() { const dpr = devicePixelRatio || 1, W = cv.getBoundingClientRect().width, H = Math.max(120, cv.getBoundingClientRect().height || 170); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0E0E10'; g.fillRect(0, 0, W, H); const T = tm(), end = Math.max(10, ...P().assets.map(a => a.dur || 0), ...P().events.map(e => C.ev.e(e)).filter(isFinite)), bp = [];
       for (let x = 0; x <= W; x += 2) bp.push(T.getTempoAtTime(x / W * end)); const lo = Math.max(10, Math.floor(Math.min(...bp) / 10) * 10 - 10), hi = Math.ceil(Math.max(...bp) / 10) * 10 + 10, Y = b => H - 14 - (b - lo) / (hi - lo) * (H - 28);
       g.fillStyle = '#55555D'; g.font = '10px ui-monospace,monospace'; for (let b = lo; b <= hi; b += Math.max(10, Math.round((hi - lo) / 5 / 10) * 10)) { g.fillText(String(b), 4, Y(b) + 3); g.strokeStyle = '#1E1E22'; g.beginPath(); g.moveTo(30, Y(b)); g.lineTo(W, Y(b)); g.stroke(); }
       g.strokeStyle = '#D7A574'; g.lineWidth = 2; g.beginPath(); bp.forEach((b, i) => i ? g.lineTo(i * 2, Y(b)) : g.moveTo(0, Y(b))); g.stroke(); g.lineWidth = 1;
       T.tempos.forEach(tp => { const x = T.ticksToSeconds(tp.tk) / end * W; g.fillStyle = tp.anc ? '#30D158' : '#D7A574'; g.beginPath(); g.arc(x, Y(tp.bpm), 4, 0, 7); g.fill(); g.fillStyle = '#E8E8EC'; g.fillText(String(Math.round(tp.bpm * 10) / 10) + (tp.ramp ? '↗' : ''), x + 6, Y(tp.bpm) - 6); });
+      g.fillStyle = '#141518'; g.fillRect(0, 0, W, 16); T.sigs.forEach(sg => { const x = T.ticksToSeconds(T.barStartTk(sg.bar)) / end * W; g.fillStyle = '#D8A573'; g.fillRect(x, 0, 1.5, 16); g.fillStyle = '#F3C89E'; g.font = '600 10px ui-monospace,monospace'; g.fillText(sg.num + '/' + sg.den + (sg.groups ? ' (' + sg.groups.join('+') + ')' : ''), x + 4, 11); });
       const px = E().position() / end * W; g.fillStyle = '#fff'; g.fillRect(px, 0, 1, H); }
     const un = S().on(f => { if (f.tempo || f.all) dirty = true; }); return { frame() { if (dirty) { dirty = false; draw(); } }, destroy: un };
   }
@@ -124,9 +134,9 @@ PD.cpro = PD.cpro || {};
         tb.append(h('tr', {}, [h('td', { class: 'mono', text: C.fmt(T.ticksToSeconds(tp.tk)) }), h('td', {}, [bpm]), h('td', { class: 'mono', text: T.fmtBBT(T.ticksToSeconds(tp.tk)) }), h('td', { text: ka() ? 'ტემპის წერტილი' : 'Tempo point' }), h('td', {}, [i < T.tempos.length - 1 ? rp : null]), h('td', {}, [i ? h('button', { text: '✕', onclick: () => S().tx('Delete tempo point', () => S().tempo(M => { M.tempos = M.tempos.filter(z => z.tk !== tp.tk); M.rebuild(); })) }) : null])])); });
       T.anchors.forEach(an => { const ti = C.ed.timeIn(an.s, v => S().tx('Move anchor', () => S().tempo(M => M.addAnchor(an.tk, v, an)))); ti.style.width = '100px'; const bb = h('input', { type: 'text', class: 'mono', value: T.fmtBBT(an.s), style: 'width:90px' }); bb.onchange = () => { const m = /^(\d+)[.:](\d+)(?:[.:](\d+))?$/.exec(bb.value.trim()); if (!m) return; const tk2 = T.BBTToTicks({ bar: +m[1], beat: +m[2], tick: +(m[3] || 0) }); S().tx('Anchor position', () => S().tempo(M => { M.removeAnchor(an.tk); M.addAnchor(tk2, an.s, an); })); };
         const rp = h('input', { type: 'checkbox' }); rp.checked = !!an.ramp; rp.onchange = () => S().tx('Ramp', () => S().tempo(M => { const q = M.anchors.find(z => z.tk === an.tk); if (q) q.ramp = rp.checked; M.rebuild(); }));
-        tb.append(h('tr', { class: BM.sel === an.tk ? 'sel' : '', onclick: () => { BM.sel = an.tk; E().seek(an.s); paint(); } }, [h('td', {}, [ti]), h('td', { class: 'mono cu', text: (Math.round(T.tempoAtTicks(an.tk + 1) * 100) / 100).toFixed(2) }), h('td', {}, [bb]), h('td', { text: an.kind === 'bar' ? 'Bar' : 'Beat' }), h('td', {}, [rp]), h('td', {}, [h('button', { text: '✕', onclick: e => { e.stopPropagation(); S().tx('Delete anchor', () => S().tempo(M => M.removeAnchor(an.tk))); } })])])); });
+        tb.append(h('tr', { class: BM.many.has(an.tk) || BM.sel === an.tk ? 'sel' : '', onclick: ev => { if (ev.shiftKey || ev.metaKey || ev.ctrlKey) { if (BM.many.has(an.tk)) BM.many.delete(an.tk); else BM.many.add(an.tk); } else { BM.many = new Set([an.tk]); E().seek(an.s); } BM.sel = an.tk; E().emit('beatsel'); paint(); } }, [h('td', {}, [ti]), h('td', { class: 'mono cu', text: (Math.round(T.tempoAtTicks(an.tk + 1) * 100) / 100).toFixed(2) }), h('td', {}, [bb]), h('td', { text: an.kind === 'bar' ? 'Bar' : 'Beat' }), h('td', {}, [rp]), h('td', {}, [h('button', { text: '✕', onclick: e => { e.stopPropagation(); S().tx('Delete anchor', () => S().tempo(M => M.removeAnchor(an.tk))); } })])])); });
       body.append(tb); if (T.bad.length) body.append(h('div', { class: 'cpr-note warn', text: t('cpro.bm.bad', { n: T.bad.length }) })); };
-    const un = S().on(f => { if (f.tempo || f.all) paint(); }); paint(); return un;
+    const un = [S().on(f => { if (f.tempo || f.all) paint(); }), E().on(k => { if (k === 'beatsel') paint(); })]; paint(); return () => un.forEach(f => f());
   }
   /** beats from the audio (crdsp: tempogram + Viterbi tempo path + beat DP) → anchors, only when the owner accepts */
   async function detectBeats(withDownbeats) {
@@ -154,18 +164,22 @@ PD.cpro = PD.cpro || {};
     const un = S().on(f => { if (f.tempo) paint(); }); paint(); const p = U().panel(t('cpro.bm.sig'), [body]); p._un = un; return p;
   }
   let BMparts = [];
+  let BMed = null;
   C.ws.add('beat', {
     mount(el) {
-      const page = h('div', { class: 'cpr-page' }); el.append(page); const P_ = P();
+      const P_ = P();
       const aSel = U().sel(P_.assets.map(a => [a.id, a.name]), BM.asset || (P_.assets.find(a => a.main) || {}).id, v => { BM.asset = v; C.detectTransients(P_.assets.find(a => a.id === v)); BMv && BMv.mark(); });
-      const wv = h('div'), tc = h('div'), at = h('div'), sp = sigPanel();
-      page.append(h('div', { class: 'row' }, [h('div', { class: 'col', style: 'gap:2px' }, [h('h1', { style: 'margin:0;font-size:22px', text: t('cpro.bm.title') }), h('div', { class: 'mut', text: t('cpro.bm.sub') })]), h('span', { class: 'sp' }), U().btn({ text: t('cpro.bm.addPH'), cmd: 'beat.anchorPlayhead' }), h('button', { text: t('cpro.bm.tap'), onclick: tapTempo }), U().btn({ text: t('cpro.bm.reset'), cmd: 'beat.reset' })]),
-        h('div', { class: 'cpr-grid2' }, [h('div', { class: 'col', style: 'gap:12px' }, [U().panel(t('cpro.bm.audio'), [h('div', { class: 'row' }, [aSel, h('span', { class: 'sp' }), h('button', { text: t('cpro.bm.detect'), onclick: () => detectBeats(false) }), h('button', { text: t('cpro.bm.downbeats'), onclick: () => detectBeats(true) }), h('button', { text: t('cpro.bm.first'), onclick: () => C.cmd.run('beat.firstBeat') }), h('button', { text: t('cpro.bm.free'), onclick: () => C.cmd.run('beat.freeRange') })]), wv, h('small', { class: 'mut', text: t('cpro.bm.hint') })]),
-          U().panel(t('cpro.bm.curve'), [tc]), U().panel(t('cpro.bm.anchors'), [at, h('div', { class: 'row' }, [h('button', { text: t('cpro.bm.addBar'), onclick: () => C.cmd.run('beat.anchorPlayhead', 'bar') }), h('button', { text: t('cpro.bm.delSel'), onclick: () => { if (BM.sel != null) S().tx('Delete anchor', () => S().tempo(M => M.removeAnchor(BM.sel))); } }), h('button', { class: 'danger', text: t('cpro.bm.delAll'), onclick: async () => { if (await U().confirm(t('cpro.bm.delAll') + '?')) S().tx('Delete all anchors', () => S().tempo(M => M.reset())); } })])])]),
-          h('div', { class: 'col', style: 'gap:12px' }, [sp, U().panel(t('cpro.bm.tb'), [h('div', { class: 'cpr-note', text: t('cpro.bm.tbD') })])])]));
-      BMv = beatView(wv); const T2 = tempoCurve(tc), u3 = anchorsTable(at); BMparts = [BMv, T2, { destroy: u3 }, { destroy: sp._un }];
+      const wv = h('div', { style: 'position:absolute;inset:0' }), tc = h('div', { style: 'position:absolute;inset:0' }), at = h('div'), sp = sigPanel();
+      const nSel = h('span', { class: 'cpe-i' }), paintN = () => { const n = BM.many.size; nSel.textContent = (ka() ? 'მონიშნული: ' : 'Selected: ') + n; delB.disabled = !n && BM.sel == null; };
+      const delB = h('button', { type: 'button', class: 'danger', text: t('cpro.bm.delSel'), onclick: () => { BM.delSel(); paintN(); } });
+      const anc = U().panel(t('cpro.bm.anchors'), [h('small', { class: 'mut', text: ka() ? 'Shift / ⌘ + დაჭერა — რამდენიმეს მონიშვნა · Delete — წაშლა' : 'Shift / ⌘ + click selects several · Delete removes them' }), at, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { type: 'button', text: t('cpro.bm.addBar'), onclick: () => C.cmd.run('beat.anchorPlayhead', 'bar') }), h('button', { type: 'button', class: 'danger', text: t('cpro.bm.delAll'), onclick: async () => { if (await U().confirm(t('cpro.bm.delAll') + '?')) S().tx('Delete all anchors', () => S().tempo(M => M.reset())); } })])]); anc._open = true; sp._open = true;
+      BMed = U().editor(el, { id: 'beat', w: 400, bar: [h('span', { class: 'cpe-t', text: t('cpro.bm.title') }), aSel, U().menuButton({ text: (ka() ? 'ამოცნობა' : 'Detect') + ' ▾', icon: 'beat' }, () => [{ label: t('cpro.bm.detect'), run: () => detectBeats(false) }, { label: t('cpro.bm.downbeats'), run: () => detectBeats(true) }, { label: t('cpro.bm.first'), run: () => C.cmd.run('beat.firstBeat') }, { label: t('cpro.bm.free'), run: () => C.cmd.run('beat.freeRange') }]), h('span', { class: 'cpe-sep' }), U().btn({ text: t('cpro.bm.addPH'), cmd: 'beat.anchorPlayhead' }), h('button', { type: 'button', text: t('cpro.bm.tap'), onclick: tapTempo }), h('span', { class: 'cpe-sep' }), nSel, delB],
+        barEnd: [U().btn({ text: t('cpro.bm.reset'), cmd: 'beat.reset' })],
+        main: U().stack('beat', [{ k: 'wave', title: t('cpro.bm.audio') + ' — ' + (ka() ? 'გადაათრიე ბადის ხაზი · Shift — მონიშვნა · ორმაგი დაჭერა — anchor' : 'drag a grid line · Shift — select · double-click — anchor'), el: wv, fill: true }, { k: 'curve', title: t('cpro.bm.curve') + (ka() ? ' · მუსიკალური ზომა' : ' · time signature'), el: tc, h: 170 }]),
+        side: [anc, sp, U().panel(t('cpro.bm.tb'), [h('div', { class: 'cpr-note', text: t('cpro.bm.tbD') })])] });
+      BMv = beatView(wv); const T2 = tempoCurve(tc), u3 = anchorsTable(at), u4 = E().on(k => { if (k === 'beatsel') paintN(); }); paintN(); BMparts = [BMv, T2, { destroy: u3 }, { destroy: sp._un }, { destroy: u4 }];
     },
-    unmount() { BMparts.forEach(p => p && p.destroy && p.destroy()); BMparts = []; BMv = null; },
+    unmount() { if (BMed) BMed.unmount(); BMed = null; BMparts.forEach(p => p && p.destroy && p.destroy()); BMparts = []; BMv = null; },
     frame(pos) { BMparts.forEach(p => p && p.frame && p.frame(pos)); },
     dock(host) { const v = beatView(host); C.dockApi.set(host, { frame: p => v && v.frame(p), unmount: () => v && v.destroy() }); }
   });
@@ -202,7 +216,7 @@ PD.cpro = PD.cpro || {};
   }
   function strip(tr, isMaster) {
     const T = isMaster ? Object.assign({ id: 'master', name: 'MASTER', kind: 'master', color: '#D8A573' }, P().master) : tr, setT = (p, l, live) => live ? S().setTrack(T.id, p, { noUndo: true }) : S().tx(l || 'Mixer', () => S().setTrack(T.id, p));
-    const el = h('div', { class: 'mx-strip' + (isMaster ? ' master' : ''), style: '--tc:' + (T.color || '#888') });
+    const el = h('div', { class: 'mx-strip' + (isMaster ? ' master' : ''), style: '--tc:' + C.trackColor(T) });
     const sec = (label, kids) => h('div', { class: 'mx-sec' }, [h('div', { class: 'mx-sl', text: label })].concat(kids));
     /* inserts: five slots, the empty ones add */
     const fxList = h('div', { class: 'mx-slots' }); (T.fx || []).forEach((f, i) => { fxList.append(h('div', { class: 'mx-slot' + (f.on === false ? ' byp' : '') + (MX.fx && MX.fx.track === T.id && MX.fx.i === i ? ' sel' : '') }, [h('button', { class: 'pw', text: '⏻', 'data-tip': t('cpro.mx.bypass'), onclick: () => { const fx = C.clone(T.fx); fx[i].on = fx[i].on === false; setT({ fx }, 'Bypass'); } }), h('button', { class: 'nm', text: E().FX_NAMES[f.type], 'data-tip': ka() ? 'Plugin-ის ფანჯარა' : 'Open the plugin window', onclick: () => { MX.fx = { track: T.id, i }; repaint(); } }), h('button', { class: 'x', text: '×', 'aria-label': 'Remove', onclick: () => { const fx = C.clone(T.fx); fx.splice(i, 1); setT({ fx }, 'Remove FX'); if (MX.fx && MX.fx.track === T.id) MX.fx = null; } })])); });
@@ -369,14 +383,34 @@ PD.cpro = PD.cpro || {};
     const ch = C.vi.chordCoverage();
     return U().panel(t('cpro.sm.missing'), [h('div', { class: 'cpr-note', text: t('cpro.sm.bank') }), h('div', { class: 'cpr-note warn', text: t('cpro.sm.approx') }), ...rows, h('div', { class: 'mut', text: (ka() ? 'აკორდის ჩანაწერები: ' : 'Chord recordings: ') + ch.shapes.join(' · ') }), h('button', { text: 'CSV', onclick: () => U().download(csv, 'panduri-missing-samples.csv', 'text/csv') })]);
   }
+  /* the instruments: PANDURI VI plays real recordings; the others are listed with their state and never play a stand-in sound */
+  const INSTR = [['panduri', 'PANDURI VI', 'PANDURI VI'], ['chonguri', 'ჩონგური VI', 'Chonguri VI'], ['doli', 'დოლი VI', 'Doli VI'], ['garmoni', 'გარმონი VI', 'Garmoni VI'], ['salamuri', 'სალამური VI', 'Salamuri VI'], ['duduki', 'დუდუკი VI', 'Duduki VI']];
+  C.instruments = () => INSTR.map(([k, ka2, en]) => { const own = k === 'panduri' && PD.samples ? PD.samples.list.length : 0, bank = k === 'panduri' ? C.vi.bankReady() : null; return { k, name: ka() ? ka2 : en, ready: k === 'panduri', bank, own, state: k === 'panduri' ? 'ready' : 'none' }; });
+  let SMed = null;
   C.ws.add('sampler', {
-    mount(el) { const page = h('div', { class: 'cpr-page' }); el.append(page); const nb = h('div'), M = C.midi;
-      const arts = h('div', { class: 'row', style: 'flex-wrap:wrap' }, ['d', 'u', 'D', 'U', 't', 'f', 'x', 'g', 'tr', 'r'].map(k => h('button', { text: C.STROKES[k].sym + ' ' + (ka() ? C.STROKES[k].ka : C.STROKES[k].en), style: C.STROKES[k].acc ? 'color:#FF8A82' : '', onclick: () => C.ed.audition({ type: 'rhythm', k, tb: 'abs', s: 0, d: k === 'tr' ? 1 : .45, vel: 100, trackId: (P().tracks.find(x => x.kind === 'rhythm') || { id: 'master' }).id }) })));
-      page.append(h('div', { class: 'row' }, [h('div', { class: 'col', style: 'gap:2px' }, [h('h1', { style: 'margin:0;font-size:22px', text: t('cpro.sm.title') }), h('div', { class: 'mut', text: t('cpro.sm.sub') })]), h('span', { class: 'sp' }), h('span', { class: 'mut', text: 'PANDURI VI ' + C.vi.bankReady().ok + '/' + C.vi.bankReady().n })]),
-        h('div', { class: 'cpr-grid2' }, [h('div', { class: 'col', style: 'gap:12px' }, [U().panel(t('cpro.sm.neck'), [nb, h('small', { class: 'mut', text: (ka() ? 'მწვანე — შენი ჩანაწერი · სპილენძისფერი — ჩაშენებული · წითელი — არ არის' : 'Green — your recording · copper — built in · red — none') })]), U().panel(ka() ? 'ARTICULATION / მოსმენა (აკორდი: Playhead-ზე მყოფი)' : 'ARTICULATION / audition (chord: the one at the playhead)', [arts, U().keyboard(48, 84, null, (n, on, v) => { if (on) C.vi.note(E().ctx, E().dest((P().tracks.find(x => x.kind === 'melody') || { id: 'master' }).id), { m: n, vel: (v || 100) / 127, dur: 2 }); })]), sampleManager()]),
-          h('div', { class: 'col', style: 'gap:12px' }, [engineParams(), missingPanel()])]));
-      SMparts = [neck(nb)]; },
-    unmount() { SMparts.forEach(p => p.destroy && p.destroy()); SMparts = []; }, frame() { SMparts.forEach(p => p.frame()); }
+    mount(el) {
+      if (!document.getElementById('cpr-vi-css')) document.head.append(h('style', { id: 'cpr-vi-css', text: `.vi-list{display:flex;gap:4px}.vi-list button{display:inline-flex;align-items:center;gap:7px}.vi-list button i{width:7px;height:7px;border-radius:50%;background:#55565C}.vi-list button.ready i{background:#45CB8A}
+.vi-none{max-width:620px;margin:48px auto;padding:0 20px;display:flex;flex-direction:column;gap:12px}.vi-none h2{margin:0;font-size:22px;letter-spacing:-.02em}.vi-none .st{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;padding:5px 12px;border-radius:999px;border:1px dashed #55565C;color:#A1A1AA;font-size:12px}.vi-none p{margin:0;color:#A1A1AA;line-height:1.6}
+.vi-arts{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px 6px}.vi-kb{padding:4px 12px 12px}.vi-neck{padding:10px 12px 4px 0}` }));
+      const cur = PD.store.get('cpro.vi.sel', 'panduri'), list = C.instruments(), me = list.find(x => x.k === cur) || list[0];
+      const pick = h('div', { class: 'vi-list', role: 'tablist' }, list.map(x => h('button', { type: 'button', role: 'tab', class: (x.ready ? 'ready' : '') + (x.k === me.k ? ' on' : ''), 'aria-selected': String(x.k === me.k), 'data-tip': x.ready ? (ka() ? 'რეალური ჩანაწერები: ' : 'Real recordings: ') + x.bank.ok + '/' + x.bank.n + (x.own ? ' + ' + x.own + (ka() ? ' შენი' : ' own') : '') : (ka() ? 'ჩანაწერები ჯერ არ არის — ხმა არ ჟღერს' : 'No recordings yet — it does not sound'), onclick: () => { PD.store.set('cpro.vi.sel', x.k); U().go('sampler', true); } }, [h('i'), h('span', { text: x.name })])));
+      const bar = [h('span', { class: 'cpe-t', text: ka() ? 'ინსტრუმენტები' : 'Instruments' }), pick];
+      if (!me.ready) {
+        SMed = U().editor(el, { id: 'vi-none', bar, main: h('div', { style: 'position:absolute;inset:0;overflow:auto' }, [h('div', { class: 'vi-none' }, [h('h2', { text: me.name }), h('span', { class: 'st', text: ka() ? '○ ჩანაწერები ჯერ არ არის' : '○ No recordings yet' }),
+          h('p', { text: ka() ? 'ეს ინსტრუმენტი ჯერ არ ჟღერს და ტრეკზე მისი არჩევა ჯერ შეუძლებელია. ხელოვნური ან სხვა ინსტრუმენტის ხმა მის ნაცვლად არ ჩაირთვება.' : 'This instrument does not sound yet and cannot be chosen for a track yet. No synthetic or other instrument\'s sound plays in its place.' }),
+          h('p', { text: ka() ? 'მის ჩასართავად საჭიროა შენი სტუდიური ჩანაწერები. ამ ინსტრუმენტისთვის ჩანაწერების მიღება და დანიშვნა (ნოტები, დარტყმები, Velocity, არტიკულაციები) ჯერ არ არის აწყობილი — დღეს ეს მხოლოდ PANDURI VI-ს აქვს.' : 'It needs your studio recordings. Taking in and mapping recordings for this instrument (notes, strokes, velocity, articulations) is not built yet — today only PANDURI VI has it.' })])]) });
+        return;
+      }
+      const nb = h('div', { class: 'vi-neck' });
+      const arts = h('div', { class: 'vi-arts' }, ['d', 'u', 'D', 'U', 't', 'f', 'x', 'g', 'tr', 'r'].map(k => h('button', { type: 'button', text: C.STROKES[k].sym + ' ' + (ka() ? C.STROKES[k].ka : C.STROKES[k].en), style: C.STROKES[k].acc ? 'color:#FF8A82' : '', onclick: () => C.ed.audition({ type: 'rhythm', k, tb: 'abs', s: 0, d: k === 'tr' ? 1 : .45, vel: 100, trackId: (P().tracks.find(x => x.kind === 'rhythm') || { id: 'master' }).id }) })));
+      const kb = h('div', { class: 'vi-kb' }, [U().keyboard(48, 84, null, (n, on, v) => { if (on) C.vi.note(E().ctx, E().dest((P().tracks.find(x => x.kind === 'melody') || { id: 'master' }).id), { m: n, vel: (v || 100) / 127, dur: 2 }); })]);
+      const ep = engineParams(); ep._open = true;
+      SMed = U().editor(el, { id: 'vi', w: 340, bar: bar.concat([h('span', { class: 'cpe-sep' }), h('span', { class: 'cpe-i', text: 'PANDURI VI ' + me.bank.ok + '/' + me.bank.n + (me.own ? ' · ' + me.own + (ka() ? ' შენი' : ' own') : '') })]),
+        main: U().stack('vi', [{ k: 'neck', title: t('cpro.sm.neck') + ' — ' + (ka() ? 'მწვანე: შენი ჩანაწერი · სპილენძისფერი: ჩაშენებული · წითელი: არ არის' : 'green: yours · copper: built in · red: none'), el: nb, h: 'auto' }, { k: 'art', title: ka() ? 'არტიკულაცია და დაკვრა (აკორდი: Playhead-ზე მყოფი)' : 'Articulation and playing (chord: the one at the playhead)', el: h('div', {}, [arts, kb]), h: 'auto' }, { k: 'lib', title: t('cpro.sm.lib'), el: h('div', { style: 'padding:10px 12px;display:flex;flex-direction:column;gap:8px' }, [...sampleManager().querySelector(':scope > .bd').childNodes]), fill: true, scroll: true }]),
+        side: [ep, missingPanel()] });
+      SMparts = [neck(nb)];
+    },
+    unmount() { if (SMed) SMed.unmount(); SMed = null; SMparts.forEach(p => p.destroy && p.destroy()); SMparts = []; }, frame() { SMparts.forEach(p => p.frame()); }
   });
 
   /* ================= Settings ================= */

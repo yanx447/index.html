@@ -226,8 +226,11 @@ PD.cpro = PD.cpro || {};
   /* ================= the project ================= */
   C.TRACK_KINDS = ['audio', 'chords', 'rhythm', 'melody', 'solo', 'lyrics', 'midi', 'bus', 'aux'];
   C.ROLES = ['original', 'panduri', 'chonguri', 'doli', 'garmoni', 'duduki', 'salamuri', 'bass', 'vocals', 'drums', 'other', 'recorded'];
-  C.COLORS = { original: '#9AA0AA', panduri: '#D7A574', chonguri: '#C9935F', doli: '#E58B88', garmoni: '#91B5D7', duduki: '#B3A0DC', salamuri: '#8FD0C2', bass: '#8BC7A9', vocals: '#B3A0DC', drums: '#E0A06A', other: '#A7A7AF', recorded: '#FF7A70',
+  C.COLORS = { original: '#7FA7C9', panduri: '#D7A574', chonguri: '#C9935F', doli: '#E58B88', garmoni: '#91B5D7', duduki: '#B3A0DC', salamuri: '#8FD0C2', bass: '#8BC7A9', vocals: '#B3A0DC', drums: '#E0A06A', other: '#A7A7AF', recorded: '#FF7A70',
     chords: '#D7A574', rhythm: '#8BC7A9', melody: '#B3A0DC', solo: '#E0B0E8', lyrics: '#C9B48A', midi: '#91B5D7', bus: '#77777F', aux: '#6E8CA8' };
+  /** a track's colour: its own, or the colour of its kind (functional: the same kind looks the same everywhere) */
+  const KCOL = { audio: '#7FA7C9', chords: '#D8A573', rhythm: '#8BC7A9', melody: '#B3A0DC', solo: '#E0B0E8', midi: '#91B5D7', lyrics: '#C9B48A', bus: '#8A8F99', aux: '#8FD0C2', master: '#D8A573' };
+  C.trackColor = tr => (tr && tr.color) || KCOL[tr && tr.kind] || '#A7A7AF';
   C.track = o => Object.assign({ id: C.uid('t'), kind: 'audio', name: '', role: null, color: null, mute: false, solo: false, arm: false, mon: false, vol: 0, pan: 0, trim: 0, phase: false, mono: false, height: 52, collapsed: false, lock: false, out: 'master', sends: [], fx: [], auto: {}, autoMode: 'read', input: null, group: null, tb: 'mus' }, o, { color: o.color || C.COLORS[o.role] || C.COLORS[o.kind] || '#A7A7AF' });
   C.newProject = o => {
     o = o || {};

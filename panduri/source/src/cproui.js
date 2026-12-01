@@ -15,7 +15,7 @@ PD.i18n.add({
   'cpro.app': ['PANDURI Creator Pro', 'PANDURI Creator Pro'], 'cpro.exit': ['გასვლა', 'Exit workspace'], 'cpro.only': ['Creator Pro მხოლოდ აპის მფლობელისთვისაა, macOS-ისა და Windows-ის აპში.', 'Creator Pro is for the app\'s owner only, in the macOS and Windows app.'],
   'cpro.onlyDesk': ['Creator Pro კომპიუტერის აპისთვისაა (macOS · Windows). ტელეფონზე და ტელევიზორში მოსწავლეები მხოლოდ გამოქვეყნებულ გაკვეთილებს ხედავენ.', 'Creator Pro is made for the computer app (macOS · Windows). On phones and TVs learners only see published lessons.'],
   'cpro.ws.arrange': ['Arrangement', 'Arrangement'], 'cpro.ws.rhythm': ['რითმი', 'Rhythm'], 'cpro.ws.piano': ['Piano Roll', 'Piano Roll'], 'cpro.ws.chords': ['აკორდები', 'Chords'], 'cpro.ws.beat': ['Beat Mapping', 'Beat Mapping'], 'cpro.ws.mixer': ['მიქსერი', 'Mixer'],
-  'cpro.ws.ai': ['AI Studio', 'AI Studio'], 'cpro.ws.sampler': ['ფანდური VI', 'Sampler'], 'cpro.ws.lesson': ['გაკვეთილი', 'Lesson'], 'cpro.ws.export': ['ექსპორტი', 'Export'], 'cpro.ws.settings': ['პარამეტრები', 'Settings'],
+  'cpro.ws.ai': ['AI Studio', 'AI Studio'], 'cpro.ws.sampler': ['ინსტრუმენტები', 'Instruments'], 'cpro.ws.lesson': ['გაკვეთილი', 'Lesson'], 'cpro.ws.export': ['ექსპორტი', 'Export'], 'cpro.ws.settings': ['პარამეტრები', 'Settings'],
   'cpro.m.file': ['ფაილი', 'File'], 'cpro.m.edit': ['რედაქტირება', 'Edit'], 'cpro.m.track': ['ტრეკი', 'Track'], 'cpro.m.audio': ['აუდიო', 'Audio'], 'cpro.m.midi': ['MIDI', 'MIDI'], 'cpro.m.rhythm': ['რითმი', 'Rhythm'], 'cpro.m.chords': ['აკორდები', 'Chords'], 'cpro.m.tempo': ['ტემპი', 'Tempo'], 'cpro.m.view': ['ხედი', 'View'], 'cpro.m.tools': ['ხელსაწყოები', 'Tools'], 'cpro.m.window': ['ფანჯარა', 'Window'], 'cpro.m.help': ['დახმარება', 'Help'],
   'cpro.tr.time': ['დრო · წამი', 'Time · seconds'], 'cpro.tr.bbt': ['ტაქტი · დარტყმა · tick', 'Bars · beats · ticks'], 'cpro.tr.tempo': ['ტემპი', 'Tempo'], 'cpro.tr.meter': ['ზომა', 'Meter'], 'cpro.tr.snap': ['Snap', 'Snap'], 'cpro.tr.speed': ['სიჩქარე', 'Speed'], 'cpro.tr.speedTip': ['Varispeed: ტემპთან ერთად ბგერის სიმაღლეც იცვლება (მოსწავლის ნელი ვარჯიში სიმაღლეს ინარჩუნებს).', 'Varispeed: the pitch changes with the speed (the learner\'s slow practice keeps the pitch).'],
   'cpro.tr.midiIn': ['MIDI შემავალი', 'MIDI input'], 'cpro.tr.audioIn': ['აუდიო შემავალი', 'Audio input'], 'cpro.tr.dsp': ['Scheduler-ის მარაგი', 'Scheduler headroom'], 'cpro.tr.dspTip': ['ბრაუზერი DSP-ის დატვირთვას არ აჩვენებს; აქ ჩანს, რამდენით გვიანდება ყველაზე ცუდი scheduler tick (ms).', 'The browser does not expose DSP load; this shows the worst scheduler lateness (ms).'],
@@ -68,6 +68,19 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpr-title{min-height:51px;display:flex;align-items:center;gap:15px;padding:0 14px;background:#181B20;border-bottom:1px solid var(--line);-webkit-app-region:drag}
 .cpr-title button{-webkit-app-region:no-drag}.cpr-title .brand{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;white-space:nowrap}.cpr-title .brand .tag{color:var(--c);font-size:10px}.cpr-title .brand strong{font-size:14px;letter-spacing:-.02em}
 .cpr-title .nm{display:flex;align-items:center;gap:8px;min-width:0;color:var(--fg)}.cpr-title .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cpr-title .st{flex:none;color:var(--grn);font-size:11px}.cpr-title .st.dirty{color:var(--c)}
+.cpe{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);background:#0D0E11}
+.cpe-bar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:40px;box-sizing:border-box;border-bottom:1px solid var(--line);background:#14161A;min-width:0;overflow-x:auto;scrollbar-width:none}.cpe-bar>*{flex:none}.cpe-bar>.sp{flex:1 1 0}.cpe-bar .cpe-sep{width:1px;height:20px;background:#2A2C31}
+.cpe-bar .cpe-t{font-size:13px;font-weight:650;letter-spacing:-.01em;color:var(--fg);margin-right:4px}.cpe-bar .cpe-i{font:500 11.5px var(--mono);color:#D4D4D8;padding:5px 10px;border-radius:6px;background:#1B1D22;white-space:nowrap}
+.cpe-main{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.cpe-side{position:relative;width:312px;border-left:1px solid var(--line);background:#111215;overflow:auto;display:flex;flex-direction:column;min-height:0}.cpe-side.hide{display:none}
+.cpe-grip{position:absolute;left:0;top:0;bottom:0;width:5px;cursor:ew-resize;z-index:2}.cpe-grip:hover{background:rgba(216,165,115,.35)}
+.cpe-sec{border-bottom:1px solid var(--line);flex:none}.cpe-sh{width:100%;display:flex!important;align-items:center;gap:7px;padding:9px 12px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#D9D9DE!important;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:650;text-align:left;min-height:0!important}
+.cpe-sh:hover{background:#17181C!important}.cpe-sh svg.i{width:13px;height:13px;transform:rotate(90deg);transition:transform .15s;color:#7C7D86}.cpe-sec.shut .cpe-sh svg.i{transform:none}.cpe-sh>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpe-sb{padding:2px 12px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}.cpe-sec.shut .cpe-sb{display:none}.cpe-sb .row{flex-wrap:wrap}.cpe-sb .cpr-tbl{font-size:11px}
+.cpe-seg{display:inline-flex;border:1px solid #2E3036;border-radius:7px;overflow:hidden}.cpe-seg button{border:0!important;border-radius:0!important;background:transparent!important;padding:0 11px!important;min-height:26px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}.cpe-seg button+button{border-left:1px solid #2E3036!important}.cpe-seg button.on{background:rgba(216,165,115,.16)!important;color:var(--c2)}
+.cpe-bar .pr-rec{background:rgba(239,98,98,.12);border-color:#6B2E2E;color:#EF8A8A;display:inline-flex;align-items:center;gap:6px}.cpe-bar .pr-rec.on{background:#EF6262;color:#1A0B0B;border-color:#EF6262;animation:recP 1s infinite}.cpe-tog.on{background:#20242A;border-color:#3A3E46;color:var(--fg)}
+.cpe-split{display:flex;flex-direction:column;min-height:0;flex:1}.cpe-pane{position:relative;min-height:0;display:flex;flex-direction:column}.cpe-pane.fill{flex:1 1 0}.cpe-ph{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8A8A93;font-weight:650;border-top:1px solid var(--line);background:#121317;flex:none}.cpe-ph:first-child{border-top:0}.cpe-ph .sp{flex:1}
+.cpe-hsplit{height:6px;cursor:ns-resize;background:#121317;border-top:1px solid var(--line);flex:none;position:relative}.cpe-hsplit::after{content:'';position:absolute;left:50%;top:2px;width:28px;height:2px;margin-left:-14px;border-radius:2px;background:#3A3C42}.cpe-hsplit:hover::after{background:var(--c)}
 .cpr-flow{display:flex;align-items:center;justify-content:safe center;gap:0;min-width:0;flex:1 1 0;padding:0 8px;overflow:hidden}.cpr-flow .fl-st{width:auto!important;max-width:none;display:inline-flex;align-items:center;gap:6px;border:0!important;background:transparent!important;padding:4px 6px!important;min-height:28px;border-radius:6px!important;color:var(--mut);flex:none;-webkit-app-region:no-drag}
 .cpr-flow .fl-st:hover{background:#22262C!important;color:var(--fg)}.cpr-flow .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--mono);border:1.5px solid #3A3E46;color:#8A8A93;flex:none}.cpr-flow .lb{font-size:11.5px;white-space:nowrap}
 .cpr-flow .fl-done .dot{background:#45CB8A;border-color:#45CB8A;color:#06140D}.cpr-flow .fl-err .dot{background:#EF6262;border-color:#EF6262;color:#1A0606}.cpr-flow .fl-warn .dot{border-color:#D8C25A;color:#D8C25A}.cpr-flow .fl-opt{opacity:.55}.cpr-flow .fl-opt .dot{border-style:dashed}
@@ -288,6 +301,48 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   ui.panel = (title, body, extra) => h('section', { class: 'cpr-panel' }, [h('div', { class: 'hd' }, [h('span', { class: 'tag', text: title }), h('span', { class: 'sp' })].concat(extra || [])), h('div', { class: 'bd' }, [].concat(body || []))]);
   ui.srcBadge = e => { const m = { ai: ['ai', 'AI'], manual: ['man', PD.i18n.lang === 'ka' ? 'ხელით' : 'Manual'], midi: ['midi', 'MIDI'], mic: ['mic', PD.i18n.lang === 'ka' ? 'მიკროფონი' : 'Mic'], import: ['imp', PD.i18n.lang === 'ka' ? 'იმპორტი' : 'Imported'], preset: ['imp', 'Preset'] }[e.src] || ['imp', e.src || '—']; return h('span', { class: 'cpr-badge ' + m[0], text: m[1] + (e.edited && e.src === 'ai' ? ' ✎' : '') }); };
   ui.conf = e => e.conf == null ? (PD.i18n.lang === 'ka' ? 'უცნობია' : 'Unknown') : Math.round(e.conf * 100) + '%';
+
+  /* ================= one editor frame for every workspace =================
+     A bar of the few controls that matter here · the editor itself, as large as the window allows · a side column of
+     sections that fold (closed ones take one line), whose width is dragged and whose state is kept per editor.
+     Existing panels (ui.panel) drop in unchanged: their title becomes the section's header. */
+  const edSt = (id, w) => Object.assign({ side: true, w: w || 312, open: {} }, PD.store.get('cpro.ed.' + id, {}));
+  ui.section = (panel, o) => {
+    o = o || {}; const title = o.title || (panel.querySelector && panel.querySelector(':scope > .hd .tag') || {}).textContent || '', body = panel.classList && panel.classList.contains('cpr-panel') ? [...panel.querySelector(':scope > .bd').childNodes] : [panel];
+    const sec = h('section', { class: 'cpe-sec', 'data-k': o.k || title }, [h('button', { class: 'cpe-sh', type: 'button', 'aria-expanded': 'true' }, [ui.icon('chev'), h('span', { text: title })].concat(o.extra || [])), h('div', { class: 'cpe-sb' }, body)]);
+    if (panel._un) sec._un = panel._un; return sec;
+  };
+  ui.editor = (el, o) => {
+    const st = edSt(o.id, o.w), save = () => PD.store.set('cpro.ed.' + o.id, st);
+    const root = h('div', { class: 'cpe', 'data-ed': o.id }), bar = h('div', { class: 'cpe-bar' }), main = h('div', { class: 'cpe-main' }), side = h('aside', { class: 'cpe-side' }), grip = h('div', { class: 'cpe-grip', title: PD.i18n.lang === 'ka' ? 'გადაათრიე სიგანის შესაცვლელად' : 'Drag to resize' });
+    const tog = h('button', { class: 'cpe-tog' + (st.side ? ' on' : ''), type: 'button', 'aria-pressed': String(st.side), 'data-tip': o.sideTip || (PD.i18n.lang === 'ka' ? 'გვერდითი პანელი' : 'Side panel') }, [ui.icon('exp'), h('span', { class: 'caption', text: o.sideLabel || (PD.i18n.lang === 'ka' ? 'პანელი' : 'Panel') })]);
+    bar.append(...[...(o.bar || []), h('span', { class: 'sp' }), ...(o.barEnd || []), (o.side || []).filter(Boolean).length ? tog : null].filter(Boolean));
+    if (o.main) main.append(o.main);
+    const secs = (o.side || []).filter(Boolean).map(p => { const sec = p.tagName === 'SECTION' && p.classList.contains('cpe-sec') ? p : ui.section(p); const k = sec.dataset.k, open = st.open[k] != null ? st.open[k] : !!(p._open || sec._open); sec.classList.toggle('shut', !open); sec.firstChild.setAttribute('aria-expanded', String(open)); sec.firstChild.onclick = () => { const v = sec.classList.contains('shut'); sec.classList.toggle('shut', !v); sec.firstChild.setAttribute('aria-expanded', String(v)); st.open[k] = v; save(); }; return sec; });
+    side.append(grip, ...secs);
+    const apply = () => { side.classList.toggle('hide', !st.side || !secs.length); tog.classList.toggle('on', st.side); tog.setAttribute('aria-pressed', String(st.side)); side.style.width = C.clamp(st.w, 240, 560) + 'px'; };
+    tog.onclick = () => { st.side = !st.side; save(); apply(); };
+    grip.onpointerdown = e => { e.preventDefault(); grip.setPointerCapture(e.pointerId); const x0 = e.clientX, w0 = side.getBoundingClientRect().width; grip.onpointermove = m => { st.w = C.clamp(Math.round(w0 - (m.clientX - x0)), 240, 560); side.style.width = st.w + 'px'; }; grip.onpointerup = () => { grip.onpointermove = null; save(); }; };
+    root.append(bar, main, side); el.append(root); apply();
+    return { root, bar, main, side, secs, unmount() { secs.forEach(x => x._un && x._un()); } };
+  };
+  /** editors stacked in the main area: a header line each, fixed panes resized by the line between them, one pane fills the rest */
+  ui.stack = (id, parts) => {
+    const key = 'cpro.stk.' + id, H = PD.store.get(key, {}), wrap = h('div', { class: 'cpe-split' }), panes = [];
+    parts.filter(Boolean).forEach((p, i) => {
+      const pane = h('div', { class: 'cpe-pane' + (p.fill ? ' fill' : ''), 'data-k': p.k || String(i) });
+      if (p.title) pane.append(h('div', { class: 'cpe-ph' }, [h('span', { text: p.title }), h('span', { class: 'sp' })].concat(p.extra || [])));
+      const body = h('div', { class: 'cpe-pb', style: 'position:relative;min-height:0;' + (p.fill ? 'flex:1 1 0;' : '') + (p.scroll ? 'overflow:auto;' : 'overflow:hidden;') }); body.append(p.el); pane.append(body);
+      if (!p.fill && p.h !== 'auto') { const hh = H[pane.dataset.k] || p.h || 220; body.style.height = hh + 'px'; }
+      if (panes.length) { const prev = panes[panes.length - 1], target = !prev.p.fill && prev.p.h !== 'auto' ? prev : (!p.fill && p.h !== 'auto' ? { pane, body, p, below: true } : null);
+        if (target) { const hs = h('div', { class: 'cpe-hsplit', role: 'separator', 'aria-orientation': 'horizontal' }); wrap.append(hs);
+          hs.onpointerdown = e => { e.preventDefault(); hs.setPointerCapture(e.pointerId); const y0 = e.clientY, h0 = target.body.getBoundingClientRect().height; hs.onpointermove = m => { const v = C.clamp(Math.round(h0 + (target.below ? -(m.clientY - y0) : (m.clientY - y0))), 60, 900); target.body.style.height = v + 'px'; H[target.pane.dataset.k] = v; }; hs.onpointerup = () => { hs.onpointermove = null; PD.store.set(key, H); }; }; } }
+      wrap.append(pane); panes.push({ pane, body, p });
+    });
+    return wrap;
+  };
+  /** a group of buttons where one is chosen */
+  ui.seg = (opts, v, on) => { const g = h('div', { class: 'cpe-seg', role: 'group' }); opts.forEach(([k, label, icon, tip]) => { const b = h('button', { type: 'button', class: String(k) === String(v) ? 'on' : '', 'data-k': k, 'data-tip': tip || '' }, [icon ? ui.icon(icon) : null, label ? h('span', { text: label }) : null].filter(Boolean)); b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); on(k); }; g.append(b); }); return g; };
 
   /* ================= layout (panels) ================= */
   const LDEF = { left: 218, right: 268, bottom: 282, showLeft: false, showRight: false, showBottom: false, max: null, follow: true, rulerTime: true, rulerBars: true, globals: false };

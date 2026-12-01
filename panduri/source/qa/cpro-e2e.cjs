@@ -255,7 +255,7 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
   await p.locator('.ar-tools [data-lay=globals]').click();
   const more = p.locator('.ws-more');
   await more.click();
-  await p.locator('.cpr-pop [role=menuitem]').filter({ hasText: /ფანდური VI|PANDURI VI/ }).click();
+  await p.locator('.cpr-pop [role=menuitem]').filter({ hasText: /ინსტრუმენტები|Instruments|PANDURI VI/ }).click();
   ok(await p.evaluate(() => PD.cpro.ws.active === 'sampler'), 'the More menu opens the sampler workspace');
 
   await p.setViewportSize({ width: 1440, height: 900 });

@@ -161,7 +161,7 @@ PD.cpro = PD.cpro || {};
       const up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); if (moved) S().commit(); else S().cancel(); dirty = true; };
       cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up);
     });
-    cv.addEventListener('dblclick', ev => { const H2 = hit(ev.offsetX, ev.offsetY); if (H2.e) { S().tx('Delete', () => S().del(H2.e.id)); dirty = true; } });
+    cv.addEventListener('dblclick', ev => { const H2 = hit(ev.offsetX, ev.offsetY); if (H2.e) { if (o.dblEvent) return o.dblEvent(H2.e); S().tx('Delete', () => S().del(H2.e.id)); dirty = true; } });
     cv.addEventListener('wheel', ev => { if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); const s = sOf(ev.offsetX); V.pps = C.clamp(V.pps * Math.exp(-ev.deltaY * .0025), 8, 6000); V.x0 = s - ev.offsetX / V.pps; dirty = true; } else if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || ev.shiftKey) { ev.preventDefault(); V.x0 += (ev.deltaX || ev.deltaY) / V.pps; dirty = true; } }, { passive: false });
     if (vel) vel.addEventListener('pointerdown', ev => { vel.setPointerCapture(ev.pointerId); S().begin('Velocity'); const go = m => { const x = m.offsetX, v = C.clamp(Math.round((VH - 2 - m.offsetY) / (VH - 8) * 127), 1, 127); o.events().forEach(e => { if (e.vel != null && Math.abs(xOf(C.ev.s(e)) - x) < 5 && (!C.sel.ids.size || C.sel.ids.has(e.id))) S().set(e.id, { vel: v, edited: true }); }); dirty = true; }; go(ev); vel.onpointermove = go; vel.onpointerup = () => { vel.onpointermove = null; S().commit(); }; });
     if (vhd) vhd.addEventListener('pointerdown', ev => { ev.preventDefault(); vhd.setPointerCapture(ev.pointerId); const y0 = ev.clientY, h0 = VH; vhd.onpointermove = m => { VH = C.clamp(Math.round(h0 - (m.clientY - y0)), 32, 200); ph.style.bottom = (VH + 7) + 'px'; resize(); }; vhd.onpointerup = () => { vhd.onpointermove = null; if (o.velH) o.velH(VH); }; });
@@ -192,10 +192,10 @@ PD.cpro = PD.cpro || {};
         h('span', { class: 'mono mut', text: (ka() ? 'ტაქტი ' : 'Bar ') + (RW.bar + 1) + (RW.bars > 1 ? '–' + (RW.bar + RW.bars) : '') + ' · ' + sg.num + '/' + sg.den, title: C.fmt(win.a) + ' — ' + C.fmt(win.b) })]), h('span', { class: 'sp' }),
         U().field(t('cpro.rh.bars'), U().sel([1, 2, 4, 8].map(n => [n, n]), RW.bars, v => { RW.bars = +v; PD.store.set('cpro.seq.bars', RW.bars); paint(); })), U().field(t('cpro.rh.steps'), U().sel([['', 'auto']].concat([4, 6, 8, 12, 16, 24, 32].map(n => [n, n])), RW.steps || '', v => { RW.steps = v ? +v : null; paint(); })),
         U().field(t('cpro.rh.vel'), U().num(RW.vel, { min: 1, max: 127, on: v => { RW.vel = C.clamp(v, 1, 127); } })), h('button', { text: t('cpro.rh.loop'), onclick: () => E().setLoop(win.a, win.b, true) }), h('button', { text: '▶ ' + t('cpro.rh.play'), onclick: () => { E().setLoop(win.a, win.b, true); E().seek(win.a); if (!E().T.playing) E().play({ from: win.a }); } })]);
-      grid = h('div', { class: 'seq', style: 'display:grid;grid-template-columns:110px repeat(' + steps.length + ',minmax(14px,1fr));gap:2px;align-items:center;user-select:none' }); cells = [];
+      grid = h('div', { class: 'seq', style: 'display:grid;grid-template-columns:168px repeat(' + steps.length + ',minmax(16px,1fr));gap:2px;align-items:center;user-select:none' }); cells = []; const spb = Math.max(1, Math.round(seqSteps(sg) / sg.num)), shade = i => Math.floor(i / spb) % 2 ? '#1A1B1F' : '#141518';
       grid.append(h('span')); steps.forEach((s, i) => grid.append(h('span', { class: 'mono dim', style: 'font-size:9px;text-align:center;' + (s.bar ? 'color:#D7A574' : ''), text: s.beat ? String(Math.round(i % seqSteps(sg) / (seqSteps(sg) / sg.num)) + 1) : '' })));
       ROWS.forEach(k => { const K = C.STROKES[k]; grid.append(h('span', { style: 'font-size:11px;white-space:nowrap;overflow:hidden;color:' + ((K.acc) ? '#FF8A82' : '#C9C9CF'), text: K.sym + ' ' + (ka() ? K.ka : K.en) }));
-        steps.forEach((s, i) => { const e = at.get(i), on = e && e.k === k, c = h('button', { class: 'cell', 'aria-pressed': String(!!on), 'aria-label': K.en + ' ' + (i + 1), style: 'height:22px;min-height:0;padding:0;border-radius:3px;' + (s.beat ? 'border-left:2px solid #3A3A42;' : '') + (on ? 'background:' + KC[k] + 'CC;border-color:' + KC[k] + ';color:#111' : 'background:' + (s.bar ? '#1C1A18' : '#18181B')), text: on ? K.sym : '' });
+        steps.forEach((s, i) => { const e = at.get(i), on = e && e.k === k, c = h('button', { class: 'cell', 'aria-pressed': String(!!on), 'aria-label': K.en + ' ' + (i + 1), style: 'height:24px;min-height:0;padding:0;border-radius:3px;font-weight:700;' + (s.bar && i ? 'box-shadow:-2px 0 0 #D8A57355;' : '') + (on ? 'background:' + KC[k] + ';border-color:' + KC[k] + ';color:#111' : 'background:' + shade(i) + ';border-color:#24262B'), text: on ? K.sym : '' });
           c.onclick = () => toggle(tr, k, i, steps, at); cells.push({ c, i }); grid.append(c); }); });
       // velocity lane
       const vl = h('div', { style: 'display:grid;grid-template-columns:110px repeat(' + steps.length + ',minmax(14px,1fr));gap:2px;height:46px;align-items:end;margin-top:4px' }, [h('span', { class: 'lbl', text: 'VEL' })]); velBars = [];
@@ -259,18 +259,23 @@ PD.cpro = PD.cpro || {};
     return U().panel(t('cpro.lib.title'), [h('div', { class: 'row', style: 'flex-wrap:wrap' }, [U().field(t('cpro.lib.bpm'), bpm), U().field(t('cpro.lib.times'), reps)]), h('div', { class: 'row', style: 'flex-wrap:wrap' }, [saveWin, imp]), body]);
   }
   let RWin = null, RRoll = null, RPanels = [];
+  let REd = null;
   C.ws.add('rhythm', {
     mount(el) {
-      const page = h('div', { class: 'cpr-page' }); el.append(page);
       if (RW.bar === 0) RW.bar = Math.max(0, tm().barAt(tm().secondsToTicks(E().position())).bar);
-      const seqBox = h('div'), rollBox = h('div', { style: 'height:300px;border:1px solid var(--line);border-radius:8px;overflow:hidden' }), listBox = h('div', { style: 'height:280px' });
-      const head = h('div', { class: 'row' }, [h('div', { class: 'col', style: 'gap:2px' }, [h('h1', { style: 'margin:0;font-size:22px', text: t('cpro.rh.title') }), h('div', { class: 'mut', text: t('cpro.rh.sub') })]), h('span', { class: 'sp' }), U().btn({ text: 'Quantize', cmd: 'edit.quantize' }), h('button', { text: t('cpro.rh.clear'), onclick: () => { if (!RWin || !RWin.win) return; const w = RWin.win; const evs = S().of(w.tr.id).filter(e => e.type === 'rhythm' && C.ev.s(e) >= w.a - 1e-6 && C.ev.s(e) < w.b && !e.lock); S().tx('Clear visible', () => evs.forEach(e => S().del(e.id))); } }), U().btn({ text: t('cpro.rh.restore'), cmd: 'edit.unquantize' })]);
-      const lp = midiPanel('rhythm'); RPanels = [lp];
-      page.append(head, h('div', { class: 'cpr-grid2' }, [h('div', { class: 'col', style: 'gap:12px' }, [U().panel(t('cpro.rh.pattern', { n: RW.bar + 1 }), [seqBox]), U().panel(t('cpro.rh.roll'), [rollBox]), lp, U().panel(t('cpro.el.title'), [listBox])]), h('div', { class: 'col', style: 'gap:12px' }, [quantPanel(), articulation(), library()])]));
+      const seqBox = h('div', { style: 'padding:8px 12px 10px' }), rollBox = h('div', { style: 'position:absolute;inset:0' }), listBox = h('div', { style: 'height:260px' });
+      const M = C.midi, rec = h('button', { class: 'pr-rec' + (M.Rec.on ? ' on' : ''), type: 'button', 'data-tip': t('cpro.rh.keysHint') }, [U().icon('rec'), h('span', { text: M.Rec.on ? t('cpro.rh.stopRec') : t('cpro.rh.record') })]);
+      rec.onclick = () => { M.setCfg('mode', 'rhythm'); if (M.Rec.on) { const n = M.Rec.stop(); E().pause(); U().toast((ka() ? 'ჩაიწერა: ' : 'Recorded: ') + n); } else M.Rec.start(); rec.classList.toggle('on', M.Rec.on); rec.lastChild.textContent = M.Rec.on ? t('cpro.rh.stopRec') : t('cpro.rh.record'); };
+      const clear = h('button', { type: 'button', text: t('cpro.rh.clear'), onclick: () => { if (!RWin || !RWin.win) return; const w = RWin.win; const evs = S().of(w.tr.id).filter(e => e.type === 'rhythm' && C.ev.s(e) >= w.a - 1e-6 && C.ev.s(e) < w.b && !e.lock); S().tx('Clear visible', () => evs.forEach(e => S().del(e.id))); } });
+      const lp = midiPanel('rhythm'), lib = library(); lib._open = true;
+      REd = U().editor(el, { id: 'rhythm', bar: [h('span', { class: 'cpe-t', text: t('cpro.rh.title') }), rec, h('span', { class: 'cpe-sep' }), U().btn({ text: 'Quantize', cmd: 'edit.quantize' }), U().btn({ text: t('cpro.rh.restore'), cmd: 'edit.unquantize' }), clear],
+        main: U().stack('rhythm', [{ k: 'seq', title: 'Step Sequencer', el: seqBox, h: 'auto' }, { k: 'roll', title: t('cpro.rh.roll'), el: rollBox, fill: true }]),
+        side: [lib, quantPanel(), articulation(), lp, U().panel(t('cpro.el.title'), [listBox])] });
+      RPanels = [];
       RWin = sequencer(seqBox); RRoll = rhythmRoll(rollBox); C.ed.eventList(listBox, { type: 'rhythm' });
       this._list = listBox;
     },
-    unmount() { if (RWin) RWin.destroy(); if (RRoll) RRoll.destroy(); RPanels.forEach(p => p._un && p._un()); if (this._list && this._list._un) this._list._un(); RWin = RRoll = null; },
+    unmount() { if (REd) REd.unmount(); REd = null; if (RWin) RWin.destroy(); if (RRoll) RRoll.destroy(); RPanels.forEach(p => p._un && p._un()); if (this._list && this._list._un) this._list._un(); RWin = RRoll = null; },
     frame(pos) { if (RWin) RWin.frame(pos); if (RRoll) RRoll.frame(pos); },
     dock(host) {
       const wrap = h('div', { style: 'height:100%;padding:8px 12px;overflow:auto' });
@@ -482,11 +487,62 @@ PD.cpro = PD.cpro || {};
     const un = M.on(k => { if (k === 'chord') paint(); }); paint();
     const p = midiPanel('chord'); p.querySelector('.bd').append(U().field(t('cpro.ch.window'), U().num(M.cfg.chordWindow, { min: 20, max: 400, on: v => M.setCfg('chordWindow', C.clamp(v, 20, 400)) })), U().field('Hold / Latch', U().sel([['latch', t('cpro.ch.latch')], ['hold', t('cpro.ch.hold')]], M.cfg.chordHold, v => M.setCfg('chordHold', v))), h('div', { class: 'lbl', text: t('cpro.ch.last') }), last);
     const u0 = p._un; p._un = () => { un(); u0 && u0(); }; return p; }
+  /* the chord lane: every chord a block on its time — drag to move, drag its end to lengthen, double-click an empty place to add the chosen chord */
+  const CHS = { pick: PD.store.get('cpro.ch.pick', 'Am') };
+  function chordLane(host) {
+    const tr = () => chordTrack(), lanes = () => [{ key: 'ch', m: 0, label: t('cpro.k.chords') }];
+    const main = () => P().assets.find(a => a.main) || P().assets[0];
+    const roll = Roll(host, { keysW: 78, laneH: 92, lanes, minW: 10, x0: Math.max(0, E().position() - 1), pps: 70,
+      events: () => tr() ? S().of(tr().id).filter(e => e.type === 'chord') : [], laneOf: () => 0,
+      color: e => e.lock ? '#8A7A66' : e.src === 'ai' && !e.edited ? '#B3A0DC' : '#D8A573', textColor: () => '#17110C',
+      text: (e, w) => e.name + (w > 90 ? '   ' + (e.voicing || (C.voicingsOf(e.name)[0] || {}).frets || ['—']).join('-') : ''),
+      decorate: (g, ln, y, lh, W) => { const a = main(), b = a && E().buffers.get(a.id); if (!b || !roll) return; const ev = P().events.find(e => e.type === 'audio' && e.asset === a.id); if (!ev) return; const rs = C.ev.s(ev), ch = b.getChannelData(0), sr = b.sampleRate, mid = y + lh / 2; g.fillStyle = 'rgba(160,166,182,.16)';
+        for (let px = 0; px < W; px += 2) { const t0 = (ev.off || 0) + roll.sOf(px) - rs; if (t0 < 0 || t0 > b.duration) continue; const i0 = Math.floor(t0 * sr), n = Math.max(1, Math.floor(sr * 2 / roll.V.pps)); let mx = 0; for (let i = i0; i < Math.min(ch.length, i0 + n); i += 8) mx = Math.max(mx, Math.abs(ch[i])); g.fillRect(px, mid - mx * lh * .45, 2, Math.max(1, mx * lh * .9)); } },
+      create: (ln, s) => { const e = C.placeChord(CHS.pick, s); if (e) C.ed.audition(e); return e; },
+      move: (e, s) => S().set(e.id, Object.assign(C.ev.at(e, s), { edited: true })),
+      resize: (e, end) => S().set(e.id, Object.assign(C.ev.span(e, C.ev.s(e), end), { edited: true })),
+      preview: (ln, e) => e && C.ed.audition(e), dblEvent: e => C.ed.edit(e) });
+    return roll;
+  }
+  /** the neck under the lane: the selected chord (or the one at the playhead) in the teacher's fingering, its other positions, a fret clicked = a custom form */
+  function chordNeck(host, info, alts) {
+    const cur = () => C.sel.events().find(x => x.type === 'chord') || (chordTrack() && C.chordAt(chordTrack().id, E().position()) || {}).ev;
+    const n = C.neck(host, { height: 150, onPick: (s2, f) => { const e = cur(); C.vi.note(E().ctx, E().dest((chordTrack() || { id: 'master' }).id), { s: s2, f, vel: .8, dur: 1 }); if (!e || e.lock) return; const fr = (e.voicing || (C.voicingsOf(e.name)[0] || {}).frets || [0, 0, 0]).slice(); fr[s2 - 1] = fr[s2 - 1] === f && f ? 0 : f; S().tx('Custom voicing', () => S().set(e.id, { voicing: fr, edited: true })); } });
+    let last = '';
+    const paint = () => { const e = cur(); const k = e ? e.id + ':' + e.name + ':' + (e.voicing || []).join() : ''; if (k === last) return; last = k; alts.innerHTML = ''; info.innerHTML = '';
+      if (!e) { n.clear(); info.append(h('span', { class: 'mut', text: ka() ? 'აირჩიე აკორდი ზოლზე' : 'Select a chord on the lane' })); return; }
+      const V = C.voicingsOf(e.name), fr = e.voicing || (V[0] || {}).frets || [0, 0, 0], tf = PD.theory.teacherFingers(fr.map(f => f == null ? 0 : f)), fg = tf ? tf.fingers : [], q = C.parseChord(e.name) || { root: 0, q: '' }, T = PD.theory.CHORD_TYPES.find(x => x.k === q.q) || { iv: [0, 4, 7] };
+      n.show({ chosen: fr.map((f, i) => f == null ? null : { s: i + 1, f, fi: fg[i] || null, label: f === 0 ? '0' : fg[i] || f }).filter(Boolean), cand: [] });
+      const vi = PD.theory.voicingInfo(q.root, q.q, fr.map(f => f == null ? 0 : f)), match = !vi.missing.length || V.some(v => v.frets.join() === fr.join());
+      info.append(...[h('b', { class: 'ch-nm', text: e.name }), h('span', { class: 'mono mut', text: T.iv.map(i => PD.theory.ROOT_NAMES[(q.root + i) % 12]).join(' · ') + '  ·  ' + fr.join('-') + (fg.length ? '  ·  ' + (ka() ? 'თითები ' : 'fingers ') + fg.map(x => x || '○').join(' ') : '') }),
+        match ? null : h('span', { class: 'ch-warn', text: (ka() ? 'ეს ბგერები ' : 'These notes are ') + (vi.exact[0] ? vi.exact[0].name : vi.ms.map(m => PD.theory.name(m)).join(' ')) + (ka() ? ' — არა ' : ' — not ') + e.name }),
+        h('span', { class: 'sp' }), h('button', { type: 'button', text: t('cpro.ch.audition'), onclick: () => C.ed.audition(e) })].filter(Boolean));
+      V.slice(0, 8).forEach(v => alts.append(h('button', { type: 'button', class: v.frets.join() === fr.join() ? 'on' : '', 'data-tip': ka() ? 'თითები: ' + v.fingers.join(' ') : 'Fingers: ' + v.fingers.join(' '), text: v.frets.join('-'), onclick: () => { S().tx('Voicing', () => S().set(e.id, { voicing: v.frets, edited: true })); C.ed.audition(Object.assign({}, e, { voicing: v.frets })); } })));
+      if (!V.length) alts.append(h('span', { class: 'ch-warn', text: ka() ? 'სამ სიმზე სრული ფორმა არ არის — შექმენი საკუთარი გრიფზე' : 'No full three-string form — make one on the neck' })); };
+    const un = [C.sel.on(paint), S().on(f => { if (f.ev) { last = ''; paint(); } })]; paint();
+    return { frame() { if (!C.sel.events().some(x => x.type === 'chord')) paint(); }, destroy() { un.forEach(f => f()); n.destroy(); } };
+  }
+  let CLane = null, CNeck = null, CEd = null;
   C.ws.add('chords', {
-    mount(el) { const page = h('div', { class: 'cpr-page' }); el.append(page); const ev = chordEvents(), fp = fretPanel(), cm = chordMidi(); CPanels = [ev, fp, cm];
-      page.append(h('div', { class: 'row' }, [h('div', { class: 'col', style: 'gap:2px' }, [h('h1', { style: 'margin:0;font-size:22px', text: t('cpro.ch.title') }), h('div', { class: 'mut', text: t('cpro.ch.sub') })]), h('span', { class: 'sp' }), U().btn({ text: ka() ? 'MIDI აკორდის რეჟიმი' : 'MIDI chord mode', cmd: 'midi.modeChord' })]),
-        h('div', { class: 'cpr-grid2' }, [h('div', { class: 'col', style: 'gap:12px' }, [chordLib(), ev, builder()]), h('div', { class: 'col', style: 'gap:12px' }, [fp, cm])])); },
-    unmount() { CPanels.forEach(p => p._un && p._un()); CPanels = []; },
+    mount(el) {
+      if (!document.getElementById('cpr-ch-css')) document.head.append(h('style', { id: 'cpr-ch-css', text: `
+.ch-pal{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px}.ch-pal button{min-width:54px;display:inline-flex;flex-direction:column;align-items:center;gap:0;padding:3px 8px!important;line-height:1.15}.ch-pal button b{font-size:13px}.ch-pal button small{font:9.5px var(--mono);color:#7C7D86}.ch-pal button.on{border-color:var(--c);background:rgba(216,165,115,.16)}
+.ch-info{display:flex;align-items:center;gap:12px;padding:6px 12px;min-height:34px;border-bottom:1px solid var(--line)}.ch-nm{font-size:22px;color:var(--c2);letter-spacing:-.02em}.ch-warn{font-size:11px;color:#EF8A8A;background:rgba(239,98,98,.08);border-radius:5px;padding:3px 8px}
+.ch-alts{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px 10px}.ch-alts button{font:600 11px var(--mono)}.ch-neck{padding:4px 12px 0 0}` }));
+      const laneBox = h('div', { style: 'position:absolute;inset:0' }), neckBox = h('div', { class: 'ch-neck' }), info = h('div', { class: 'ch-info' }), alts = h('div', { class: 'ch-alts' });
+      const k = P().meta.key && C.parseChord(P().meta.key), names = []; if (k) { const sc = /^m/.test(k.q) ? [[0, 'm'], [2, 'dim'], [3, ''], [5, 'm'], [7, 'm'], [7, ''], [8, ''], [10, '']] : [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [7, '7'], [9, 'm'], [11, 'dim']]; sc.forEach(([i, q]) => names.push(PD.theory.ROOT_NAMES[(k.root + i) % 12] + q)); }
+      ['Am', 'Dm', 'Em', 'E', 'A', 'D', 'G', 'C', 'F', 'Bm', 'F♯m', 'B7', 'E7', 'A7', 'G7', 'Gm'].forEach(n => { if (!names.includes(n)) names.push(n); });
+      const pal = h('div', { class: 'ch-pal' }, names.slice(0, 20).map(n => { const v = C.voicingsOf(n)[0], b = h('button', { type: 'button', class: CHS.pick === n ? 'on' : '', draggable: 'true', 'data-tip': ka() ? 'დააჭირე — Playhead-ზე · ორმაგი დაჭერა ზოლზე — იქ · გადაათრიე Timeline-ზე' : 'Click — at the playhead · double-click on the lane — there · drag onto the timeline' }, [h('b', { text: n }), h('small', { text: v ? v.frets.join('-') : '—' })]);
+        b.onclick = () => { CHS.pick = n; PD.store.set('cpro.ch.pick', n); pal.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); const e = C.placeChord(n, E().position()); if (e) { C.sel.set([e.id]); C.ed.audition(e); } }; b.ondragstart = e => e.dataTransfer.setData('text/x-cpro', JSON.stringify({ kind: 'chord', name: n })); return b; }));
+      const any = h('input', { type: 'text', placeholder: ka() ? 'ნებისმიერი: F♯m7, B♭, C/E…' : 'Any: F♯m7, B♭, C/E…', style: 'width:200px' }); any.onkeydown = e => { if (e.key === 'Enter' && any.value.trim()) { const ev = C.placeChord(any.value.trim(), E().position()); if (ev) { C.sel.set([ev.id]); C.ed.audition(ev); any.value = ''; } } };
+      const ev = chordEvents(), cm = chordMidi(), bl = builder(); CPanels = [ev, cm];
+      CEd = U().editor(el, { id: 'chords', bar: [h('span', { class: 'cpe-t', text: t('cpro.ch.title') }), any, h('span', { class: 'cpe-sep' }), U().btn({ text: ka() ? 'MIDI აკორდის რეჟიმი' : 'MIDI chord mode', cmd: 'midi.modeChord' }), U().btn({ text: ka() ? 'წაშლა' : 'Delete', cmd: 'edit.delete' })],
+        main: U().stack('chords', [{ k: 'lane', title: ka() ? 'აკორდები დროში — გადაათრიე · კიდე = ხანგრძლივობა · ორმაგი დაჭერა = დამატება' : 'Chords in time — drag · edge = length · double-click = add', el: laneBox, h: 96 }, { k: 'pal', title: t('cpro.ch.lib') + (k ? ' · ' + t('cpro.ch.inKey', { k: P().meta.key }) : ''), el: pal, h: 'auto' }, { k: 'neck', title: ka() ? 'ფანდურის გრიფი — ლადზე დაჭერა საკუთარ ფორმას ქმნის' : 'Panduri neck — a fret clicked makes your own form', el: h('div', {}, [info, neckBox, alts]), fill: true, scroll: true }]),
+        side: [ev, bl, cm] });
+      CLane = chordLane(laneBox); CNeck = chordNeck(neckBox, info, alts);
+    },
+    frame(pos) { if (CLane) CLane.frame(pos); if (CNeck) CNeck.frame(pos); },
+    unmount() { if (CEd) CEd.unmount(); CEd = null; if (CLane) CLane.destroy(); if (CNeck) CNeck.destroy(); CLane = CNeck = null; CPanels.forEach(p => p._un && p._un()); CPanels = []; },
     dock(host) { const wrap = h('div', { style: 'display:grid;grid-template-columns:1fr 340px;gap:8px;padding:8px;height:100%;overflow:auto' }), a = chordLib(), b = fretPanel(); wrap.append(a, b); host.append(wrap); dockApi.set(host, { unmount: () => b._un && b._un() }); }
   });
 })();
