@@ -19,6 +19,7 @@
               (theory.js, A · C♯ · E), the custom chord builder, MIDI chords.
    ===================================================================== */
 PD.i18n.add({
+  'cpro.rh.dockKeys': ['MIDI კლავიატურა და რითმის ნიმუშები', 'MIDI keyboard and rhythm presets'],
   'cpro.rh.title': ['Rhythm Editor', 'Rhythm Editor'], 'cpro.rh.sub': ['Step Sequencer · თავისუფალი დრო · Live ჩაწერა · ზუსტი დრო', 'Step sequencer · free timing · live recording · exact timing'], 'cpro.rh.pattern': ['PATTERN / {n}', 'PATTERN / {n}'], 'cpro.rh.bars': ['ტაქტები', 'Bars'], 'cpro.rh.steps': ['ნაბიჯი ტაქტში', 'Steps per bar'],
   'cpro.rh.swing': ['Swing', 'Swing'], 'cpro.rh.vel': ['Velocity', 'Velocity'], 'cpro.rh.loop': ['Loop ამ ფანჯარაზე', 'Loop this window'], 'cpro.rh.play': ['Pattern-ის დაკვრა', 'Play the pattern'], 'cpro.rh.clear': ['ხილულის გასუფთავება', 'Clear visible'], 'cpro.rh.restore': ['ორიგინალი დრო', 'Restore timing'],
   'cpro.rh.replaced': ['ნაბიჯი {n}: {a} შეიცვალა {b}-ით (ერთ ადგილას ორი დარტყმა არ შეიძლება)', 'Step {n}: {a} replaced by {b} (two strokes on one step are not allowed)'], 'cpro.rh.noTrack': ['რითმის ტრეკი არ არის — დაამატე.', 'No rhythm track — add one.'], 'cpro.rh.velLane': ['VELOCITY — ზოლები ვერტიკალურად გადაათრიე', 'VELOCITY — drag the bars vertically'],
@@ -149,7 +150,7 @@ PD.cpro = PD.cpro || {};
   const KC = { d: '#8BC7A9', u: '#91B5D7', D: '#FF6B61', U: '#FF6B61', r: '#8A8A92', t: '#E0B0E8', f: '#C9B48A', x: '#B0B0B8', g: '#6F8F80', tr: '#E0A06A', s: '#D7A574', c: '#B3A0DC' };
   function seqSteps(sg) { return RW.steps || (sg.den >= 8 ? sg.num * 2 : sg.num * 4); }
   /** the step sequencer of a window of bars on a rhythm track */
-  function sequencer(host, compact) {
+  function sequencer(host) {
     const box = h('div', { class: 'col', style: 'gap:6px' }); host.append(box); let grid = null, cells = [], velBars = [], win = null;
     function paint() {
       box.innerHTML = ''; const tr = firstOf(['rhythm']); if (!tr) { box.append(h('div', { class: 'cpr-empty', text: t('cpro.rh.noTrack') }), U().btn({ cmd: 'track.addRhythm', text: '+ ' + t('cpro.k.rhythm') })); return; }
@@ -158,8 +159,8 @@ PD.cpro = PD.cpro || {};
       win = { a: tm().ticksToSeconds(B0), b: tm().ticksToSeconds(bars[bars.length - 1].tk + bars[bars.length - 1].len), steps, tr };
       const evs = S().of(tr.id).filter(e => e.type === 'rhythm'), at = new Map();
       evs.forEach(e => { const tk = tm().secondsToTicks(C.ev.s(e)); const i = steps.findIndex(s => tk >= s.tk - s.len / 2 && tk < s.tk + s.len / 2); if (i >= 0 && !at.has(i)) at.set(i, e); });
-      const sg = bars[0].sig, nav = h('div', { class: 'row' }, [h('button', { class: 'ico', text: '‹', 'data-tip': ka() ? 'წინა' : 'Previous', onclick: () => { RW.bar = Math.max(0, RW.bar - RW.bars); paint(); } }), h('button', { class: 'ico', text: '›', 'data-tip': ka() ? 'შემდეგი' : 'Next', onclick: () => { RW.bar += RW.bars; paint(); } }),
-        h('span', { class: 'mono mut', text: C.fmt(win.a) + ' — ' + C.fmt(win.b) + '  ·  ' + (ka() ? 'ტაქტი ' : 'bar ') + (RW.bar + 1) + (RW.bars > 1 ? '–' + (RW.bar + RW.bars) : '') + '  ·  ' + sg.num + '/' + sg.den }), h('span', { class: 'sp' }),
+      const sg = bars[0].sig, nav = h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('div', { class: 'row' }, [h('button', { class: 'ico', text: '‹', 'data-tip': ka() ? 'წინა' : 'Previous', onclick: () => { RW.bar = Math.max(0, RW.bar - RW.bars); paint(); } }), h('button', { class: 'ico', text: '›', 'data-tip': ka() ? 'შემდეგი' : 'Next', onclick: () => { RW.bar += RW.bars; paint(); } }),
+        h('span', { class: 'mono mut', text: (ka() ? 'ტაქტი ' : 'Bar ') + (RW.bar + 1) + (RW.bars > 1 ? '–' + (RW.bar + RW.bars) : '') + ' · ' + sg.num + '/' + sg.den, title: C.fmt(win.a) + ' — ' + C.fmt(win.b) })]), h('span', { class: 'sp' }),
         U().field(t('cpro.rh.bars'), U().sel([1, 2, 4, 8].map(n => [n, n]), RW.bars, v => { RW.bars = +v; PD.store.set('cpro.seq.bars', RW.bars); paint(); })), U().field(t('cpro.rh.steps'), U().sel([['', 'auto']].concat([4, 6, 8, 12, 16, 24, 32].map(n => [n, n])), RW.steps || '', v => { RW.steps = v ? +v : null; paint(); })),
         U().field(t('cpro.rh.vel'), U().num(RW.vel, { min: 1, max: 127, on: v => { RW.vel = C.clamp(v, 1, 127); } })), h('button', { text: t('cpro.rh.loop'), onclick: () => E().setLoop(win.a, win.b, true) }), h('button', { text: '▶ ' + t('cpro.rh.play'), onclick: () => { E().setLoop(win.a, win.b, true); E().seek(win.a); if (!E().T.playing) E().play({ from: win.a }); } })]);
       grid = h('div', { class: 'seq', style: 'display:grid;grid-template-columns:110px repeat(' + steps.length + ',minmax(14px,1fr));gap:2px;align-items:center;user-select:none' }); cells = [];
@@ -242,9 +243,15 @@ PD.cpro = PD.cpro || {};
     },
     unmount() { if (RWin) RWin.destroy(); if (RRoll) RRoll.destroy(); RPanels.forEach(p => p._un && p._un()); if (this._list && this._list._un) this._list._un(); RWin = RRoll = null; },
     frame(pos) { if (RWin) RWin.frame(pos); if (RRoll) RRoll.frame(pos); },
-    dock(host) { const wrap = h('div', { style: 'display:grid;grid-template-columns:1fr 240px;height:100%;gap:8px;padding:8px;overflow:auto' }), sb = h('div'), side = h('div', { class: 'col' }); wrap.append(sb, side); host.append(wrap); const sq = sequencer(sb, true);
-      side.append(h('div', { class: 'lbl', text: 'MIDI' }), U().keyboard(60, 71, n => { const a = C.midi.actionOf(n); return a ? [(C.STROKES[a] || {}).sym || a, PD.theory.pcName(n)] : ['', PD.theory.pcName(n)]; }, (n, on, v) => on ? C.midi.noteOn(n, v || 100, E().ctx.currentTime, { src: 'screen' }) : C.midi.noteOff(n, E().ctx.currentTime)), h('small', { class: 'mut', text: 'A / S / D / F / G / H / J' }), h('div', { class: 'row', style: 'flex-wrap:wrap' }, L.builtIn().filter(R => R.src === 'teacher').map(R => h('button', { text: PD.i18n.pick(R.name), 'data-tip': t('cpro.lib.insert'), onclick: () => L.insert(R.id, E().position()) }))));
-      dockApi.set(host, { frame: p => sq.frame(p), unmount: () => sq.destroy() }); }
+    dock(host) {
+      const wrap = h('div', { style: 'height:100%;padding:8px 12px;overflow:auto' });
+      const sb = h('div'), side = h('div', { class: 'col', style: 'gap:8px;margin-top:8px;max-width:380px' });
+      const keys = h('details', { style: 'margin-top:12px' }, [h('summary', { text: t('cpro.rh.dockKeys') }), side]);
+      wrap.append(sb, keys); host.append(wrap);
+      const sq = sequencer(sb);
+      side.append(U().keyboard(60, 71, n => { const a = C.midi.actionOf(n); return a ? [(C.STROKES[a] || {}).sym || a, PD.theory.pcName(n)] : ['', PD.theory.pcName(n)]; }, (n, on, v) => on ? C.midi.noteOn(n, v || 100, E().ctx.currentTime, { src: 'screen' }) : C.midi.noteOff(n, E().ctx.currentTime)), h('small', { class: 'mut', text: 'A / S / D / F / G / H / J' }), h('div', { class: 'row', style: 'flex-wrap:wrap' }, L.builtIn().filter(R => R.src === 'teacher').map(R => h('button', { text: PD.i18n.pick(R.name), 'data-tip': t('cpro.lib.insert'), onclick: () => L.insert(R.id, E().position()) }))));
+      dockApi.set(host, { frame: p => sq.frame(p), unmount: () => sq.destroy() });
+    }
   });
 
   /* ================= Piano Roll + Tablature ================= */

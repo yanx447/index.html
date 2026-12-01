@@ -219,6 +219,45 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
       if (g.over || g.items < 10 || g.mainH < 200 || !g.barsOk) bad.push([w, id, g]);
       if (SHOTS && (w === 1440 || (w === 1280 && id === 'arrange'))) await p.screenshot({ path: path.join(SHOTS, w + '-' + id + '.png') }); } }
   ok(!bad.length, '11 workspaces × 4 sizes render without overflow', bad.slice(0, 5));
+
+  await p.setViewportSize({ width: 1024, height: 700 });
+  await p.evaluate(() => { const U = PD.cpro.ui; U.layoutPreset('default'); U.go('arrange'); });
+  const panel = key => p.locator('.cpr-viewpanels [data-lay="' + key + '"]');
+  const canvas = p.locator('.ar-cv'), library = p.locator('.ar-left'), inspector = p.locator('.ar-right'), dock = p.locator('.ar-bottom');
+  ok(await library.isHidden() && await inspector.isHidden() && await dock.isHidden() &&
+    await p.locator('.ah.glob').count() === 0 && (await canvas.boundingBox()).width > 800, 'at 1024 px the Arrangement defaults to a wide timeline');
+  if (SHOTS) await p.screenshot({ path: path.join(SHOTS, '1024-arrange.png'), animations: 'disabled' });
+  await panel('showLeft').click();
+  await library.locator('select').selectOption('files');
+  await panel('showRight').click();
+  await panel('showBottom').click();
+  ok(await library.locator('.cpr-bi').count() > 0 && await inspector.isVisible() &&
+    await dock.locator('.seq').isVisible() && (await canvas.boundingBox()).width > 380,
+    'at 1024 px Library, Inspector and Rhythm editor open while the timeline still has room');
+  const split = p.locator('.cpr-split[data-pane=left]'), handle = await split.boundingBox();
+  const leftBefore = await library.boundingBox();
+  await p.mouse.move(handle.x + 2, handle.y + 96);
+  await p.mouse.down();
+  await p.mouse.move(handle.x - 34, handle.y + 96, { steps: 4 });
+  await p.mouse.up();
+  ok((await library.boundingBox()).width < leftBefore.width - 15, 'dragging a panel divider keeps pointer capture through resizing');
+  await dock.locator('select').selectOption('list');
+  const maximize = dock.locator('[data-cmd="view.maxEditor"]');
+  await maximize.click();
+  ok(await canvas.isHidden() && await dock.isVisible() && await library.isHidden(), 'the selected editor expands to fill the workspace');
+  await maximize.click();
+  await panel('showBottom').click();
+  await panel('showBottom').click();
+  ok(await canvas.isVisible() && await dock.locator('select').inputValue() === 'list', 'reopening the editor restores its selected view');
+  await p.evaluate(() => PD.cpro.ui.layoutPreset('default'));
+  await p.locator('.ar-tools [data-lay=globals]').click();
+  ok(await p.locator('.ah.glob').count() === 5, 'the global tracks are one click away');
+  await p.locator('.ar-tools [data-lay=globals]').click();
+  const more = p.locator('.ws-more');
+  await more.click();
+  await p.locator('.cpr-pop [role=menuitem]').filter({ hasText: /ფანდური VI|PANDURI VI/ }).click();
+  ok(await p.evaluate(() => PD.cpro.ws.active === 'sampler'), 'the More menu opens the sampler workspace');
+
   await p.setViewportSize({ width: 1440, height: 900 });
   const pal = await p.evaluate(async () => { const C = PD.cpro; C.ui.go('arrange'); C.ui.palette(); const inp = document.querySelector('.cpr-pal input'); inp.value = 'metronome'; inp.dispatchEvent(new Event('input')); const first = document.querySelector('.cpr-pal .it span').textContent; const was = C.eng.T.click; inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); return { first, toggled: C.eng.T.click !== was, n: C.cmd.all().length }; });
   ok(pal.toggled, 'Command Palette finds “metronome” (' + pal.first + ') and runs it; ' + pal.n + ' commands are registered', pal);

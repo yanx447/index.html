@@ -2,8 +2,8 @@
    PANDURI Creator Pro — the workspace shell.
 
    One full-window surface over the app (owner only, macOS / Windows
-   desktop): title · menu bar · transport · workspace tabs (1–0) · session
-   bar · the workspace · status bar. Commands are one registry: the menus,
+   desktop): header · transport · workspaces · status bar.
+   Commands are one registry: the menus,
    the Command Palette (⌘/Ctrl K), the context menus, the shortcuts and MIDI
    Learn all run the same command, so nothing is a button that does
    nothing. Shortcuts use the physical key (e.code), so they work on a
@@ -21,6 +21,9 @@ PD.i18n.add({
   'cpro.tr.midiIn': ['MIDI შემავალი', 'MIDI input'], 'cpro.tr.audioIn': ['აუდიო შემავალი', 'Audio input'], 'cpro.tr.dsp': ['Scheduler-ის მარაგი', 'Scheduler headroom'], 'cpro.tr.dspTip': ['ბრაუზერი DSP-ის დატვირთვას არ აჩვენებს; აქ ჩანს, რამდენით გვიანდება ყველაზე ცუდი scheduler tick (ms).', 'The browser does not expose DSP load; this shows the worst scheduler lateness (ms).'],
   'cpro.st.saved': ['შენახულია', 'Saved'], 'cpro.st.unsaved': ['შეუნახავი', 'Unsaved'], 'cpro.st.saving': ['ინახება…', 'Saving…'], 'cpro.st.local': ['ამ კომპიუტერზე', 'On this computer'], 'cpro.st.cloud': ['ანგარიშში', 'In the account'],
   'cpro.save': ['შენახვა', 'Save'], 'cpro.preview': ['მოსწავლის თვალით', 'Preview'], 'cpro.commands': ['ბრძანებები', 'Commands'], 'cpro.cycle': ['Cycle', 'Cycle'], 'cpro.follow': ['მიყოლა', 'Follow'], 'cpro.tracks': ['ტრეკები', 'Tracks'], 'cpro.inspector': ['Inspector', 'Inspector'], 'cpro.editor': ['რედაქტორი', 'Editor'], 'cpro.resetLayout': ['განლაგების აღდგენა', 'Reset layout'],
+  'cpro.menu': ['მენიუ', 'Menu'], 'cpro.more': ['სხვა', 'More'], 'cpro.library': ['ბიბლიოთეკა', 'Library'], 'cpro.panels': ['სამუშაო პანელები', 'Workspace panels'], 'cpro.backMenu': ['მთავარ მენიუში დაბრუნება', 'Back to main menu'],
+  'cpro.tr.tools': ['დაკვრის პარამეტრები', 'Playback options'],
+  'cpro.status.samples': ['ჩატვირთული ჩანაწერები · ✗ — ნოტები, რომლებიც ვერ დაიკრა', 'Recordings loaded · ✗ — notes that could not play'],
   'cpro.session': ['სესია', 'Session'], 'cpro.noSel': ['არაფერია მონიშნული', 'No selection'], 'cpro.nSel': ['მონიშნულია {n}', '{n} selected'], 'cpro.engine': ['Web Audio · {sr} Hz · {lat} ms', 'Web Audio · {sr} Hz · {lat} ms'], 'cpro.ppq': ['MIDI · 960 PPQ', 'MIDI · 960 PPQ'],
   'cpro.pal.ph': ['ბრძანების ძებნა…', 'Search a command…'], 'cpro.pal.none': ['ვერაფერი მოიძებნა', 'Nothing found'], 'cpro.cancel': ['გაუქმება', 'Cancel'], 'cpro.ok': ['კარგი', 'OK'], 'cpro.apply': ['გამოყენება', 'Apply'], 'cpro.close': ['დახურვა', 'Close'], 'cpro.discard': ['არ შეინახოს', 'Discard'],
   'cpro.unsavedQ': ['პროექტში შეუნახავი ცვლილებებია. შევინახო?', 'The project has unsaved changes. Save them?'], 'cpro.undone': ['გაუქმდა: {l}', 'Undone: {l}'], 'cpro.redone': ['დაბრუნდა: {l}', 'Redone: {l}'], 'cpro.undo': ['Undo', 'Undo'],
@@ -47,8 +50,8 @@ PD.cpro = PD.cpro || {};
   function css() {
     if (document.getElementById('cpro-css')) return;
     document.head.appendChild(h('style', { id: 'cpro-css', text: `
-.cpro{--bg:#080809;--bg2:#101012;--panel:#17171A;--el:#202024;--line:#2C2C30;--c:#D7A574;--c2:#F3C89E;--fg:#F5F5F7;--mut:#9A9AA3;--dim:#67676F;--red:#FF453A;--grn:#30D158;--blu:#91B5D7;--vio:#B3A0DC;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);font:12px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Georgian',Inter,Arial,sans-serif;display:grid;grid-template-rows:auto auto auto auto auto 1fr auto;overflow:hidden;user-select:none;-webkit-user-select:none;animation:cpIn .22s ease}
+.cpro{--bg:#0E1013;--bg2:#14171B;--panel:#191C21;--el:#22262C;--line:#2B3038;--c:#D7A574;--c2:#F3C89E;--fg:#F3F2EF;--mut:#A4A8B1;--dim:#7F8590;--red:#FF655B;--grn:#57BD83;--blu:#91B5D7;--vio:#B3A0DC;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);font:12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Georgian',Inter,Arial,sans-serif;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;overflow:hidden;user-select:none;-webkit-user-select:none;animation:cpIn .22s ease}
 @keyframes cpIn{from{opacity:0;transform:scale(.995)}to{opacity:1;transform:none}}
 .cpro *{box-sizing:border-box}.cpro button,.cpro input,.cpro select,.cpro textarea{font:inherit;color:inherit}
 .cpro button{background:var(--el);border:1px solid #333337;border-radius:6px;padding:4px 9px;cursor:pointer;transition:background .14s,border-color .14s,transform .1s,color .14s;white-space:nowrap;min-height:24px}
@@ -62,23 +65,27 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpro .row{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}.cpro input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:14px;height:14px;min-height:0;border-radius:3px;background:none;box-shadow:none;border:0;margin:0;padding:0;accent-color:var(--c);flex:none;transition:none}.cpro input[type=checkbox]::before,.cpro input[type=checkbox]::after{content:none;display:none}.cpro input[type=range]{-webkit-appearance:auto;appearance:auto;height:16px;width:auto;background:transparent;accent-color:var(--c);min-width:40px;padding:0;margin:0}.cpro .tag{display:inline;padding:0;background:none;border-radius:0;border:0}.cpro label,.cpro table{width:auto;margin-inline:0}.cpro table.cpr-tbl{width:100%}.cpro h1,.cpro h2,.cpro h3{width:auto;margin-inline:0;font-family:inherit;letter-spacing:-.01em;color:inherit}.cpro small{font-size:11px}.cpro .sp{flex:1}.cpro .col{display:flex;flex-direction:column;gap:6px;min-width:0}.cpro .sep{width:1px;height:22px;background:#34343A;margin:0 4px;flex:none}
 .cpro svg.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
 .cpro .tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);font-weight:650}.cpro .lbl{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
-.cpr-title{height:30px;display:flex;flex-direction:row;align-items:center;gap:10px;padding:0 10px;background:#141416;border-bottom:1px solid #26262A;-webkit-app-region:drag}
-.cpr-title *{-webkit-app-region:no-drag}.cpr-title .nm{position:absolute;left:50%;transform:translateX(-50%);color:#D8D8DC;max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpr-title .st{color:var(--grn)}.cpr-title .st.dirty{color:var(--c)}
-.cpr-menu{height:26px;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:1px;padding:0 6px;background:#111113;border-bottom:1px solid #222226}.cpr-menu .brand{color:var(--c);font-weight:700;margin-right:8px;font-size:11.5px;letter-spacing:.02em}
-.cpr-menu>button{background:none;border:0;min-height:22px;padding:2px 8px;border-radius:4px;color:#C9C9CF}.cpr-menu>button:hover,.cpr-menu>button.open{background:#26262B;color:#fff}.cpr-menu .right{margin-left:auto;color:var(--dim);font-size:10.5px;letter-spacing:.06em}
-.cpr-tr{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;padding:7px 10px;background:linear-gradient(#18181B,#141416);border-bottom:1px solid #26262A;overflow-x:auto;scrollbar-width:none}.cpr-tr::-webkit-scrollbar{display:none}
-.cpr-tr>*{flex:none}.cpr-tr>.sp{flex:1 1 0}.cpr-tr .grp{display:flex;align-items:center;gap:3px}.cpr-tr button.ico{width:32px;height:30px;border-radius:7px}.cpr-tr button.rec.on{background:rgba(255,69,58,.2);border-color:var(--red);color:var(--red);animation:recP 1s infinite}
-@keyframes recP{50%{box-shadow:0 0 0 3px rgba(255,69,58,.18)}}.cpr-tr button.play.on{color:var(--grn);border-color:#2E6B41;background:rgba(48,209,88,.1)}
-.cpr-lcd{display:flex;flex-direction:column;justify-content:center;background:#0D0D0F;border:1px solid #2E2E33;border-radius:7px;padding:3px 9px;min-width:104px;height:38px;cursor:text}.cpr-lcd:hover{border-color:#4A4650}
-.cpr-lcd .lbl{font-size:8.5px;line-height:1;white-space:nowrap}.cpr-lcd input{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;font:500 17px/1.1 var(--mono)!important;color:#F2F2F4;width:10.5ch;outline:none}.cpr-lcd.n input{width:6.5ch}.cpr-lcd.s input{width:5ch}.cpr-lcd.cu input{color:var(--c2)}
+.cpr-title{min-height:51px;display:flex;align-items:center;gap:15px;padding:0 14px;background:#181B20;border-bottom:1px solid var(--line);-webkit-app-region:drag}
+.cpr-title button{-webkit-app-region:no-drag}.cpr-title .brand{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;white-space:nowrap}.cpr-title .brand .tag{color:var(--c);font-size:10px}.cpr-title .brand strong{font-size:14px;letter-spacing:-.02em}
+.cpr-title .nm{display:flex;align-items:center;gap:8px;min-width:0;color:var(--fg)}.cpr-title .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cpr-title .st{flex:none;color:var(--grn);font-size:11px}.cpr-title .st.dirty{color:var(--c)}
+.cpr-title .actions{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}.cpr-title .actions button{min-height:29px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cpr-title .save{background:#382B21;border-color:#61452F;color:var(--c2);font-weight:650}.cpr-title .save:hover{background:#4A3526;border-color:var(--c)}
+.cpr-tr{display:flex;align-items:center;gap:13px;padding:7px 14px;background:#15181D;border-bottom:1px solid var(--line);min-width:0;overflow-x:auto;scrollbar-width:thin}
+.cpr-tr>*{flex:none}.cpr-tr>.sp{flex:1 1 0}.cpr-tr .grp{display:flex;align-items:center;gap:4px}.cpr-tr button.ico{width:30px;height:30px;border-radius:6px}.cpr-tr button.rec{color:#E79591}.cpr-tr button.rec.on{background:rgba(255,69,58,.2);border-color:var(--red);color:var(--red);animation:recP 1s infinite}
+@keyframes recP{50%{box-shadow:0 0 0 3px rgba(255,69,58,.18)}}.cpr-tr button.play{background:#423126;color:var(--c2);border-color:#624A36}.cpr-tr button.play.on{color:var(--grn);border-color:#2E6B41;background:rgba(48,209,88,.1)}
+.cpr-clock{display:flex;align-items:stretch;gap:1px;border:1px solid #292E35;border-radius:7px;background:#101216;overflow:hidden}
+.cpr-lcd{display:flex;flex-direction:column;justify-content:center;gap:2px;height:36px;padding:4px 9px;cursor:text}.cpr-lcd+.cpr-lcd{border-left:1px solid #292E35}.cpr-lcd:hover{background:#191C21}
+.cpr-lcd .lbl{font-size:9px;line-height:1;white-space:nowrap}.cpr-lcd input{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;font:500 16px/1.1 var(--mono)!important;color:var(--fg);width:10ch;outline:none}.cpr-lcd.n input{width:5.5ch}.cpr-lcd.s input{width:4ch}.cpr-lcd.cu input{color:var(--c2)}
 .cpr-led{width:7px;height:7px;border-radius:50%;background:#3A3A40;display:inline-block;transition:background .06s}.cpr-led.on{background:var(--grn);box-shadow:0 0 6px var(--grn)}.cpr-led.rec{background:var(--red);box-shadow:0 0 6px var(--red)}
-.cpr-ws{display:flex;flex-direction:row;align-items:stretch;gap:0;padding:0 6px;background:#121214;border-bottom:1px solid #26262A;overflow-x:auto;scrollbar-width:none;height:34px}.cpr-ws::-webkit-scrollbar{display:none}
-.cpr-ws button{background:none;border:0;border-radius:0;border-bottom:2px solid transparent;padding:0 11px;color:#A9A9B0;display:flex;align-items:center;gap:6px;min-height:0}.cpr-ws button:hover{color:#fff;background:#1A1A1D}.cpr-ws button.on{color:var(--c2);border-bottom-color:var(--c);background:rgba(215,165,116,.07)}
-.cpr-ws button kbd{font:9.5px var(--mono);color:var(--dim)}
-.cpr-ses{display:flex;flex-direction:row;align-items:center;gap:6px;padding:4px 10px;background:#0E0E10;border-bottom:1px solid #222226;min-height:30px}.cpr-ses .crumb{color:var(--mut);font-size:11px;letter-spacing:.04em}.cpr-ses .crumb b{color:var(--c2)}
-.cpr-ses button{font-size:11px;min-height:22px;padding:2px 8px}.cpr-chip{font:11px var(--mono);border:1px solid #333337;border-radius:5px;padding:2px 7px;color:#C9C9CF;background:#18181B}
+.cpr-ws{display:flex;align-items:stretch;gap:5px;padding:0 12px;background:#121419;border-bottom:1px solid var(--line);min-width:0;min-height:41px}
+.cpr-tabs{display:flex;align-items:stretch;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.cpr-ws button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}.cpr-tabs>button,.cpr-ws .ws-more{border:0;border-radius:0;border-bottom:2px solid transparent;background:none;color:var(--mut);padding:0 10px}
+.cpr-tabs>button:hover,.cpr-ws .ws-more:hover{background:#20242A;color:var(--fg)}.cpr-tabs>button.on,.cpr-ws .ws-more.on{color:var(--c2);border-bottom-color:var(--c);background:#251F19}
+.cpr-viewpanels{display:flex;align-items:center;gap:3px;margin-left:auto}.cpr-viewpanels[hidden]{display:none}.cpr-viewpanels button{min-height:27px;padding:3px 7px;border-color:transparent;background:transparent;color:var(--mut)}.cpr-viewpanels button[aria-pressed=true]{color:var(--c2);background:#282019;border-color:#5C412E}
+@media (max-width:1080px){.cpr-viewpanels .caption{display:none}.cpr-viewpanels button{width:30px}.cpr-tabs>button,.cpr-ws .ws-more{padding-inline:8px}}
+@media (max-width:760px){.cpr-title,.cpr-tr{gap:8px;padding-inline:9px}.cpr-title .brand .tag,.cpr-title .actions .caption,.cpr-tr .transport-skip{display:none}.cpr-ws{padding-inline:6px}.cpr-tabs>button{padding-inline:7px}}
 .cpr-main{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
-.cpr-status{height:24px;display:flex;flex-direction:row;align-items:center;gap:14px;padding:0 10px;background:#0F0F11;border-top:1px solid #222226;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden}.cpr-status .dot{width:7px;height:7px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:5px}
+.cpr-status{height:24px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#14171B;border-top:1px solid var(--line);color:var(--mut);font-size:10.5px;white-space:nowrap;overflow:hidden}.cpr-status .dot{width:6px;height:6px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:5px}.cpr-status .inputs{font-size:10px}.cpr-status .cyc{color:var(--c2)}
 .cpr-pop{position:fixed;z-index:2147483600;background:#1B1B1F;border:1px solid #38383E;border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:4px;min-width:210px;max-height:80vh;overflow:auto;animation:cpPop .12s ease;font-size:12px}
 @keyframes cpPop{from{opacity:0;transform:translateY(-3px) scale(.98)}to{opacity:1;transform:none}}
 .cpr-pop .it{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:5px;cursor:default;color:#E2E2E6;white-space:nowrap}.cpr-pop .it:hover,.cpr-pop .it.hl{background:rgba(215,165,116,.16);color:#fff}.cpr-pop .it.dis{opacity:.38;pointer-events:none}
@@ -105,6 +112,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpr-empty{display:grid;place-items:center;color:var(--dim);padding:30px;text-align:center;gap:8px}
 .cpr-kb{display:flex;position:relative;height:90px;user-select:none;touch-action:none}.cpr-kb .w{flex:1;background:linear-gradient(#F3F1EC,#D9D6CF);border:1px solid #8A8780;border-radius:0 0 5px 5px;margin-right:1px;color:#2A2622;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:10px var(--mono);padding-bottom:4px;cursor:pointer}.cpr-kb .w.down{background:linear-gradient(#E9C79E,#D7A574)}
 .cpr-kb .b{position:absolute;top:0;height:58%;background:linear-gradient(#2B2B2F,#111113);border:1px solid #000;border-radius:0 0 4px 4px;z-index:2;cursor:pointer}.cpr-kb .b.down{background:linear-gradient(#8E6A47,#5A4230)}.cpr-kb .w b{font-size:15px;line-height:1.1;font-family:inherit}
+@media (prefers-reduced-motion:reduce){.cpro,.cpro .cpr-wsroot,.cpro .cpr-pop,.cpro .rec.on{animation:none!important}}
 ` }));
   }
 
@@ -119,6 +127,13 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     lesson: '<path d="M12 5c-4-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-6-1-10 2v16"/>', export: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
     undo: '<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6"/>', redo: '<path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6"/>', lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>', mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>', key: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m3 0h2m3 0h2m2 0h1M5 13h2m3 0h2m3 0h2M8 16h8"/>',
     folder: '<path d="M3 6h7l2 3h9v11H3z"/>', search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/>', wave: '<path d="M3 12h2l2-7 3 14 4-17 3 14 2-4h2"/>', note: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/>', text: '<path d="M4 6h16M4 12h10M4 18h13"/>', chev: '<path d="m9 5 7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m4 12 5 5L20 6"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' };
+  Object.assign(P_, {
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+    panelRight: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+    panelBottom: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/>',
+  });
   ui.icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.innerHTML = P_[n] || ''; return s; };
 
   /* ================= commands ================= */
@@ -166,6 +181,8 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   const typing = el => el && (el.tagName === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(el.type) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
   function onKey(e) {
     if (!opened) return;
+    if (pop && pop.contains(e.target)) return;
+    if (e.target.classList?.contains('cpr-split') && /^Arrow/.test(e.code)) return;
     if (document.querySelector('.cpr-pal') && e.code !== 'Escape') return;   // the palette handles its own keys
     if (capturing) return;
     if (typing(e.target)) { if (e.code === 'Escape') e.target.blur(); else if (!(e.metaKey || e.ctrlKey) || !/^(KeyS|KeyK)$/.test(e.code)) return; }
@@ -182,7 +199,13 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 
   /* ================= popups: menus, context menus, tooltips, toasts, dialogs ================= */
   let pop = null;
-  ui.closePop = () => { if (pop) { pop.remove(); pop = null; document.querySelectorAll('.cpr-menu>button.open').forEach(b => b.classList.remove('open')); } };
+  let popAnchor = null;
+  ui.closePop = () => {
+    if (!pop) return;
+    pop.remove(); pop = null;
+    if (popAnchor) popAnchor.setAttribute('aria-expanded', 'false');
+    popAnchor = null;
+  };
   /** items: { cmd } | { label, keys, run, disabled, check } | '-' | { head } */
   ui.menu = (x, y, items, o) => {
     ui.closePop(); o = o || {}; const el = h('div', { class: 'cpr-pop', role: 'menu' });
@@ -192,14 +215,29 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
       const d = it.cmd ? C.cmd.get(it.cmd) : null; if (it.cmd && !d) return;
       const dis = d ? !C.cmd.enabled(d) : !!it.disabled, chk = d && d.check ? d.check() : it.check;
       const row = h('div', { class: 'it' + (dis ? ' dis' : ''), role: 'menuitem', tabindex: '-1' }, [h('span', { class: 'ck', text: chk ? '✓' : '' }), h('span', { text: d ? C.cmd.label(d) : it.label }), h('span', { class: 'k', text: d ? ui.keysOf(d.id) : (it.keys || '') })]);
-      row.onclick = ev => { ev.stopPropagation(); ui.closePop(); if (d) C.cmd.run(d.id, it.arg); else if (it.run) it.run(); };
+      if (dis) row.setAttribute('aria-disabled', 'true');
+      row.onclick = ev => { ev.stopPropagation(); if (dis) return; ui.closePop(); if (o.anchor) o.anchor.focus(); if (d) C.cmd.run(d.id, it.arg); else if (it.run) it.run(); };
       el.append(row);
     });
     root.append(el); const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     el.style.left = Math.max(4, Math.min(x, W - r.width - 4)) + 'px'; el.style.top = Math.max(4, y + r.height > H - 4 ? Math.max(4, (o.above != null ? o.above : y) - r.height) : y) + 'px';
-    pop = el; return el;
+    pop = el; popAnchor = o.anchor || null;
+    if (popAnchor) {
+      const anchor = popAnchor, rows = [...el.querySelectorAll('.it:not(.dis)')];
+      anchor.setAttribute('aria-expanded', 'true');
+      el.onkeydown = e => {
+        const i = rows.indexOf(document.activeElement);
+        if (e.key === 'Escape') { e.preventDefault(); ui.closePop(); anchor.focus(); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault(); rows[(i + rows.length + (e.key === 'ArrowDown' ? 1 : -1)) % rows.length]?.focus();
+        }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rows[i]?.click(); }
+      };
+      rows[0]?.focus();
+    }
+    return el;
   };
-  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target)) { const mb = e.target.closest && e.target.closest('.cpr-menu>button'); ui.closePop(); if (mb) e.stopPropagation(); } }, true);
+  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !popAnchor?.contains(e.target)) ui.closePop(); }, true);
   let tipEl = null, tipT = 0;
   function tipShow(el) {
     const txt = el.getAttribute('data-tip') || '', cmd = el.getAttribute('data-cmd'), k = cmd ? ui.keysOf(cmd) : el.getAttribute('data-keys') || ''; if (!txt && !k) return;
@@ -227,7 +265,17 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   ui.pickFile = (accept, multiple) => new Promise(res => { const i = h('input', { type: 'file', accept: accept || '', hidden: true }); if (multiple) i.multiple = true; i.onchange = () => { res([...i.files]); i.remove(); }; document.body.append(i); i.click(); });
   ui.download = (data, name, type) => { const b = data instanceof Blob ? data : new Blob([data], { type: type || 'application/octet-stream' }), u = URL.createObjectURL(b), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
   /** a button with an icon, a tooltip and (when it runs a command) the shortcut */
-  ui.btn = (o) => { const b = h('button', { class: (o.cls || '') + (o.icon && !o.text ? ' ico' : ''), type: 'button', 'aria-label': o.aria || o.tip || o.text || '' }); if (o.icon) b.append(ui.icon(o.icon)); if (o.text) b.append(document.createTextNode(o.text)); if (o.tip) b.setAttribute('data-tip', o.tip); if (o.cmd) { b.setAttribute('data-cmd', o.cmd); b.onclick = () => C.cmd.run(o.cmd, o.arg); } else if (o.run) b.onclick = o.run; return b; };
+  ui.btn = (o) => { const b = h('button', { class: (o.cls || '') + (o.icon && !o.text ? ' ico' : ''), type: 'button', 'aria-label': o.aria || o.tip || o.text || '' }); if (o.icon) b.append(ui.icon(o.icon)); if (o.text) b.append(h('span', { class: 'caption', text: o.text })); if (o.tip) b.setAttribute('data-tip', o.tip); if (o.cmd) { b.setAttribute('data-cmd', o.cmd); b.onclick = () => C.cmd.run(o.cmd, o.arg); } else if (o.run) b.onclick = o.run; return b; };
+  ui.menuAt = (anchor, items) => {
+    const r = anchor.getBoundingClientRect();
+    return ui.menu(r.left, r.bottom + 5, items, { anchor, above: r.top });
+  };
+  ui.menuButton = (opts, items) => {
+    const b = ui.btn(opts);
+    b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => { if (popAnchor === b) ui.closePop(); else ui.menuAt(b, items(b)); };
+    return b;
+  };
   ui.field = (label, el) => h('label', { class: 'cpr-f' }, [h('span', { text: label }), el]);
   ui.num = (v, o) => { o = o || {}; const i = h('input', { type: 'number', value: v, step: o.step || 'any' }); if (o.min != null) i.min = o.min; if (o.max != null) i.max = o.max; if (o.on) i.onchange = () => o.on(parseFloat(i.value)); return i; };
   ui.sel = (opts, v, on) => { const s = h('select', {}, opts.map(o => h('option', { value: o[0], text: o[1], selected: String(o[0]) === String(v) }))); if (on) s.onchange = () => on(s.value); return s; };
@@ -236,22 +284,37 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   ui.conf = e => e.conf == null ? (PD.i18n.lang === 'ka' ? 'უცნობია' : 'Unknown') : Math.round(e.conf * 100) + '%';
 
   /* ================= layout (panels) ================= */
-  const LDEF = { left: 230, right: 290, bottom: 270, showLeft: true, showRight: true, showBottom: true, max: null, follow: true, rulerTime: true, rulerBars: true, globals: true };
-  let L = Object.assign({}, LDEF, PD.store.get('cpro.layout', {}));
+  const LDEF = { left: 218, right: 268, bottom: 282, showLeft: false, showRight: false, showBottom: false, max: null, follow: true, rulerTime: true, rulerBars: true, globals: false };
+  const savedLayout = PD.store.get('cpro.layout', {}) || {};
+  const oldDefault = { left: 230, right: 290, bottom: 270, showLeft: true, showRight: true, showBottom: true, globals: true, max: null };
+  const hasOldDefault = Object.entries(oldDefault).every(([key, value]) => savedLayout[key] === value);
+  let L = { ...LDEF, ...savedLayout };
+  if (hasOldDefault) Object.keys(oldDefault).forEach(key => { L[key] = LDEF[key]; });
   ui.layout = new Proxy({}, { get: (_, k) => L[k], set: (_, k, v) => { L[k] = v; PD.store.set('cpro.layout', L); ui.emit('layout'); return true; } });
-  ui.layoutPreset = n => { const PR = { default: LDEF, edit: Object.assign({}, LDEF, { bottom: 420, showLeft: false }), mix: Object.assign({}, LDEF, { showLeft: false, showRight: false, max: null }), record: Object.assign({}, LDEF, { showBottom: false, showLeft: true }) }, own = PD.store.get('cpro.layouts', {}); L = Object.assign({}, PR[n] || own[n] || LDEF); PD.store.set('cpro.layout', L); ui.emit('layout'); if (n === 'mix') ui.go('mixer'); };
+  ui.layoutOn = k => {
+    if (L.max && ['showLeft', 'showRight', 'showBottom'].includes(k)) return L.max === 'editor' && k === 'showBottom';
+    return !!L[k];
+  };
+  ui.layoutPreset = n => {
+    const presets = { default: LDEF, edit: { showRight: true, showBottom: true, bottom: 380 }, mix: LDEF, record: { showLeft: true } };
+    const own = PD.store.get('cpro.layouts', {});
+    L = { ...LDEF, ...(presets[n] || own[n]) };
+    PD.store.set('cpro.layout', L); ui.emit('layout');
+    if (n === 'mix') ui.go('mixer');
+  };
   ui.saveLayout = name => { const own = PD.store.get('cpro.layouts', {}); own[name] = Object.assign({}, L); PD.store.set('cpro.layouts', own); };
   /** a drag handle between two panels; o.get() → size, o.set(v), o.dir: 'v' (vertical bar, x drag) | 'h' */
   ui.splitter = o => { const el = h('div', { class: 'cpr-split ' + o.dir, role: 'separator', 'aria-orientation': o.dir === 'v' ? 'vertical' : 'horizontal', tabindex: '0' });
     el.onpointerdown = e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('drag'); const x0 = e.clientX, y0 = e.clientY, s0 = o.get();
       el.onpointermove = m => o.set(C.clamp(s0 + (o.dir === 'v' ? (m.clientX - x0) : (m.clientY - y0)) * (o.sign || 1), o.min || 120, o.max || 900), true);
-      el.onpointerup = () => { el.classList.remove('drag'); el.onpointermove = null; o.set(o.get(), false); }; };
+      el.onlostpointercapture = () => { el.classList.remove('drag'); el.onpointermove = null; }; };
     el.onkeydown = e => { const d = { ArrowLeft: -16, ArrowUp: -16, ArrowRight: 16, ArrowDown: 16 }[e.key]; if (d) { e.preventDefault(); o.set(C.clamp(o.get() + d * (o.sign || 1), o.min || 120, o.max || 900), false); } };
     return el; };
   const lsubs = new Set(); ui.on = fn => { lsubs.add(fn); return () => lsubs.delete(fn); }; ui.emit = k => lsubs.forEach(fn => { try { fn(k); } catch (e) { console.error(e); } });
 
   /* ================= workspaces ================= */
   const WS = new Map(), ORDER = ['arrange', 'rhythm', 'piano', 'chords', 'beat', 'mixer', 'ai', 'sampler', 'lesson', 'export', 'settings'], ICON = { arrange: 'arrange', rhythm: 'rhythm', piano: 'piano', chords: 'chords', beat: 'beat', mixer: 'mixer', ai: 'ai', sampler: 'sampler', lesson: 'lesson', export: 'export', settings: 'settings' };
+  const MAIN_TABS = ['arrange', 'rhythm', 'piano', 'beat', 'mixer', 'ai'];
   C.ws = { add(id, def) { WS.set(id, def); }, get: id => WS.get(id), get active() { return active; } };
   ui.go = (id, force) => {
     if (!WS.has(id) || !main) return; if (active === id && !force) return;
@@ -260,8 +323,16 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     const page = h('div', { class: 'cpr-wsroot', style: 'position:absolute;inset:0;animation:cpIn .16s ease' }); main.append(page);
     if (C.store.P) { WS.get(id).mount(page); WS.get(id)._mounted = true; }
     else page.append(h('div', { class: 'cpr-empty', style: 'height:100%' }, [h('h2', { style: 'margin:0', text: t('cpro.app') }), h('div', { class: 'row' }, [ui.btn({ text: PD.i18n.lang === 'ka' ? 'ახალი პროექტი' : 'New project', cls: 'pri', cmd: 'file.new' }), ui.btn({ text: PD.i18n.lang === 'ka' ? 'პროექტები' : 'Projects', cmd: 'file.browser' })])]));
-    root.querySelectorAll('.cpr-ws button').forEach(b => b.classList.toggle('on', b.dataset.ws === id));
-    const cr = root.querySelector('.cpr-ses .crumb b'); if (cr) cr.textContent = t('cpro.ws.' + id);
+    root.querySelectorAll('.cpr-tabs button').forEach(b => {
+      const selected = b.dataset.ws === id;
+      b.classList.toggle('on', selected);
+      b.setAttribute('aria-selected', selected);
+    });
+    const more = root.querySelector('.ws-more'), overflow = !MAIN_TABS.includes(id);
+    more.classList.toggle('on', overflow);
+    more.querySelector('.caption').textContent = t(overflow ? 'cpro.ws.' + id : 'cpro.more');
+    root.querySelector('.cpr-viewpanels').hidden = id !== 'arrange';
+    paintStatus();
     ui.emit('ws');
   };
 
@@ -275,40 +346,75 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     const time = lcd(t('cpro.tr.time'), '', v => { const s = C.parseTime(v); if (s != null) E.seek(s); else ui.toast('00:06.125'); });
     const bbt = lcd(t('cpro.tr.bbt'), '', v => { const s = C.tm.parseBBT(v); if (s != null) E.seek(s); else ui.toast('001.1.000'); });
     const bpm = lcd(t('cpro.tr.tempo'), 'cu n', v => { const b = parseFloat(v); if (b > 4 && b < 1000) C.cmd.run('tempo.setAtPlayhead', b); });
-    const met = lcd(t('cpro.tr.meter'), 's', v => C.cmd.run('tempo.setSig', v)); met.box.style.minWidth = '64px'; bpm.box.style.minWidth = '76px';
+    const met = lcd(t('cpro.tr.meter'), 's', v => C.cmd.run('tempo.setSig', v));
     const snap = ui.sel(C.SNAPS.map(s => [s, s === 'off' ? 'Off' : s === 'bar' ? 'Bar' : s === 'beat' ? 'Beat' : /^[a-z]/.test(s) ? s[0].toUpperCase() + s.slice(1) : s]), (C.store.P && C.store.P.prefs.snap) || '1/16', v => { C.store.P.prefs.snap = v; ui.emit('snap'); });
     snap.setAttribute('data-tip', t('cpro.tr.snap')); snap.className = 'cpr-snap';
-    const speed = ui.sel([[.5, '50%'], [.75, '75%'], [1, '100%'], [1.25, '125%'], [1.5, '150%']], 1, v => E.setRate(+v)); speed.setAttribute('data-tip', t('cpro.tr.speedTip'));
-    const midiLed = h('span', { class: 'cpr-led', 'data-tip': t('cpro.tr.midiIn') }), audLed = h('span', { class: 'cpr-led', 'data-tip': t('cpro.tr.audioIn') }), dsp = h('span', { class: 'mono dim', 'data-tip': t('cpro.tr.dspTip'), style: 'font-size:10.5px' }), saveSt = h('span', { class: 'mut', style: 'font-size:11px;white-space:nowrap' });
-    tb.append(h('div', { class: 'grp' }, [tbtn('start', 'transport.start'), tbtn('rew', 'transport.rewind'), play, tbtn('stop', 'transport.stop'), rec, tbtn('fwd', 'transport.forward'), loop, count, click]),
-      h('span', { class: 'sep' }), time.box, bbt.box, bpm.box, met.box, h('span', { class: 'sep' }),
-      h('div', { class: 'grp' }, [h('span', { class: 'lbl', text: 'Snap' }), snap, ui.btn({ text: 'Q', cmd: 'edit.quantize', tip: C.cmd.get('edit.quantize') ? C.cmd.label(C.cmd.get('edit.quantize')) : 'Quantize' }), h('span', { class: 'lbl', text: '⏱' }), speed]),
-      h('span', { class: 'sp' }), h('div', { class: 'col', style: 'gap:2px;align-items:flex-end;font-size:10.5px' }, [h('div', { class: 'row' }, [midiLed, h('span', { class: 'mut', text: 'MIDI' }), audLed, h('span', { class: 'mut', text: 'IN' }), dsp]), saveSt]),
-      ui.btn({ text: t('cpro.save'), cmd: 'file.save' }), ui.btn({ text: t('cpro.preview'), cls: 'pri', cmd: 'lesson.preview' }));
-    ui.tr = { play, rec, loop, click, count, time: time.inp, bbt: bbt.inp, bpm: bpm.inp, met: met.inp, snap, midiLed, audLed, dsp, saveSt, speed };
+    const options = ui.menuButton({ icon: 'more', tip: t('cpro.tr.tools') }, () => [
+      { cmd: 'transport.rewind' }, { cmd: 'transport.forward' }, { cmd: 'edit.quantize' }, { cmd: 'view.follow' },
+      '-', { head: t('cpro.tr.speed') },
+      ...[.5, .75, 1, 1.25, 1.5].map(rate => ({ label: rate * 100 + '%', check: E.T.rate === rate, run: () => E.setRate(rate) })),
+      { head: t('cpro.tr.speedTip') }
+    ]);
+    tb.append(
+      h('div', { class: 'grp' }, [tbtn('start', 'transport.start'), tbtn('rew', 'transport.rewind', 'transport-skip'), play, tbtn('stop', 'transport.stop'), rec, tbtn('fwd', 'transport.forward', 'transport-skip')]),
+      h('div', { class: 'cpr-clock' }, [time.box, bbt.box, bpm.box, met.box]),
+      h('div', { class: 'grp' }, [loop, click, count]),
+      h('label', { class: 'grp' }, [h('span', { class: 'lbl', text: t('cpro.tr.snap') }), snap]),
+      options
+    );
+    ui.tr = { play, rec, loop, click, count, time: time.inp, bbt: bbt.inp, bpm: bpm.inp, met: met.inp, snap };
     return tb;
   }
   function shell() {
     root = h('div', { class: 'cpro', id: 'cpro', role: 'application', 'aria-label': t('cpro.app') });
-    const title = h('div', { class: 'cpr-title' }, [h('span', { class: 'tag', text: 'PANDURI' }), h('span', { class: 'nm' }, [h('span', { class: 'pn' }), document.createTextNode(' · '), h('span', { class: 'st' })]), h('span', { class: 'sp' }), ui.btn({ icon: 'exp', text: t('cpro.exit'), cls: 'ghost', run: () => ui.close() })]);
-    const menu = h('div', { class: 'cpr-menu', role: 'menubar' }, [h('span', { class: 'brand', text: 'Creator Pro' })]);
-    Object.keys(MENUS).forEach(k => { const b = h('button', { text: t('cpro.m.' + k), role: 'menuitem' }); b.onclick = () => { const r = b.getBoundingClientRect(); const was = b.classList.contains('open'); ui.closePop(); if (was) return; b.classList.add('open'); ui.menu(r.left, r.bottom + 2, MENUS[k]()); }; b.onpointerenter = () => { if (pop && document.querySelector('.cpr-menu>button.open') && !b.classList.contains('open')) b.click(); }; menu.append(b); });
-    menu.append(h('span', { class: 'right', text: PD.i18n.lang === 'ka' ? 'ადმინისტრატორის სამუშაო სივრცე' : 'PRIVATE ADMIN WORKSPACE' }));
-    const tabs = h('div', { class: 'cpr-ws', role: 'tablist' }, ORDER.map((id, i) => { const b = h('button', { role: 'tab', 'data-ws': id, 'data-tip': t('cpro.ws.' + id), 'data-keys': i < 10 ? String((i + 1) % 10) : '' }, [ui.icon(ICON[id]), h('span', { text: t('cpro.ws.' + id) })]); b.onclick = () => ui.go(id); return b; }));
-    const tog = (label, k, cmd) => { const b = ui.btn({ text: label, cmd }); b.dataset.lay = k; return b; };
-    const ses = h('div', { class: 'cpr-ses' }, [h('span', { class: 'crumb' }, [document.createTextNode(t('cpro.session').toUpperCase() + ' / '), h('b', { text: '' })]), h('span', { class: 'sep' }),
-      ui.btn({ icon: 'search', text: t('cpro.commands') + ' ' + ui.keyText('Mod+K'), cmd: 'palette.open' }), h('span', { class: 'cpr-chip cyc', 'data-tip': t('cpro.cycle') }), h('span', { class: 'sp' }),
-      tog(t('cpro.follow'), 'follow', 'view.follow'), tog(t('cpro.tracks'), 'showLeft', 'view.browser'), tog(t('cpro.inspector'), 'showRight', 'view.inspector'), tog(t('cpro.editor'), 'showBottom', 'view.editor'), ui.btn({ text: t('cpro.resetLayout'), cmd: 'view.resetLayout' })]);
+    const categories = anchor => Object.keys(MENUS).map(key => ({
+      label: t('cpro.m.' + key) + '  ›',
+      run: () => ui.menuAt(anchor, [{ label: '‹  ' + t('cpro.backMenu'), run: () => ui.menuAt(anchor, categories(anchor)) }, '-', ...MENUS[key]()]),
+    }));
+    const title = h('header', { class: 'cpr-title' }, [
+      h('div', { class: 'brand' }, [h('span', { class: 'tag', text: 'PANDURI' }), h('strong', { text: 'Creator Pro' })]),
+      h('span', { class: 'sep' }),
+      h('div', { class: 'nm' }, [h('span', { class: 'pn' }), h('span', { class: 'st' })]),
+      h('div', { class: 'actions' }, [
+        ui.menuButton({ icon: 'menu', tip: t('cpro.menu'), cls: 'ghost' }, categories),
+        ui.btn({ icon: 'search', tip: t('cpro.commands'), cmd: 'palette.open', cls: 'ghost' }),
+        ui.btn({ icon: 'check', text: t('cpro.save'), cmd: 'file.save', cls: 'save' }),
+        ui.btn({ icon: 'x', tip: t('cpro.exit'), cls: 'ghost', run: () => ui.close() }),
+      ]),
+    ]);
+    const tabs = h('div', { class: 'cpr-tabs', role: 'tablist', 'aria-label': t('cpro.cat.ws') }, MAIN_TABS.map(id =>
+      h('button', { role: 'tab', 'data-ws': id, 'data-tip': t('cpro.ws.' + id), 'data-keys': String((ORDER.indexOf(id) + 1) % 10), onclick: () => ui.go(id) },
+        [ui.icon(ICON[id]), h('span', { text: t('cpro.ws.' + id) })])));
+    const more = ui.menuButton({ icon: 'chev', text: t('cpro.more'), cls: 'ws-more' }, () => ORDER.filter(id => !MAIN_TABS.includes(id)).map(id => ({ cmd: 'ws.' + id })));
+    const tog = (label, icon, key, cmd) => {
+      const b = ui.btn({ icon, text: t(label), tip: t(label), cmd });
+      b.dataset.lay = key; b.setAttribute('aria-pressed', 'false');
+      return b;
+    };
+    const panels = h('div', { class: 'cpr-viewpanels', role: 'group', 'aria-label': t('cpro.panels'), hidden: true }, [
+      tog('cpro.library', 'panelLeft', 'showLeft', 'view.browser'),
+      tog('cpro.inspector', 'panelRight', 'showRight', 'view.inspector'),
+      tog('cpro.editor', 'panelBottom', 'showBottom', 'view.editor'),
+    ]);
+    const workspaces = h('div', { class: 'cpr-ws' }, [tabs, more, panels]);
     main = h('div', { class: 'cpr-main' });
-    const status = h('div', { class: 'cpr-status' }, [h('span', {}, [h('span', { class: 'dot' }), h('span', { class: 'sx', text: '' })]), h('span', { class: 'sel', text: t('cpro.noSel') }), h('span', { class: 'sp' }), h('span', { class: 'vi', 'data-tip': PD.i18n.lang === 'ka' ? 'ჩატვირთული ჩანაწერები · ✗ — ნოტები, რომლებიც ვერ დაიკრა (ჩანაწერი არ არის ან ფანდურის დიაპაზონს გარეთაა)' : 'Recordings loaded · ✗ — notes that could not play (no recording, or outside the panduri range)' }), h('span', { class: 'eng mono' }), h('span', { class: 'mono', text: t('cpro.ppq') })]);
-    root.append(title, menu, transportBar(), tabs, ses, main, status);
+    const midiLed = h('span', { class: 'cpr-led', 'data-tip': t('cpro.tr.midiIn') }), audLed = h('span', { class: 'cpr-led', 'data-tip': t('cpro.tr.audioIn') }), dsp = h('span', { class: 'mono dim', 'data-tip': t('cpro.tr.dspTip') });
+    const status = h('div', { class: 'cpr-status' }, [
+      h('span', {}, [h('span', { class: 'dot' }), h('span', { class: 'sx' })]),
+      h('span', { class: 'sel', text: t('cpro.noSel') }),
+      h('span', { class: 'cyc mono', 'data-tip': t('cpro.cycle'), hidden: true }), h('span', { class: 'sp' }),
+      h('div', { class: 'row inputs' }, [midiLed, h('span', { text: 'MIDI' }), audLed, h('span', { text: 'IN' }), dsp]),
+      h('span', { class: 'vi', 'data-tip': t('cpro.status.samples') }), h('span', { class: 'eng mono' }),
+    ]);
+    root.append(title, transportBar(), workspaces, main, status);
+    Object.assign(ui.tr, { midiLed, audLed, dsp });
     root.addEventListener('pointerover', tipOver); root.addEventListener('pointerdown', () => { tipHide(); const c = C.eng.raw; if (c && c.state === 'suspended') c.resume().catch(() => {}); });
     root.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
     return root;
   }
   /* ---- the menu bar: every item is a command ---- */
   const MENUS = {
-    file: () => [{ cmd: 'file.new' }, { cmd: 'file.open' }, { cmd: 'file.browser' }, '-', { cmd: 'file.save' }, { cmd: 'file.saveAs' }, { cmd: 'file.versions' }, '-', { cmd: 'audio.import' }, { cmd: 'midi.import' }, { cmd: 'file.importPackage' }, '-', { cmd: 'ws.export' }, { cmd: 'file.exportPackage' }, '-', { cmd: 'file.close' }],
+    file: () => [{ cmd: 'file.new' }, { cmd: 'file.open' }, { cmd: 'file.browser' }, '-', { cmd: 'file.save' }, { cmd: 'file.saveAs' }, { cmd: 'file.versions' }, '-', { cmd: 'audio.import' }, { cmd: 'midi.import' }, { cmd: 'file.importPackage' }, '-', { cmd: 'lesson.preview' }, { cmd: 'ws.export' }, { cmd: 'file.exportPackage' }, '-', { cmd: 'file.close' }],
     edit: () => [{ cmd: 'edit.undo' }, { cmd: 'edit.redo' }, { cmd: 'edit.history' }, '-', { cmd: 'edit.cut' }, { cmd: 'edit.copy' }, { cmd: 'edit.paste' }, { cmd: 'edit.duplicate' }, { cmd: 'edit.delete' }, '-', { cmd: 'edit.selectAll' }, { cmd: 'edit.escape' }, '-', { cmd: 'edit.split' }, { cmd: 'edit.glue' }, { cmd: 'edit.lock' }, '-', { cmd: 'edit.quantize' }, { cmd: 'edit.unquantize' }, { cmd: 'edit.nudgeR' }, { cmd: 'edit.nudgeL' }, '-', { cmd: 'edit.timeBase' }],
     track: () => [{ cmd: 'track.addAudio' }, { cmd: 'track.addChords' }, { cmd: 'track.addRhythm' }, { cmd: 'track.addMelody' }, { cmd: 'track.addSolo' }, { cmd: 'track.addLyrics' }, { cmd: 'track.addMidi' }, { cmd: 'track.addBus' }, { cmd: 'track.addAux' }, '-', { cmd: 'track.duplicate' }, { cmd: 'track.rename' }, { cmd: 'track.delete' }, { cmd: 'track.group' }, '-', { cmd: 'track.mute' }, { cmd: 'track.solo' }, { cmd: 'track.arm' }, { cmd: 'track.lock' }],
     audio: () => [{ cmd: 'audio.import' }, { cmd: 'audio.record' }, '-', { cmd: 'edit.fadeIn' }, { cmd: 'edit.fadeOut' }, { cmd: 'edit.crossfade' }, '-', { cmd: 'audio.relink' }, { cmd: 'audio.settings' }],
@@ -332,7 +438,10 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
       if (!tr.bbt.dataset.edit) tr.bbt.value = C.tm.fmtBBT(pos);
       if (!tr.bpm.dataset.edit) tr.bpm.value = fmtBpm(C.tm.getTempoAtTime(pos));
       if (!tr.met.dataset.edit) { const sg = C.tm.sigAtTime(pos); tr.met.value = sg.num + '/' + sg.den; }
-      tr.play.classList.toggle('on', T.playing); tr.play.replaceChildren(ui.icon(T.playing ? 'pause' : 'play'));
+      if (tr.play.classList.contains('on') !== T.playing) {
+        tr.play.classList.toggle('on', T.playing);
+        tr.play.replaceChildren(ui.icon(T.playing ? 'pause' : 'play'));
+      }
       tr.rec.classList.toggle('on', !!(C.midi.Rec.on || E.R.on)); tr.loop.classList.toggle('on', T.loop.on); tr.click.classList.toggle('on', T.click); tr.count.classList.toggle('on', !!(C.store.P.prefs.countIn));
       tr.midiLed.classList.toggle('on', C.midi.active); const il = E.R.an ? E.inputLevel() : -Infinity; tr.audLed.classList.toggle('on', il > -45); tr.audLed.classList.toggle('rec', il > -1);
       if (now - lastSt > 400) { lastSt = now; tr.dsp.textContent = T.playing ? Math.round(T.lateMax * 1000) + ' ms' : ''; T.lateMax = 0; paintStatus(); }
@@ -343,13 +452,15 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   function paintStatus() {
     const P = C.store.P; if (!P || !root) return; const dirty = C.store.dirty;
     const pn = root.querySelector('.cpr-title .pn'), st = root.querySelector('.cpr-title .st'); pn.textContent = PD.i18n.pick(P.meta.title) || P.id; st.textContent = saving ? t('cpro.st.saving') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.classList.toggle('dirty', dirty || saving);
-    ui.tr.saveSt.textContent = (dirty ? '● ' : '✓ ') + (lastWhere === 'cloud' ? t('cpro.st.cloud') : t('cpro.st.local'));
+    st.title = t(lastWhere === 'cloud' ? 'cpro.st.cloud' : 'cpro.st.local');
     const n = C.sel.ids.size; root.querySelector('.cpr-status .sel').textContent = n ? t('cpro.nSel', { n }) : t('cpro.noSel');
     const c = C.eng.raw; root.querySelector('.cpr-status .eng').textContent = c ? t('cpro.engine', { sr: c.sampleRate, lat: Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) }) : '';
     const vs = C.vi.stats(), br = C.vi.bankReady(); root.querySelector('.cpr-status .vi').textContent = 'PANDURI VI ' + br.ok + '/' + br.n + (vs.missed ? ' · ' + vs.missed + ' ✗' : '');
     root.querySelector('.cpr-status .sx').textContent = C.midi.Rec.on ? '● REC' : C.eng.T.playing ? '▶' : '■';
-    const cyc = root.querySelector('.cyc'), Lp = C.eng.T.loop; cyc.textContent = (Lp.on ? '⟳ ' : '') + C.fmt(Lp.a).slice(0, 8) + '–' + C.fmt(Lp.b).slice(0, 8);
-    root.querySelectorAll('.cpr-ses [data-lay]').forEach(b => b.classList.toggle('on', !!L[b.dataset.lay]));
+    const cyc = root.querySelector('.cyc'), Lp = C.eng.T.loop;
+    cyc.hidden = !Lp.on;
+    if (Lp.on) cyc.textContent = '⟳ ' + C.fmt(Lp.a).slice(0, 8) + '–' + C.fmt(Lp.b).slice(0, 8);
+    root.querySelectorAll('[data-lay]').forEach(b => b.setAttribute('aria-pressed', ui.layoutOn(b.dataset.lay)));
   }
   let saving = false, lastWhere = 'local'; ui.setSaving = (v, where) => { saving = v; if (where) lastWhere = where; paintStatus(); };
 
@@ -361,7 +472,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     css(); document.body.append(shell()); opened = true; document.documentElement.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true);
     C.eng.ensure();
-    unsub.push(ui.on(k => { if (k === 'project' && active) ui.go(active, true); }));
+    unsub.push(ui.on(k => { if (k === 'project' && active) ui.go(active, true); if (k === 'layout') paintStatus(); }));
     unsub.push(C.store.on(f => { if (f.trk || f.all) C.eng.sync(); if (f.ev && !f.live && C.eng.T.playing && !C.midi.Rec.on && !f.hist) C.eng.seek(C.eng.position()); paintStatus(); }), C.sel.on(paintStatus), C.eng.on(k => { if (k === 'play' || k === 'stop' || k === 'loop' || k === 'state') paintStatus(); }));
     const ok = id ? await C.project.open(id) : await C.project.openLast();
     if (!ok) C.project.browser({ first: true });   // shown, not waited for: the workspace is ready behind it

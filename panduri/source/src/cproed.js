@@ -203,11 +203,23 @@ PD.cpro = PD.cpro || {};
   const DOCK = ['rhythm', 'piano', 'chords', 'tab', 'audio', 'mixer', 'auto', 'list'];
   let dockHost = null, dockTab = PD.store.get('cpro.dock', 'rhythm'), dockBody = null;
   ed.mountDock = host => {
-    if (dockHost === host && host.firstChild) return; dockHost = host; host.innerHTML = '';
-    const tabs = h('div', { class: 'row', style: 'padding:3px 8px;border-bottom:1px solid var(--line);gap:2px;background:#131316' });
-    DOCK.forEach(k => tabs.append(h('button', { class: 'ghost' + (k === dockTab ? ' on' : ''), text: t('cpro.dock.' + k), 'data-k': k, onclick: () => { dockTab = k; PD.store.set('cpro.dock', k); tabs.querySelectorAll('button[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === k)); paintDock(); } })));
-    tabs.append(h('span', { class: 'sp' }), h('button', { class: 'ghost', text: t('cpro.dock.open'), onclick: () => U().go({ rhythm: 'rhythm', piano: 'piano', tab: 'piano', chords: 'chords', mixer: 'mixer', list: 'arrange', audio: 'beat', auto: 'mixer' }[dockTab]) }));
-    dockBody = h('div', { style: 'position:absolute;top:31px;left:0;right:0;bottom:0;overflow:hidden' }); host.append(tabs, dockBody); paintDock();
+    if (dockHost === host && host.firstChild) return;
+    dockHost = host;
+    if (!DOCK.includes(dockTab)) dockTab = DOCK[0];
+    const select = U().sel(DOCK.map(k => [k, t('cpro.dock.' + k)]), dockTab, k => {
+      dockTab = k;
+      PD.store.set('cpro.dock', k);
+      paintDock();
+    });
+    const header = h('div', { class: 'ar-pane-head' }, [
+      h('label', {}, [h('span', { text: t('cpro.editor') }), select]),
+      h('span', { class: 'sp' }),
+      U().btn({ icon: 'exp', cmd: 'view.maxEditor', tip: t('cpro.c.view.maxEditor') }),
+      U().btn({ icon: 'x', cmd: 'view.editor', tip: t('cpro.c.view.editor') })
+    ]);
+    dockBody = h('div', { class: 'ar-pane-dock' });
+    host.replaceChildren(header, dockBody);
+    paintDock();
   };
   function paintDock() {
     if (!dockBody) return; if (dockBody._un) dockBody._un(); if (dockBody._ws && dockBody._ws.unmount) dockBody._ws.unmount(); dockBody.innerHTML = ''; dockBody._un = null; dockBody._ws = null;
@@ -219,11 +231,20 @@ PD.cpro = PD.cpro || {};
   ed.dockFrame = (pos, now) => { if (dockBody && dockBody._ws && dockBody._ws.frame) dockBody._ws.frame(pos, now, true); };
 
   /* ================= the browser (left) ================= */
+  const BROWSER = ['inst', 'files', 'samples', 'chords', 'rhythms', 'projects'];
   let bTab = PD.store.get('cpro.btab', 'inst');
   ed.browser = host => {
-    host.innerHTML = ''; const tabs = h('div', { class: 'row', style: 'flex-wrap:wrap;gap:2px;padding:6px;border-bottom:1px solid var(--line)' }), body = h('div', { class: 'col', style: 'padding:8px;gap:5px;overflow:auto;height:calc(100% - 66px)' });
-    ['inst', 'files', 'samples', 'chords', 'rhythms', 'projects'].forEach(k => tabs.append(h('button', { class: 'ghost' + (k === bTab ? ' on' : ''), style: 'font-size:11px', text: t('cpro.b.' + k), onclick: () => { bTab = k; PD.store.set('cpro.btab', k); ed.browser(host); } })));
-    host.append(tabs, body); const dragItem = (el2, d) => { el2.draggable = true; el2.ondragstart = e => { e.dataTransfer.setData('text/x-cpro', JSON.stringify(d)); e.dataTransfer.effectAllowed = 'copy'; }; return el2; };
+    if (!BROWSER.includes(bTab)) bTab = BROWSER[0];
+    const select = U().sel(BROWSER.map(k => [k, t('cpro.b.' + k)]), bTab, k => {
+      bTab = k;
+      PD.store.set('cpro.btab', k);
+      ed.browser(host);
+      host.querySelector('select').focus();
+    });
+    const header = h('div', { class: 'ar-pane-head' }, [h('label', {}, [h('span', { text: t('cpro.library') }), select])]);
+    const body = h('div', { class: 'col ar-pane-library' });
+    host.replaceChildren(header, body);
+    const dragItem = (el2, d) => { el2.draggable = true; el2.ondragstart = e => { e.dataTransfer.setData('text/x-cpro', JSON.stringify(d)); e.dataTransfer.effectAllowed = 'copy'; }; return el2; };
     const item = (txt, sub, d, click) => { const el2 = h('div', { class: 'cpr-bi', style: 'padding:6px 8px;border:1px solid #26262B;border-radius:6px;background:#17171A;cursor:grab' }, [h('div', { text: txt, style: 'font-weight:550' }), sub ? h('small', { class: 'mut', text: sub }) : null]); if (click) el2.ondblclick = click; return d ? dragItem(el2, d) : el2; };
     const p = P();
     if (bTab === 'inst') { body.append(h('p', { class: 'mut', style: 'margin:0', text: t('cpro.b.drag') })); ['chords', 'rhythm', 'melody', 'solo', 'lyrics', 'midi', 'bus', 'aux'].forEach(k => body.append(item(t('cpro.k.' + k), k === 'rhythm' ? t('cpro.b.vi') : '', { kind: 'track', k }, () => C.cmd.run('track.add' + k[0].toUpperCase() + k.slice(1))))); C.ROLES.forEach(r => body.append(item(t('cpro.r.' + r), ka() ? 'აუდიო ტრეკი' : 'Audio track', { kind: 'track', k: 'audio', role: r }))); }

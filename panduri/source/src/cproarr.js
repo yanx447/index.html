@@ -18,6 +18,9 @@
               (the grab offset is kept). Esc cancels a drag.
    ===================================================================== */
 PD.i18n.add({
+  'cpro.a.moreTools': ['სხვა ხელსაწყოები', 'More tools'], 'cpro.a.addTrack': ['ტრეკის დამატება', 'Add track'],
+  'cpro.a.tracks': ['ტრეკები', 'Tracks'], 'cpro.a.nudge': ['გადაადგილების ნაბიჯი', 'Nudge step'],
+  'cpro.a.pencilStroke': ['ფანქრის დარტყმა', 'Pencil stroke'],
   'cpro.a.tools': ['ხელსაწყოები', 'Tools'], 'cpro.tool.pointer': ['Pointer — მონიშვნა და გადატანა', 'Pointer — select and move'], 'cpro.tool.pencil': ['Pencil — ახალი მოვლენა', 'Pencil — create'], 'cpro.tool.eraser': ['Eraser — წაშლა', 'Eraser — delete'], 'cpro.tool.scissors': ['Scissors — გაყოფა', 'Scissors — split'],
   'cpro.tool.glue': ['Glue — გაერთიანება', 'Glue — join'], 'cpro.tool.marquee': ['Marquee — მონაკვეთის მონიშვნა', 'Marquee — select a range'], 'cpro.tool.hand': ['Hand — გადაადგილება', 'Hand — scroll'], 'cpro.tool.zoom': ['Zoom', 'Zoom'], 'cpro.tool.fade': ['Fade — მილევა', 'Fade'], 'cpro.tool.velocity': ['Velocity — ძალა', 'Velocity'], 'cpro.tool.automation': ['Automation', 'Automation'], 'cpro.tool.beatmap': ['Beat Mapping — ბადის მიბმა აუდიოზე', 'Beat Mapping — pin the grid to the audio'],
   'cpro.g.tempo': ['ტემპი', 'Tempo'], 'cpro.g.sig': ['ზომა', 'Signature'], 'cpro.g.key': ['ტონალობა', 'Key'], 'cpro.g.marker': ['მარკერები', 'Markers'], 'cpro.g.section': ['ნაწილები', 'Sections'],
@@ -36,8 +39,11 @@ PD.cpro = PD.cpro || {};
   const C = PD.cpro, h = PD.h, t = (k, v) => PD.i18n.t(k, v), S = () => C.store, E = () => C.eng, ui = () => C.ui;
   const GLOBALS = [{ g: 'tempo', h: 40 }, { g: 'sig', h: 20 }, { g: 'key', h: 20 }, { g: 'marker', h: 22 }, { g: 'section', h: 26 }];
   const ICON = { audio: 'wave', chords: 'chords', rhythm: 'rhythm', melody: 'note', solo: 'note', lyrics: 'text', midi: 'piano', bus: 'mixer', aux: 'mixer' };
+  const TOOLS = { pointer: 'ptr', pencil: 'pen', scissors: 'cut', marquee: 'marq', eraser: 'eras', glue: 'glue', hand: 'hand', zoom: 'zoom', fade: 'fade', velocity: 'vel', automation: 'auto', beatmap: 'beat' };
+  const PRIMARY = ['pointer', 'pencil', 'scissors', 'marquee'];
   const A = C.arr = { x0: 0, pps: 60, tool: 'pointer', headW: 232, dirty: true, rows: [], clip: null, pencilK: 'd', nudge: PD.store.get('cpro.nudge', '10ms'), auto: 'vol' };
   let el = null, cv = null, g = null, rv = null, rg = null, ov = null, og = null, scroll = null, heads = null, hbar = null, hspace = null, ph = null, info = null, drag = null, W = 0, H = 0, dpr = 1, ro = null, bottom = null, right = null, left = null, unsub = [];
+  let splits, paneSizes;
   const tm = () => C.tm, xOf = s => (s - A.x0) * A.pps, sOf = x => A.x0 + x / A.pps, P = () => S().P;
   const projEnd = () => { const p = P(); if (!p) return 60; let e = 8; p.events.forEach(ev => { const x = C.ev.e(ev); if (isFinite(x) && x > e) e = x; }); p.assets.forEach(a => { if (a.dur > e) e = a.dur; }); return e; };
   A.mark = () => { A.dirty = true; };
@@ -69,20 +75,47 @@ PD.cpro = PD.cpro || {};
   /* ---------------- mount ---------------- */
   A.mount = host => {
     el = h('div', { class: 'ar' }); host.append(el); css();
-    left = h('div', { class: 'ar-left' }); right = h('div', { class: 'ar-right' }); bottom = h('div', { class: 'ar-bottom' });
+    left = h('aside', { class: 'ar-left', hidden: true, 'aria-label': t('cpro.library') });
+    right = h('aside', { class: 'ar-right', hidden: true, 'aria-label': t('cpro.inspector') });
+    bottom = h('section', { class: 'ar-bottom', hidden: true, 'aria-label': t('cpro.editor') });
     const center = h('div', { class: 'ar-center' });
+    const action = (icon, cmd, text) => ui().btn({ icon, cmd, text, tip: t('cpro.c.' + cmd) });
+    const group = (...children) => h('div', { class: 'ar-tool-group' }, children);
+    const more = ui().menuButton({ icon: 'more', tip: t('cpro.a.moreTools') }, toolMenu);
+    more.dataset.tool = 'more';
+    const globals = action('beat', 'view.globals');
+    globals.dataset.lay = 'globals';
     const tools = h('div', { class: 'ar-tools' }, [
-      ...['pointer', 'pencil', 'eraser', 'scissors', 'glue', 'marquee', 'hand', 'zoom', 'fade', 'velocity', 'automation', 'beatmap'].map(k => { const b = ui().btn({ icon: { pointer: 'ptr', pencil: 'pen', eraser: 'eras', scissors: 'cut', glue: 'glue', marquee: 'marq', hand: 'hand', zoom: 'zoom', fade: 'fade', velocity: 'vel', automation: 'auto', beatmap: 'beat' }[k], cmd: 'tool.' + k, tip: t('cpro.tool.' + k) }); b.dataset.tool = k; return b; }),
-      h('span', { class: 'sep' }), ui().btn({ icon: 'undo', cmd: 'edit.undo', tip: 'Undo' }), ui().btn({ icon: 'redo', cmd: 'edit.redo', tip: 'Redo' }), ui().btn({ text: PD.i18n.lang === 'ka' ? 'დუბლირება' : 'Duplicate', cmd: 'edit.duplicate' }), ui().btn({ text: PD.i18n.lang === 'ka' ? 'წაშლა' : 'Delete', cmd: 'edit.delete' }),
-      h('span', { class: 'sep' }), pencilKinds(), h('span', { class: 'sp' }), nudgeSel(),
-      ui().btn({ icon: 'minus', cmd: 'view.zoomOut', tip: 'Zoom −' }), ui().btn({ icon: 'plus', cmd: 'view.zoomIn', tip: 'Zoom +' }), ui().btn({ text: 'Fit', cmd: 'view.fit' }), h('span', { class: 'mono mut zl', style: 'min-width:66px;text-align:right' })]);
+      group(...PRIMARY.map(k => {
+        const b = ui().btn({ icon: TOOLS[k], cmd: 'tool.' + k, tip: t('cpro.tool.' + k) });
+        b.dataset.tool = k;
+        return b;
+      }), more),
+      group(action('undo', 'edit.undo'), action('redo', 'edit.redo')),
+      h('span', { class: 'sp' }),
+      group(action('wave', 'audio.import', t('cpro.b.import')), globals),
+      group(action('minus', 'view.zoomOut'), action('plus', 'view.zoomIn'), action(null, 'view.fit', PD.i18n.lang === 'ka' ? 'მორგება' : 'Fit'))
+    ]);
     ov = h('canvas', { class: 'ar-ov', 'aria-label': 'Overview' }); rv = h('canvas', { class: 'ar-ruler', 'aria-label': 'Ruler' });
-    const top = h('div', { class: 'ar-top' }, [h('div', { class: 'ar-corner' }, [h('span', { class: 'lbl', text: PD.i18n.lang === 'ka' ? 'ტრეკი / შესავალი' : 'TRACK / INPUT' }), h('span', { class: 'sp' }), ui().btn({ icon: 'plus', cls: 'ghost', tip: PD.i18n.lang === 'ka' ? 'ტრეკის დამატება' : 'Add track', run: e => addTrackMenu(e.currentTarget) })]), h('div', { class: 'ar-rulers' }, [ov, rv])]);
+    const add = ui().menuButton({ icon: 'plus', tip: t('cpro.a.addTrack') }, () =>
+      ['addAudio', 'addChords', 'addRhythm', 'addMelody', 'addSolo', 'addLyrics', 'addMidi', 'addBus', 'addAux'].map(k => ({ cmd: 'track.' + k })));
+    const top = h('div', { class: 'ar-top' }, [h('div', { class: 'ar-corner' }, [h('span', { class: 'lbl', text: t('cpro.a.tracks') }), add]), h('div', { class: 'ar-rulers' }, [ov, rv])]);
     heads = h('div', { class: 'ar-heads' }); cv = h('canvas', { class: 'ar-cv' }); const host2 = h('div', { class: 'ar-lanes' }, [cv]);
     scroll = h('div', { class: 'ar-scroll' }, [heads, host2]); hbar = h('div', { class: 'ar-hbar' }); hspace = h('div', { style: 'height:1px' }); hbar.append(hspace);
     ph = h('div', { class: 'ar-ph' }); info = h('div', { class: 'ar-info', hidden: true });
     const tl = h('div', { class: 'ar-tl' }, [top, scroll, hbar, ph, info]);
-    center.append(tools, tl); el.append(left, center, right, bottom);
+    paneSizes = {};
+    const split = (k, dir, sign, min, max) => {
+      const s = ui().splitter({ dir, sign, min, max, get: () => paneSizes[k], set: v => { ui().layout[k] = v; } });
+      s.dataset.pane = k;
+      return s;
+    };
+    splits = {
+      left: split('left', 'v', 1, 160, 520),
+      right: split('right', 'v', -1, 180, 600),
+      bottom: split('bottom', 'h', -1, 120, 1000)
+    };
+    center.append(tools, tl); el.append(left, center, right, bottom, ...Object.values(splits));
     g = cv.getContext('2d'); rg = rv.getContext('2d'); og = ov.getContext('2d');
     scroll.addEventListener('scroll', () => { A.mark(); }, { passive: true });
     hbar.addEventListener('scroll', () => { if (hbar._set) { hbar._set = false; return; } A.x0 = hbar.scrollLeft / A.pps; A.mark(); }, { passive: true });
@@ -91,30 +124,58 @@ PD.cpro = PD.cpro || {};
     rv.addEventListener('pointerdown', rulerDown); rv.addEventListener('contextmenu', rulerCtx); ov.addEventListener('pointerdown', ovDown);
     tl.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files') || [...e.dataTransfer.types].includes('text/x-cpro')) { e.preventDefault(); tl.classList.add('drop'); } });
     tl.addEventListener('dragleave', () => tl.classList.remove('drop')); tl.addEventListener('drop', onDrop);
-    ro = new ResizeObserver(resize); ro.observe(tl); ro.observe(scroll);   // the lanes' size is the scroll box's, which changes when the rulers settle
-    unsub.push(S().on(f => { if (f.trk || f.all || f.tempo) { layoutRows(); paintHeads(); } A.mark(); }), C.sel.on(() => { A.mark(); paintHeads(true); paintSide(); }), ui().on(k => { if (k === 'layout') { applyLayout(); layoutRows(); paintHeads(); A.mark(); } if (k === 'project') { layoutRows(); paintHeads(); A.fit(); paintSide(); } if (k === 'snap') A.mark(); }), E().on(k => { if (k === 'peaks' || k === 'assets' || k === 'loop') A.mark(); }));
-    layoutRows(); paintHeads(); applyLayout(); paintSide(); A.setTool(A.tool);
+    ro = new ResizeObserver(() => { applyLayout(); resize(); });
+    ro.observe(el); ro.observe(scroll);
+    unsub.push(
+      S().on(f => { if (f.trk || f.all || f.tempo) { layoutRows(); paintHeads(); } A.mark(); }),
+      C.sel.on(() => { A.mark(); paintHeads(true); if (!right.hidden) C.ed.inspector(right); }),
+      ui().on(k => {
+        if (k === 'layout') {
+          applyLayout();
+          if (A.rows.some(r => r.g) !== !!ui().layout.globals) { layoutRows(); paintHeads(); }
+          resize();
+        }
+        if (k === 'project') { layoutRows(); paintHeads(); A.fit(); paintSide(); }
+        if (k === 'snap') A.mark();
+      }),
+      E().on(k => { if (k === 'peaks' || k === 'assets' || k === 'loop') A.mark(); })
+    );
+    layoutRows(); paintHeads(); applyLayout(); A.setTool(A.tool);
     if (!A._fitted) { A._fitted = true; setTimeout(() => A.fit(), 30); }
   };
   A.unmount = () => { unsub.forEach(f => f()); unsub = []; if (ro) ro.disconnect(); if (C.ed && C.ed.unmountDock) C.ed.unmountDock(); el = null; };
   function applyLayout() {
-    if (!el) return; const Lo = ui().layout, maxT = Lo.max === 'timeline', maxE = Lo.max === 'editor';
-    el.style.gridTemplateColumns = (Lo.showLeft && !maxT && !maxE ? Lo.left + 'px ' : '0 ') + '1fr ' + (Lo.showRight && !maxT && !maxE ? Lo.right + 'px' : '0');
-    el.style.gridTemplateRows = maxE ? '0 1fr' : '1fr ' + (Lo.showBottom && !maxT ? Lo.bottom + 'px' : '0');
-    left.hidden = !(Lo.showLeft && !maxT && !maxE); right.hidden = !(Lo.showRight && !maxT && !maxE); bottom.hidden = !(Lo.showBottom && !maxT) && !maxE;
-    el.querySelectorAll(':scope > .cpr-split').forEach(x => x.remove());
-    if (!left.hidden) { const s = ui().splitter({ dir: 'v', get: () => ui().layout.left, set: (v, live) => { L2('left', v, live); }, min: 160, max: 520 }); s.style.left = Lo.left + 'px'; el.append(s); }
-    if (!right.hidden) { const s = ui().splitter({ dir: 'v', sign: -1, get: () => ui().layout.right, set: (v, live) => L2('right', v, live), min: 220, max: 600 }); s.style.left = 'calc(100% - ' + Lo.right + 'px)'; el.append(s); }
-    if (!bottom.hidden && !maxE) { const s = ui().splitter({ dir: 'h', sign: -1, get: () => ui().layout.bottom, set: (v, live) => L2('bottom', v, live), min: 120, max: Math.max(200, innerHeight - 300) }); s.style.top = 'calc(100% - ' + Lo.bottom + 'px)'; s.style.left = (left.hidden ? 0 : Lo.left) + 'px'; s.style.right = (right.hidden ? 0 : Lo.right) + 'px'; el.append(s); }
-    if (C.ed && C.ed.mountDock && !bottom.hidden) C.ed.mountDock(bottom);
+    if (!el) return;
+    const Lo = ui().layout, maxE = Lo.max === 'editor';
+    const l = ui().layoutOn('showLeft'), r = ui().layoutOn('showRight'), b = ui().layoutOn('showBottom');
+    const requestedLeft = l ? Lo.left : 0, requestedRight = r ? Lo.right : 0;
+    const scale = Math.min(1, el.clientWidth * .44 / (requestedLeft + requestedRight || 1));
+    paneSizes.left = Math.round(requestedLeft * scale);
+    paneSizes.right = Math.round(requestedRight * scale);
+    paneSizes.bottom = b ? Math.min(Lo.bottom, Math.round(el.clientHeight * .54)) : 0;
+    el.style.setProperty('--ar-left', paneSizes.left + 'px');
+    el.style.setProperty('--ar-right', paneSizes.right + 'px');
+    el.style.setProperty('--ar-bottom', paneSizes.bottom + 'px');
+    el.classList.toggle('editor-full', maxE);
+    const revealLeft = l && left.hidden, revealRight = r && right.hidden;
+    const dockChanged = b === bottom.hidden;
+    left.hidden = !l; right.hidden = !r; bottom.hidden = !b;
+    splits.left.hidden = !l; splits.right.hidden = !r; splits.bottom.hidden = !b || maxE;
+    if (revealLeft) C.ed.browser(left);
+    if (revealRight) C.ed.inspector(right);
+    if (dockChanged && b) C.ed.mountDock(bottom);
+    if (dockChanged && !b) { C.ed.unmountDock(); bottom.replaceChildren(); }
   }
-  function L2(k, v, live) { const Lo = ui().layout; if (live) { const keep = PD.store.get('cpro.layout', {}); keep[k] = v; PD.store.set('cpro.layout', keep); } ui().layout[k] = v; }
   function paintSide() { if (!el) return; if (C.ed && C.ed.inspector && !right.hidden) C.ed.inspector(right); if (C.ed && C.ed.browser && !left.hidden) C.ed.browser(left); }
   A.repaintSide = paintSide;
   function resize() {
-    if (!cv) return; dpr = window.devicePixelRatio || 1; const r = scroll.getBoundingClientRect(); W = Math.max(50, r.width - A.headW); H = Math.max(40, r.height);
+    if (!cv || !scroll.clientWidth || !scroll.clientHeight) return;
+    dpr = window.devicePixelRatio || 1;
+    A.headW = heads.offsetWidth;
+    W = Math.max(1, scroll.clientWidth - A.headW);
+    H = scroll.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    const rw = rv.parentElement.getBoundingClientRect().width; [rv, ov].forEach(c => { const hh = c === rv ? (rulerH()) : 18; c.width = Math.round(rw * dpr); c.height = Math.round(hh * dpr); c.style.width = rw + 'px'; c.style.height = hh + 'px'; });
+    [rv, ov].forEach(c => { const hh = c === rv ? rulerH() : 18; c.width = Math.round(W * dpr); c.height = Math.round(hh * dpr); c.style.width = W + 'px'; c.style.height = hh + 'px'; });
     A.mark();
   }
   const rulerH = () => (ui().layout.rulerTime ? 16 : 0) + (ui().layout.rulerBars ? 20 : 0) || 16;
@@ -134,11 +195,16 @@ PD.cpro = PD.cpro || {};
       pan.oninput = () => { S().setTrack(tr.id, { pan: +pan.value }, { noUndo: true }); E().autoTouch(tr.id, 'pan', +pan.value, 'move'); }; pan.onchange = () => { E().autoTouch(tr.id, 'pan', +pan.value, 'end'); S().tx('Pan', () => S().setTrack(tr.id, { pan: +pan.value })); }; pan.ondblclick = () => { pan.value = 0; pan.onchange(); };
       const meter = h('div', { class: 'mtr' }, [h('i'), h('i')]);
       const sw = h('span', { class: 'sw', style: 'background:' + tr.color, 'data-tip': t('cpro.ctx.color') }); sw.onclick = e => { e.stopPropagation(); colorMenu(e.clientX, e.clientY, c => S().tx('Track color', () => S().setTrack(tr.id, { color: c }))); };
+      const controls = [mk('M', 'mute', 'Mute', 'm'), mk('S', 'solo', 'Solo', 's'),
+        ['audio', 'rhythm', 'melody', 'solo', 'midi', 'chords'].includes(tr.kind) ? mk('R', 'arm', 'Record arm', 'r') : null,
+        tr.kind === 'audio' ? mk('I', 'mon', PD.i18n.lang === 'ka' ? 'მონიტორინგი' : 'Monitoring', 'i') : null];
+      const twoRows = r.h >= 44;
       const box = h('div', { class: 'ah' + (C.sel.track === tr.id ? ' sel' : '') + (tr.collapsed ? ' col' : ''), 'data-id': tr.id, style: 'height:' + r.h + 'px;--tc:' + tr.color, draggable: 'true' }, [
         h('div', { class: 'r1' }, [h('button', { class: 'mini tw', text: tr.collapsed ? '▸' : '▾', 'data-tip': PD.i18n.lang === 'ka' ? 'ჩაკეცვა' : 'Collapse', onclick: e => { e.stopPropagation(); S().setTrack(tr.id, { collapsed: !tr.collapsed }, { noUndo: true }); layoutRows(); paintHeads(); A.mark(); } }), sw, ui().icon(ICON[tr.kind] || 'wave'), name, h('span', { class: 'sp' }),
-          mk('M', 'mute', 'Mute', 'm'), mk('S', 'solo', 'Solo', 's'), ['audio', 'rhythm', 'melody', 'solo', 'midi', 'chords'].includes(tr.kind) ? mk('R', 'arm', 'Record arm', 'r') : null, tr.kind === 'audio' ? mk('I', 'mon', PD.i18n.lang === 'ka' ? 'მონიტორინგი' : 'Monitoring', 'i') : null,
+          ...(!twoRows ? controls : []), tr.lock ? h('span', { class: 'cu', text: '🔒' }) : null,
+          tr.group ? h('span', { class: 'cpr-badge', text: tr.group }) : null,
           h('button', { class: 'mini', text: '⋯', 'data-tip': PD.i18n.lang === 'ka' ? 'ტრეკის პარამეტრები' : 'Track settings', onclick: e => { e.stopPropagation(); trackMenu(tr, e.clientX, e.clientY); } })]),
-        r.h >= 44 ? h('div', { class: 'r2' }, [vol, pan, meter, tr.lock ? h('span', { class: 'cu', text: '🔒' }) : null, tr.group ? h('span', { class: 'cpr-badge', text: tr.group }) : null]) : null,
+        twoRows ? h('div', { class: 'r2' }, [...controls, vol, pan, meter]) : null,
         h('div', { class: 'grip', 'data-tip': PD.i18n.lang === 'ka' ? 'სიმაღლე' : 'Height' })]);
       box.onclick = () => { C.sel.track = tr.id; };
       box.ondragstart = e => { e.dataTransfer.setData('text/x-cpro-track', tr.id); }; box.ondragover = e => { if ([...e.dataTransfer.types].includes('text/x-cpro-track')) { e.preventDefault(); box.classList.add('dover'); } }; box.ondragleave = () => box.classList.remove('dover');
@@ -149,7 +215,6 @@ PD.cpro = PD.cpro || {};
   }
   const COLORS = ['#D7A574', '#E58B88', '#91B5D7', '#8BC7A9', '#B3A0DC', '#E0B0E8', '#C9B48A', '#8FD0C2', '#FF7A70', '#A7A7AF'];
   function colorMenu(x, y, on) { ui().menu(x, y, COLORS.map(c => ({ label: '■ ' + c, run: () => on(c) }))); }
-  function addTrackMenu(b) { const r = b.getBoundingClientRect(); ui().menu(r.left, r.bottom + 2, ['addAudio', 'addChords', 'addRhythm', 'addMelody', 'addSolo', 'addLyrics', 'addMidi', 'addBus', 'addAux'].map(k => ({ cmd: 'track.' + k }))); }
   function trackMenu(tr, x, y) {
     const P_ = P(), buses = P_.tracks.filter(b => (b.kind === 'bus' || b.kind === 'aux') && b.id !== tr.id), chordsT = P_.tracks.filter(b => b.kind === 'chords');
     ui().menu(x, y, [{ cmd: 'track.rename' }, { cmd: 'track.duplicate' }, { cmd: 'track.delete' }, { cmd: 'track.group' }, { cmd: 'track.lock' }, '-',
@@ -159,16 +224,30 @@ PD.cpro = PD.cpro || {};
       '-', { label: t('cpro.ctx.showAuto') + ' (Volume)', check: tr.showAuto === 'vol', run: () => { S().setTrack(tr.id, { showAuto: tr.showAuto === 'vol' ? null : 'vol' }, { noUndo: true }); A.mark(); } }, { label: t('cpro.ctx.showAuto') + ' (Pan)', check: tr.showAuto === 'pan', run: () => { S().setTrack(tr.id, { showAuto: tr.showAuto === 'pan' ? null : 'pan' }, { noUndo: true }); A.mark(); } },
       { head: 'Automation mode' }, ...['off', 'read', 'touch', 'latch', 'write'].map(m => ({ label: m[0].toUpperCase() + m.slice(1), check: (tr.autoMode || 'read') === m, run: () => S().setTrack(tr.id, { autoMode: m }, { noUndo: true }) }))]);
   }
-  function pencilKinds() {
-    const s = C.ui.sel(Object.keys(C.STROKES).map(k => [k, C.STROKES[k].sym + ' ' + PD.i18n.pick({ ka: C.STROKES[k].ka, en: C.STROKES[k].en })]), A.pencilK, v => { A.pencilK = v; });
-    s.setAttribute('data-tip', PD.i18n.lang === 'ka' ? 'Pencil-ით დასახატი დარტყმა' : 'Stroke drawn by the pencil'); s.style.maxWidth = '150px'; return s;
+  function toolMenu(anchor) {
+    const submenu = items => ui().menuAt(anchor, [
+      { label: '‹  ' + t('cpro.backMenu'), run: () => ui().menuAt(anchor, toolMenu(anchor)) }, '-', ...items
+    ]);
+    return [
+      ...Object.keys(TOOLS).filter(k => !PRIMARY.includes(k)).map(k => ({
+        label: t('cpro.tool.' + k), check: A.tool === k, run: () => C.cmd.run('tool.' + k)
+      })),
+      '-', { cmd: 'edit.duplicate' }, { cmd: 'edit.delete' }, '-',
+      { label: t('cpro.a.pencilStroke') + '  ›', run: () => submenu(Object.entries(C.STROKES).map(([k, s]) => ({
+        label: s.sym + ' ' + PD.i18n.pick(s), check: A.pencilK === k, run: () => { A.pencilK = k; }
+      }))) },
+      { label: t('cpro.a.nudge') + '  ›', run: () => submenu(['1ms', '10ms', '100ms', '1tick', '1/16', '1/8', 'beat'].map(k => ({
+        label: k, check: A.nudge === k, run: () => { A.nudge = k; PD.store.set('cpro.nudge', k); }
+      }))) }
+    ];
   }
-  function nudgeSel() { const s = C.ui.sel(['1ms', '10ms', '100ms', '1tick', '1/16', '1/8', 'beat'].map(k => [k, 'Nudge ' + k]), A.nudge, v => { A.nudge = v; PD.store.set('cpro.nudge', v); }); s.setAttribute('data-tip', '← → · Shift ×10'); return s; }
 
   /* ---------------- drawing ---------------- */
   const KC = { d: '#8BC7A9', u: '#91B5D7', D: '#FF6B61', U: '#FF6B61', r: '#8A8A92', t: '#E0B0E8', f: '#C9B48A', x: '#B0B0B8', g: '#6F8F80', tr: '#E0A06A', s: '#D7A574', c: '#B3A0DC' };
-  A.frame = (pos) => {
-    if (!el) return; const z = el.querySelector('.zl'); if (z) z.textContent = Math.round(A.pps) + ' px/s';
+  A.frame = (pos, now) => {
+    if (!el) return;
+    C.ed.dockFrame(pos, now);
+    if (el.classList.contains('editor-full')) return;
     // follow the playhead (a page at a time, smoothly)
     if (E().T.playing && ui().layout.follow && !drag) { const vw = W / A.pps; if (pos > A.x0 + vw * .85 || pos < A.x0) { A.target = Math.max(-1, pos - vw * .12); } }
     if (A.target != null) { const d = A.target - A.x0; if (Math.abs(d) * A.pps < 1) { A.x0 = A.target; A.target = null; } else A.x0 += d * .35; A.mark(); syncH(); }
@@ -176,7 +255,6 @@ PD.cpro = PD.cpro || {};
     if (A.dirty) { A.dirty = false; draw(); drawRuler(); drawOverview(); }
     const x = xOf(pos); ph.style.transform = 'translateX(' + (A.headW + x) + 'px)'; ph.style.display = x < -2 || x > W + 2 ? 'none' : '';
     if (E().T.playing || ++A._mf % 6 === 0) meters();
-    if (C.ed && C.ed.dockFrame) C.ed.dockFrame(pos);
   };
   A._mf = 0;
   function meters() { if (!heads) return; heads.querySelectorAll('.ah[data-id]').forEach(b => { const m = E().meter(b.dataset.id); if (!m) return; const is = b.querySelectorAll('.mtr i'); [0, 1].forEach(i => { const v = C.clamp((m.peak[i] + 60) / 66, 0, 1); if (is[i]) { is[i].style.transform = 'scaleX(' + v + ')'; is[i].style.background = m.peak[i] > -1 ? '#FF453A' : m.peak[i] > -9 ? '#E0C060' : '#30D158'; } }); }); }
@@ -269,7 +347,7 @@ PD.cpro = PD.cpro || {};
     }
   }
   function drawRuler() {
-    if (!rg || !P()) return; const w = rv.width / dpr, hh = rv.height / dpr, ox = A.headW - (rv.parentElement.getBoundingClientRect().left - el.querySelector('.ar-tl').getBoundingClientRect().left); rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, w, hh); rg.fillStyle = '#111114'; rg.fillRect(0, 0, w, hh);
+    if (!rg || !P()) return; const w = rv.width / dpr, hh = rv.height / dpr; rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, w, hh); rg.fillStyle = '#15161A'; rg.fillRect(0, 0, w, hh);
     const off = rv.getBoundingClientRect().left - cv.getBoundingClientRect().left, X = s => xOf(s) - off, Lo = ui().layout, s0 = sOf(off), s1 = sOf(off + w), T = E().T;
     let y = 0;
     if (Lo.rulerTime) { const step = [.01, .05, .1, .25, .5, 1, 2, 5, 10, 15, 30, 60, 120, 300].find(s => s * A.pps >= 70) || 600; rg.fillStyle = '#8A8A92'; rg.font = '10px ui-monospace,monospace'; rg.strokeStyle = '#2E2E34';
@@ -278,8 +356,8 @@ PD.cpro = PD.cpro || {};
       if (T.loop.on || T.loop.b > T.loop.a) { rg.fillStyle = T.loop.on ? 'rgba(215,165,116,.55)' : 'rgba(215,165,116,.18)'; rg.fillRect(X(T.loop.a), y, (T.loop.b - T.loop.a) * A.pps, 6); }
       if (T.punch.on) { rg.fillStyle = 'rgba(255,69,58,.5)'; rg.fillRect(X(T.punch.a), y + 6, (T.punch.b - T.punch.a) * A.pps, 3); }
       const gp = tm().getGridPositions(Math.max(s0, -30), s1, res, 3000); let lastLab = -1e9;
-      gp.forEach(q => { const x = Math.round(X(q.s)) + .5; rg.strokeStyle = q.lvl === 0 ? '#77777F' : q.lvl === 1 ? '#45454C' : '#2C2C32'; rg.beginPath(); rg.moveTo(x, y + (q.lvl === 0 ? 4 : q.lvl === 1 ? 11 : 15)); rg.lineTo(x, y + 20); rg.stroke();
-        if (q.lvl === 0 && x - lastLab > 34) { const b = tm().ticksToBBT(q.tk); rg.fillStyle = '#D8D8DC'; rg.font = '600 10.5px ui-monospace,monospace'; rg.fillText(String(b.bar), x + 3, y + 14); lastLab = x; } }); }
+      gp.forEach(q => { const x = Math.round(X(q.s)) + .5; rg.strokeStyle = q.lvl === 0 ? '#6A6B75' : q.lvl === 1 ? '#41434B' : '#26272E'; rg.beginPath(); rg.moveTo(x, y + (q.lvl === 0 ? 4 : q.lvl === 1 ? 11 : 15)); rg.lineTo(x, y + 20); rg.stroke();
+        if (q.lvl === 0 && x - lastLab > 50) { const b = tm().ticksToBBT(q.tk); rg.fillStyle = '#D8D8DC'; rg.font = '600 10.5px ui-monospace,monospace'; rg.fillText(String(b.bar), x + 3, y + 14); lastLab = x; } }); }
     // markers and sections in the ruler (small)
     P().events.filter(e => e.type === 'marker').forEach(e => { const x = X(C.ev.s(e)); if (x < -4 || x > w) return; rg.fillStyle = '#D7A574'; rg.fillRect(x, 0, 2, hh); });
   }
@@ -462,29 +540,56 @@ PD.cpro = PD.cpro || {};
     const fs = [...e.dataTransfer.files]; for (const f of fs) { if (/\.(mid|midi)$/i.test(f.name) || /\.panduri/i.test(f.name)) { await C.project.openFiles([f]); continue; } await C.project.importAudio(f, { at: s, trackId: row && row.t && row.t.kind === 'audio' && !S().of(row.t.id).length ? row.t.id : null }); }
   }
 
-  A.setTool = k => { A.tool = k; if (el) el.querySelectorAll('.ar-tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === k)); };
+  A.setTool = k => {
+    A.tool = k;
+    if (el) el.querySelectorAll('.ar-tools [data-tool]').forEach(b => {
+      const active = b.dataset.tool === k || (b.dataset.tool === 'more' && !PRIMARY.includes(k));
+      b.classList.toggle('on', active);
+      if (b.dataset.tool !== 'more') b.setAttribute('aria-pressed', active);
+    });
+  };
   A.visible = () => !!el; A.width = () => W; A.view = () => ({ a: A.x0, b: sOf(W) }); A.rowAt = rowAt; A.layoutRows = layoutRows; A.paintHeads = () => { layoutRows(); paintHeads(); };
 
   function css() {
     if (document.getElementById('cpro-arr-css')) return;
     document.head.appendChild(h('style', { id: 'cpro-arr-css', text: `
-.ar{position:absolute;inset:0;display:grid;grid-template-columns:230px 1fr 290px;grid-template-rows:1fr 270px}.ar-left{grid-row:1/3;border-right:1px solid var(--line);background:#111113;overflow:hidden;min-width:0}.ar-right{grid-row:1;grid-column:3;border-left:1px solid var(--line);background:#121215;overflow:auto;min-width:0}
-.ar-center{grid-row:1;grid-column:2;display:flex;flex-direction:column;min-width:0;min-height:0}.ar-bottom{grid-row:2;grid-column:2/4;border-top:1px solid var(--line);background:#101012;min-height:0;overflow:hidden;position:relative}
-.ar-tools{display:flex;align-items:center;gap:3px;padding:4px 8px;border-bottom:1px solid var(--line);background:#131316;min-height:34px;overflow-x:auto;scrollbar-width:none}.ar-tools::-webkit-scrollbar{display:none}.ar-tools button{min-height:25px}.ar-tools select{min-height:24px;font-size:11px}
+.ar{position:absolute;inset:0;display:grid;--ar-head:clamp(174px,18vw,222px);grid-template-columns:var(--ar-left,0px) minmax(0,1fr) var(--ar-right,0px);grid-template-rows:minmax(0,1fr) var(--ar-bottom,0px)}
+.ar-left,.ar-right,.ar-bottom{min-width:0;min-height:0;background:var(--panel)}
+.ar-left{grid-row:1/3;grid-column:1;border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.ar-right{grid-row:1;grid-column:3;border-left:1px solid var(--line);overflow:auto}
+.ar-center{grid-row:1;grid-column:2;display:flex;flex-direction:column;min-width:0;min-height:0;container-type:inline-size}
+.ar-bottom{grid-row:2;grid-column:2/4;border-top:1px solid var(--line);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.ar.editor-full{grid-template-rows:0 minmax(0,1fr)}.ar.editor-full .ar-center{visibility:hidden}
+.ar [hidden]{display:none}
+.ar>.cpr-split[data-pane=left]{left:var(--ar-left)}
+.ar>.cpr-split[data-pane=right]{left:calc(100% - var(--ar-right));bottom:var(--ar-bottom)}
+.ar>.cpr-split.h{top:calc(100% - var(--ar-bottom));left:var(--ar-left);right:0}
+.ar-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;padding:6px 10px;border-bottom:1px solid var(--line);background:#17181C}
+.ar-tool-group{display:flex;align-items:center;gap:3px;flex:none}
+.ar-tool-group+.ar-tool-group{border-left:1px solid var(--line);padding-left:8px}
+.ar-tools button{min-height:27px}
+@container(max-width:530px){.ar-tools button[data-cmd="audio.import"] .caption{display:none}}
 .ar-tl{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}.ar-tl.drop{outline:2px dashed var(--c);outline-offset:-3px}
-.ar-top{display:grid;grid-template-columns:232px 1fr;border-bottom:1px solid var(--line);background:#111114}.ar-corner{display:flex;align-items:center;padding:0 6px 0 9px;border-right:1px solid var(--line);gap:6px}.ar-rulers{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.ar-top,.ar-scroll{display:grid;grid-template-columns:var(--ar-head) minmax(0,1fr)}
+.ar-top{border-bottom:1px solid var(--line);background:#15161A}.ar-corner{display:flex;justify-content:space-between;align-items:center;padding:0 9px 0 12px;border-right:1px solid var(--line);gap:6px}.ar-corner .lbl{color:#C5C6CE;font-weight:600}.ar-rulers{display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .ar-ov{display:block;cursor:pointer;border-bottom:1px solid #222226;height:18px;width:100%}.ar-ruler{display:block;cursor:pointer;height:36px;width:100%}
-.ar-scroll{flex:1;display:grid;grid-template-columns:232px 1fr;overflow-y:auto;overflow-x:hidden;min-height:0;position:relative}.ar-heads{position:relative;border-right:1px solid var(--line);background:#121215;z-index:2}
+.ar-scroll{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;position:relative}.ar-heads{position:relative;border-right:1px solid var(--line);background:#15161A;z-index:2}
 .ar-lanes{position:relative;min-width:0}.ar-cv{position:sticky;top:0;display:block}
-.ar-hbar{height:12px;overflow-x:auto;overflow-y:hidden;margin-left:232px;border-top:1px solid #222226;background:#0E0E10}
+.ar-hbar{height:12px;overflow-x:auto;overflow-y:hidden;margin-left:var(--ar-head);border-top:1px solid #222226;background:#0E0E10}
 .ar-ph{position:absolute;top:0;bottom:12px;left:0;width:1.5px;background:#F5F5F7;box-shadow:0 0 6px rgba(255,255,255,.35);pointer-events:none;z-index:5;will-change:transform}
 .ar-info{position:absolute;z-index:8;pointer-events:none;background:#232327;border:1px solid #4A4650;border-radius:6px;padding:4px 8px;font:11px var(--mono);color:#F3C89E;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .ah{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:2px 6px 2px 8px;border-bottom:1px solid #1D1D21;border-left:3px solid var(--tc,#777);position:relative;background:#141417;overflow:hidden;cursor:default}.ah.sel{background:#1E1B18}.ah.glob{border-left:3px solid #2A2A2F;background:#101013;flex-direction:row;align-items:center}.ah.dover{box-shadow:inset 0 2px 0 var(--c)}
 .ah .r1,.ah .r2{display:flex;align-items:center;gap:3px;min-width:0}.ah .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550;min-width:0;cursor:text}.ah .sw{width:9px;height:9px;border-radius:2px;flex:none;cursor:pointer}
 .ah .mini{min-height:18px!important;height:18px;width:20px;padding:0!important;font:600 10px var(--mono);display:inline-grid;place-items:center;border-radius:4px;background:#1C1C20}.ah .mini.tw{width:14px;background:none;border:0}
 .ah .mini.on.m{background:#5A4A20;color:#FFD86B;border-color:#8A7230}.ah .mini.on.s{background:#244A2E;color:#7FE3A0;border-color:#2F6B40}.ah .mini.on.r{background:#5A1F1C;color:#FF8A82;border-color:#8A2E28}.ah .mini.on.i{background:#1F3B5A;color:#9CC8F2}
-.ah input[type=range]{width:74px;height:14px;margin:0}.ah input.pan{width:44px}.ah .mtr{flex:1;display:flex;flex-direction:column;gap:1px;min-width:20px}.ah .mtr i{display:block;height:3px;background:#30D158;transform-origin:left;transform:scaleX(0);border-radius:2px}
+.ar .ah input[type=range]{width:47px;min-width:29px;height:14px;margin:0}.ar .ah input.pan{width:34px}.ah .mtr{flex:1;display:flex;flex-direction:column;gap:1px;min-width:12px}.ah .mtr i{display:block;height:3px;background:#30D158;transform-origin:left;transform:scaleX(0);border-radius:2px}
 .ah .grip{position:absolute;left:0;right:0;bottom:-2px;height:5px;cursor:row-resize}.ah.col .r2{display:none}
+.ar-pane-head{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-bottom:1px solid var(--line);background:#1B1C21;flex:none}
+.ar-pane-head label{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
+.ar-pane-head select{min-height:28px;min-width:0;max-width:100%;text-overflow:ellipsis}
+.ar-left .ar-pane-head label{flex-direction:column;align-items:stretch;width:100%}
+.ar-pane-library{padding:8px;gap:5px;overflow:auto;flex:1;min-height:0}
+.ar-pane-dock{position:relative;overflow:hidden;flex:1;min-height:0}
 ` }));
   }
   C.ws.add('arrange', { mount: A.mount, unmount: A.unmount, frame: A.frame });
