@@ -49,12 +49,12 @@ PD.cpro = PD.cpro || {};
       this.ppq = PPQ; this.offset = +j.offset || 0;
       this.tempos = (j.tempos && j.tempos.length ? j.tempos : [{ tk: 0, bpm: 120 }]).map(t => ({ tk: Math.max(0, +t.tk || 0), bpm: C.clamp(+t.bpm || 120, 5, 999), ramp: !!t.ramp, end: t.end != null ? C.clamp(+t.end, 5, 999) : null, anc: !!t.anc })).sort((a, b) => a.tk - b.tk);
       this.tempos[0].tk = 0;
-      this.sigs = (j.sigs && j.sigs.length ? j.sigs : [{ bar: 0, num: 4, den: 4 }]).map(s => ({ bar: Math.max(0, Math.round(+s.bar || 0)), num: C.clamp(Math.round(+s.num || 4), 1, 32), den: [1, 2, 4, 8, 16, 32].includes(+s.den) ? +s.den : 4, groups: Array.isArray(s.groups) && s.groups.length ? s.groups.map(Number) : null, pulse: s.pulse || null })).sort((a, b) => a.bar - b.bar);
+      this.sigs = (j.sigs && j.sigs.length ? j.sigs : [{ bar: 0, num: 4, den: 4 }]).map(s => ({ bar: Math.max(0, Math.round(+s.bar || 0)), num: C.clamp(Math.round(+s.num || 4), 1, 32), den: [1, 2, 4, 8, 16, 32].includes(+s.den) ? +s.den : 4, groups: Array.isArray(s.groups) && s.groups.length ? s.groups.map(Number) : null, pulse: s.pulse || null, manual: !!s.manual })).sort((a, b) => a.bar - b.bar);
       this.sigs[0].bar = 0;
-      this.anchors = (j.anchors || []).map(a => ({ tk: Math.max(0, +a.tk), s: +a.s, ramp: !!a.ramp, kind: a.kind === 'bar' ? 'bar' : 'beat', lock: !!a.lock })).filter(a => isFinite(a.tk) && isFinite(a.s)).sort((a, b) => a.tk - b.tk);
+      this.anchors = (j.anchors || []).map(a => ({ tk: Math.max(0, +a.tk), s: +a.s, ramp: !!a.ramp, kind: a.kind === 'bar' ? 'bar' : 'beat', lock: !!a.lock, ai: !!a.ai })).filter(a => isFinite(a.tk) && isFinite(a.s)).sort((a, b) => a.tk - b.tk);
       this.rebuild();
     }
-    toJSON() { return { offset: this.offset, tempos: this.tempos.filter(t => !t.anc).map(t => Object.assign({ tk: t.tk, bpm: t.bpm }, t.ramp ? { ramp: true } : {}, t.end != null ? { end: t.end } : {})), sigs: this.sigs.map(s => Object.assign({ bar: s.bar, num: s.num, den: s.den }, s.groups ? { groups: s.groups } : {}, s.pulse ? { pulse: s.pulse } : {})), anchors: this.anchors.map(a => Object.assign({ tk: a.tk, s: a.s }, a.ramp ? { ramp: true } : {}, a.kind === 'bar' ? { kind: 'bar' } : {}, a.lock ? { lock: true } : {})) }; }
+    toJSON() { return { offset: this.offset, tempos: this.tempos.filter(t => !t.anc).map(t => Object.assign({ tk: t.tk, bpm: t.bpm }, t.ramp ? { ramp: true } : {}, t.end != null ? { end: t.end } : {})), sigs: this.sigs.map(s => Object.assign({ bar: s.bar, num: s.num, den: s.den }, s.groups ? { groups: s.groups } : {}, s.pulse ? { pulse: s.pulse } : {}, s.manual ? { manual: true } : {})), anchors: this.anchors.map(a => Object.assign({ tk: a.tk, s: a.s }, a.ramp ? { ramp: true } : {}, a.kind === 'bar' ? { kind: 'bar' } : {}, a.lock ? { lock: true } : {}, a.ai ? { ai: true } : {})) }; }
     /** the anchors define the tempo between them; everything else is derived again from the events */
     rebuild() {
       this.bad = [];
@@ -161,7 +161,7 @@ PD.cpro = PD.cpro || {};
     }
     snapTicks(tk, res) { const B = this.barAt(tk), step = res === 'bar' ? B.len : res === 'beat' ? this.beatTicks(B.sig) : res; return Math.min(B.tk + B.len, B.tk + Math.round((tk - B.tk) / step) * step); }
     /* ---- Beat Mapping ---- */
-    addAnchor(tk, s, o) { o = o || {}; this.anchors = this.anchors.filter(a => Math.abs(a.tk - tk) > .5).concat([{ tk: Math.max(0, tk), s, ramp: !!o.ramp, kind: o.kind || 'beat', lock: !!o.lock }]).sort((a, b) => a.tk - b.tk); this.rebuild(); }
+    addAnchor(tk, s, o) { o = o || {}; this.anchors = this.anchors.filter(a => Math.abs(a.tk - tk) > .5).concat([{ tk: Math.max(0, tk), s, ramp: !!o.ramp, kind: o.kind || 'beat', lock: !!o.lock, ai: !!o.ai }]).sort((a, b) => a.tk - b.tk); this.rebuild(); }
     removeAnchor(tk) { this.anchors = this.anchors.filter(a => Math.abs(a.tk - tk) > .5); if (!this.anchors.length) this.tempos = this.tempos.filter(t => !t.anc).length ? this.tempos.filter(t => !t.anc) : [{ tk: 0, bpm: Math.round(this.tempos[0].bpm * 100) / 100 }]; this.rebuild(); }
     /** forget the anchors: keep the tempo the grid has now at its start */
     reset(bpm) { this.anchors = []; this.tempos = [{ tk: 0, bpm: bpm || Math.round(this.tempos[0].bpm * 100) / 100 }]; this.offset = 0; this.rebuild(); }
