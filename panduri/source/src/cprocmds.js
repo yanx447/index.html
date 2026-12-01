@@ -67,13 +67,13 @@ PD.cpro = PD.cpro || {};
   ['mute', 'solo', 'arm', 'lock'].forEach(k => add('track.' + k, 'track', () => { const tr = curT(); const g = tr.group ? P().tracks.filter(x => x.group === tr.group) : [tr]; const v = !tr[k]; g.forEach(x => S().setTrack(x.id, { [k]: v }, { noUndo: k !== 'lock' })); A().paintHeads && A().paintHeads(); }, { when: tw, check: () => !!(curT() || {})[k] }));
   /* ---- audio ---- */
   add('audio.import', 'audio', async () => { const fs = await U().pickFile('audio/*,.wav,.flac,.aif,.aiff,.mp3,.m4a,.ogg,.mid,.midi,.panduri', true); await C.project.openFiles(fs); }, { when: () => true });
-  add('audio.record', 'audio', () => C.cmd.run('transport.record')); add('audio.relink', 'audio', async () => { for (const a of P().assets.filter(x => x.missing)) await C.project.relink(a); }); add('audio.settings', 'audio', () => U().go('settings'));
+  add('audio.record', 'audio', () => C.cmd.run('transport.record')); add('audio.relink', 'audio', async () => { for (const a of P().assets.filter(x => x.missing)) await C.project.relink(a); }); add('audio.settings', 'audio', () => C.openSettings('audio'));
   /* ---- MIDI ---- */
   add('midi.connect', 'midi', async () => { try { const d = await C.midi.connect(); U().toast(d.inputs.length ? d.inputs.map(x => x.name).join(', ') : (ka() ? 'MIDI მოწყობილობა ვერ მოიძებნა — კლავიატურა ან ეკრანის კლავიშები' : 'No MIDI device — use the keyboard or the keys on screen')); } catch (e) { U().toast(ka() ? 'Web MIDI მიუწვდომელია' : 'Web MIDI is not available'); } }, { when: () => true });
   add('midi.typing', 'midi', () => { C.midi.setCfg('keys', !C.midi.cfg.keys); U().toast(C.midi.cfg.keys ? t('cpro.typingOn') : t('cpro.typing') + ' — off'); }, { when: () => true, check: () => C.midi.cfg.keys });
   [['modeRhythm', 'rhythm'], ['modeChord', 'chord'], ['modeMelody', 'melody']].forEach(([id, m]) => add('midi.' + id, 'midi', () => { C.midi.setCfg('mode', m); U().toast('MIDI · ' + m); }, { check: () => C.midi.cfg.mode === m }));
   add('midi.step', 'midi', () => { C.midi.step.on = !C.midi.step.on; U().toast((ka() ? 'Step ჩაწერა: ' : 'Step recording: ') + (C.midi.step.on ? 'on · ' + C.midi.cfg.stepGrid : 'off')); }, { check: () => C.midi.step.on });
-  add('midi.capture', 'midi', () => { const n = C.midi.captureTake(); U().toast('Capture · ' + n); }); add('midi.monitor', 'midi', () => U().go('settings'));
+  add('midi.capture', 'midi', () => { const n = C.midi.captureTake(); U().toast('Capture · ' + n); }); add('midi.monitor', 'midi', () => C.openSettings('midi'));
   add('midi.import', 'midi', async () => { const [f] = await U().pickFile('.mid,.midi'); if (f) C.project.openFiles([f]); }); add('midi.export', 'midi', () => C.exp.midi());
   /* ---- rhythm ---- */
   const stroke = k => () => { const tr = (curT() && curT().kind === 'rhythm' ? curT() : P().tracks.find(x => x.kind === 'rhythm')); if (!tr) return U().toast(t('cpro.rh.noTrack')); const s = A().snap ? A().snap(E().position()) : E().position(), e = S().tx('Stroke', () => S().add({ type: 'rhythm', trackId: tr.id, tb: 'abs', s, d: .12, k, vel: /[DU]/.test(k) ? 112 : 90, src: 'manual' })); C.sel.set([e.id]); C.ed.audition(e); };
@@ -115,7 +115,7 @@ PD.cpro = PD.cpro || {};
   /* ---- tools ---- */
   ['pointer', 'pencil', 'eraser', 'scissors', 'glue', 'marquee', 'hand', 'zoom', 'fade', 'velocity', 'automation', 'beatmap'].forEach(k => add('tool.' + k, 'tools', () => A().setTool(k), { check: () => A().tool === k }));
   /* ---- workspaces ---- */
-  ['arrange', 'rhythm', 'piano', 'chords', 'beat', 'mixer', 'ai', 'sampler', 'lesson', 'export', 'settings'].forEach(id => add('ws.' + id, 'ws', () => U().go(id), { label: 'cpro.ws.' + id, check: () => C.ws.active === id }));
+  ['arrange', 'rhythm', 'piano', 'chords', 'beat', 'mixer', 'ai', 'sampler', 'lesson', 'export', 'settings'].forEach(id => add('ws.' + id, 'ws', () => id === 'settings' ? C.openSettings() : id === 'export' ? C.openExport() : U().go(id), { label: 'cpro.ws.' + id, check: () => C.ws.active === id }));   // Settings and Export open as windows of their own
   [['ws.beat2', 'beat'], ['ws.mixer2', 'mixer'], ['ws.export2', 'export']].forEach(([id, w]) => add(id, 'ws', () => U().go(w), { label: 'cpro.ws.' + w, hidden: true }));
   /* ---- transport ---- */
   add('transport.toggle', 'transport', () => { if (E().T.playing) { if (C.midi.Rec.on) C.cmd.run('transport.record'); else if (E().R.on) C.cmd.run('transport.record'); else E().pause(); E().endPass(); } else E().play(); });
@@ -135,7 +135,7 @@ PD.cpro = PD.cpro || {};
     C.midi.setCfg('mode', armed.kind === 'rhythm' ? 'rhythm' : armed.kind === 'chords' ? 'chord' : 'melody'); C.sel.track = armed.id; C.midi.Rec.start({ countIn: P().prefs.countIn || 0 });
   });
   /* ---- the rest ---- */
-  add('palette.open', 'help', () => U().palette(), { when: () => true }); add('help.shortcuts', 'help', () => { C._focusKeys = true; U().go('settings'); }, { when: () => true });
+  add('palette.open', 'help', () => U().palette(), { when: () => true }); add('help.shortcuts', 'help', () => C.openSettings('keys'), { when: () => true });
   add('help.about', 'help', () => U().dialog({ title: 'PANDURI Creator Pro', body: PD.h('p', { style: 'line-height:1.6;margin:0', text: t('cpro.about') }) }), { when: () => true });
   add('lesson.preview', 'lesson', () => C.lesson.preview()); add('lesson.publish', 'lesson', () => C.lesson.publish());
   add('ai.region', 'ai', () => { U().go('ai'); C.ai.run({ scope: 'region' }); }); add('ai.run', 'ai', () => { U().go('ai'); C.ai.run(); });

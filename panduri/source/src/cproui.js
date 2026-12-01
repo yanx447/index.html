@@ -68,6 +68,17 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpr-title{min-height:51px;display:flex;align-items:center;gap:15px;padding:0 14px;background:#181B20;border-bottom:1px solid var(--line);-webkit-app-region:drag}
 .cpr-title button{-webkit-app-region:no-drag}.cpr-title .brand{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;white-space:nowrap}.cpr-title .brand .tag{color:var(--c);font-size:10px}.cpr-title .brand strong{font-size:14px;letter-spacing:-.02em}
 .cpr-title .nm{display:flex;align-items:center;gap:8px;min-width:0;color:var(--fg)}.cpr-title .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cpr-title .st{flex:none;color:var(--grn);font-size:11px}.cpr-title .st.dirty{color:var(--c)}
+.cpw{position:fixed;z-index:2147483300;background:#16171B;border:1px solid #3A3C42;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4);display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-width:calc(100vw - 20px);overflow:hidden;animation:cpPop .12s ease}
+.cpw-h{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;background:linear-gradient(#25272D,#1C1D22);border-bottom:1px solid #2D2F35;cursor:grab;user-select:none;flex:none}.cpw-h:active{cursor:grabbing}.cpw-t{flex:1;font-weight:650;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpw-x{width:24px;height:24px;min-height:0!important;padding:0!important;border-radius:6px!important;font-size:16px;line-height:1;background:transparent!important;border-color:transparent!important;color:#A1A1AA!important}.cpw-x:hover{background:#33353B!important;color:#fff!important}
+.cpw-b{overflow:auto;min-height:0}
+.cpc{display:grid;grid-template-columns:200px minmax(0,1fr);height:100%;min-height:0}.cpc-nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px;background:#121317;border-right:1px solid #26282D;overflow:auto}
+.cpc-nav button{display:flex!important;align-items:center;gap:9px;justify-content:flex-start;text-align:left;border:0!important;background:transparent!important;padding:7px 10px!important;border-radius:7px!important;color:#A1A1AA!important;min-height:0!important;font-size:12.5px}.cpc-nav button:hover{background:#1C1D22!important;color:var(--fg)!important}.cpc-nav button.on{background:rgba(216,165,115,.14)!important;color:var(--c2)!important}.cpc-nav svg.i{width:15px;height:15px}
+.cpc-pane{overflow:auto;padding:18px 22px 28px;min-width:0}.cpc-pane>h2{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}.cpc-d{margin:0 0 12px;color:#8A8A93;font-size:12px}.cpc-body{display:flex;flex-direction:column;gap:12px}
+.cpc-body .cpr-panel{background:transparent;border:0;border-radius:0}.cpc-body .cpr-panel>.hd{background:transparent;padding:6px 0;border-bottom:1px solid #26282D}.cpc-body .cpr-panel>.bd{padding:10px 0;overflow:visible}
+.cpc-row{display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid #1F2025}.cpc-l{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.cpc-l b{font-weight:600;font-size:13px}.cpc-l small{color:#8A8A93;font-size:11.5px;line-height:1.4}.cpc-c{display:flex;align-items:center;gap:6px;flex:none}
+.cpc-sw{width:38px!important;height:22px!important;min-height:0!important;padding:0!important;border-radius:999px!important;background:#2A2C31!important;border:0!important;position:relative}.cpc-sw i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#D4D4D8;transition:left .15s}.cpc-sw.on{background:var(--c)!important}.cpc-sw.on i{left:19px;background:#1A120B}
+.cpc-info{font:12px var(--mono);color:#D4D4D8;background:#101114;border:1px solid #23252A;border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}.cpc-info span{color:#8A8A93}
 .cpe{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);background:#0D0E11}
 .cpe-bar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:40px;box-sizing:border-box;border-bottom:1px solid var(--line);background:#14161A;min-width:0;overflow-x:auto;scrollbar-width:none}.cpe-bar>*{flex:none}.cpe-bar>.sp{flex:1 1 0}.cpe-bar .cpe-sep{width:1px;height:20px;background:#2A2C31}
 .cpe-bar .cpe-t{font-size:13px;font-weight:650;letter-spacing:-.01em;color:var(--fg);margin-right:4px}.cpe-bar .cpe-i{font:500 11.5px var(--mono);color:#D4D4D8;padding:5px 10px;border-radius:6px;background:#1B1D22;white-space:nowrap}
@@ -341,6 +352,36 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     });
     return wrap;
   };
+  ui.frames = new Set();
+  /** a window of its own inside Creator Pro: dragged by its title, never covering the whole DAW, its place remembered; one per id */
+  const WINS = new Map(); let winZ = 2147483300;
+  ui.float = o => {
+    if (WINS.has(o.id)) { const w = WINS.get(o.id); w.front(); return w; }
+    const root = document.getElementById('cpro') || document.body, pos = PD.store.get('cpro.win.' + (o.key || o.id), null), W0 = o.w || 560;
+    const title = h('span', { class: 'cpw-t', text: o.title || '' }), close = h('button', { class: 'cpw-x', type: 'button', 'aria-label': PD.i18n.lang === 'ka' ? 'დახურვა' : 'Close', text: '×' });
+    const head = h('div', { class: 'cpw-h' }, [o.icon ? ui.icon(o.icon) : null, title].filter(Boolean).concat(o.head || [], [close])), body = h('div', { class: 'cpw-b' });
+    const el = h('section', { class: 'cpw', role: 'dialog', 'aria-label': o.title || '', style: 'width:' + W0 + 'px' }, [head, body]); if (o.h) body.style.height = Math.min(o.h, innerHeight - 90) + 'px';
+    const n = WINS.size, x = pos ? pos.x : Math.max(20, innerWidth - W0 - 40 - n * 28), y = pos ? pos.y : 120 + n * 28;
+    const place = (px, py) => { const ww = el.offsetWidth, hh = el.offsetHeight; el.style.left = C.clamp(px, 0, Math.max(0, innerWidth - Math.min(ww, innerWidth))) + 'px'; el.style.top = C.clamp(py, 0, Math.max(0, innerHeight - Math.min(hh, innerHeight) - 4)) + 'px'; };   // layout size, not the opening animation's scaled one   // the whole window stays on the screen
+    const w = { el, body, title, front() { el.style.zIndex = String(++winZ); }, close() { if (!WINS.has(o.id)) return; WINS.delete(o.id); el.remove(); if (w._frame) ui.frames.delete(w._frame); if (o.onClose) o.onClose(); }, set frame(fn) { if (w._frame) ui.frames.delete(w._frame); w._frame = fn; if (fn) ui.frames.add(fn); } };
+    head.onpointerdown = e => { if (e.target.closest('button,select,input')) return; e.preventDefault(); head.setPointerCapture(e.pointerId); w.front(); const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; head.onpointermove = m => place(m.clientX - dx, m.clientY - dy); head.onpointerup = () => { head.onpointermove = null; const r2 = el.getBoundingClientRect(); PD.store.set('cpro.win.' + (o.key || o.id), { x: Math.round(r2.left), y: Math.round(r2.top) }); }; };
+    el.addEventListener('pointerdown', () => w.front(), true); close.onclick = () => w.close();
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); w.close(); } });
+    root.append(el); place(x, y); w.front(); WINS.set(o.id, w); requestAnimationFrame(() => { if (el.isConnected) place(el.offsetLeft, el.offsetTop); });   // again once its content has its height
+    return w;
+  };
+  /** a window's categories on the left and the chosen one on the right (Settings, Export Center); the choice is kept */
+  ui.center = (host, items, key, cur) => {
+    const nav = h('nav', { class: 'cpc-nav', role: 'tablist' }), pane = h('div', { class: 'cpc-pane' }), root = h('div', { class: 'cpc' }, [nav, pane]); host.append(root); let undo = null;
+    const show = k => { const it = items.find(x => x.k === k) || items[0]; if (undo) { try { undo(); } catch (_) {} undo = null; } PD.store.set(key, it.k); nav.querySelectorAll('button').forEach(b => { const on = b.dataset.k === it.k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      pane.innerHTML = ''; pane.append(h('h2', { text: it.label })); if (it.desc) pane.append(h('p', { class: 'cpc-d', text: it.desc })); const box = h('div', { class: 'cpc-body' }); pane.append(box); undo = it.build(box) || null; };
+    items.forEach(it => nav.append(h('button', { type: 'button', role: 'tab', 'data-k': it.k, onclick: () => show(it.k) }, [it.icon ? ui.icon(it.icon) : null, h('span', { text: it.label })].filter(Boolean))));
+    show(cur || PD.store.get(key, items[0].k)); return { root, show, destroy() { if (undo) undo(); } };
+  };
+  /** a row of a settings list: the label (and what it does) on the left, the control on the right */
+  ui.setRow = (label, ctl, desc) => h('div', { class: 'cpc-row' }, [h('div', { class: 'cpc-l' }, [h('b', { text: label }), desc ? h('small', { text: desc }) : null].filter(Boolean)), h('div', { class: 'cpc-c' }, [].concat(ctl))]);
+  ui.toggle = (v, on) => { const b = h('button', { type: 'button', class: 'cpc-sw' + (v ? ' on' : ''), role: 'switch', 'aria-checked': String(!!v) }, [h('i')]); b.onclick = () => { v = !v; b.classList.toggle('on', v); b.setAttribute('aria-checked', String(v)); on(v); }; return b; };
+  ui.closeFloats = () => [...WINS.values()].forEach(w => w.close());
   /** a group of buttons where one is chosen */
   ui.seg = (opts, v, on) => { const g = h('div', { class: 'cpe-seg', role: 'group' }); opts.forEach(([k, label, icon, tip]) => { const b = h('button', { type: 'button', class: String(k) === String(v) ? 'on' : '', 'data-k': k, 'data-tip': tip || '' }, [icon ? ui.icon(icon) : null, label ? h('span', { text: label }) : null].filter(Boolean)); b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); on(k); }; g.append(b); }); return g; };
 
@@ -495,6 +536,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   function frame(now) {
     raf = requestAnimationFrame(frame); if (!C.store.P) return;
     const E = C.eng, T = E.T, pos = E.position(), tr = ui.tr;
+    ui.frames.forEach(fn => { try { fn(pos, now); } catch (e) { console.warn(e); } });   // floating windows (plugins) draw here, whatever workspace is open
     if (tr) {
       if (!tr.time.dataset.edit) tr.time.value = C.fmt(pos);
       if (!tr.bbt.dataset.edit) tr.bbt.value = C.tm.fmtBBT(pos);
@@ -546,6 +588,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   ui.close = async () => {
     if (C.store.P && C.store.dirty) { const v = await ui.dialog({ title: t('cpro.app'), body: h('p', { text: t('cpro.unsavedQ'), style: 'margin:0' }), buttons: [{ label: t('cpro.cancel'), value: 'cancel' }, { label: t('cpro.discard'), value: 'discard', danger: true }, { label: t('cpro.save'), pri: true, value: 'save' }] }); if (!v || v === 'cancel') return false; if (v === 'save') { if (!await C.project.save()) return false; } else C.project.dropRecovery(); }
     { const fl = document.querySelector('#cpro .cpr-flow'); if (fl && fl._un) fl._un(); }
+    ui.closeFloats();
     C.eng.pause(); C.midi.Rec.stop(); C.eng.closeInput(); cancelAnimationFrame(raf); const w = WS.get(active); if (w && w.unmount && w._mounted) w.unmount(); if (w) w._mounted = false; active = null;
     unsub.forEach(f => f()); unsub = []; document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); window.removeEventListener('beforeunload', guard);
     ui.closePop(); tipHide(); root.remove(); root = null; main = null; opened = false; document.documentElement.style.overflow = '';

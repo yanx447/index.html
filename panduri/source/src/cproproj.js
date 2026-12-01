@@ -241,11 +241,19 @@ PD.cpro = PD.cpro || {};
     if (mode === 'backing') return ids(x => !isPand(x) && !x.mute);
     return null; };
   X.range = r => { const P = S().P, T = C.eng.T, end = Math.max(1, ...P.events.map(e => C.ev.e(e)).filter(isFinite)); if (r === 'loop') return [T.loop.a, T.loop.b]; if (r === 'sel' && C.sel.range) return [C.sel.range.a, C.sel.range.b]; if (/^sec:/.test(r)) { const e = S().ev(r.slice(4)); if (e) return [C.ev.s(e), C.ev.e(e)]; } return [0, end]; };
+  /** audio: WAV 16/24/32-float or FLAC 16/24 (lossless); the mix, a part, or one file per track (ZIP); o.noFx / o.noAuto leave the
+      inserts / the automation out; say(label, i, n) reports each step; o.token.cancel stops before the next render (a render that
+      has started runs to its end — OfflineAudioContext cannot be stopped — and its result is thrown away) */
   X.audio = async (o, say) => {
-    const [a, b] = X.range(o.range), name = (titleOf(S().P) || 'mix').replace(/[\\/:*?"<>|]+/g, '_'), sr = +o.sr || 48000;
-    const one = async (only, label) => { say && say(label); const buf = await C.eng.render({ from: a, to: b, sr, tail: +o.tail || 0, click: !!o.click, only }); let gain = 1; if (o.normalize) { let pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > pk) pk = v; } } if (pk > 0) gain = C.dbToGain(-.1) / pk; } return new Uint8Array(C.eng.wav(buf, { bits: +o.bits || 24, float: +o.bits === 32, dither: !!o.dither, mono: o.ch === 'mono', gain })); };
-    if (o.mode === 'stems') { const files = []; for (const tr of S().P.tracks.filter(x => !['bus', 'aux', 'lyrics', 'chords'].includes(x.kind))) files.push({ name: (tr.name || tr.kind).replace(/[\\/:*?"<>|]+/g, '_') + '.wav', data: await one(new Set([tr.id]), tr.name || tr.kind) }); C.ui.download(C.zip(files), name + ' — stems.zip'); return files.length; }
-    const data = await one(X.only(o.mode, o.sel), o.mode); C.ui.download(new Blob([data], { type: 'audio/wav' }), name + (o.mode && o.mode !== 'mix' ? ' — ' + o.mode : '') + '.wav'); return 1;
+    const [a, b] = X.range(o.range), name = (titleOf(S().P) || 'mix').replace(/[\\/:*?"<>|]+/g, '_'), sr = +o.sr || 48000, tok = o.token || {}, isFlac = o.fmt === 'flac', ext = isFlac ? '.flac' : '.wav';
+    const stop = () => { if (tok.cancel) { const e = new Error('cancelled'); e.cancelled = true; throw e; } };
+    const one = async (only, label, i, n) => { stop(); say && say(label, i, n); const buf = await C.eng.render({ from: a, to: b, sr, tail: +o.tail || 0, click: !!o.click, only, noFx: !!o.noFx, noAuto: !!o.noAuto }); stop();
+      let gain = 1; if (o.normalize) { let pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let k = 0; k < d.length; k++) { const v = Math.abs(d[k]); if (v > pk) pk = v; } } if (pk > 0) gain = C.dbToGain(-.1) / pk; }
+      return isFlac ? C.eng.flac(buf, { bits: +o.bits === 24 ? 24 : 16, dither: !!o.dither, mono: o.ch === 'mono', gain }) : new Uint8Array(C.eng.wav(buf, { bits: +o.bits || 24, float: +o.bits === 32, dither: !!o.dither && +o.bits !== 32, mono: o.ch === 'mono', gain })); };
+    if (o.mode === 'stems') { const all = S().P.tracks.filter(x => !['bus', 'aux', 'lyrics', 'chords'].includes(x.kind)), L = o.tracks ? all.filter(x => o.tracks.includes(x.id)) : all, files = [];
+      for (let k = 0; k < L.length; k++) { const tr = L[k]; files.push({ name: (tr.name || tr.kind).replace(/[\\/:*?"<>|]+/g, '_') + ext, data: await one(new Set([tr.id]), tr.name || tr.kind, k + 1, L.length) }); }
+      say && say('ZIP', L.length, L.length); C.ui.download(C.zip(files), name + ' — stems.zip'); return files.length; }
+    const data = await one(X.only(o.mode, o.sel), o.mode, 1, 1); C.ui.download(new Blob([data], { type: isFlac ? 'audio/flac' : 'audio/wav' }), name + (o.mode && o.mode !== 'mix' ? ' — ' + o.mode : '') + ext); return 1;
   };
   X.midi = w => { const d = C.midi.exportSMF(w); C.ui.download(new Blob([d], { type: 'audio/midi' }), (titleOf(S().P) || 'project').replace(/[\\/:*?"<>|]+/g, '_') + '.mid'); return d.length; };
   /** the printable lesson as HTML (the PDF is made from it by the desktop app, or by the browser's print → PDF) */
@@ -299,7 +307,48 @@ PD.cpro = PD.cpro || {};
   };
 
   /* ================= the Export workspace ================= */
-  C.ws.add('export', { mount(el) {
+  /* ================= Export Center: a window of its own ================= */
+  function exportUI(host) {
+    if (!document.getElementById('cpr-xp-css')) document.head.append(h('style', { id: 'cpr-xp-css', text: XCSS }));
+    const P = S().P; if (!P) return () => {}; const K = (a, e) => PD.i18n.lang === 'ka' ? a : e;
+    const st = Object.assign({ fmt: 'wav24', sr: 48000, ch: 'stereo', mode: 'mix', range: 'all', tail: 2, normalize: false, dither: true, click: false, fx: true, auto: true }, PD.store.get('cpro.x', {})), save = () => PD.store.set('cpro.x', st);
+    const FMT = [['wav16', 'WAV 16-bit'], ['wav24', 'WAV 24-bit'], ['wav32', 'WAV 32-bit float'], ['flac16', 'FLAC 16-bit'], ['flac24', 'FLAC 24-bit'], ['mp3', 'MP3']];
+    const job = { token: null };
+    /* one progress line for every audio export: what is rendering, n of m, Cancel */
+    const progress = () => { const bar = h('i'), lbl = h('span', { class: 'mut' }), cancel = h('button', { type: 'button', class: 'danger', text: K('გაუქმება', 'Cancel'), hidden: true, onclick: () => { if (job.token) { job.token.cancel = true; lbl.textContent = K('ჩერდება…', 'Stopping…'); } } });
+      const el = h('div', { class: 'xp' }, [h('div', { class: 'xp-bar' }, [bar]), h('div', { class: 'row' }, [lbl, h('span', { class: 'sp' }), cancel])]);
+      return { el, start() { cancel.hidden = false; bar.style.width = '0%'; bar.classList.add('run'); }, step(label, i, n) { lbl.textContent = t('cpro.x.rendering', { s: label + (n > 1 ? ' · ' + i + ' / ' + n : '') }); bar.classList.toggle('run', n <= 1); bar.style.width = n > 1 ? Math.round((i - 1) / n * 100) + '%' : '100%'; }, end(txt) { cancel.hidden = true; bar.classList.remove('run'); bar.style.width = '100%'; lbl.textContent = txt; } }; };
+    const audioPane = (stems) => el => {
+      const fmt = C.ui.sel(FMT.map(([k, l]) => [k, l + (k === 'mp3' ? ' — ' + K('encoder არ არის', 'no encoder') : '')]), st.fmt, v => { st.fmt = v; save(); sync(); });
+      const sr = C.ui.sel([[44100, '44.1 kHz'], [48000, '48 kHz'], [96000, '96 kHz']], st.sr, v => { st.sr = +v; save(); }), ch = C.ui.sel([['stereo', 'Stereo'], ['mono', 'Mono']], st.ch, v => { st.ch = v; save(); });
+      const mode = C.ui.sel(['mix', 'sel', 'vi', 'orig', 'backing'].map(k => [k, t('cpro.x.m.' + k)]), st.mode, v => { st.mode = v; save(); }), range = C.ui.sel([['all', t('cpro.x.r.all')], ['loop', t('cpro.x.r.loop')], ['sel', t('cpro.x.r.sel')]].concat(P.events.filter(e => e.type === 'section').map(e => ['sec:' + e.id, t('cpro.x.r.sec') + ': ' + (e.name || e.kind)])), st.range, v => { st.range = v; save(); });
+      const tail = C.ui.num(st.tail, { min: 0, max: 20, on: v => { st.tail = C.clamp(v || 0, 0, 20); save(); } }); tail.style.width = '70px';
+      const sw = k => C.ui.toggle(st[k], v => { st[k] = v; save(); }), dith = sw('dither');
+      const all = S().P.tracks.filter(x => !['bus', 'aux', 'lyrics', 'chords'].includes(x.kind)), picked = new Set(all.map(x => x.id));
+      const trs = stems ? h('div', { class: 'xp-trs' }, all.map(x => { const c = h('input', { type: 'checkbox' }); c.checked = true; c.onchange = () => { c.checked ? picked.add(x.id) : picked.delete(x.id); }; return h('label', { class: 'row' }, [c, h('span', { text: x.name || t('cpro.k.' + x.kind) })]); })) : null;
+      const pr = progress(), go = h('button', { type: 'button', class: 'pri', text: stems ? K('Stem-ების ექსპორტი (ZIP)', 'Export stems (ZIP)') : t('cpro.x.render') });
+      const sync = () => { go.disabled = st.fmt === 'mp3'; dith.disabled = st.fmt === 'wav32'; dith.style.opacity = st.fmt === 'wav32' ? .4 : 1; };
+      go.onclick = async () => { go.disabled = true; job.token = { cancel: false }; pr.start(); const t0 = performance.now(), f2 = st.fmt;
+        try { const n = await X.audio({ fmt: /^flac/.test(f2) ? 'flac' : 'wav', bits: +f2.replace(/\D/g, ''), sr: st.sr, ch: st.ch, mode: stems ? 'stems' : st.mode, tracks: stems ? [...picked] : null, range: st.range, normalize: st.normalize, dither: st.dither, click: st.click, tail: st.tail, noFx: !st.fx, noAuto: !st.auto, token: job.token }, (l, i, n2) => pr.step(l, i, n2)); pr.end(t('cpro.x.done', { f: n + ' · ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s' })); }
+        catch (e) { pr.end(e && e.cancelled ? K('გაუქმდა — ფაილი არ შეიქმნა', 'Cancelled — no file was made') : t('cpro.err', { e: e.message || e })); if (!(e && e.cancelled)) console.error(e); }
+        job.token = null; sync(); };
+      el.append(...[C.ui.setRow(t('cpro.x.fmt'), fmt, K('FLAC — დანაკარგის გარეშე, ნაკლები ზომა. MP3 — ბრაუზერში encoder არ არის, ამიტომ არ იქმნება.', 'FLAC — lossless, smaller. MP3 — there is no encoder in the browser, so it is not made.')), C.ui.setRow(t('cpro.x.sr'), sr), C.ui.setRow(t('cpro.x.ch'), ch),
+        stems ? C.ui.setRow(K('ტრეკები', 'Tracks'), h('span', { class: 'mut', text: K('თითო ფაილი თითო ტრეკზე', 'one file per track') })) : C.ui.setRow(t('cpro.x.mode'), mode), stems ? trs : null, C.ui.setRow(t('cpro.x.range'), range), C.ui.setRow(t('cpro.x.tail'), tail, K('ბოლოში დამატებითი წამები (Reverb / Delay-ის კუდი).', 'Extra seconds at the end (reverb and delay tails).')),
+        C.ui.setRow(K('ეფექტებით', 'Include effects'), sw('fx'), K('Insert-ები ჩართულია; გამორთვისას — მშრალი ხმა.', 'Inserts on; off — the dry sound.')), C.ui.setRow(K('ავტომატიზაციით', 'Include automation'), sw('auto'), K('Volume და Pan-ის ავტომატიზაცია; გამორთვისას — ფეიდერების მნიშვნელობები.', 'Volume and pan automation; off — the fader values.')),
+        C.ui.setRow('Normalize', sw('normalize'), K('პიკი −0.1 dBFS-მდე.', 'Peak to −0.1 dBFS.')), C.ui.setRow('Dither', dith, K('TPDF, 16 და 24-bit-ისთვის.', 'TPDF, for 16 and 24-bit.')), C.ui.setRow(K('მეტრონომიც', 'With the metronome'), sw('click')),
+        h('div', { class: 'row', style: 'margin-top:6px' }, [go]), pr.el].filter(Boolean)); sync(); };
+    const legacy = h('div'); const lp = { el: legacy }; LEGACY_EXPORT(legacy); const byT = {}; legacy.querySelectorAll('.cpr-panel').forEach(p => { byT[(p.querySelector(':scope > .hd .tag') || {}).textContent] = p; });
+    const items = [
+      { k: 'audio', icon: 'wave', label: K('აუდიო', 'Audio'), desc: K('მთელი მიქსი, ნაწილი ან ცალკე ტრეკები — WAV ან FLAC.', 'The whole mix, a part or single tracks — WAV or FLAC.'), build: audioPane(false) },
+      { k: 'stems', icon: 'mixer', label: K('Stem-ები', 'Individual stems'), desc: K('თითო ტრეკი ცალკე ფაილად, ერთ ZIP-ში.', 'Each track as its own file, in one ZIP.'), build: audioPane(true) },
+      { k: 'midi', icon: 'piano', label: 'MIDI', desc: K('Tempo Map, ზომა, მელოდია, სოლო, აკორდები, რითმი.', 'Tempo map, time signature, melody, solo, chords, rhythm.'), build: el => { const p = byT[t('cpro.x.midi')]; if (p) el.append(p); } },
+      { k: 'pdf', icon: 'text', label: 'PDF', desc: K('აკორდები, ტაბულატურა, რითმი, ტექსტი, ინსტრუქციები.', 'Chords, tablature, rhythm, lyrics, instructions.'), build: el => { const p = byT[t('cpro.x.pdf')]; if (p) el.append(p); } },
+      { k: 'proj', icon: 'folder', label: K('პროექტი (.panduri)', 'Project (.panduri)'), desc: K('სრული პროექტი აუდიოთი — სარეზერვო ასლად ან სხვა კომპიუტერზე გასახსნელად.', 'The whole project with its audio — as a backup or to open on another computer.'), build: el => { const p = byT[t('cpro.x.proj')]; if (p) el.append(p); } },
+      { k: 'lesson', icon: 'lesson', label: K('გაკვეთილის გამოქვეყნება', 'Publish the lesson'), desc: K('გამოქვეყნება მოწმდება და შენს დადასტურებას ითხოვს — ის Lesson Builder-შია.', 'Publishing is checked and asks for your confirmation — it lives in the Lesson Builder.'), build: el => el.append(h('button', { type: 'button', class: 'pri', text: K('Lesson Builder — შემოწმება და გამოქვეყნება', 'Lesson Builder — check & publish'), onclick: () => { PD.store.set('cpro.ls.tab', 'pub'); C.ui.go('lesson', true); } })) }
+    ];
+    const c = C.ui.center(host, items, 'cpro.x.cat'); host._show = c.show; return () => { c.destroy(); if (job.token) job.token.cancel = true; };
+  }
+  function LEGACY_EXPORT(el) {
     const page = h('div', { class: 'cpr-page' }); el.append(page);
     const P = S().P; if (!P) return;
     const fmt = C.ui.sel([['24', 'WAV 24-bit'], ['16', 'WAV 16-bit'], ['32', 'WAV 32-bit float'], ['flac', 'FLAC — BLOCKED'], ['mp3', 'MP3 — BLOCKED']], '24'), sr = C.ui.sel([[44100, '44.1 kHz'], [48000, '48 kHz'], [96000, '96 kHz']], 48000), ch = C.ui.sel([['stereo', 'Stereo'], ['mono', 'Mono']], 'stereo');
@@ -316,5 +365,8 @@ PD.cpro = PD.cpro || {};
     const what = C.ui.sel(['project', 'audio', 'samples', 'full'].map(k => [k, t('cpro.pkg.' + k)]), 'full');
     const proj = C.ui.panel(t('cpro.x.proj'), [C.ui.field(t('cpro.pkg.what'), what), h('p', { class: 'mut', text: t('cpro.x.projD') }), h('div', { class: 'row' }, [h('button', { class: 'pri', text: 'Download .panduri', onclick: () => project.exportPackage(what.value) }), h('button', { text: PD.i18n.lang === 'ka' ? '.panduri-ის გახსნა' : 'Open a .panduri', onclick: async () => { const [f] = await C.ui.pickFile('.panduri,.zip,.json'); if (f) project.importPackage(f); } })])]);
     page.append(h('h1', { text: t('cpro.x.title') }), h('div', { class: 'sub', text: t('cpro.x.sub') }), h('div', { class: 'cpr-grid2e' }, [audio, midi, pdf, proj]));
-  } });
+  }
+  C.openExport = cat => { const w = C.ui.float({ id: 'export', icon: 'export', title: t('cpro.x.title'), w: 900, h: 620 }); if (w.body.firstChild) { if (cat && w.body._show) w.body._show(cat); return w; } const un = exportUI(w.body); const close0 = w.close; w.close = () => { un(); close0(); }; if (cat) w.body._show(cat); return w; };
+  C.ws.add('export', { mount(el) { const box = h('div', { style: 'position:absolute;inset:0' }); el.append(box); this._un = exportUI(box); }, unmount() { if (this._un) this._un(); } });
+  var XCSS = '@keyframes cpXInd{from{transform:translateX(-100%)}to{transform:translateX(340%)}}.xp{display:flex;flex-direction:column;gap:6px;margin-top:4px}.xp-bar{height:6px;border-radius:3px;background:#1F2025;overflow:hidden}.xp-bar i{display:block;height:100%;width:0;background:var(--c);transition:width .2s}.xp-bar i.run{width:30%!important;animation:cpXInd 1.1s linear infinite}.xp-trs{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 0 8px}';
 })();
