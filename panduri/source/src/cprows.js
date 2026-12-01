@@ -259,14 +259,9 @@ PD.cpro = PD.cpro || {};
   /* ================= Virtual Panduri / Sampler ================= */
   let SMparts = [];
   function neck(host) {
-    const F = PD.instrument.fretCount, cv = h('canvas', { style: 'width:100%;height:150px;display:block;cursor:pointer' }); host.append(cv); const g = cv.getContext('2d'); let W = 0, H = 150, dirty = true, hl = null;
-    const cov = () => { const c = {}; C.vi.coverage().forEach(x => { if (x.art === 'pluck') c[x.s + ':' + x.f] = x; }); return c; };
-    function draw() { const dpr = devicePixelRatio || 1; W = cv.getBoundingClientRect().width; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#121012'; g.fillRect(0, 0, W, H); const x0 = 40, fw = (W - x0 - 10) / (F + 1), ys = { 3: 35, 2: 75, 1: 115 }, cv2 = cov();
-      g.fillStyle = '#2A1E15'; g.fillRect(x0, 15, W - x0 - 10, 120); for (let f = 0; f <= F + 1; f++) { g.strokeStyle = f === 1 ? '#EDE3D0' : '#7A6A58'; g.lineWidth = f === 1 ? 3 : 1; g.beginPath(); g.moveTo(x0 + f * fw, 15); g.lineTo(x0 + f * fw, 135); g.stroke(); if (f) { g.fillStyle = '#77777F'; g.font = '9px system-ui'; g.fillText(String(f - 1), x0 + (f - .5) * fw - 3, 147); } }
-      [1, 2, 3].forEach(s => { g.strokeStyle = '#DCD3C2'; g.lineWidth = s === 1 ? 2.2 : 1.3; g.beginPath(); g.moveTo(x0, ys[s]); g.lineTo(W - 10, ys[s]); g.stroke(); g.fillStyle = '#E8E8EC'; g.font = '600 12px system-ui'; g.fillText(PD.instrument.profile.strings[s - 1].label, 8, ys[s] + 4);
-        for (let f = 0; f <= F; f++) { const c = cv2[s + ':' + f], x = x0 + (f + .5) * fw; g.fillStyle = c && c.own ? '#30D158' : c && c.bank ? 'rgba(215,165,116,.8)' : '#FF453A'; g.beginPath(); g.arc(x, ys[s], hl && hl[0] === s && hl[1] === f ? 7 : 4.2, 0, 7); g.fill(); } }); g.lineWidth = 1; }
-    cv.onpointerdown = e => { const r = cv.getBoundingClientRect(), x0 = 40, fw = (r.width - x0 - 10) / (F + 1), ys = { 3: 35, 2: 75, 1: 115 }, y = (e.clientY - r.top) / r.height * H, s = [1, 2, 3].reduce((b, q) => Math.abs(ys[q] - y) < Math.abs(ys[b] - y) ? q : b, 1), f = C.clamp(Math.floor((e.clientX - r.left - x0) / fw), 0, F); hl = [s, f]; dirty = true; C.vi.note(E().ctx, E().dest((P().tracks.find(x => x.kind === 'melody') || { id: 'master' }).id), { s, f, vel: .8, dur: 2 }); U().toast(PD.instrument.profile.strings[s - 1].label + ' · ' + f + ' · ' + PD.theory.name(PD.theory.midi(s, f)), { ms: 900 }); };
-    const un = PD.bus.on ? null : null; void un; return { frame() { if (dirty) { dirty = false; draw(); } }, mark() { dirty = true; } };
+    const melody = () => (P().tracks.find(x => x.kind === 'melody') || { id: 'master' }).id;
+    const n = C.neck(host, { height: 170, coverage: true, onPick: (s, f) => { n.show({ chosen: [{ s, f }], cand: PD.theory.positions(PD.theory.midi(s, f)).filter(p => p.s !== s || p.f !== f) }); C.vi.note(E().ctx, E().dest(melody()), { s, f, vel: .8, dur: 2 }); U().toast(PD.instrument.profile.strings[s - 1].label + ' · ' + f + ' · ' + PD.theory.name(PD.theory.midi(s, f)), { ms: 900 }); } });
+    return { frame() {}, mark() { n.mark(); }, destroy() { n.destroy(); } };
   }
   function engineParams() {
     const V = C.vi, p = V.params, sl = (label, k, min, max, step, unit) => { const r = h('input', { type: 'range', min, max, step, value: p[k] }), o = h('span', { class: 'mono', text: p[k] + (unit || '') }); r.oninput = () => { V.set(k, +r.value); o.textContent = r.value + (unit || ''); }; return h('label', { class: 'cpr-f' }, [h('span', { text: label }), h('div', { class: 'row' }, [r, o])]); };
@@ -304,7 +299,7 @@ PD.cpro = PD.cpro || {};
         h('div', { class: 'cpr-grid2' }, [h('div', { class: 'col', style: 'gap:12px' }, [U().panel(t('cpro.sm.neck'), [nb, h('small', { class: 'mut', text: (ka() ? 'მწვანე — შენი ჩანაწერი · სპილენძისფერი — ჩაშენებული · წითელი — არ არის' : 'Green — your recording · copper — built in · red — none') })]), U().panel(ka() ? 'ARTICULATION / მოსმენა (აკორდი: Playhead-ზე მყოფი)' : 'ARTICULATION / audition (chord: the one at the playhead)', [arts, U().keyboard(48, 84, null, (n, on, v) => { if (on) C.vi.note(E().ctx, E().dest((P().tracks.find(x => x.kind === 'melody') || { id: 'master' }).id), { m: n, vel: (v || 100) / 127, dur: 2 }); })]), sampleManager()]),
           h('div', { class: 'col', style: 'gap:12px' }, [engineParams(), missingPanel()])]));
       SMparts = [neck(nb)]; },
-    unmount() { SMparts = []; }, frame() { SMparts.forEach(p => p.frame()); }
+    unmount() { SMparts.forEach(p => p.destroy && p.destroy()); SMparts = []; }, frame() { SMparts.forEach(p => p.frame()); }
   });
 
   /* ================= Settings ================= */
