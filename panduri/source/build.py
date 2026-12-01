@@ -119,10 +119,15 @@ LANG_TEMPLATES = [k for k in LANG_SOURCE['templates'] if k in set(LANG_KEYS)]
 LANG_BOOT = '<script>(function(){var L=' + json.dumps(LANG_FILES) + ',c;try{c=JSON.parse(localStorage.getItem("pd2:lang"))}catch(e){}if(!c){var n=navigator.languages||[navigator.language||"en"];for(var i=0;i<n.length;i++){var b=String(n[i]).toLowerCase().split(/[-_]/)[0];if(b==="ka"||b==="en"||L.indexOf(b)>=0){c=b;break}}}if(L.indexOf(c)>=0)document.write(\'<script src="js/lang/\'+c+\'.js"><\\/script>\')})()</script>'
 for c, j in LANG_JSON.items(): assert '</script' not in j, c
 LANG_LIST_TAG = '<script>window.PD_LANG_READY=' + json.dumps(LANG_FILES) + ';</script>'
-LANG_INLINE = LANG_LIST_TAG + '\n' + '\n'.join(f'<script type="application/json" id="lang-{c}">{j}</script>' for c, j in LANG_JSON.items())
+# the single files carry the packs compressed (raw DEFLATE, base64; src/zboot.js reads them back synchronously): 2.9 MB → 1.2 MB
+import zlib as _zlib
+def zpack(text):
+    c = _zlib.compressobj(9, _zlib.DEFLATED, -15); return base64.b64encode(c.compress(text.encode('utf8')) + c.flush()).decode()
+ZBOOT = '<script>' + open('src/zboot.js', encoding='utf8').read() + '</script>'
+LANG_INLINE = LANG_LIST_TAG + '\n' + '\n'.join(f'<script type="text/plain" id="lang-{c}" data-z="1">{zpack(j)}</script>' for c, j in LANG_JSON.items())
 FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@300;400;500;600;700&family=Noto+Serif+Georgian:wght@600;700&display=swap'
 def scripts_inline():
-    out = [LANG_INLINE]   # before core.js, which reads the chosen language as soon as it runs
+    out = [ZBOOT, LANG_INLINE]   # before core.js, which reads the chosen language as soon as it runs
     for n in ORDER:
         if n in APP_ONLY: continue
         js = src(n + '.js')
@@ -161,9 +166,8 @@ open('dist/panduri-app.html','w').write(single)
 # 2) artifact fragment: the host supplies the single <!doctype>/<html>/<head>/<body>; we add only body content.
 frag = f'''<noscript>ფანდურის სასწავლო აპს JavaScript სჭირდება. · This app needs JavaScript.</noscript>
 {SPLASH}
-<script type="text/plain" id="pd-css">
-{css_single}
-</script>
+{ZBOOT}
+<script type="text/plain" id="pd-css" data-z="1">{zpack(css_single)}</script>
 <script>
 (function () {{
   var d = document, h = d.head;
@@ -174,7 +178,7 @@ frag = f'''<noscript>ფანდურის სასწავლო აპს
   add('meta', {{ name: 'description', content: {json.dumps(DESC)} }});
   add('link', {{ rel: 'preconnect', href: 'https://fonts.googleapis.com' }});
   add('link', {{ rel: 'stylesheet', href: {json.dumps(FONTS)} }});
-  add('style', {{}}).textContent = d.getElementById('pd-css').textContent;
+  var c = d.getElementById('pd-css'); add('style', {{}}).textContent = c.dataset.z ? window.PD_INFL(c.textContent.trim()) : c.textContent;
 }})();
 </script>
 {scripts_inline()}
