@@ -50,12 +50,33 @@ PD.cpro = PD.cpro || {};
   /* ================= transients (onsets) of the audio ================= */
   const TR = new Map();   // asset id → seconds in the file
   /** onset times of an asset: a peak picker on crdsp's onset envelope (22.05 kHz mono) */
-  C.detectTransients = async a => {
-    if (TR.has(a.id)) return TR.get(a.id); const b = await E().loadAsset(a); if (!b) return [];
-    const n = Math.ceil(b.duration * 22050), oc = new OfflineAudioContext(1, Math.max(1, n), 22050), src = oc.createBufferSource(); src.buffer = b; src.connect(oc.destination); src.start(); const mono = (await oc.startRendering()).getChannelData(0);
-    const env = PD.crdsp.envelope(mono, 22050), on = env.on, dt = env.dt, t0 = env.t0, out = [], W2 = Math.round(.4 / dt);
+  /* the measuring runs in a Worker (crdsp.js has no DOM): the interface keeps drawing while a long recording is read.
+     If a Worker cannot start here, the same function runs on the main thread, as before. */
+  const pickTransients = (X, mono) => { const env = X.envelope(mono, 22050), on = env.on, dt = env.dt, t0 = env.t0, out = [], W2 = Math.round(.4 / dt);
     for (let i = 1; i < on.length - 1; i++) { if (!(on[i] > on[i - 1] && on[i] >= on[i + 1])) continue; let m = 0, c = 0; for (let j = Math.max(0, i - W2); j < Math.min(on.length, i + W2); j++) { m += on[j]; c++; } const thr = m / c * 1.6 + 1e-4; if (on[i] < thr) continue; const s = t0 + i * dt; if (out.length && s - out[out.length - 1] < .05) { if (on[i] > on[Math.round((out[out.length - 1] - t0) / dt)]) out[out.length - 1] = s; continue; } out.push(+s.toFixed(4)); }
-    TR.set(a.id, out); E().emit('peaks'); return out;
+    return out; };
+  const DW = { w: null, failed: false, n: 0, wait: new Map(), runs: 0 };
+  C.dspWorker = DW;
+  function dspWorker() {
+    if (DW.w || DW.failed) return DW.w;
+    try { const src = (document.querySelector('script[src*="crdsp.js"]') || {}).src; if (!src || typeof Worker === 'undefined') throw new Error('no worker');
+      const body = 'self.PD={};importScripts(' + JSON.stringify(src) + ');const pick=' + pickTransients.toString() + ';onmessage=e=>{const d=e.data;try{const out=d.op==="tempo"?PD.crdsp.tempo(d.mono,22050):pick(PD.crdsp,d.mono);postMessage({id:d.id,out})}catch(err){postMessage({id:d.id,err:String(err&&err.message||err)})}};';
+      DW.w = new Worker(URL.createObjectURL(new Blob([body], { type: 'text/javascript' })));
+      DW.w.onmessage = e => { const w = DW.wait.get(e.data.id); DW.wait.delete(e.data.id); if (!w) return; DW.runs++; e.data.err ? w.rej(new Error(e.data.err)) : w.res(e.data.out); };
+      DW.w.onerror = ev => { ev.preventDefault && ev.preventDefault(); DW.failed = true; try { DW.w.terminate(); } catch (_) {} DW.w = null; const L = [...DW.wait.values()]; DW.wait.clear(); L.forEach(w => w.fallback()); };
+    } catch (_) { DW.failed = true; DW.w = null; }
+    return DW.w;
+  }
+  /** run crdsp on a mono 22.05 kHz signal off the main thread: op 'transients' (onset times) or 'tempo' (crdsp.tempo) */
+  C.dsp = (op, mono) => new Promise((res, rej) => { const local = () => { try { res(op === 'tempo' ? PD.crdsp.tempo(mono, 22050) : pickTransients(PD.crdsp, mono)); } catch (e) { rej(e); } }, w = dspWorker(); if (!w) return local();
+    const id = ++DW.n, copy = mono.slice(); DW.wait.set(id, { res, rej, fallback: local }); w.postMessage({ id, op, mono: copy }, [copy.buffer]); });
+  const mono22 = async b => { const n = Math.ceil(b.duration * 22050), oc = new OfflineAudioContext(1, Math.max(1, n), 22050), src = oc.createBufferSource(); src.buffer = b; src.connect(oc.destination); src.start(); return (await oc.startRendering()).getChannelData(0); };
+  C.mono22 = mono22;
+  const TRP = new Map();   // asset id → the detection in flight (asked again while it runs: the same promise)
+  C.detectTransients = async a => {
+    if (TR.has(a.id)) return TR.get(a.id); if (TRP.has(a.id)) return TRP.get(a.id);
+    const job = (async () => { const b = await E().loadAsset(a); if (!b) return []; const out = await C.dsp('transients', await mono22(b)); TR.set(a.id, out); E().emit('peaks'); return out; })();
+    TRP.set(a.id, job); try { return await job; } finally { TRP.delete(a.id); }
   };
   /** transients on the timeline between two seconds (from the audio regions) */
   C.transients = (a0, b0) => { const P_ = P(); if (!P_) return []; const out = []; P_.events.forEach(e => { if (e.type !== 'audio') return; const L = TR.get(e.asset); if (!L) { const as = P_.assets.find(x => x.id === e.asset); if (as && !as.missing) C.detectTransients(as); return; } const rs = C.ev.s(e), off = e.off || 0, re = C.ev.e(e); L.forEach(x => { const s = rs + x - off; if (s >= rs && s <= re && s >= a0 && s <= b0) out.push(s); }); }); return out.sort((x, y) => x - y); };
@@ -141,8 +162,8 @@ PD.cpro = PD.cpro || {};
   /** beats from the audio (crdsp: tempogram + Viterbi tempo path + beat DP) → anchors, only when the owner accepts */
   async function detectBeats(withDownbeats) {
     const a = P().assets.find(x => x.id === BM.asset) || P().assets.find(x => x.main); if (!a) return; U().toast(ka() ? 'ვზომავ…' : 'Measuring…', { ms: 1500 }); const b = await E().loadAsset(a); if (!b) return;
-    const n = Math.ceil(b.duration * 22050), oc = new OfflineAudioContext(1, n, 22050), src = oc.createBufferSource(); src.buffer = b; src.connect(oc.destination); src.start(); const mono = (await oc.startRendering()).getChannelData(0);
-    const R = PD.crdsp.tempo(mono, 22050), ev = P().events.find(e => e.type === 'audio' && e.asset === a.id), shift = ev ? C.ev.s(ev) - (ev.off || 0) : 0, beats = R.beats.map(x => x + shift);
+    const mono = await mono22(b);
+    const R = await C.dsp('tempo', mono), ev = P().events.find(e => e.type === 'audio' && e.asset === a.id), shift = ev ? C.ev.s(ev) - (ev.off || 0) : 0, beats = R.beats.map(x => x + shift);
     let bpb = tm().sigs[0].num, phase = 0, conf = null; if (withDownbeats && PD.aimus && PD.aimus.metre) { try { const m = PD.aimus.metre(R.beats, R.env.on, R.env.dt, R.env.t0, []); bpb = m.beatsPerBar || bpb; phase = m.phase || 0; conf = m.conf; } catch (_) {} }
     const bp = R.curve.map(c => c.bpm), lo = Math.round(Math.min(...bp)), hi = Math.round(Math.max(...bp));
     const manual = tm().anchors.length > 0 || P().tempo.tempos.length > 1;
