@@ -95,6 +95,7 @@ PD.cpro = PD.cpro || {};
       h('span', { class: 'sp' }),
       group(action('wave', 'audio.import', t('cpro.b.import')), globals),
       group(action('minus', 'view.zoomOut'), action('plus', 'view.zoomIn'), action(null, 'view.fit', PD.i18n.lang === 'ka' ? 'მორგება' : 'Fit')),
+      group(action(null, 'view.vzoomOut', '↕−'), action(null, 'view.vzoomIn', '↕+')),
       group(action('exp', 'view.maxTimeline'), action('arrange', 'view.fullscreen'))
     ]);
     ov = h('canvas', { class: 'ar-ov', 'aria-label': 'Overview' }); rv = h('canvas', { class: 'ar-ruler', 'aria-label': 'Ruler' });
@@ -191,9 +192,16 @@ PD.cpro = PD.cpro || {};
       const tr = r.t, mk = (txt, key, tip, cls) => { const b = h('button', { class: 'mini' + (tr[key] ? ' on ' + (cls || '') : ''), text: txt, 'data-tip': tip, 'aria-pressed': String(!!tr[key]) }); b.onclick = e => { e.stopPropagation(); S().setTrack(tr.id, { [key]: !tr[key] }, { noUndo: key !== 'lock' }); if (key === 'mon') E().monitor(tr.id, !tr.mon && false || S().track(tr.id).mon); paintHeads(); }; return b; };
       const name = h('span', { class: 'nm', text: tr.name || t('cpro.k.' + tr.kind) + (tr.role ? ' · ' + t('cpro.r.' + tr.role) : ''), title: tr.name || '' });
       name.ondblclick = async () => { const n = await ui().prompt(PD.i18n.lang === 'ka' ? 'სახელი' : 'Name', tr.name || ''); if (n != null) S().tx('Rename track', () => S().setTrack(tr.id, { name: n })); };
-      const vol = h('input', { type: 'range', min: '-60', max: '6', step: '0.1', value: String(tr.vol || 0), 'aria-label': 'Volume', 'data-tip': 'Volume' }), pan = h('input', { type: 'range', min: '-1', max: '1', step: '0.01', value: String(tr.pan || 0), class: 'pan', 'aria-label': 'Pan', 'data-tip': 'Pan' });
-      vol.oninput = () => { S().setTrack(tr.id, { vol: +vol.value }, { noUndo: true }); E().autoTouch(tr.id, 'vol', +vol.value, 'move'); }; vol.onchange = () => { E().autoTouch(tr.id, 'vol', +vol.value, 'end'); S().tx('Volume', () => S().setTrack(tr.id, { vol: +vol.value })); };
-      pan.oninput = () => { S().setTrack(tr.id, { pan: +pan.value }, { noUndo: true }); E().autoTouch(tr.id, 'pan', +pan.value, 'move'); }; pan.onchange = () => { E().autoTouch(tr.id, 'pan', +pan.value, 'end'); S().tx('Pan', () => S().setTrack(tr.id, { pan: +pan.value })); }; pan.ondblclick = () => { pan.value = 0; pan.onchange(); };
+      /* a mini fader with the mixer's own law (drag sideways, Shift = fine, double-click = 0 dB, wheel ±1 dB) and a pan knob */
+      const vol = h('div', { class: 'ah-vol', role: 'slider', tabindex: '0', 'aria-label': 'Volume', 'aria-valuemin': -60, 'aria-valuemax': 6 }, [h('i')]);
+      const paintV = d => { vol.firstChild.style.width = ((1 - C.faderY(d)) * 100) + '%'; const txt = (d <= -60 ? '−∞' : (d > 0 ? '+' : '') + d.toFixed(1)) + ' dB'; vol.setAttribute('data-tip', 'Volume ' + txt); vol.setAttribute('aria-valuenow', d.toFixed(1)); };
+      const setV = (d, live) => { d = Math.round(C.clamp(d, -60, 6) * 10) / 10; paintV(d); if (live) { S().setTrack(tr.id, { vol: d }, { noUndo: true }); E().autoTouch(tr.id, 'vol', d, 'move'); } else { E().autoTouch(tr.id, 'vol', d, 'end'); S().tx('Volume', () => S().setTrack(tr.id, { vol: d })); } };
+      paintV(tr.vol || 0);
+      vol.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); vol.setPointerCapture(e.pointerId); const w = vol.getBoundingClientRect().width, x0 = e.clientX, y0 = C.faderY(tr.vol || 0); let d = tr.vol || 0, moved = false; vol.onpointermove = m => { moved = true; d = C.faderDb(y0 - (m.clientX - x0) / w * (m.shiftKey ? .25 : 1)); setV(d, true); }; vol.onpointerup = () => { vol.onpointermove = null; if (moved) setV(d, false); }; };
+      vol.ondblclick = e => { e.stopPropagation(); setV(0, false); }; vol.onwheel = e => { e.preventDefault(); setV((S().track(tr.id).vol || 0) - Math.sign(e.deltaY) * (e.shiftKey ? .1 : 1), false); };
+      vol.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setV((S().track(tr.id).vol || 0) + 1, false); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setV((S().track(tr.id).vol || 0) - 1, false); } };
+      const pan = C.knob ? C.knob('Pan', tr.pan || 0, { min: -1, max: 1, step: .01, center: true, size: 20, fmt: v => Math.abs(v) < .005 ? 'C' : (v < 0 ? 'L' : 'R') + Math.round(Math.abs(v) * 100), on: (v, live) => { if (live) { S().setTrack(tr.id, { pan: v }, { noUndo: true }); E().autoTouch(tr.id, 'pan', v, 'move'); } else { E().autoTouch(tr.id, 'pan', v, 'end'); S().tx('Pan', () => S().setTrack(tr.id, { pan: v })); } } }) : h('span');
+      pan.classList.add('ah-pan'); pan.addEventListener('pointerdown', e => e.stopPropagation());
       const meter = h('div', { class: 'mtr' }, [h('i'), h('i')]);
       const sw = h('span', { class: 'sw', style: 'background:' + C.trackColor(tr), 'data-tip': t('cpro.ctx.color') }); sw.onclick = e => { e.stopPropagation(); colorMenu(e.clientX, e.clientY, c => S().tx('Track color', () => S().setTrack(tr.id, { color: c }))); };
       const controls = [mk('M', 'mute', 'Mute', 'm'), mk('S', 'solo', 'Solo', 's'),
@@ -509,6 +517,7 @@ PD.cpro = PD.cpro || {};
   A.scrollTo = s => { A.target = Math.max(-1, s - W / A.pps * .2); };
   function wheel(e) {
     if (e.ctrlKey || e.metaKey) { e.preventDefault(); const r = cv.getBoundingClientRect(); A.zoomAt(Math.exp(-e.deltaY * .0025), C.clamp(e.clientX - r.left, 0, W)); return; }
+    if (e.altKey) { e.preventDefault(); const k = Math.exp(-e.deltaY * .002); P().tracks.forEach(tr => S().setTrack(tr.id, { height: C.clamp(Math.round((tr.height || 52) * k), 22, 400) }, { noUndo: true })); layoutRows(); paintHeads(); A.mark(); return; }   // vertical zoom
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { e.preventDefault(); A.x0 += (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) / A.pps; A.target = null; A.mark(); return; }
     if (e.currentTarget === rv) { e.preventDefault(); A.x0 += e.deltaY / A.pps; A.mark(); }
   }
@@ -585,7 +594,8 @@ PD.cpro = PD.cpro || {};
 .ah .r1,.ah .r2{display:flex;align-items:center;gap:3px;min-width:0}.ah .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550;min-width:0;cursor:text}.ah .sw{width:9px;height:9px;border-radius:2px;flex:none;cursor:pointer}
 .ah .mini{min-height:18px!important;height:18px;width:20px;padding:0!important;font:600 10px var(--mono);display:inline-grid;place-items:center;border-radius:4px;background:#1C1C20}.ah .mini.tw{width:14px;background:none;border:0}
 .ah .mini.on.m{background:#5A4A20;color:#FFD86B;border-color:#8A7230}.ah .mini.on.s{background:#244A2E;color:#7FE3A0;border-color:#2F6B40}.ah .mini.on.r{background:#5A1F1C;color:#FF8A82;border-color:#8A2E28}.ah .mini.on.i{background:#1F3B5A;color:#9CC8F2}
-.ar .ah input[type=range]{width:47px;min-width:29px;height:14px;margin:0}.ar .ah input.pan{width:34px}.ah .mtr{flex:1;display:flex;flex-direction:column;gap:1px;min-width:12px}.ah .mtr i{display:block;height:3px;background:#30D158;transform-origin:left;transform:scaleX(0);border-radius:2px}
+.ah-vol{position:relative;width:58px;min-width:34px;height:12px;border-radius:3px;background:#0B0B0D;box-shadow:inset 0 0 0 1px #2A2C31;cursor:ew-resize;flex:0 1 58px;outline:none}.ah-vol i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 55%,#000),var(--tc));border-radius:3px}.ah-vol:focus-visible{box-shadow:0 0 0 2px var(--c)}.ah-vol::after{content:'';position:absolute;left:84%;top:1px;bottom:1px;width:1px;background:rgba(255,255,255,.35)}
+.ah .ah-pan .mx-kl,.ah .ah-pan .mx-kv{display:none}.ah .ah-pan{flex:none}.ah .mtr{flex:1;display:flex;flex-direction:column;gap:1px;min-width:12px}.ah .mtr i{display:block;height:3px;background:#30D158;transform-origin:left;transform:scaleX(0);border-radius:2px}
 .ah .grip{position:absolute;left:0;right:0;bottom:-2px;height:5px;cursor:row-resize}.ah.col .r2{display:none}
 .ar-pane-head{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-bottom:1px solid var(--line);background:#1B1C21;flex:none}
 .ar-pane-head label{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}

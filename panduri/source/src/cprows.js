@@ -221,6 +221,7 @@ PD.cpro = PD.cpro || {};
   const TAPER = [[6, 0], [0, .16], [-6, .3], [-12, .44], [-24, .64], [-36, .78], [-48, .9], [-60, 1]];
   const dbToY = d => { if (!isFinite(d) || d <= -60) return 1; if (d >= 6) return 0; for (let i = 1; i < TAPER.length; i++) { const [d1, y1] = TAPER[i - 1], [d2, y2] = TAPER[i]; if (d <= d1 && d >= d2) return y1 + (d1 - d) / (d1 - d2) * (y2 - y1); } return 1; };
   const yToDb = y => { y = C.clamp(y, 0, 1); for (let i = 1; i < TAPER.length; i++) { const [d1, y1] = TAPER[i - 1], [d2, y2] = TAPER[i]; if (y >= y1 && y <= y2) return d1 - (y - y1) / (y2 - y1) * (d1 - d2); } return -60; };
+  C.faderY = d => dbToY(d); C.faderDb = y => yToDb(y);   // the same law for the track headers
   /** a rotary knob: drag up/down (Shift = fine), double-click = default, wheel; draws its arc from the centre or from the minimum */
   function knobCtl(label, v, o) {
     const cv = h('canvas', { class: 'mx-knob', style: o.size ? 'width:' + o.size + 'px;height:' + o.size + 'px' : '', tabindex: '0', role: 'slider', 'aria-label': label, 'aria-valuemin': o.min, 'aria-valuemax': o.max }), out = h('span', { class: 'mx-kv' }), el = h('div', { class: 'mx-kb', 'data-tip': label + ' · ' + (ka() ? 'გადაათრიე · ორჯერ — ნაგულისხმევი' : 'drag · double-click resets') }, [cv, h('span', { class: 'mx-kl', text: label }), out]);
@@ -236,6 +237,7 @@ PD.cpro = PD.cpro || {};
     cv.onkeydown = e => { const up = e.key === 'ArrowUp' || e.key === 'ArrowRight', dn = e.key === 'ArrowDown' || e.key === 'ArrowLeft'; if (!up && !dn) return; e.preventDefault(); set(o.log ? fromQ(toQ(val) + (up ? .01 : -.01)) : val + (up ? o.step : -o.step), false); };
     draw(); return el;
   }
+  C.knob = (label, v, o) => knobCtl(label, v, o);
   function strip(tr, isMaster) {
     const T = isMaster ? Object.assign({ id: 'master', name: 'MASTER', kind: 'master', color: '#D8A573' }, P().master) : tr, setT = (p, l, live) => live ? S().setTrack(T.id, p, { noUndo: true }) : S().tx(l || 'Mixer', () => S().setTrack(T.id, p));
     const el = h('div', { class: 'mx-strip' + (isMaster ? ' master' : ''), style: '--tc:' + C.trackColor(T) });
