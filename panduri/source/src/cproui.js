@@ -68,6 +68,12 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpr-title{min-height:51px;display:flex;align-items:center;gap:15px;padding:0 14px;background:#181B20;border-bottom:1px solid var(--line);-webkit-app-region:drag}
 .cpr-title button{-webkit-app-region:no-drag}.cpr-title .brand{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;white-space:nowrap}.cpr-title .brand .tag{color:var(--c);font-size:10px}.cpr-title .brand strong{font-size:14px;letter-spacing:-.02em}
 .cpr-title .nm{display:flex;align-items:center;gap:8px;min-width:0;color:var(--fg)}.cpr-title .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cpr-title .st{flex:none;color:var(--grn);font-size:11px}.cpr-title .st.dirty{color:var(--c)}
+.cpr-flow{display:flex;align-items:center;justify-content:safe center;gap:0;min-width:0;flex:1 1 0;padding:0 8px;overflow:hidden}.cpr-flow .fl-st{width:auto!important;max-width:none;display:inline-flex;align-items:center;gap:6px;border:0!important;background:transparent!important;padding:4px 6px!important;min-height:28px;border-radius:6px!important;color:var(--mut);flex:none;-webkit-app-region:no-drag}
+.cpr-flow .fl-st:hover{background:#22262C!important;color:var(--fg)}.cpr-flow .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--mono);border:1.5px solid #3A3E46;color:#8A8A93;flex:none}.cpr-flow .lb{font-size:11.5px;white-space:nowrap}
+.cpr-flow .fl-done .dot{background:#45CB8A;border-color:#45CB8A;color:#06140D}.cpr-flow .fl-err .dot{background:#EF6262;border-color:#EF6262;color:#1A0606}.cpr-flow .fl-warn .dot{border-color:#D8C25A;color:#D8C25A}.cpr-flow .fl-opt{opacity:.55}.cpr-flow .fl-opt .dot{border-style:dashed}
+.cpr-flow .fl-st.fl-on{color:var(--fg)}.cpr-flow .fl-st.fl-on .lb{color:var(--c2)}.cpr-flow .fl-st.fl-on{box-shadow:inset 0 -2px 0 var(--c)}.cpr-flow .fl-next:not(.fl-on) .dot{border-color:var(--c);color:var(--c2);box-shadow:0 0 0 3px rgba(216,165,115,.16)}
+.cpr-flow .fl-ln{display:block;width:10px;height:1.5px;background:#30333A;flex:none}.cpr-flow .fl-ln.ok{background:#2F7D57}
+@media (max-width:1560px){.cpr-flow .lb{display:none}.cpr-flow .fl-on .lb,.cpr-flow .fl-next .lb{display:inline}}@media (max-width:1100px){.cpr-flow .fl-next:not(.fl-on) .lb{display:none}}
 .cpr-title .actions{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}.cpr-title .actions button{min-height:29px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .cpr-title .save{background:#382B21;border-color:#61452F;color:var(--c2);font-weight:650}.cpr-title .save:hover{background:#4A3526;border-color:var(--c)}
 .cpr-tr{display:flex;align-items:center;gap:13px;padding:7px 14px;background:#15181D;border-bottom:1px solid var(--line);min-width:0;overflow-x:auto;scrollbar-width:thin}
@@ -375,6 +381,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
       h('div', { class: 'brand' }, [h('span', { class: 'tag', text: 'PANDURI' }), h('strong', { text: 'Creator Pro' })]),
       h('span', { class: 'sep' }),
       h('div', { class: 'nm' }, [h('span', { class: 'pn' }), h('span', { class: 'st' })]),
+      h('nav', { class: 'cpr-flow', 'aria-label': PD.i18n.lang === 'ka' ? 'გაკვეთილის ეტაპები' : 'Lesson steps' }),
       h('div', { class: 'actions' }, [
         ui.menuButton({ icon: 'menu', tip: t('cpro.menu'), cls: 'ghost' }, categories),
         ui.btn({ icon: 'search', tip: t('cpro.commands'), cmd: 'palette.open', cls: 'ghost' }),
@@ -469,7 +476,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   ui.open = async (id) => {
     if (!C.allowed()) { ui.toast(C.desktop() ? t('cpro.only') : t('cpro.onlyDesk')); return false; }
     if (opened) { if (id) await C.project.open(id); return true; }
-    css(); document.body.append(shell()); opened = true; document.documentElement.style.overflow = 'hidden';
+    css(); document.body.append(shell()); opened = true; if (C.lessonFlow) C.lessonFlow(document.querySelector('#cpro .cpr-flow')); document.documentElement.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true);
     C.eng.ensure();
     unsub.push(ui.on(k => { if (k === 'project' && active) ui.go(active, true); if (k === 'layout') paintStatus(); }));
@@ -483,6 +490,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   const guard = e => { if (C.store.P && C.store.dirty) { C.project.autosave(true); e.preventDefault(); e.returnValue = ''; } };
   ui.close = async () => {
     if (C.store.P && C.store.dirty) { const v = await ui.dialog({ title: t('cpro.app'), body: h('p', { text: t('cpro.unsavedQ'), style: 'margin:0' }), buttons: [{ label: t('cpro.cancel'), value: 'cancel' }, { label: t('cpro.discard'), value: 'discard', danger: true }, { label: t('cpro.save'), pri: true, value: 'save' }] }); if (!v || v === 'cancel') return false; if (v === 'save') { if (!await C.project.save()) return false; } else C.project.dropRecovery(); }
+    { const fl = document.querySelector('#cpro .cpr-flow'); if (fl && fl._un) fl._un(); }
     C.eng.pause(); C.midi.Rec.stop(); C.eng.closeInput(); cancelAnimationFrame(raf); const w = WS.get(active); if (w && w.unmount && w._mounted) w.unmount(); if (w) w._mounted = false; active = null;
     unsub.forEach(f => f()); unsub = []; document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); window.removeEventListener('beforeunload', guard);
     ui.closePop(); tipHide(); root.remove(); root = null; main = null; opened = false; document.documentElement.style.overflow = '';

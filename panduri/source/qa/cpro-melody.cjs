@@ -87,6 +87,16 @@ const ok = (c, m, x) => { if (c) { passes++; console.log('  ✓ ' + m); } else {
   const kept = await p.evaluate(() => [document.querySelector('.pr-neck').classList.contains('hide'), document.querySelector('.pr-side').classList.contains('hide'), document.querySelector('.pr-seg .on').dataset.mode]);
   ok(kept[0] && kept[1] && kept[2] === 'preview', 'leaving and coming back keeps the panels and the mode', kept);
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pd2:cpro.prm')); s.neck = true; s.side = true; localStorage.setItem('pd2:cpro.prm', JSON.stringify(s)); });
+  console.log('\n# the lesson steps in the title bar read the project');
+  const fl = () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#cpro .cpr-flow .fl-st')].map(b => [b.dataset.step, (b.className.match(/fl-(done|todo|err|warn|opt)/) || [])[1]])));
+  const f1 = await fl();
+  ok(Object.keys(f1).length === 9 && f1.details === 'done' && f1.audio === 'done' && f1.melody === 'done' && f1.chords === 'opt' && f1.rhythm === 'opt' && f1.sections === 'warn', 'a melody lesson: details, audio and melody done; chords and rhythm optional; sections missing', f1);
+  await p.evaluate(() => { const C = PD.cpro, T = C.store.P.tracks.find(t => ['melody', 'solo', 'midi'].includes(t.kind)); C.store.tx('bad', () => C.store.add({ type: 'note', trackId: T.id, tb: 'abs', s: 18, d: .3, m: 90, vel: 90, src: 'manual' })); }); await p.waitForTimeout(450);
+  const f2 = await fl(); ok(f2.melody === 'err' && f2.check === 'err' && f2.publish === 'todo', 'a note above the range turns Melody and Check red; Publish waits', f2);
+  await p.click('#cpro .cpr-flow [data-step=tempo]'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => PD.cpro.ws.active === 'beat' && document.querySelector('#cpro .cpr-flow [data-step=tempo]').classList.contains('fl-on')), 'a step opens its editor (Tempo → Beat Mapping) and shows where you are');
+  const flw = await p.evaluate(() => Math.max(...[...document.querySelectorAll('#cpro .cpr-flow .fl-st')].map(b => b.getBoundingClientRect().width)));
+  ok(flw < 140, 'no step is stretched by the app\'s global classes (widest ' + Math.round(flw) + ' px)');
   if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, 'melody.png') }); }
   ok(!errors.length, 'no errors on the page', errors);
   console.log('\n' + passes + ' passed, ' + fails + ' failed'); await b.close(); srv.close(); process.exit(fails ? 1 : 0);

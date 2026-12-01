@@ -17,6 +17,12 @@
                the app's real lesson page, publishing as a separate snapshot.
    ===================================================================== */
 PD.i18n.add({
+  'cpro.fl.details': ['დეტალები', 'Details'], 'cpro.fl.audio': ['აუდიო', 'Audio'], 'cpro.fl.tempo': ['ტემპი', 'Tempo'], 'cpro.fl.chords': ['აკორდები', 'Chords'], 'cpro.fl.rhythm': ['რითმი', 'Rhythm'], 'cpro.fl.melody': ['მელოდია', 'Melody'],
+  'cpro.fl.sections': ['ნაწილები', 'Sections'], 'cpro.fl.check': ['შემოწმება', 'Check'], 'cpro.fl.publish': ['გამოქვეყნება', 'Publish'],
+  'cpro.fl.s.done': ['მზადაა', 'done'], 'cpro.fl.s.todo': ['გასაკეთებელია', 'to do'], 'cpro.fl.s.err': ['შესასწორებელია', 'needs fixing'], 'cpro.fl.s.warn': ['გადახედე', 'have a look'], 'cpro.fl.s.opt': ['ამ ტიპისთვის არასავალდებულო', 'optional for this type'],
+  'cpro.fl.d.details': ['სახელი ორივე ენაზე და სექცია', 'the title in both languages and a section'], 'cpro.fl.d.audio': ['ჩააგდე ჩანაწერი Timeline-ზე ან Import', 'drop a recording on the timeline or import one'], 'cpro.fl.d.tempo': ['ცვალებადი ტემპისთვის მოარგე ბადე ჩანაწერს (Beat Mapping)', 'for a moving tempo fit the grid to the recording (Beat Mapping)'],
+  'cpro.fl.d.chords': ['აკორდების ტრეკი ცარიელია', 'the chord track is empty'], 'cpro.fl.d.rhythm': ['რითმის ტრეკი ცარიელია', 'the rhythm track is empty'], 'cpro.fl.d.melody': ['ნოტები ჯერ არ არის', 'no notes yet'], 'cpro.fl.d.sections': ['სასწავლო ნაწილები ჯერ არ არის', 'no learning sections yet'],
+  'cpro.fl.d.blocked': ['ჯერ შემოწმების შეცდომები გაასწორე', 'fix the check first'], 'cpro.fl.d.ready': ['შეიძლება გამოქვეყნება — შენი დადასტურებით', 'can be published — with your confirmation'], 'cpro.fl.d.changed': ['გამოქვეყნებულის შემდეგ შეიცვალა — განახლება შენი დადასტურებით', 'changed since publishing — update with your confirmation'],
   'cpro.ai.title': ['AI Studio', 'AI Studio'], 'cpro.ai.sub': ['ანალიზი ამ კომპიუტერზე · ეტაპები · შენი დადასტურებით', 'Analysis on this computer · stages · with your review'], 'cpro.ai.src': ['წყარო აუდიო', 'Source audio'], 'cpro.ai.drop': ['ჩააგდე აუდიო აქ', 'Drop your audio here'], 'cpro.ai.browse': ['ფაილის არჩევა', 'Browse files'],
   'cpro.ai.what': ['რა გაანალიზდეს', 'What to analyse'], 'cpro.ai.scope': ['მონაკვეთი', 'Scope'], 'cpro.ai.full': ['მთელი ჩანაწერი', 'The whole recording'], 'cpro.ai.region': ['მონიშნული მონაკვეთი', 'Selected range'], 'cpro.ai.run': ['ანალიზის დაწყება', 'Run analysis'], 'cpro.ai.cancel': ['გაუქმება', 'Cancel'], 'cpro.ai.retry': ['თავიდან', 'Retry'],
   'cpro.ai.jobs': ['JOBS', 'JOBS'], 'cpro.ai.review': ['შემოთავაზებები — შენი შემოწმებით', 'Suggestions — for your review'], 'cpro.ai.accept': ['მიღება', 'Accept'], 'cpro.ai.reject': ['უარყოფა', 'Reject'], 'cpro.ai.applySel': ['მონიშნულების მიღება', 'Apply selected'], 'cpro.ai.protect': ['ხელით შესწორებულის დაცვა', 'Protect manual edits'],
@@ -288,6 +294,37 @@ PD.cpro = PD.cpro || {};
     return page;
   }
   let lsPg = null;
+  /* ================= the lesson's way, in the title bar =================
+     From an empty project to a published lesson, in the order a teacher works. Each step reads the project itself (nothing is
+     ticked by hand), opens the editor where it is done, and says what is missing. Steps the lesson type does not need are optional. */
+  const FLOW = [['details', 'lesson'], ['audio', 'arrange'], ['tempo', 'beat'], ['chords', 'chords'], ['rhythm', 'rhythm'], ['melody', 'piano'], ['sections', 'lesson'], ['check', 'lesson'], ['publish', 'lesson']];
+  function flowState(p) {
+    const ty = p.meta.type || 'song', ev = k => p.events.filter(e => e.type === k), T = tm(), V = L.validate(), out = {};
+    out.details = (p.meta.title.ka || '').trim() && (p.meta.title.en || '').trim() && (p.meta.cats || []).length ? ['done'] : ['todo', t('cpro.fl.d.details')];
+    out.audio = !p.assets.length ? ['todo', t('cpro.fl.d.audio')] : p.assets.some(a => a.missing) ? ['err', p.assets.filter(a => a.missing).map(a => a.name).join(', ')] : ['done', p.assets.map(a => a.name).join(', ')];
+    out.tempo = T.bad.length ? ['err', T.bad.length + ' anchors'] : (T.anchors.length || T.tempos.filter(x => !x.anc).length > 1) ? ['done', T.anchors.length + ' anchors'] : ['opt', t('cpro.fl.d.tempo')];
+    const ch = ev('chord'), unp = ch.filter(e => e.name && !(e.voicing || C.voicingsOf(e.name).length));
+    out.chords = ch.length ? (unp.length ? ['err', [...new Set(unp.map(e => e.name))].join(', ')] : ['done', ch.length + '']) : (ty === 'song' || ty === 'full' ? ['todo', t('cpro.fl.d.chords')] : ['opt']);
+    out.rhythm = ev('rhythm').length ? ['done', ev('rhythm').length + ''] : (ty === 'song' || ty === 'full' ? ['todo', t('cpro.fl.d.rhythm')] : ['opt']);
+    const nt = ev('note'), te = C.validateNotes ? C.validateNotes(nt).filter(x => x.lvl === 'err') : [];
+    out.melody = nt.length ? (te.length ? ['err', te.slice(0, 2).map(x => x.msg).join(' · ')] : ['done', nt.length + '']) : (ty === 'melody' || ty === 'solo' || ty === 'full' ? ['todo', t('cpro.fl.d.melody')] : ['opt']);
+    out.sections = ev('section').length ? ['done', ev('section').length + ''] : ['warn', t('cpro.fl.d.sections')];
+    const errs = V.filter(x => x.lvl === 'err'), warns = V.filter(x => x.lvl === 'warn');
+    out.check = errs.length ? ['err', errs.map(x => t(x.key)).join(' · ')] : warns.length ? ['warn', warns.map(x => t(x.key)).join(' · ')] : ['done'];
+    out.publish = p.lesson.publishedRev ? ['done', p.lesson.status === 'published' ? '' : t('cpro.fl.d.changed')] : ['todo', errs.length ? t('cpro.fl.d.blocked') : t('cpro.fl.d.ready')];
+    return out;
+  }
+  C.lessonFlow = host => {
+    if (!host) return; let tm0 = 0;
+    const paint = () => { const p = P(); host.innerHTML = ''; if (!p) return; const st = flowState(p), next = FLOW.findIndex(([k]) => st[k][0] === 'todo' || st[k][0] === 'err');
+      const here = FLOW.map(([, ws], i) => ws === C.ws.active ? i : -1).filter(i => i >= 0), cur = here.includes(next) ? next : (here.find(i => st[FLOW[i][0]][0] !== 'done' && st[FLOW[i][0]][0] !== 'opt') ?? here[0]);   // one 'you are here', even where several steps share an editor
+      FLOW.forEach(([k, ws], i) => { const [s, d] = st[k], b = h('button', { class: 'fl-st fl-' + s + (i === cur ? ' fl-on' : '') + (i === next ? ' fl-next' : ''), 'data-step': k, 'data-tip': t('cpro.fl.' + k) + ' — ' + t('cpro.fl.s.' + s) + (d ? ': ' + d : ''), 'aria-label': t('cpro.fl.' + k) + ', ' + t('cpro.fl.s.' + s), onclick: () => U().go(ws) },
+        [h('span', { class: 'dot', text: s === 'done' ? '✓' : s === 'err' ? '!' : String(i + 1) }), h('span', { class: 'lb', text: t('cpro.fl.' + k) })]);
+        if (i) host.append(h('i', { class: 'fl-ln' + (st[FLOW[i - 1][0]][0] === 'done' ? ' ok' : '') })); host.append(b); }); };
+    const soon = () => { clearTimeout(tm0); tm0 = setTimeout(paint, 250); };
+    const un = [S().on(f => { if (!f.live) soon(); }), U().on(k => { if (k === 'ws' || k === 'project') paint(); })];
+    paint(); host._un = () => un.forEach(f => f()); return host;
+  };
   C.ws.add('lesson', { mount(el) { lsPg = lessonPage(el); }, unmount() { if (lsPg && lsPg._un) lsPg._un(); lsPg = null; }, frame(pos) { if (lsPg && lsPg._frame) lsPg._frame(pos); } });
 
   /* ---- lyrics: a line into words, words into syllables (Georgian syllables from the app's own rule) ---- */
