@@ -120,7 +120,7 @@ PD.metronome = (() => {
       [sigRow, subRow].forEach(r => { r.classList.toggle('off', !!P); r.querySelectorAll('button').forEach(b2 => { b2.disabled = !!P; }); });
     }
     st.pulse = (b, acc) => { const d = dots.children[b]; if (!d) return; [...dots.children].forEach(x => { if (x !== d) x.classList.remove('on'); }); d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); };
-    w.append(h('section', { class: 'mt' }, [
+    const classic = h('section', { class: 'mt' }, [
       h('div', { class: 'mt-main' }, [
         h('button', { class: 'btn icon', 'aria-label': '−1', text: '−', onclick: () => { PD.store.set('mBpm', Math.max(30, cfg().bpm - 1)); upd(); } }),
         h('div', { class: 'mt-read' }, [bpmEl, h('small', { text: 'BPM' })]),
@@ -132,7 +132,22 @@ PD.metronome = (() => {
         sigRow, subRow,
         h('div', { class: 'li' }, [h('div', { class: 'grow' }, [h('span', { 'data-t': 'mt.sound' })]), seg('mt.sound', ['click', 'wood', 'beep', 'soft'].map(k => [k, PD.esc(t('snd.' + k))]), PD.store.get('metroSound', 'click'), v => { PD.store.set('metroSound', v); PD.audio.ensure(); PD.audio.click(PD.audio.now() + .02, true); })]),
         tg('mt.accent', 'mAccent', true), tg('mt.haptic', 'mHaptic', false),
-        h('div', { class: 'li' }, [h('div', { class: 'grow' }, [h('span', { 'data-t': 'mt.vol' })]), h('span', { class: 'set-ctl' }, [h('input', { type: 'range', min: '0', max: '1', step: '.05', value: String(PD.audio.vol.metro), oninput: e => PD.audio.setVol('metro', +e.target.value) })])])])])]));
+        h('div', { class: 'li' }, [h('div', { class: 'grow' }, [h('span', { 'data-t': 'mt.vol' })]), h('span', { class: 'set-ctl' }, [h('input', { type: 'range', min: '0', max: '1', step: '.05', value: String(PD.audio.vol.metro), oninput: e => PD.audio.setVol('metro', +e.target.value) })])])])])]);
+    if (PD.doli?.available()) {
+      const backing = PD.doli.player();
+      const drum = h('section', { class: 'card doli-card' }, [h('strong', { 'data-t': 'doli.title' }), backing.el]);
+      const sources = seg('doli.source', [['click', PD.esc(t('doli.click'))], ['doli', PD.esc(t('doli.name'))]], PD.store.get('mSource', 'click'), src => {
+        if (src === 'doli') stop(); else backing.stop();
+        classic.hidden = src === 'doli';
+        drum.hidden = !classic.hidden;
+        PD.store.set('mSource', src);
+      });
+      sources.classList.add('doli-source');
+      classic.hidden = PD.store.get('mSource', 'click') === 'doli';
+      drum.hidden = !classic.hidden;
+      w.append(sources, classic, drum);
+      own(backing.stop);
+    } else w.append(classic);
     drawPats(); upd();
     own(() => { stop(); st.pulse = null; });
   }

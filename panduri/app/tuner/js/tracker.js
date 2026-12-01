@@ -17,7 +17,8 @@ export const State = Object.freeze({
 });
 
 const CALIBRATE_MS = 900;
-const ATTACK_MS = 220;          // a plucked panduri string starts sharp (A3: +20¢) and settles in ~0.2 s — measured on real recordings
+const ATTACK_MS = 180;          // exclude the sharp start of a pluck; the stability check covers the remaining glide
+export const TUNING_CONFIRM_MS = 200;
 const HOLD_MS = 2400;            // the panduri fades fast: keep the last reading a little longer
 const MIN_CLARITY = 0.8;
 const HIST = 7;
@@ -43,17 +44,23 @@ export class PitchTracker {
   blankSnapshot() {
     return {
       state: State.OFF, stringIndex: this.cfg?.selected ?? 0, freq: 0, rawFreq: 0, targetFreq: 0,
-      cents: 0, rawCents: 0, octaveOffset: 0, confidence: 0, clarity: 0, spread: 0,
+      cents: 0, rawCents: 0, octaveOffset: 0, octaveMismatch: false, confidence: 0, clarity: 0, spread: 0,
       rms: 0, gate: 0, noiseFloor: 0, inTuneMs: 0, band: 'out', holdProgress: 0, onset: false,
     };
   }
 
   configure(o) {
-    const prevStrings = this.cfg.strings;
+    const { strings, mode, selected, harmonic, tol } = this.cfg;
     Object.assign(this.cfg, o);
-    if (o.strings && o.strings !== prevStrings) this.resetMeasurement();
-    if (o.mode && o.mode !== 'auto') this.autoIdx = null;
-    if (o.selected != null && this.cfg.mode !== 'auto' && this.lockedIdx !== o.selected) this.resetMeasurement();
+    if (strings !== this.cfg.strings || mode !== this.cfg.mode || harmonic !== this.cfg.harmonic ||
+        tol !== this.cfg.tol || (this.cfg.mode !== 'auto' && selected !== this.cfg.selected)) {
+      this.resetMeasurement();
+      this.autoIdx = null;
+      if (this.state !== State.OFF && this.state !== State.CALIBRATING) {
+        this.state = State.LISTENING;
+        this.snap = { ...this.blankSnapshot(), state: this.state };
+      }
+    }
   }
 
   resetMeasurement() {
@@ -72,14 +79,17 @@ export class PitchTracker {
 
   begin(now) {
     this.state = State.CALIBRATING;
+    this.snap = { ...this.blankSnapshot(), state: State.CALIBRATING };
     this.calStart = now;
     this.calSamples = [];
     this.slowRms = 0;
     this.attackUntil = 0;
     this.onsetAt = -1e9;
     this.lastSignalAt = -1e9;
+    this.lastFrameAt = -Infinity;
     this.hadSignal = false;
     this.autoIdx = null;
+    this.cfg.awaitOnset = false;
     this.resetMeasurement();
   }
 
@@ -116,7 +126,7 @@ export class PitchTracker {
 
   pickAuto(freq, now) {
     const strs = this.cfg.strings;
-    const d = strs.map((s) => 12 * Math.log2(freq / s.freq));
+    const d = strs.map((s) => 12 * Math.log2(freq / s.freq) - (this.cfg.harmonic ? 12 : 0));
     let best = 0;
     for (let i = 1; i < d.length; i++) if (Math.abs(d[i]) < Math.abs(d[best])) best = i;
     let dist = d.map(Math.abs);
@@ -142,6 +152,8 @@ export class PitchTracker {
   update(det, now) {
     const snap = this.snap;
     if (this.state === State.OFF) return snap;
+    if (now - this.lastFrameAt > 100) this.inTuneSince = 0;
+    this.lastFrameAt = now;
 
     if (!det) { // muted — keep noise floor untouched, drop to listening
       this.resetMeasurement();
@@ -178,27 +190,36 @@ export class PitchTracker {
 
     // --- onset / attack rejection -------------------------------------------------------
     snap.onset = false;
-    if (signal && (!this.hadSignal || rms > this.slowRms * 1.9) && (rms > gate * 1.3 || clearQuietNote)) {
+    const risingPluck = rms > this.slowRms * 1.9 && now - this.onsetAt >= 100;
+    if (signal && (!this.hadSignal || risingPluck) && (rms > gate * 1.3 || det.clarity >= MIN_CLARITY)) {
       this.attackUntil = now + ATTACK_MS;
       this.onsetAt = now;
       this.pluckPeak = rms;
       snap.onset = true;
-      this.hist = []; this.outliers = [];
+      this.hist = []; this.outliers = []; this.smoothed = null; this.inTuneSince = 0;
     }
     this.pluckPeak = Math.max(this.pluckPeak || 0, rms);
     this.slowRms = this.slowRms ? this.slowRms * 0.8 + rms * 0.2 : rms;
     this.hadSignal = signal;
     if (signal) this.lastSignalAt = now;
 
-    if (this.cfg.awaitOnset && snap.onset) this.cfg.awaitOnset = false;
+    if (this.cfg.awaitOnset) {
+      const target = this.cfg.strings[this.cfg.selected]?.freq * (this.cfg.harmonic ? 2 : 1);
+      const selectedNote = det.clarity >= .91 && Math.abs(12 * Math.log2(det.freq / target)) <= 1.5;
+      if (snap.onset || selectedNote) this.cfg.awaitOnset = false;
+    }
     const inAttack = now < this.attackUntil;
     // a clearly periodic note is trusted even after it has faded close to the room noise
     // (only shortly after real sound — never from noise alone)
-    const faint = !signal && rms >= this.noiseFloor * 1.15 && det.clarity >= 0.9 && now - this.lastSignalAt < 4000 && this.nearString(det.freq, 2.5);
+    const faint = this.cfg.autoSens && !signal && rms >= Math.max(.00016, this.noiseFloor * 1.15) &&
+      det.clarity >= .9 && now - this.lastSignalAt < 800 && this.nearString(det.freq, 2.5);
     // nothing more than an octave below the lowest string is a panduri note (room hum, rumble,
     // a subharmonic); a string tuned a whole octave too low must still be seen, to warn about it
     const inRange = det.freq > 0 && det.freq >= this.lowestTarget() * 0.45;
-    const decayed = this.lastValid && now - this.onsetAt > 450 && rms < Math.max(clearQuietNote ? this.noiseFloor * 1.2 : gate, this.pluckPeak * 0.07);
+    // An A pluck loses most of its attack level very quickly. Keep measuring its clean
+    // resonance even when it falls below a fixed percentage of the attack peak.
+    const decayed = this.lastValid && now - this.onsetAt > 450 && rms < this.pluckPeak * .07 &&
+      !(this.cfg.autoSens && det.clarity >= .9 && this.nearString(det.freq, 2.5));
     const valid = !decayed && (signal || faint) && inRange && !inAttack && !this.cfg.awaitOnset && det.clarity >= MIN_CLARITY;
 
     snap.rms = rms; snap.gate = gate; snap.noiseFloor = this.noiseFloor;
@@ -206,14 +227,8 @@ export class PitchTracker {
 
     if (!valid) {
       this.inTuneSince = 0; // silence/attack cannot count toward a sustained in-tune reading
-      if (this.lastValid && now - this.lastValidAt < HOLD_MS) {
-        this.state = State.HOLD;
-        snap.state = State.HOLD;
-        snap.holdProgress = (now - this.lastValidAt) / HOLD_MS;
-        snap.inTuneMs = 0;
-        return snap;
-      }
-      if (this.lastValid) { this.resetMeasurement(); this.cfg.awaitOnset = true; }
+      if (this.lastValid && now - this.lastValidAt < HOLD_MS) return this.hold(now, snap);
+      if (this.lastValid) this.resetMeasurement();
       this.state = signal ? State.ANALYZING : State.LISTENING;
       snap.state = this.state; snap.inTuneMs = 0; snap.confidence = 0; snap.holdProgress = 0;
       return snap;
@@ -229,6 +244,7 @@ export class PitchTracker {
     let oct = Math.round(semis / 12);
     if (Math.abs(semis - 12 * oct) > 1.5) oct = 0;
     const rawCents = (semis - 12 * oct) * 100;
+    const octaveMismatch = oct !== (this.cfg.harmonic ? 1 : 0);
 
     if (this.lockedIdx !== idx || this.lockedOct !== oct) {
       this.hist = []; this.smoothed = null; this.outliers = []; this.inTuneSince = 0;
@@ -241,13 +257,13 @@ export class PitchTracker {
       if (Math.abs(rawCents - med) > 30) {
         this.outliers.push(rawCents);
         if (this.outliers.length < 3) { // ignore isolated jumps
-          return this.holdOrKeep(now, snap);
+          return this.hold(now, snap);
         }
         // three consistent jumps → the pitch really moved (re-tuned or re-plucked)
         const o = this.outliers;
         const om = median(o, 3);
         if (o.slice(-3).every(v => Math.abs(v - om) < 12)) { this.hist = o.slice(-3); this.smoothed = null; }
-        else { this.outliers = o.slice(-2); return this.holdOrKeep(now, snap); }
+        else { this.outliers = o.slice(-2); return this.hold(now, snap); }
         this.outliers = [];
       } else {
         this.outliers = [];
@@ -282,7 +298,7 @@ export class PitchTracker {
     const tol = this.cfg.tol;
     let state;
     if (conf < 0.45 || spread > 9) state = State.UNSTABLE;
-    else state = Math.abs(cents) <= tol ? State.IN_TUNE : State.VALID;
+    else state = !octaveMismatch && Math.abs(cents) <= tol ? State.IN_TUNE : State.VALID;
 
     if (state === State.IN_TUNE) { if (!this.inTuneSince) this.inTuneSince = now; }
     else this.inTuneSince = 0;
@@ -291,17 +307,30 @@ export class PitchTracker {
     Object.assign(snap, {
       state, stringIndex: idx, targetFreq: target.freq,
       freq: target.freq * Math.pow(2, oct + cents / 1200),
-      cents, rawCents, octaveOffset: oct, confidence: conf, spread,
+      cents, rawCents, octaveOffset: oct, octaveMismatch, confidence: conf, spread,
       inTuneMs: this.inTuneSince ? now - this.inTuneSince : 0,
-      band: accuracyBand(Math.abs(cents)), holdProgress: 0,
+      band: octaveMismatch ? 'out' : accuracyBand(Math.abs(cents)), holdProgress: 0,
     });
-    this.lastValid = true;
-    this.lastValidAt = now;
+    if (state === State.VALID || state === State.IN_TUNE) {
+      this.lastValid = { stringIndex: idx, freq: snap.freq, targetFreq: target.freq,
+        cents, rawCents, octaveOffset: oct, octaveMismatch, band: snap.band };
+      this.lastValidAt = now;
+    }
     return snap;
   }
 
-  holdOrKeep(now, snap) {
-    snap.state = this.state === State.IN_TUNE || this.state === State.VALID ? this.state : State.UNSTABLE;
+  hold(now, snap) {
+    this.inTuneSince = 0;
+    const elapsed = now - this.lastValidAt;
+    if (this.lastValid && elapsed < HOLD_MS) {
+      Object.assign(snap, this.lastValid);
+      this.state = snap.state = State.HOLD;
+      snap.holdProgress = elapsed / HOLD_MS;
+    } else {
+      this.state = snap.state = State.UNSTABLE;
+      snap.holdProgress = 0;
+    }
+    snap.inTuneMs = 0;
     return snap;
   }
 }

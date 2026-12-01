@@ -4606,6 +4606,25 @@ input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px va
 }
 
 @layer ds {
+.doli-card, .doli-player, .doli-mode-panel, .doli-lessons {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.doli-card { padding: 16px; }
+.doli-card > .tag, .doli-card > .btn, .doli-source { justify-self: start; }
+.doli-card[hidden], .doli-mode-panel[hidden], .mt[hidden] { display: none; }
+.doli-heading { justify-content: space-between; }
+.doli-player > input[type="range"], .doli-player > progress { width: 100%; }
+.doli-player > progress { height: 6px; accent-color: var(--accent); }
+.doli-transport { gap: 10px; }
+.doli-status { flex: 1 1 150px; }
+.doli-tempos { flex-wrap: wrap; }
+.doli-tempos button { min-height: 38px; }
+.doli-lessons > .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 8px; }
+.doli-lessons .lib-card { width: 100%; min-width: 0; text-align: start; }
+.doli-lessons .lib-art svg { width: 24px; height: 24px; }
+
 /* Checkout (checkout.js). The build puts this file in the `ds` layer after design.css.
    One column, at most 560 px: a payment page reads top to bottom — what it is, plan, total, how to pay, why it is safe. */
 .wrap.pay { max-width: 560px; gap: var(--s4, 16px); }

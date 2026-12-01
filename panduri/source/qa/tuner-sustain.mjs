@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PitchTracker, State } from '../ext/sami-simi/js/tracker.js';
+import { readFileSync } from 'node:fs';
+import { PitchDetector } from '../ext/sami-simi/js/pitch-detector.js';
+import { PitchTracker, State, TUNING_CONFIRM_MS } from '../ext/sami-simi/js/tracker.js';
+import { TuningModel } from '../ext/sami-simi/js/tuning.js';
 
 const quiet = { freq: 0, clarity: 0, periodicity: 0, rms: .001 };
 const tone = { freq: 220, clarity: .99, periodicity: .99, rms: .08 };
@@ -48,4 +51,72 @@ test('a quiet A string sounding during microphone calibration is detected', () =
   assert.equal(tracker.snap.stringIndex, 0);
   assert.equal(tracker.snap.state, State.IN_TUNE);
   assert.ok(Math.abs(tracker.snap.cents) < 2);
+});
+
+test('a short recorded bass pluck confirms at 220 Hz and still reads sharp at its original pitch', () => {
+  const wav = readFileSync(new URL('../../../ფანდურის თითოელი სიმი/ბანი სიმი.wav', import.meta.url));
+  let chunk = 12;
+  while (wav.toString('ascii', chunk, chunk + 4) !== 'data') {
+    const size = wav.readUInt32LE(chunk + 4);
+    chunk += 8 + size + size % 2;
+  }
+  const sr = 48000, offset = chunk + 8;
+  const audio = Float32Array.from({ length: sr * 2 }, (_, i) => wav.readIntLE(offset + i * 3, 3) / 8388608);
+  const detector = new PitchDetector(sr);
+  const window = new Float32Array(4096);
+  const strings = new TuningModel().strings;
+  const measure = (rate) => {
+    const tr = new PitchTracker();
+    tr.configure({ strings, selected: 0, mode: 'guided' });
+    tr.begin(0);
+    let confirmed = false, reading;
+    for (let end = window.length; end < sr * 1.65; end += sr / 30) {
+      for (let i = 0; i < window.length; i++) {
+        const pos = (end - window.length + i) * rate;
+        const left = Math.floor(pos);
+        window[i] = audio[left] + (pos - left) * (audio[left + 1] - audio[left]);
+      }
+      const snap = tr.update(detector.analyze(window, tr.prior), end / sr * 1000);
+      if (snap.state === State.VALID || snap.state === State.IN_TUNE) reading = { ...snap };
+      if (snap.inTuneMs >= TUNING_CONFIRM_MS) confirmed = true;
+    }
+    return { confirmed, reading };
+  };
+  const original = measure(1);
+  assert.equal(original.confirmed, false);
+  assert.ok(original.reading.cents > 10 && original.reading.cents < 20);
+  const tuned = measure(0.99167); // normalize the recorded fundamental, about 221.85 Hz, to 220 Hz
+  assert.equal(tuned.confirmed, true);
+  assert.ok(Math.abs(tuned.reading.freq - 220) < 0.3);
+});
+
+test('a weak A3 fundamental survives a dominant second harmonic; a real A4 stays an octave high', () => {
+  const sr = 48000;
+  const detector = new PitchDetector(sr);
+  const tr = new PitchTracker();
+  tr.configure({ strings: new TuningModel().strings, selected: 0, mode: 'manual' });
+  for (const fundamental of [0, 0.045]) {
+    const audio = Float32Array.from({ length: 4096 }, (_, i) => {
+      const phase = 2 * Math.PI * i / sr;
+      return .1 * (Math.sin(440 * phase) + fundamental * Math.sin(220.08 * phase) + .5 * Math.sin(881.6 * phase));
+    });
+    const expected = fundamental ? 220.08 : 440;
+    assert.ok(Math.abs(detector.analyze(audio, tr.prior).freq - expected) < .2);
+  }
+});
+
+test('an octave error never confirms an open string and the harmonic mode accepts its expected octave', () => {
+  for (const [harmonic, freq, expected] of [
+    [false, 110, State.VALID], [false, 440, State.VALID],
+    [true, 220, State.VALID], [true, 440, State.IN_TUNE],
+  ]) {
+    const tr = new PitchTracker();
+    tr.configure({ strings: [{ freq: 220 }], selected: 0, mode: 'guided', harmonic });
+    tr.begin(0);
+    for (let t = 0; t <= 1000; t += 25) tr.update(quiet, t);
+    for (let t = 1025; t <= 1600; t += 25) tr.update({ ...tone, freq }, t);
+    assert.equal(tr.snap.state, expected);
+    assert.equal(tr.snap.octaveMismatch, expected === State.VALID);
+    assert.equal(tr.snap.inTuneMs >= TUNING_CONFIRM_MS, expected === State.IN_TUNE);
+  }
 });

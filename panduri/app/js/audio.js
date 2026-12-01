@@ -223,14 +223,27 @@ PD.audio = (() => {
     return p;
   }
   /** WSOLA in a background worker (the same algorithm as the song recordings); resolves to the stretched samples */
-  function wsolaAsync(x, sr, rate) {
-    return new Promise(res => {
-      let w = null; try { w = new Worker(URL.createObjectURL(new Blob([WSOLA + '\nonmessage=function(e){var d=e.data;var y=wsola(d.x,d.sr,d.rate);postMessage({y:y},[y.buffer]);};'], { type: 'text/javascript' }))); } catch (_) { w = null; }
-      if (!w) return setTimeout(() => res(wsolaFn(x, sr, rate)), 0);
-      w.onmessage = e => { w.terminate(); res(e.data.y); };
-      w.onerror = () => { w.terminate(); res(wsolaFn(x, sr, rate)); };
-      w.postMessage({ x, sr, rate }, [x.buffer]);
+  function wsolaAsync(left, right, sr, rate) {
+    return new Promise((resolve, reject) => {
+      const input = { left, right, sr, rate };
+      const fallback = () => setTimeout(() => {
+        try { resolve(stretchChannels(input, wsolaFn)); } catch (error) { reject(error); }
+      }, 0);
+      const source = WSOLA + '\n' + stretchChannels.toString() + '\nonmessage=function(e){var y=stretchChannels(e.data,wsola);postMessage(y,y.map(c=>c.buffer));};';
+      const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+      let worker;
+      try { worker = new Worker(url); } catch (_) { return fallback(); } finally { URL.revokeObjectURL(url); }
+      worker.onmessage = e => { worker.terminate(); resolve(e.data); };
+      worker.onerror = () => { worker.terminate(); fallback(); };
+      // Keep the input available if the worker cannot run in the app's web view.
+      worker.postMessage(input);
     });
+  }
+  function stretchChannels({ left, right, sr, rate }, stretch) {
+    if (!right) return [stretch(left, sr, rate)];
+    const mid = left.map((sample, i) => (sample + right[i]) * .5);
+    // Use the same overlap positions for both channels to preserve their phase relationship.
+    return stretch(mid, sr, rate, null, [left, right]);
   }
   /* The loop at another tempo: the loop is stretched three times over (before · loop · after) and the middle copy kept,
      so the stretch has real music on both sides of the seam; its last 3 ms blend into what leads into its first sample. */
@@ -239,12 +252,24 @@ PD.audio = (() => {
     const key = url + '|' + a + '|' + b + '|' + rate.toFixed(3);
     if (loopCache.has(key)) return loopCache.get(key);
     const p = recording(url).then(buf => {
-      const sr = buf.sampleRate, d = buf.getChannelData(0), s0 = Math.round(a * sr), n = Math.round(b * sr) - s0, x = new Float32Array(n * 3);
-      for (let k = 0; k < 3; k++) x.set(d.subarray(s0, s0 + n), k * n);
-      return wsolaAsync(x, sr, rate).then(y => {
-        const i0 = Math.round(n / rate), i1 = Math.round(2 * n / rate), M = Math.min(144, i0), out = ctx.createBuffer(1, i1 - i0, sr), o = out.getChannelData(0);
-        o.set(y.subarray(i0, i1));
-        for (let i = 0; i < M; i++) { const g = (i + 1) / M; o[o.length - M + i] = o[o.length - M + i] * (1 - g) + y[i0 - M + i] * g; }
+      const sr = buf.sampleRate, s0 = Math.round(a * sr), n = Math.round(b * sr) - s0;
+      const repeat = channel => {
+        const part = buf.getChannelData(channel).subarray(s0, s0 + n), input = new Float32Array(n * 3);
+        for (let k = 0; k < 3; k++) input.set(part, k * n);
+        return input;
+      };
+      const right = buf.numberOfChannels > 1 ? repeat(1) : null;
+      return wsolaAsync(repeat(0), right, sr, rate).then(channels => {
+        const i0 = Math.round(n / rate), len = i0, fade = Math.min(144, len);
+        const out = ctx.createBuffer(channels.length, len, sr);
+        channels.forEach((y, channel) => {
+          const o = out.getChannelData(channel);
+          o.set(y.subarray(i0, i0 + len));
+          for (let i = 0; i < fade; i++) {
+            const g = (i + 1) / fade, at = len - fade + i;
+            o[at] = o[at] * (1 - g) + y[i0 - fade + i] * g;
+          }
+        });
         return out;
       });
     }).catch(e => { loopCache.delete(key); throw e; });
@@ -253,16 +278,23 @@ PD.audio = (() => {
   }
   /** loop [a, b) seconds of the recording at url, at `rate` × its own speed (pitch kept), starting at second `from` of it.
       Resolves to { t0, stop(), pos(t) }: pos = the second of the recording heard at audio time t (output latency included). */
-  async function loopRec(url, a, b, rate, from) {
+  async function loopRec(url, a, b, rate, from, { duration = 0 } = {}) {
     if (!ensure() || !url) return null;
     rate = rate && Math.abs(rate - 1) > .004 ? rate : 1;
     const buf = rate === 1 ? await recording(url) : await stretchedLoop(url, a, b, rate);
-    const L = b - a, la = rate === 1 ? a : 0, lb = rate === 1 ? b : buf.duration, Ls = lb - la;
+    const L = b - a, la = rate === 1 ? a : 0, lb = rate === 1 ? Math.min(b, buf.duration) : buf.duration, Ls = lb - la;
     const src = ctx.createBufferSource(), g = ctx.createGain(), t0 = ctx.currentTime + .06;
     const ph = from != null && from >= a && from < b ? (from - a) / L : 0;
     src.buffer = buf; src.loop = true; src.loopStart = la; src.loopEnd = lb; src.connect(g); g.connect(bus.ref);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + .01); src.start(t0, la + ph * Ls);
     let on = true;
+    if (duration > 0) {
+      const end = t0 + duration;
+      g.gain.setValueAtTime(1, end - .025);
+      g.gain.linearRampToValueAtTime(0, end);
+      src.stop(end);
+    }
+    src.onended = () => { on = false; src.disconnect(); g.disconnect(); };
     return { t0, len: L, rate, get on() { return on; },
       stop() { if (!on) return; on = false; try { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .015); src.stop(t + .08); } catch (_) {} },
       pos(t) { const d = t - t0 - (ctx.outputLatency || 0) - (ctx.baseLatency || 0); return d < 0 ? null : a + (((d / Ls + ph) % 1) * L); } };
@@ -277,7 +309,39 @@ PD.audio = (() => {
      Other tempos use a pitch-keeping time-stretch (WSOLA), prepared once per tempo in a background worker.
      Stems are kept mono at 32 kHz, which keeps a 4–5 minute song light on phones. */
   const SR = 32000;
-  const WSOLA = "/** WSOLA time-stretch (pitch kept). x: mono Float32Array, rate < 1 = slower. Returns Float32Array of length x.length / rate. */\nfunction wsola(x, sr, rate, onProgress) {\n  const N = Math.max(512, Math.round(sr * 0.05) & ~1), Hs = N >> 1, Ha = Hs * rate, tol = Math.round(sr * 0.012), D = 8;\n  const w = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);\n  const outLen = Math.ceil(x.length / rate), y = new Float32Array(outLen + N);\n  const nd = Math.floor(x.length / D), xd = new Float32Array(nd);\n  for (let i = 0; i < nd; i++) { let s = 0; const o = i * D; for (let j = 0; j < D; j++) s += x[o + j]; xd[i] = s; }\n  const L = Hs, Ld = Math.floor(L / D), tolD = Math.ceil(tol / D);\n  const frames = Math.floor((x.length - N - tol - Hs) / Ha);\n  let prev = 0;\n  for (let k = 0; k < frames; k++) {\n    const ideal = Math.round(k * Ha); let pos = ideal;\n    if (k > 0) {\n      const nat = prev + Hs, natD = Math.floor(nat / D), idD = Math.floor(ideal / D);\n      let best = -Infinity, bd = 0;\n      for (let d = -tolD; d <= tolD; d++) {\n        const c0 = idD + d; if (c0 < 0 || c0 + Ld >= nd || natD + Ld >= nd) continue;\n        let s = 0; for (let i = 0; i < Ld; i++) s += xd[c0 + i] * xd[natD + i];\n        if (s > best) { best = s; bd = d; }\n      }\n      const c = (idD + bd) * D; let bestF = -Infinity, bp = c;\n      for (let d = -D; d <= D; d++) { const p = c + d; if (p < 0 || p + N >= x.length) continue; let s = 0; for (let i = 0; i < L; i += 2) s += x[p + i] * x[nat + i]; if (s > bestF) { bestF = s; bp = p; } }\n      pos = bp;\n    }\n    const o = k * Hs; for (let i = 0; i < N; i++) y[o + i] += x[pos + i] * w[i];\n    prev = pos;\n    if (onProgress && (k & 511) === 0) onProgress(k / frames);\n  }\n  return y.subarray(0, outLen);\n}\n";
+  const WSOLA = `/** WSOLA time-stretch (pitch kept). x: mono Float32Array, rate < 1 = slower. Returns Float32Array of length x.length / rate. */
+function wsola(x, sr, rate, onProgress, channels) {
+  const N = Math.max(512, Math.round(sr * 0.05) & ~1), Hs = N >> 1, Ha = Hs * rate, tol = Math.round(sr * 0.012), D = 8;
+  const w = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  const outLen = Math.ceil(x.length / rate), outputs = (channels || [x]).map(() => new Float32Array(outLen + N));
+  const nd = Math.floor(x.length / D), xd = new Float32Array(nd);
+  for (let i = 0; i < nd; i++) { let s = 0; const o = i * D; for (let j = 0; j < D; j++) s += x[o + j]; xd[i] = s; }
+  const L = Hs, Ld = Math.floor(L / D), tolD = Math.ceil(tol / D);
+  const frames = Math.floor((x.length - N - tol - Hs) / Ha);
+  let prev = 0;
+  for (let k = 0; k < frames; k++) {
+    const ideal = Math.round(k * Ha); let pos = ideal;
+    if (k > 0) {
+      const nat = prev + Hs, natD = Math.floor(nat / D), idD = Math.floor(ideal / D);
+      let best = -Infinity, bd = 0;
+      for (let d = -tolD; d <= tolD; d++) {
+        const c0 = idD + d; if (c0 < 0 || c0 + Ld >= nd || natD + Ld >= nd) continue;
+        let s = 0; for (let i = 0; i < Ld; i++) s += xd[c0 + i] * xd[natD + i];
+        if (s > best) { best = s; bd = d; }
+      }
+      const c = (idD + bd) * D; let bestF = -Infinity, bp = c;
+      for (let d = -D; d <= D; d++) { const p = c + d; if (p < 0 || p + N >= x.length) continue; let s = 0; for (let i = 0; i < L; i += 2) s += x[p + i] * x[nat + i]; if (s > bestF) { bestF = s; bp = p; } }
+      pos = bp;
+    }
+    const o = k * Hs;
+    outputs.forEach((y, c) => { const input = channels ? channels[c] : x; for (let i = 0; i < N; i++) y[o + i] += input[pos + i] * w[i]; });
+    prev = pos;
+    if (onProgress && (k & 511) === 0) onProgress(k / frames);
+  }
+  const result = outputs.map(y => y.subarray(0, outLen));
+  return channels ? result : result[0];
+}
+`;
   const ref = {
     stems: null, blobId: null, mix: PD.store.get('songMix', 'full'), muted: false,
     buf: {}, str: {}, job: {}, cur: null, used: [], state: 'idle', progress: 0, error: null,
