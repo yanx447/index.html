@@ -178,6 +178,8 @@ PD.premium = (() => {
       const msg = h('p', { class: 'ag-msg info', text: t('pm.loadingPay') });
       const terms = h('p', { class: 'muted', text: t(B.native ? 'pm.renew' : 'pm.once') });
       const say = text => { msg.hidden = false; msg.textContent = text; };
+      // the owner sees why a store purchase is unavailable (TestFlight has no console); everyone else the plain sentence
+      const why = reason => C.isOwner && reason ? ' [' + reason + ']' : '';
       function drawPlans() {
         plans.innerHTML = '';
         const current = paymentOptions.providers.find(p => p.id === provider);
@@ -213,7 +215,7 @@ PD.premium = (() => {
           if (result.redirecting) return;
           if (api.active) { close(); PD.app.render(); }
           else if (result.pending) say(t('pm.checking'));
-        } catch (e) { if (!e.userCancelled && String(e.code) !== '1') say(t(e.message === 'billing-not-configured' ? 'pm.noPay' : 'pm.payError')); }
+        } catch (e) { if (!e.userCancelled && String(e.code) !== '1') say(t(e.message === 'billing-not-configured' ? 'pm.noPay' : 'pm.payError') + why(e.message || e.code)); }
         finally { buy.disabled = false; }
       } });
       const restore = h('button', { class: 'btn quiet', 'data-t': 'pm.restore', onclick: async () => {
@@ -237,7 +239,7 @@ PD.premium = (() => {
         if (!box.isConnected) return;
         paymentOptions = result;
         const available = result.providers.filter(p => p.prices.monthly || p.prices.yearly);
-        if (!available.length) { say(t('pm.noPay')); return; }
+        if (!available.length) { say(t('pm.noPay') + why(B.native ? 'no-monthly-or-annual-package-in-current-offering' : 'no-provider')); return; }
         provider = available[0].id;
         for (const [kind] of [['terms'], ['privacy']]) {
           const link = result.policies && result.policies[kind], btn = box.querySelector('.pm-policy-' + kind);
@@ -248,7 +250,7 @@ PD.premium = (() => {
         } })));
         drawPlans(); buy.disabled = api.banned; msg.hidden = true;
         B.rates().then(() => { if (box.isConnected) drawPlans(); });
-      }).catch(() => { if (box.isConnected) say(t('pm.noPay')); });
+      }).catch(e => { console.warn('billing:', e); if (box.isConnected) say(t('pm.noPay') + why(e && e.message === 'billing-not-configured' ? 'billing-not-configured: the server gave no store key (TERMS_URL, PRIVACY_URL, REVENUECAT_SECRET_KEY, REVENUECAT_IOS_KEY)' : e && (e.message || e.code))); });
 
     });
   }
