@@ -29,7 +29,9 @@ PD.i18n.add({
   'md.blockQ': ['დაიბლოკოს {n}? ვეღარ მოგწერს, ვეღარ დაგირეკავს და მის ნაწერებს ვეღარ ნახავ.', 'Block {n}? They will not be able to message or call you, and you will no longer see what they write.'], 'md.done': ['დაიბლოკა.', 'Blocked.'], 'md.blockedList': ['დაბლოკილები', 'Blocked people'], 'md.noneBlocked': ['არავინ გყავს დაბლოკილი.', 'You have not blocked anyone.'],
   'md.rulesT': ['საზოგადოების წესები', 'Community rules'], 'md.rules': ['აქ არ დაიშვება შეურაცხყოფა, მუქარა, უხამსი შინაარსი, სპამი და სხვისი პირადი მონაცემების გავრცელება. ასეთ შინაარსს ვშლით, დამრღვევს კი საზოგადოებაში წერას ვუზღუდავთ. რასაც ასეთს ნახავ, გამოგვიგზავნე საჩივრით ან დაბლოკე ავტორი. შეზღუდვის გასაჩივრება და კონტაქტი: პარამეტრები › მომსახურების პირობები.', 'Insults, threats, obscene content, spam and sharing other people\u2019s private details are not allowed here. We remove such content and stop its author from posting. If you see any, report it or block its author. To appeal a restriction or contact us: Settings › Terms of Service.'], 'md.agree': ['ვეთანხმები', 'I agree'],
   'md.filtered': ['ამ ტექსტში აკრძალული სიტყვაა. შეცვალე და ისევ სცადე.', 'This text contains a word that is not allowed. Change it and try again.'], 'md.denied': ['ეს ვერ გაიგზავნება: ან დაბლოკილია, ან საზოგადოებაში წერა შეზღუდული გაქვს. თუ ეს შეცდომაა, გაასაჩივრე: პარამეტრები › მომსახურების პირობები › გასაჩივრება.', 'This cannot be sent: someone is blocked, or posting has been restricted for you. If this is a mistake, appeal it: Settings › Terms of Service › Appeals.'],
-  'md.noReports': ['ღია საჩივრები არ არის.', 'No open reports.'], 'md.remove': ['შინაარსის წაშლა', 'Remove content'], 'md.ban': ['წაშლა და წერის აკრძალვა', 'Remove and ban'], 'md.dismiss': ['უარყოფა', 'Dismiss']
+  'md.noReports': ['ღია საჩივრები არ არის.', 'No open reports.'], 'md.remove': ['შინაარსის წაშლა', 'Remove content'], 'md.ban': ['წაშლა და წერის აკრძალვა', 'Remove and ban'], 'md.dismiss': ['უარყოფა', 'Dismiss'],
+  'md.open': ['ნახვა', 'Open'], 'md.gone': ['ეს უკვე წაშლილია ან შენთვის არ ჩანს.', 'This is already gone or is not visible to you.'], 'md.ownerOnly': ['საჩივრებს მხოლოდ ადმინისტრატორი ხედავს.', 'Only the administrator sees reports.'],
+  'md.k.feed': ['ვიდეო', 'Video'], 'md.k.comment': ['კომენტარი', 'Comment'], 'md.k.message': ['მესიჯი', 'Message'], 'md.k.user': ['ანგარიში', 'Account'], 'md.k.post': ['პოსტი', 'Post'], 'md.k.reply': ['პასუხი', 'Reply']
 });
 
 PD.community = (() => {
@@ -81,14 +83,27 @@ PD.community = (() => {
       load();
     });
   }
+  // a video's excerpt on the server ends with its storage path: the owner reads only the caption
+  const quote = r => { const s = String(r.excerpt || ''); return (r.kind === 'feed' ? s.replace(/^\[\w+\]\s?|\n[0-9a-f-]{36}\/\S+$/g, '') : s).trim(); };
+  /** the reported thing itself: the video, the video's comments, the account */
+  async function openReported(r) {
+    if (r.kind === 'feed') return PD.app.go('community', 'p:' + r.item_id);
+    if (r.kind === 'user') return PD.app.go('community', 'u:' + r.item_id);
+    const row = r.kind === 'comment' ? ((await C.db.select('feed_comments', { id: 'eq.' + r.item_id, select: 'post_id' }).catch(() => null)) || [])[0] : null;
+    if (row) return PD.app.go('community', 'p:' + row.post_id + ':comments');
+    PD.ui.toast(t('md.gone'));
+  }
+  /** the open reports, only the owner's (the server checks: admin_open_reports / admin_resolve_report) */
   async function reports(box) {
     try {
       const rows = await C.moderation.reports(); box.innerHTML = '';
       if (!rows || !rows.length) { box.appendChild(h('p', { class: 'muted', 'data-t': 'md.noReports' })); PD.i18n.apply(box); return; }
       rows.forEach(r => {
         const act = decision => async () => { try { await C.moderation.resolve(r.id, decision); reports(box); } catch (e) { PD.ui.toast(err(e)); } };
-        box.appendChild(h('div', { class: 'cm-reply' }, [h('small', { text: t('md.' + r.reason) + ' · ' + (r.reporter_name || '—') + ' → ' + (r.target_name || '—') + ' · ' + ago(r.created_at) }), h('p', { text: r.excerpt || '' }),
-          h('div', { class: 'row' }, [h('button', { class: 'btn small', 'data-t': 'md.remove', onclick: act('remove') }), h('button', { class: 'btn small', 'data-t': 'md.ban', onclick: act('ban') }), h('button', { class: 'btn small quiet', 'data-t': 'md.dismiss', onclick: act('dismiss') })])]));
+        const what = ['feed', 'comment', 'message', 'user', 'post', 'reply'].includes(r.kind) ? 'md.k.' + r.kind : 'md.k.post', q = quote(r);
+        box.appendChild(h('div', { class: 'cm-reply' }, [h('small', { text: t(what) + ' · ' + t('md.' + r.reason) + ' · ' + (r.reporter_name || '—') + ' → ' + (r.target_name || '—') + ' · ' + ago(r.created_at) }), q ? h('p', { text: q }) : null,
+          h('div', { class: 'row' }, [['feed', 'comment', 'user'].includes(r.kind) ? h('button', { class: 'btn small primary', 'data-t': 'md.open', onclick: () => openReported(r) }) : null,
+            h('button', { class: 'btn small', 'data-t': 'md.remove', onclick: act('remove') }), h('button', { class: 'btn small', 'data-t': 'md.ban', onclick: act('ban') }), h('button', { class: 'btn small quiet', 'data-t': 'md.dismiss', onclick: act('dismiss') })].filter(Boolean))].filter(Boolean)));
       });
       PD.i18n.apply(box);
     } catch (e) { box.textContent = err(e); }
@@ -96,7 +111,7 @@ PD.community = (() => {
   /** the head of a screen behind the feed: back, and its name */
   const subHead = (key, more) => h('div', { class: 'cm-head cm-sub' }, [h('button', { class: 'pz-ic', 'aria-label': t('back'), html: ic.back, onclick: () => PD.app.back('community') }), h('b', { class: 'grow', 'data-t': key })].concat(more || []));
   /** The community is one screen: the video feed. Messages, friends and the saved videos open from its corners.
-      param: null (the feed) · 'chats' · 'friends' · 'saved' · 'ff' (friends' videos) · 'c:<conversation>:<name>' · 'p:<post id>' */
+      param: null (the feed) · 'chats' · 'friends' · 'saved' · 'ff' (friends' videos) · 'c:<conversation>:<name>' · 'p:<post id>' · 'reports' (the owner's) */
   function page(w, param) {
     const own = PD.pageScope();
     const pg = document.getElementById('page'); if (pg) pg.classList.remove('fd-mode');
@@ -110,16 +125,24 @@ PD.community = (() => {
       const nm = h('input', { class: 'input', autocomplete: 'name', placeholder: t('cm.yourName'), 'aria-label': t('cm.yourName'), value: PD.account.profile.name || '' });
       return gate(h('div', { class: 'cm-name' }, [h('p', { 'data-t': 'cm.needName' }), h('div', { class: 'row' }, [nm, h('button', { class: 'btn primary', 'data-t': 'cm.save', onclick: async () => { const v = nm.value.trim(); if (!v) return nm.focus(); try { await C.db.update('profiles', { id: 'eq.' + C.uid }, { display_name: v }); await C.loadProfile(); PD.app.render(); } catch (e) { PD.ui.toast(err(e)); } } })])]));
     }
+    if (param === 'reports') {   // the owner's open reports; a „new report" notification opens here
+      const box = h('div', { class: 'cm-body' });
+      w.append(h('div', { class: 'cm-top' }, [h('button', { class: 'pz-ic', 'aria-label': t('back'), html: ic.back, onclick: () => PD.app.back('community') }), h('h1', { class: 'cm-h1', 'data-t': 'cm.reports' }), h('span', { class: 'cm-spacer', 'aria-hidden': 'true' })]), box);
+      if (C.isOwner) reports(box); else box.append(h('p', { class: 'muted', 'data-t': 'md.ownerOnly' }));
+      PD.i18n.apply(w); return;
+    }
     if (param === 'friends') {
       const body = h('div', { class: 'cm-body fr' });
       w.append(h('div', { class: 'cm-top' }, [h('span', { class: 'cm-spacer', 'aria-hidden': 'true' }), h('h1', { class: 'cm-h1', 'data-t': 'cm.friends' }), h('button', { class: 'pz-ic', 'aria-label': t('cn.search'), html: ic.search, onclick: () => PD.app.go('community', 's') })]), body);
       PD.social.friends(body);
-      w.append(h('div', { class: 'cm-links' }, [
+      // the owner's reports first, with how many are open
+      const rep = C.isOwner ? h('button', { class: 'cm-link', html: FLAG + '<span data-t="cm.reports"></span>' + CHEV, onclick: () => PD.app.go('community', 'reports') }) : null;
+      if (rep) C.moderation.reports().then(rows => { const n = (rows || []).length; if (n) rep.insertBefore(h('i', { class: 'cm-dot', text: n > 99 ? '99+' : String(n) }), rep.lastElementChild); }).catch(() => {});
+      w.append(h('div', { class: 'cm-links' }, [rep,
         h('button', { class: 'cm-link', html: ic.video + '<span data-t="fd.friendsV"></span>' + CHEV, onclick: () => PD.app.go('community', 'ff') }),
         h('button', { class: 'cm-link', html: PD.social.IC.save + '<span data-t="fd.saved"></span>' + CHEV, onclick: () => PD.app.go('community', 'saved') }),
         PD.market ? h('button', { class: 'cm-link', html: PD.market.IC.tag + '<span data-t="mk.title"></span>' + CHEV, onclick: () => PD.app.go('market') }) : null,
-        h('button', { class: 'cm-link', html: PD.social.IC.flag + '<span data-t="md.blockedList"></span>' + CHEV, onclick: () => blockedSheet() }),
-        C.isAdmin ? h('button', { class: 'cm-link', html: FLAG + '<span data-t="cm.reports"></span>' + CHEV, onclick: () => PD.ui.sheet(b => { const box = h('div', { class: 'cm-body' }); b.append(h('h2', { 'data-t': 'cm.reports' }), box); reports(box); }) }) : null].filter(Boolean)));
+        h('button', { class: 'cm-link', html: PD.social.IC.flag + '<span data-t="md.blockedList"></span>' + CHEV, onclick: () => blockedSheet() })].filter(Boolean)));
       return;
     }
     if (!C.profile.nickname) return gate(PD.social.nickCard(true));

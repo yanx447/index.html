@@ -396,7 +396,8 @@ PD.cloud = (() => {
     seen: ids => db.rpc('feed_seen', { ids }),
     comments: post => db.select('feed_comments', { post_id: 'eq.' + post, select: 'id,author,author_name,body,created_at', order: 'id.asc', limit: '300' }),
     comment: (post, body) => db.insert('feed_comments', [{ post_id: post, body }]),
-    uncomment: id => db.remove('feed_comments', { id: 'eq.' + id }),
+    /** how many comments were deleted: 0 when the server refused (not the author, not the owner) */
+    uncomment: async id => { const r = await http('/rest/v1/feed_comments?' + q({ id: 'eq.' + id, select: 'id' }), { method: 'DELETE', headers: { Prefer: 'return=representation' } }); return Array.isArray(r) ? r.length : 0; },
     /* the community's own place (backend/supabase/migrations/202611160001_community_profiles.sql) */
     /** one profile with its numbers: by id, by @nickname, or (neither) my own */
     card: async (id, nick) => ((await db.rpc('profile_card', { target: id || null, nick: nick || null })) || [])[0] || null,

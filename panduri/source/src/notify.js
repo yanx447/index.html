@@ -112,6 +112,7 @@ PD.i18n.add({
   'sn.update.t': ['სიმა · აპი განახლდა ✨', 'Sima · The app has been updated ✨'], 'sn.update': ['ვერსია {v}: {s}', 'Version {v}: {s}'], 'sn.update0': ['ვერსია {v}: გახსენი და ნახე, რა შეიცვალა.', 'Version {v}: open it to see what is new.'],
   'sn.test.t': ['სიმა · შეტყობინებები მუშაობს ✓', 'Sima · Notifications work ✓'], 'sn.test': ['ასე მოგივა ჩემი შეტყობინებები ყველა მოწყობილობაზე, სადაც შესული ხარ.', 'This is how my notifications reach every device you are signed in on.'],
   'sn.waiting': ['გელოდება: {s}', 'Waiting for you: {s}'],
+  'sn.report.t': ['სიმა · ახალი საჩივარი', 'Sima · A new report'], 'sn.report': ['გაასაჩივრეს: {w} — {r}. ნახე და გადაწყვიტე.', 'Reported: {w} — {r}. Take a look and decide.'],
   'sn.todo.exam': ['გამოცდა „{s}“', 'exam “{s}”'], 'sn.todo.song': ['სიმღერა „{s}“', 'song “{s}”'], 'sn.todo.theory': ['თეორიის გამეორება: „{s}“', 'theory review: “{s}”'], 'sn.todo.chapter': ['თეორია „{s}“', 'theory “{s}”'], 'sn.todo.lesson': ['გაკვეთილი „{s}“', 'lesson “{s}”'],
   'sn.on.photo': ['ფოტოზე', 'photo'], 'sn.on.video': ['ვიდეოზე', 'video'], 'sn.on.audio': ['მუსიკაზე', 'music'], 'sn.on.audioC': ['აუდიოზე', 'audio'], 'sn.on.text': ['პოსტზე', 'post'], 'sn.on.message': ['შეტყობინებაზე', 'message'],
   'sn.dat.photo': ['ფოტოს', 'photo'], 'sn.dat.video': ['ვიდეოს', 'video'], 'sn.dat.audio': ['მუსიკას', 'music'], 'sn.dat.text': ['პოსტს', 'post'],
@@ -258,6 +259,7 @@ PD.notify = (() => {
       case 'weekly': body = +p.m ? t('sn.weekly', { m: p.m }) : t('sn.weekly0'); break;
       case 'update': body = p.s ? t('sn.update', { v: p.v, s: p.s }) : t('sn.update0', { v: p.v }); break;
       case 'test': body = t('sn.test'); break;
+      case 'report': body = t('sn.report', { w: t('md.k.' + (['feed', 'comment', 'message', 'user', 'reply'].includes(p.k) ? p.k : 'post')), r: t('md.' + (['abuse', 'sexual', 'spam', 'danger'].includes(p.r) ? p.r : 'other')) }); break;   // to the owner only
       case 'follow': case 'repost': body = p.s || r.body || ''; break;
       default: return { title: r.title, body: r.body };
     }

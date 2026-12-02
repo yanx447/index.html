@@ -15,7 +15,7 @@ PD.i18n.add({
   'fd.removeSticker': ['სტიკერის მოცილება', 'Remove sticker'], 'fd.longStickerComment': ['სტიკერის გასაგზავნად კომენტარი ოდნავ შეამოკლე.', 'Shorten the comment to leave room for the sticker.'],
   'fd.share': ['გაზიარება', 'Share'], 'fd.sendTo': ['გაუგზავნე მეგობარს ჩატში', 'Send to a friend in chat'], 'fd.sent': ['გაიგზავნა', 'Sent'], 'fd.noFriendsYet': ['გასაზიარებლად ჯერ მეგობარი დაამატე.', 'Add a friend first to share with them.'],
   'fd.shareOut': ['სხვაგან გაზიარება', 'Share elsewhere'], 'fd.copy': ['ბმულის კოპირება', 'Copy link'], 'fd.shareText': ['ნახე ფანდურის აპში: {s}', 'See it in the Fanduri app: {s}'],
-  'fd.delete': ['პოსტის წაშლა', 'Delete post'], 'fd.deleteQ': ['წაიშალოს ეს პოსტი?', 'Delete this post?'], 'fd.deleted': ['წაიშალა', 'Deleted'], 'fd.noDelete': ['ამ პოსტის წაშლა მხოლოდ მის ავტორს და ადმინისტრატორს შეუძლია.', 'Only its author and the administrator can delete this post.'], 'fd.more': ['მეტი', 'more'],
+  'fd.delete': ['პოსტის წაშლა', 'Delete post'], 'fd.deleteQ': ['წაიშალოს ეს პოსტი?', 'Delete this post?'], 'fd.deleted': ['წაიშალა', 'Deleted'], 'fd.noDelete': ['ამ პოსტის წაშლა მხოლოდ მის ავტორს და ადმინისტრატორს შეუძლია.', 'Only its author and the administrator can delete this post.'], 'fd.noDeleteC': ['ამ კომენტარის წაშლა მხოლოდ მის ავტორს და ადმინისტრატორს შეუძლია.', 'Only its author and the administrator can delete this comment.'], 'fd.more': ['მეტი', 'more'],
   'fd.rx.panduri': ['ფანდური', 'Fanduri'], 'fd.rx.heart': ['მიყვარს', 'Love'], 'fd.rx.fire': ['ცეცხლი', 'Fire'], 'fd.rx.clap': ['ტაში', 'Applause'], 'fd.rx.laugh': ['სასაცილო', 'Funny'], 'fd.rx.wow': ['ვაუ', 'Wow'], 'fd.rx.sad': ['სამწუხარო', 'Sad'],
   'fd.views': ['{n} ნახვა', '{n} views'],
   'fd.unavailable': ['პოსტი ვერ მოიძებნა.', 'Post unavailable.'], 'fd.friendsOnly': ['მხოლოდ მეგობრებისთვის', 'Friends only'],
@@ -717,7 +717,8 @@ PD.social = (() => {
             list.append(h('div', { class: 'cm-reply fd-cmt' }, [h('button', { type: 'button', class: 'fd-cmtface', 'aria-label': nm, onclick: go }, [avatar(f && f.avatar, nm)]),
             h('small', {}, [h('button', { type: 'button', class: 'fd-cmtname', text: nm, onclick: go }), document.createTextNode(' · ' + U().ago(r.created_at))]), sticker ? PD.chatkit.sticker(sticker) : null, caption,
             h('div', { class: 'row', style: 'gap:2px;justify-content:flex-end' }, [
-              (r.author === C.uid || p.author === C.uid || C.isAdmin) ? h('button', { class: 'cm-flag', 'aria-label': t('cm.delete'), html: IC.trash, onclick: async () => { try { await C.social.uncomment(r.id); load(); } catch (e) { PD.ui.toast(U().err(e)); } } }) : null,
+              // a comment is deleted by its author or by the app's owner — not by the video's author (feed_comments "own or owner comments remove")
+              (r.author === C.uid || C.isOwner) ? h('button', { class: 'cm-flag', 'aria-label': t('cm.delete'), html: IC.trash, onclick: async () => { try { if (!(await C.social.uncomment(r.id)) && r.author !== C.uid) PD.ui.toast(t('fd.noDeleteC')); load(); } catch (e) { PD.ui.toast(U().err(e)); } } }) : null,
               r.author !== C.uid ? h('button', { class: 'cm-flag', 'aria-label': t('md.report'), html: IC.flag, onclick: () => U().reportSheet('comment', r.id) }) : null].filter(Boolean))].filter(Boolean)));
           });
           list.scrollTop = list.scrollHeight;
