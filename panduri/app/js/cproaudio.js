@@ -26,7 +26,7 @@ PD.cpro.eng = (() => {
   const C = PD.cpro, LOOK = .15, TICK = 25;
   let ctx = null, G = null, timer = null, clickBufs = null;
   const subs = new Set(), buffers = new Map(), peaks = new Map(), loading = new Map(), workletReady = new WeakMap();
-  const T = { playing: false, pos: 0, playFrom: 0, aCtx: 0, aPos: 0, rate: 1, loop: { on: false, a: 0, b: 8 }, click: false, clickMode: 'pulse', countIn: 0, preview: false, schedTo: 0, segCont: false, punch: { on: false, a: 0, b: 0 }, recStart: null, clickLevel: .7, preRoll: 0, lateMax: 0 };
+  const T = { playing: false, pos: 0, playFrom: 0, aCtx: 0, aPos: 0, rate: 1, loop: { on: false, a: 0, b: 8 }, click: false, clickMode: 'pulse', countIn: 0, preview: false, schedTo: 0, segCont: false, punch: { on: false, a: 0, b: 0 }, recStart: null, clickLevel: .7, preRoll: 0, lateMax: 0, starting: null, err: null, stall: false, wd: { ct: 0, at: 0 } };
   const emit = k => subs.forEach(fn => { try { fn(k); } catch (e) { console.error(e); } });
   const cfg = () => PD.store.get('cpro.audio', {});
   const P = () => C.store.P;
@@ -258,7 +258,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
       if (!b && a.main) b = await PD.blobs.get('ml.own.' + pid).catch(() => null);
       if (!b && (a.playPath || a.path) && PD.cloud && PD.cloud.user) b = await PD.cloud.storage.read(a.playPath || a.path, 'creator-audio').catch(() => null);
       if (!b) { a.missing = true; emit('assets'); return null; }
-      const d = await decode(b, a.name); a.missing = false; buffers.set(a.id, d.buf); makePeaks(a.id, d.buf); emit('assets'); return d.buf;
+      const d = await decode(b, a.name); a.missing = false; buffers.set(a.id, d.buf); makePeaks(a.id, d.buf); emit('assets'); if (T.playing) seek(position()); return d.buf;   // playing already: it joins now, not at the next start
     })().finally(() => loading.delete(a.id));
     loading.set(a.id, job); return job;
   }
@@ -277,6 +277,41 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   /** relink a missing asset to a file the owner picks (its length must match within 50 ms) */
   async function relink(a, file) { const d = await decode(file, file.name); if (a.dur && Math.abs(d.buf.duration - a.dur) > .05) throw new Error('length ' + d.buf.duration.toFixed(3) + ' s ≠ ' + a.dur.toFixed(3) + ' s'); await PD.blobs.put(blobKey(P().id, a.id), file); buffers.set(a.id, d.buf); makePeaks(a.id, d.buf); a.missing = false; emit('assets'); return true; }
   /** an AudioBuffer (or channel arrays) → WAV: 16 / 24-bit integer (TPDF dither optional) or 32-bit float */
+  /** FLAC, lossless: STREAMINFO, frames of 4096 samples, a FIXED predictor (order 0–4, the best per channel and frame), Rice-coded
+      residuals, CRC-8 / CRC-16. The samples are quantised exactly as wav() does with the same settings (gain, dither, mono). */
+  const CRC8 = new Uint8Array(256), CRC16 = new Uint16Array(256);
+  for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 0x80 ? ((c << 1) ^ 0x07) & 255 : (c << 1) & 255; CRC8[i] = c; let d = i << 8; for (let k = 0; k < 8; k++) d = d & 0x8000 ? ((d << 1) ^ 0x8005) & 0xFFFF : (d << 1) & 0xFFFF; CRC16[i] = d; }
+  function flac(b, o) {
+    o = o || {}; const ch = b.getChannelData ? Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)) : b.ch, sr = b.sampleRate || b.sr, n = ch[0].length, bits = o.bits === 24 ? 24 : 16, nc = o.mono ? 1 : ch.length;
+    const gain = o.gain || 1, max = Math.pow(2, bits - 1) - 1, dith = o.dither ? 1 / max : 0, Q = Array.from({ length: nc }, () => new Int32Array(n));
+    for (let i = 0; i < n; i++) for (let c = 0; c < nc; c++) { let v = (o.mono ? ch.reduce((a, x) => a + x[i], 0) / ch.length : ch[c][i]) * gain; if (dith) v += (Math.random() - Math.random()) * dith; Q[c][i] = Math.round(C.clamp(v, -1, 1) * max); }
+    let out = new Uint8Array(Math.max(1 << 16, n * nc * (bits / 8) + 8192)), pos = 0, acc = 0, nb = 0; const POW = []; for (let k = 0; k <= 40; k++) POW[k] = Math.pow(2, k);
+    const byte = v => { if (pos >= out.length) { const o2 = new Uint8Array(out.length * 2); o2.set(out); out = o2; } out[pos++] = v; };
+    const put = (v, k) => { if (!k) return; acc = acc * POW[k] + (k >= 32 ? v : (v & (POW[k] - 1))); nb += k; while (nb >= 8) { nb -= 8; const d = POW[nb], by = Math.floor(acc / d); byte(by & 255); acc -= by * d; } };
+    const unary = q => { while (q >= 24) { put(0, 24); q -= 24; } put(1, q + 1); };
+    const BS = 4096, frames = Math.ceil(n / BS);
+    // fLaC · STREAMINFO (the MD5 is left zero: "not computed", which the format allows)
+    [0x66, 0x4C, 0x61, 0x43].forEach(byte); put(1, 1); put(0, 7); put(34, 24); put(Math.min(BS, n) || 16, 16); put(Math.min(BS, n) || 16, 16); put(0, 24); put(0, 24); put(sr, 20); put(nc - 1, 3); put(bits - 1, 5); put(Math.floor(n / POW[32]), 4); put(Math.floor(n / 65536) % 65536, 16); put(n % 65536, 16); for (let i = 0; i < 16; i++) byte(0);
+    const res = new Int32Array(BS);
+    for (let fr = 0; fr < frames; fr++) {
+      const a = fr * BS, bs = Math.min(BS, n - a), fs = pos;
+      put(0x3FFE, 14); put(0, 1); put(0, 1); put(7, 4); put(0, 4); put(nc - 1, 4); put(bits === 24 ? 6 : 4, 3); put(0, 1);
+      if (fr < 0x80) byte(fr); else if (fr < 0x800) { byte(0xC0 | (fr >> 6)); byte(0x80 | (fr & 63)); } else if (fr < 0x10000) { byte(0xE0 | (fr >> 12)); byte(0x80 | ((fr >> 6) & 63)); byte(0x80 | (fr & 63)); } else { byte(0xF0 | (fr >> 18)); byte(0x80 | ((fr >> 12) & 63)); byte(0x80 | ((fr >> 6) & 63)); byte(0x80 | (fr & 63)); }
+      put(bs - 1, 16); let c8 = 0; for (let i = fs; i < pos; i++) c8 = CRC8[c8 ^ out[i]]; byte(c8);
+      for (let c = 0; c < nc; c++) {
+        const x = Q[c].subarray(a, a + bs); let best = 0, bestS = Infinity;
+        if (bs > 4) for (let ord = 0; ord <= 4; ord++) { let sm = 0; for (let i = 4; i < bs; i++) { const r = ord === 0 ? x[i] : ord === 1 ? x[i] - x[i - 1] : ord === 2 ? x[i] - 2 * x[i - 1] + x[i - 2] : ord === 3 ? x[i] - 3 * x[i - 1] + 3 * x[i - 2] - x[i - 3] : x[i] - 4 * x[i - 1] + 6 * x[i - 2] - 4 * x[i - 3] + x[i - 4]; sm += r < 0 ? -r : r; } if (sm < bestS) { bestS = sm; best = ord; } }
+        const ord = best; put(0, 1); put(8 | ord, 6); put(0, 1);
+        for (let i = 0; i < ord; i++) put(x[i], bits);
+        let su = 0; const m = bs - ord; for (let i = ord; i < bs; i++) { const r = ord === 0 ? x[i] : ord === 1 ? x[i] - x[i - 1] : ord === 2 ? x[i] - 2 * x[i - 1] + x[i - 2] : ord === 3 ? x[i] - 3 * x[i - 1] + 3 * x[i - 2] - x[i - 3] : x[i] - 4 * x[i - 1] + 6 * x[i - 2] - 4 * x[i - 3] + x[i - 4]; const u = r >= 0 ? 2 * r : -2 * r - 1; res[i - ord] = u; su += u; }
+        let k0 = m ? C.clamp(Math.floor(Math.log2(su / m + 1)), 0, 30) : 0, kb = k0, bb = Infinity;   // RICE (4-bit parameter, ≤ 14) or RICE2 (5-bit, ≤ 30: 24-bit audio)
+        for (let k = Math.max(0, k0 - 1); k <= Math.min(30, k0 + 1); k++) { let tb = m * (k + 1); for (let i = 0; i < m; i++) tb += Math.floor(res[i] / POW[k]); if (tb < bb) { bb = tb; kb = k; } }
+        const r2 = kb > 14 ? 1 : 0; put(r2, 2); put(0, 4); put(kb, r2 ? 5 : 4); const P2 = POW[kb]; for (let i = 0; i < m; i++) { const u = res[i]; unary(Math.floor(u / P2)); put(u % P2, kb); }
+      }
+      if (nb) put(0, 8 - nb); let c16 = 0; for (let i = fs; i < pos; i++) c16 = ((c16 << 8) & 0xFFFF) ^ CRC16[(c16 >> 8) ^ out[i]]; put(c16, 16);
+    }
+    return out.slice(0, pos);
+  }
   function wav(b, o) {
     o = o || {}; const ch = b.getChannelData ? Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)) : b.ch, sr = b.sampleRate || b.sr, n = ch[0].length, bits = o.bits || 16, fl = !!o.float && bits === 32, bps = bits / 8, nc = o.mono ? 1 : ch.length;
     const gain = o.gain || 1, dv = new DataView(new ArrayBuffer(44 + n * nc * bps)), str = (p, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(p + i, s.charCodeAt(i)); };
@@ -306,14 +341,34 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   function position() { return T.playing ? posAt(ctx.currentTime - outLat()) : T.pos; }
   /** context time of a timeline second in the current pass (for an immediate sound at a place) */
   function ctxAt(s) { return T.aCtx + (s - T.aPos) / T.rate; }
+  /** Play from the playhead. When the audio device is not running yet (suspended, a Bluetooth output waking up) the
+      transport waits for it — T.starting — instead of starting a clock that does not move; a device that does not start
+      within 2.5 s is an error the UI shows (T.err), never a silent "playing" state. */
   function play(o) {
-    o = o || {}; const c = ensure(); if (T.playing) return;
+    o = o || {}; const c = ensure(); if (T.playing) return Promise.resolve(true); if (T.starting) return T.starting;
+    if (c.state !== 'running') {
+      const tok = {}; T.startTok = tok;
+      const job = (async () => {
+        emit('starting');
+        const ok = await Promise.race([c.resume().then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 2500))]);
+        if (T.startTok !== tok) return false;   // pressed again while waiting: cancelled
+        T.starting = null;
+        if (!ok || c.state !== 'running') { T.err = { at: Date.now(), why: 'ctx:' + c.state }; emit('error'); return false; }
+        if (T.playing) return true; begin(c, o); return true;
+      })();
+      T.starting = job; return job;
+    }
+    begin(c, o); return Promise.resolve(true);
+  }
+  function begin(c, o) {
+    T.err = null; T.stall = false;
     resetLoudness(); C.vi.resetStats();
     let from = o.from != null ? o.from : T.pos;
     if (T.loop.on && (from >= T.loop.b || from < T.loop.a - 1e-6) && o.loopStart !== false && !o.keepPos) from = T.loop.a;
     T.playFrom = from; T.preRoll = 0;
     if (o.countIn) { const bar = barSec(from); T.preRoll = bar * o.countIn; }
     T.aCtx = c.currentTime + .06; T.aPos = from - T.preRoll; T.playing = true; T.schedTo = T.aCtx; T.segCont = false; T.started = new Set(); T.live = [];
+    T.wd = { ct: c.currentTime, at: performance.now() };
     G.sync(P());
     clearInterval(timer); timer = setInterval(tick, TICK); tick();
     emit('play');
@@ -330,6 +385,8 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   function tick() {
     if (!T.playing) return;
     const now = ctx.currentTime, until = now + LOOK, late = now - T.schedTo; if (late > 0) T.lateMax = Math.max(T.lateMax, late);
+    // the device clock must move: a stalled output (device gone, asleep) is reported and woken, not shown as playing
+    { const w = T.wd, pn = performance.now(); if (now > w.ct + 1e-4) { w.ct = now; w.at = pn; if (T.stall) { T.stall = false; emit('state'); } } else if (pn - w.at > 1000 && !T.stall) { T.stall = true; emit('stall'); ctx.resume().catch(() => {}); } }
     if (T.schedTo < now) T.schedTo = now;
     while (T.schedTo < until - 1e-4) {
       const c0 = T.schedTo, L = T.loop;
@@ -398,7 +455,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
     });
     // automation (read): the value at both ends of the stretch, a straight line between
     tracks.concat([Object.assign({ id: 'master' }, Pj.master)]).forEach(t => {
-      if (!t.auto || t.autoMode === 'off' || (t.autoMode === 'write' && T.playing && !(Gr.o && Gr.o.offline))) return; const st = t.id === 'master' ? Gr.master : Gr.strips.get(t.id); if (!st) return;
+      if (!t.auto || t.autoMode === 'off' || (Gr.o && Gr.o.noAuto) || (t.autoMode === 'write' && T.playing && !(Gr.o && Gr.o.offline))) return; const st = t.id === 'master' ? Gr.master : Gr.strips.get(t.id); if (!st) return;
       if (Writing.has(t.id + ':vol') || Writing.has(t.id + ':pan')) return;
       const A = t.auto, put = (param, lane, conv) => { if (!lane || !lane.pts || !lane.pts.length) return; const v0 = conv(valueAt(lane.pts, seg.p0)), v1 = conv(valueAt(lane.pts, seg.p1)), c0 = Math.max(c.currentTime, seg.c0), c1 = at(seg.p1); try { if (!seg.cont) { param.cancelScheduledValues(c0); param.setValueAtTime(v0, c0); } param.linearRampToValueAtTime(v1, c1); } catch (_) {} };
       put(st.fader.gain, A.vol, v => C.dbToGain(v)); put(st.pan.pan, A.pan, v => C.clamp(v, -1, 1)); if (A.mute && A.mute.pts && A.mute.pts.length) { const v = valueAt(A.mute.pts, seg.p0) >= .5 ? 0 : 1; try { st.mute.gain.setValueAtTime(t.mute ? 0 : v, Math.max(c.currentTime, seg.c0)); } catch (_) {} }
@@ -477,14 +534,15 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   async function render(o) {
     o = o || {}; const sr = o.sr || 48000, from = o.from || 0, to = Math.max(from + .05, o.to), tail = o.tail != null ? o.tail : 2, len = Math.ceil((to - from + tail) * sr);
     const oc = new OfflineAudioContext(2, len, sr); await worklets(oc).catch(() => {});
-    const Gr = new Graph(oc, { offline: true }); Gr.sync(P(), o.only || null);
-    if (o.noMasterFx) { Gr.master.fx.forEach(f => f.on(false)); }
+    const Gr = new Graph(oc, { offline: true, noAuto: !!o.noAuto }); Gr.sync(P(), o.only || null);
+    if (o.noMasterFx || o.noFx) { Gr.master.fx.forEach(f => f.on(false)); }
+    if (o.noFx) Gr.strips.forEach(st => (st.fx || []).forEach(f => f.on(false)));   // the export without the inserts
     for (const a of P().assets) if (a.kind === 'audio') await loadAsset(a).catch(() => null);
     const keepT = Object.assign({}, T); T.playing = false;
     try { schedule(Gr, { p0: from, p1: to, c0: 0, rate: 1, cont: false, loopEnd: null }, { click: !!o.click, only: o.only || null }); }
     finally { Object.assign(T, keepT); }
     // automation over the whole range (read), with a point every 20 ms
-    P().tracks.concat([Object.assign({ id: 'master' }, P().master)]).forEach(t => { if (!t.auto || t.autoMode === 'off') return; const st = t.id === 'master' ? Gr.master : Gr.strips.get(t.id); if (!st) return; ['vol', 'pan'].forEach(k => { const L = t.auto[k]; if (!L || !L.pts || !L.pts.length) return; const prm = k === 'vol' ? st.fader.gain : st.pan.pan; for (let s = from; s <= to; s += .02) prm.linearRampToValueAtTime(k === 'vol' ? C.dbToGain(valueAt(L.pts, s)) : valueAt(L.pts, s), s - from); }); });
+    if (!o.noAuto) P().tracks.concat([Object.assign({ id: 'master' }, P().master)]).forEach(t => { if (!t.auto || t.autoMode === 'off') return; const st = t.id === 'master' ? Gr.master : Gr.strips.get(t.id); if (!st) return; ['vol', 'pan'].forEach(k => { const L = t.auto[k]; if (!L || !L.pts || !L.pts.length) return; const prm = k === 'vol' ? st.fader.gain : st.pan.pan; for (let s = from; s <= to; s += .02) prm.linearRampToValueAtTime(k === 'vol' ? C.dbToGain(valueAt(L.pts, s)) : valueAt(L.pts, s), s - from); }); });
     return oc.startRendering();
   }
 
@@ -500,11 +558,11 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   }
 
   return {
-    get ctx() { return ensure(); }, get raw() { return ctx; }, get graph() { return G; }, get T() { return T; }, buffers, peaks, R,
+    get ctx() { return ensure(); }, get raw() { return ctx; }, get loadingN() { return loading.size; }, cancelStart() { if (T.starting) { T.startTok = null; T.starting = null; emit('stop'); } }, get graph() { return G; }, get T() { return T; }, buffers, peaks, R,
     on: fn => { subs.add(fn); return () => subs.delete(fn); }, emit,
     ensure, play, pause, stop, seek, setRate, setLoop, position, posAt, ctxAt, outLat,
     sync() { if (G && P()) G.sync(P()); }, dest: id => { ensure(); if (!G.strips.has(id) && P()) G.sync(P()); return G.target(id).input; }, meter, loudness, resetLoudness, clearClip,
-    decode, loadAsset, importFile, putBuffer, relink, makePeaks, wav, render, blobKey,
+    decode, loadAsset, importFile, putBuffer, relink, makePeaks, wav, flac, render, blobKey,
     inputs, openInput, closeInput, inputLevel, monitor, recStart, recStop, calibrate,
     autoTouch, endPass, valueAt, FX_DEF, FX_NAMES, fxMake, Graph, irOf,
     setClick(v) { T.click = v; emit('click'); }, async setSink(id) { const c = ensure(); if (!c.setSinkId) throw new Error('no setSinkId'); await c.setSinkId(id || ''); PD.store.set('cpro.audio', Object.assign(cfg(), { sink: id })); },

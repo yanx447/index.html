@@ -53,8 +53,11 @@ async function open(browser, width, lang, state) {
       pending: [], history: [{ deleted_at: now, reason: 'expired', paid: true, media: 3 }], reports: [],
       cleanup: { last_run: { started_at: now, finished_at: now, deleted: 1, held: 0, warned: 0, failed: 0 }, runs_24h: 1440, failed_runs_24h: 0, errors: [], media_waiting: 0, media_failed: 0, media_errors: [], media_deleted_30d: 12 },
       payments: { orders: { paid: 5, created: 1 }, stale: [], orphaned: [], recent: [{ id: 'p1', provider: 'tbc', package: 'ad72', amount: '7.00', currency: 'GEL', status: 'applied', effect: 'extend', paid_at: now }] } });
-    if (p === '/rest/v1/market_packages') return json(PKG);
-    if (p === '/functions/v1/market') return json({ packages: [], providers: [{ id: 'tbc', kind: 'card', wallets: [], prices: Object.fromEntries(PKG.filter(x => x.kind === 'ad').map(x => [x.id, { value: (x.sale_minor / 100).toFixed(2), currency: 'GEL', regular: (x.price_minor / 100).toFixed(2), until: UNTIL }])) }], stores: {}, policies: {} });
+    if (p === '/rest/v1/market_packages') return json(state.packages ?? PKG);
+    if (p === '/functions/v1/market') {
+      if (req.postDataJSON().action === 'store') return json(state.confirmed ? { paid: true, effect: 'publish' } : { paid: false });
+      return json({ packages: [], providers: [{ id: 'tbc', kind: 'card', wallets: state.wallets || [], prices: Object.fromEntries(PKG.filter(x => x.kind === 'ad').map(x => [x.id, { value: (x.sale_minor / 100).toFixed(2), currency: 'GEL', regular: (x.price_minor / 100).toFixed(2), until: UNTIL }])) }], stores: state.stores || {}, policies: {} });
+    }
     if (p === '/rest/v1/rpc/owner_sales') return json({ now, premium: [{ plan: 'monthly', price_minor: 1499, sale_minor: 999, paypal_sale_value: '3.44', sale_until: UNTIL }, { plan: 'yearly', price_minor: 11999, sale_minor: 8999, paypal_sale_value: '31.03', sale_until: null }],
       market: PKG.filter(x => x.kind === 'ad').map(x => Object.assign({ paypal_value: null, paypal_currency: null, paypal_sale_value: null }, x)) });
     if (p === '/functions/v1/billing') return json({ providers: [{ id: 'tbc', kind: 'card', wallets: [], prices: { monthly: { value: '9.99', currency: 'GEL', regular: '14.99', until: UNTIL }, yearly: { value: '119.99', currency: 'GEL' } } }], stores: {}, policies: {} });
@@ -181,6 +184,48 @@ test('a listing that has ended answers "no longer available" at its own address'
     await page.route(SB + '/rest/v1/rpc/market_get', r => r.fulfill({ status: 200, contentType: 'application/json', body: 'null' }));
     await show(page, 'l:' + ID(55));
     assert.match(await page.locator('.mk-empty').innerText(), /no longer available/);
+    assert.deepEqual(errors, []);
+    await context.close();
+  } finally { await browser.close(); }
+});
+
+test('an unavailable catalog stays usable, hosted wallets are labeled, and a pending native purchase is not repeated', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const state = { mine: card(ID(90)), packages: [], wallets: ['apple_pay', 'google_pay'] };
+    const { context, page, errors } = await open(browser, 390, 'en', state);
+    const promote = 'promote:' + state.mine.id;
+    await show(page, promote);
+    assert.equal(await page.locator('.mk-pro .notice').innerText(), 'Advertisement packages are currently unavailable.');
+    assert.equal(await page.locator('.mk-go').count(), 0);
+
+    state.packages = PKG;
+    await show(page, 'mine');
+    await show(page, promote);
+    assert.match(await page.locator('.mk-pro .pay-methods').innerText(), /Apple Pay.*Google Pay/);
+
+    state.stores = { products: { ad24: 'market_ad24' } };
+    await page.evaluate(() => {
+      Object.defineProperty(PD.billing, 'native', { value: true });
+      PD.billing.consumablePrices = async () => ({ market_ad24: '$2.99' });
+      window.testPurchases = 0;
+      PD.billing.consumable = async () => 'test-transaction-' + (++window.testPurchases);
+    });
+    await show(page, 'mine');
+    await show(page, promote);
+    await page.locator('.mk-go').click();
+    await page.getByRole('button', { name: 'Check again' }).waitFor();
+    await show(page, promote);
+    await page.locator('.mk-go').click();
+    await page.getByRole('button', { name: 'Check again' }).waitFor();
+    assert.equal(await page.evaluate(() => window.testPurchases), 1);
+
+    state.confirmed = true;
+    await page.getByRole('button', { name: 'Check again' }).click();
+    await page.locator('.pay-ret-ic.ok').waitFor();
+    await show(page, 'mine');
+    await show(page, 'return');
+    await page.locator('.pay-ret-ic.ok').waitFor();
     assert.deepEqual(errors, []);
     await context.close();
   } finally { await browser.close(); }

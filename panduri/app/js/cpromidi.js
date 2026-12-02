@@ -88,8 +88,8 @@ PD.cpro.midi = (() => {
     }
     if (mode === 'chord') { chordBuf.push({ n: n + cfg.transpose + 12 * cfg.octave, v: vel, pos, ct, ts: o.ts }); clearTimeout(chordTimer); chordTimer = setTimeout(chordDone, cfg.chordWindow); held.set(n, { t: pos }); return; }
     const m = n + cfg.transpose + 12 * cfg.octave, t = target(['melody', 'solo', 'midi']); if (!t) return;
-    if (cfg.thru) { const v2 = C.vi.note(E().ctx, E().dest(t.id), { m, vel: vel / 127, dur: 6 }); held.set(n, { t: pos, voice: v2 }); } else held.set(n, { t: pos });
-    if (mode === 'melody' && Rec.on && Rec.accept(pos)) { const e = S().add({ type: 'note', trackId: t.id, tb: 'abs', s: pos, d: .25, m, vel, src: 'midi', midi: { ts: o.ts, ctx: +ct.toFixed(6), note: n, vel: v, ch: o.ch, bbt: C.tm.fmtBBT(pos) } }); held.get(n).ev = e.id; Rec.mark(e.id); }
+    if (cfg.thru) { const v2 = C.vi.note(E().ctx, E().dest(t.id), o.sf ? { s: o.sf.s, f: o.sf.f, vel: vel / 127, dur: 6 } : { m, vel: vel / 127, dur: 6 }); held.set(n, { t: pos, voice: v2 }); } else held.set(n, { t: pos });
+    if (mode === 'melody' && Rec.on && Rec.accept(pos)) { const e = S().add(Object.assign({ type: 'note', trackId: t.id, tb: 'abs', s: pos, d: .25, m, vel, src: 'midi', midi: { ts: o.ts, ctx: +ct.toFixed(6), note: n, vel: v, ch: o.ch, bbt: C.tm.fmtBBT(pos) } }, o.sf ? { str: o.sf.s, fret: o.sf.f } : null)); held.get(n).ev = e.id; Rec.mark(e.id); }
     else if (mode === 'melody') capture.push({ pos, n: m, v: vel, mode, playing: E().T.playing, at: Date.now() });
   }
   function noteOff(n, ct) {

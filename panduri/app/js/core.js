@@ -142,7 +142,8 @@ PD.i18n = (() => {
     if (loaded) return loaded;
     const el = document.getElementById('lang-' + c), src = document.getElementById('lang-_src');
     if (!el || !src) return null;
-    const s = JSON.parse(src.textContent), a = JSON.parse(el.textContent), map = {};
+    const txt = e => e.dataset.z ? window.PD_INFL(e.textContent.trim()) : e.textContent;   // the single files carry them compressed (src/zboot.js)
+    const s = JSON.parse(txt(src)), a = JSON.parse(txt(el)), map = {};
     s.keys.forEach((k, i) => { if (a[i] != null) map[k] = a[i]; });
     return { map, templates: s.templates };
   };

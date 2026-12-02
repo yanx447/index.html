@@ -20,7 +20,7 @@ PD.i18n.add({
   'cpro.c.tempo.add': ['ტემპის წერტილი', 'Add tempo point'], 'cpro.c.tempo.tap': ['Tap Tempo', 'Tap tempo'], 'cpro.c.tempo.setAtPlayhead': ['BPM Playhead-ზე', 'Set BPM at playhead'], 'cpro.c.tempo.setSig': ['მუსიკალური ზომა…', 'Time signature…'], 'cpro.c.beat.anchorPlayhead': ['Beat Anchor Playhead-ზე', 'Beat anchor at playhead'], 'cpro.c.beat.reset': ['Tempo Map-ის განულება', 'Reset tempo map'],
   'cpro.c.beat.firstBeat': ['პირველი დარტყმის შესწორება', 'Correct first beat'], 'cpro.c.beat.freeRange': ['თავისუფალი ტემპი მონაკვეთში', 'Free tempo in the range'], 'cpro.c.marker.add': ['მარკერის დამატება', 'Add marker'],
   'cpro.c.view.zoomIn': ['Zoom +', 'Zoom in'], 'cpro.c.view.zoomOut': ['Zoom −', 'Zoom out'], 'cpro.c.view.zoomSel': ['Zoom მონიშნულზე', 'Zoom to selection'], 'cpro.c.view.fit': ['მთელი პროექტი', 'Fit entire project'], 'cpro.c.view.fitLoop': ['Loop-ზე მორგება', 'Fit loop range'], 'cpro.c.view.vzoomIn': ['ტრეკები მაღლა', 'Vertical zoom in'], 'cpro.c.view.vzoomOut': ['ტრეკები დაბლა', 'Vertical zoom out'],
-  'cpro.c.view.follow': ['Playhead-ის მიყოლა', 'Follow playhead'], 'cpro.c.view.rulerTime': ['Ruler: დრო', 'Ruler: time'], 'cpro.c.view.rulerBars': ['Ruler: ტაქტები', 'Ruler: bars'], 'cpro.c.view.globals': ['Global tracks', 'Global tracks'], 'cpro.c.view.browser': ['Browser', 'Toggle browser'], 'cpro.c.view.inspector': ['Inspector', 'Toggle inspector'], 'cpro.c.view.editor': ['ქვედა რედაქტორი', 'Toggle bottom editor'],
+  'cpro.c.view.follow': ['Playhead-ის მიყოლა', 'Follow playhead'], 'cpro.c.view.rulerTime': ['Ruler: დრო', 'Ruler: time'], 'cpro.c.view.rulerBars': ['Ruler: ტაქტები', 'Ruler: bars'], 'cpro.c.view.globals': ['საერთო ტრეკები', 'Global tracks'], 'cpro.c.view.browser': ['ბიბლიოთეკა', 'Toggle library'], 'cpro.c.view.inspector': ['Inspector', 'Toggle inspector'], 'cpro.c.view.editor': ['ქვედა რედაქტორი', 'Toggle bottom editor'],
   'cpro.c.view.maxTimeline': ['Timeline სრულად', 'Maximize timeline'], 'cpro.c.view.maxEditor': ['რედაქტორი სრულად', 'Maximize editor'], 'cpro.c.view.fullscreen': ['სრული ეკრანი', 'Fullscreen workspace'], 'cpro.c.view.layoutDefault': ['განლაგება: სტანდარტული', 'Layout: default'], 'cpro.c.view.layoutEdit': ['განლაგება: რედაქტირება', 'Layout: editing'], 'cpro.c.view.layoutMix': ['განლაგება: მიქსი', 'Layout: mixing'], 'cpro.c.view.layoutRecord': ['განლაგება: ჩაწერა', 'Layout: recording'],
   'cpro.c.view.saveLayout': ['განლაგების შენახვა', 'Save layout'], 'cpro.c.view.resetLayout': ['განლაგების აღდგენა', 'Restore default layout'],
   'cpro.c.transport.toggle': ['Play / Pause', 'Play / Pause'], 'cpro.c.transport.start': ['დასაწყისში', 'Return to start'], 'cpro.c.transport.stop': ['Stop', 'Stop'], 'cpro.c.transport.record': ['ჩაწერა', 'Record'], 'cpro.c.transport.loop': ['Cycle / Loop', 'Cycle / Loop'], 'cpro.c.transport.click': ['მეტრონომი', 'Toggle metronome'], 'cpro.c.transport.countIn': ['Count-in', 'Count-in'], 'cpro.c.transport.rewind': ['უკან (ტაქტი)', 'Rewind'], 'cpro.c.transport.forward': ['წინ (ტაქტი)', 'Forward'],
@@ -33,7 +33,7 @@ PD.i18n.add({
 });
 PD.cpro = PD.cpro || {};
 (() => {
-  const C = PD.cpro, t = (k, v) => PD.i18n.t(k, v), S = () => C.store, E = () => C.eng, U = () => C.ui, A = () => C.arr, P = () => S().P, ka = () => PD.i18n.lang === 'ka', tm = () => C.tm;
+  const C = PD.cpro, t = (k, v) => PD.i18n.t(k, v), S = () => C.store, E = () => C.eng, U = () => C.ui, A = () => C.arr, P = () => S().P, ka = () => PD.i18n.lang === 'ka', tm = () => C.tm, K = (a, b) => ka() ? a : b;
   const has = () => !!P(), sel = () => C.sel.ids.size > 0;
   const add = (id, cat, run, o) => C.cmd.add(Object.assign({ id, cat, label: 'cpro.c.' + id.replace(/2$/, ''), run, when: has }, o || {}));
   /* ---- file ---- */
@@ -44,7 +44,7 @@ PD.cpro = PD.cpro || {};
   add('edit.undo', 'edit', () => { const l = S().undo(); if (l) U().toast(t('cpro.undone', { l }), { ms: 1500 }); }); add('edit.redo', 'edit', () => { const l = S().redo(); if (l) U().toast(t('cpro.redone', { l }), { ms: 1500 }); });
   add('edit.history', 'edit', () => { const H = S().history(); U().dialog({ title: t('cpro.hist.title'), width: 520, body: box => { const list = PD.h('div', { class: 'col', style: 'gap:2px;max-height:60vh;overflow:auto' }); H.undo.forEach((u, i) => list.append(PD.h('button', { class: 'ghost', style: 'text-align:left', text: (i + 1) + '. ' + u.label + ' · ' + new Date(u.at).toLocaleTimeString(), onclick: () => { S().jump(-(H.undo.length - 1 - i)); document.querySelector('.cpr-scrim').remove(); } }))); list.append(PD.h('div', { class: 'cu', style: 'padding:4px 8px', text: '● ' + t('cpro.hist.now') })); H.redo.forEach((u, i) => list.append(PD.h('button', { class: 'ghost dim', style: 'text-align:left', text: '↷ ' + u.label, onclick: () => { S().jump(i + 1); document.querySelector('.cpr-scrim').remove(); } }))); box.append(list); } }); });
   add('edit.cut', 'edit', () => A().copy(true), { when: sel }); add('edit.copy', 'edit', () => A().copy(false), { when: sel }); add('edit.paste', 'edit', () => A().paste(), { when: () => has() && !!(A().clip && A().clip.length) });
-  add('edit.duplicate', 'edit', () => A().duplicate(), { when: sel }); add('edit.delete', 'edit', () => A().del(), { when: sel }); add('edit.selectAll', 'edit', () => A().selectAll());
+  add('edit.duplicate', 'edit', () => A().duplicate(), { when: sel }); add('edit.delete', 'edit', () => { const B = C.beatSel; if (C.ws.active === 'beat' && B && (B.many.size || B.sel != null)) { const n = B.delSel(); U().toast((PD.i18n.lang === 'ka' ? 'წაიშალა: ' : 'Deleted: ') + n, { ms: 1200 }); return; } A().del(); }, { when: () => (C.ws.active === 'beat' && C.beatSel && (C.beatSel.many.size || C.beatSel.sel != null)) || sel() }); add('edit.selectAll', 'edit', () => A().selectAll());
   add('edit.escape', 'edit', () => { U().closePop(); C.sel.clear(); if (C.midi.step.on) C.midi.step.on = false; });
   add('edit.split', 'edit', () => { const evs = C.sel.events().length ? C.sel.events() : P().events.filter(e => e.type === 'audio' && e.trackId === C.sel.track); A().split(evs, E().position()); });
   add('edit.glue', 'edit', () => { const e = C.sel.events()[0]; if (e) A().glue(e); }, { when: sel });
@@ -67,13 +67,13 @@ PD.cpro = PD.cpro || {};
   ['mute', 'solo', 'arm', 'lock'].forEach(k => add('track.' + k, 'track', () => { const tr = curT(); const g = tr.group ? P().tracks.filter(x => x.group === tr.group) : [tr]; const v = !tr[k]; g.forEach(x => S().setTrack(x.id, { [k]: v }, { noUndo: k !== 'lock' })); A().paintHeads && A().paintHeads(); }, { when: tw, check: () => !!(curT() || {})[k] }));
   /* ---- audio ---- */
   add('audio.import', 'audio', async () => { const fs = await U().pickFile('audio/*,.wav,.flac,.aif,.aiff,.mp3,.m4a,.ogg,.mid,.midi,.panduri', true); await C.project.openFiles(fs); }, { when: () => true });
-  add('audio.record', 'audio', () => C.cmd.run('transport.record')); add('audio.relink', 'audio', async () => { for (const a of P().assets.filter(x => x.missing)) await C.project.relink(a); }); add('audio.settings', 'audio', () => U().go('settings'));
+  add('audio.record', 'audio', () => C.cmd.run('transport.record')); add('audio.relink', 'audio', async () => { for (const a of P().assets.filter(x => x.missing)) await C.project.relink(a); }); add('audio.settings', 'audio', () => C.openSettings('audio'));
   /* ---- MIDI ---- */
   add('midi.connect', 'midi', async () => { try { const d = await C.midi.connect(); U().toast(d.inputs.length ? d.inputs.map(x => x.name).join(', ') : (ka() ? 'MIDI მოწყობილობა ვერ მოიძებნა — კლავიატურა ან ეკრანის კლავიშები' : 'No MIDI device — use the keyboard or the keys on screen')); } catch (e) { U().toast(ka() ? 'Web MIDI მიუწვდომელია' : 'Web MIDI is not available'); } }, { when: () => true });
   add('midi.typing', 'midi', () => { C.midi.setCfg('keys', !C.midi.cfg.keys); U().toast(C.midi.cfg.keys ? t('cpro.typingOn') : t('cpro.typing') + ' — off'); }, { when: () => true, check: () => C.midi.cfg.keys });
   [['modeRhythm', 'rhythm'], ['modeChord', 'chord'], ['modeMelody', 'melody']].forEach(([id, m]) => add('midi.' + id, 'midi', () => { C.midi.setCfg('mode', m); U().toast('MIDI · ' + m); }, { check: () => C.midi.cfg.mode === m }));
   add('midi.step', 'midi', () => { C.midi.step.on = !C.midi.step.on; U().toast((ka() ? 'Step ჩაწერა: ' : 'Step recording: ') + (C.midi.step.on ? 'on · ' + C.midi.cfg.stepGrid : 'off')); }, { check: () => C.midi.step.on });
-  add('midi.capture', 'midi', () => { const n = C.midi.captureTake(); U().toast('Capture · ' + n); }); add('midi.monitor', 'midi', () => U().go('settings'));
+  add('midi.capture', 'midi', () => { const n = C.midi.captureTake(); U().toast('Capture · ' + n); }); add('midi.monitor', 'midi', () => C.openSettings('midi'));
   add('midi.import', 'midi', async () => { const [f] = await U().pickFile('.mid,.midi'); if (f) C.project.openFiles([f]); }); add('midi.export', 'midi', () => C.exp.midi());
   /* ---- rhythm ---- */
   const stroke = k => () => { const tr = (curT() && curT().kind === 'rhythm' ? curT() : P().tracks.find(x => x.kind === 'rhythm')); if (!tr) return U().toast(t('cpro.rh.noTrack')); const s = A().snap ? A().snap(E().position()) : E().position(), e = S().tx('Stroke', () => S().add({ type: 'rhythm', trackId: tr.id, tb: 'abs', s, d: .12, k, vel: /[DU]/.test(k) ? 112 : 90, src: 'manual' })); C.sel.set([e.id]); C.ed.audition(e); };
@@ -89,19 +89,26 @@ PD.cpro = PD.cpro || {};
   add('tempo.setAtPlayhead', 'tempo', async b => { if (typeof b !== 'number') { const v = await U().prompt(t('cpro.a.bpmQ'), Math.round(tm().getTempoAtTime(E().position()))); if (!v) return; b = +v; } if (!(b > 4 && b < 1000)) return; if (tm().anchors.length) return U().toast(t('cpro.anchored'), { ms: 4500 }); const T = tm(), B = T.barAt(T.secondsToTicks(E().position())); S().tx('Tempo ' + b, () => S().tempo(M => { if (B.tk <= 0 || M.tempos.length === 1 && B.bar === 0) M.tempos[M.tempos.findIndex(x => x.tk <= B.tk) >= 0 ? M.tempos.filter(x => x.tk <= B.tk).length - 1 : 0].bpm = b; else M.tempos = M.tempos.filter(x => x.tk !== B.tk).concat([{ tk: B.tk, bpm: b }]).sort((x, y) => x.tk - y.tk); M.rebuild(); })); });
   add('tempo.setSig', 'tempo', async arg => { let v = typeof arg === 'string' ? arg : null; const s = arg && arg.s != null ? arg.s : E().position(); if (!v) v = await U().prompt(t('cpro.sigQ'), (() => { const sg = tm().sigAtTime(s); return sg.num + '/' + sg.den + (sg.groups ? ' ' + sg.groups.join('+') : ''); })()); if (!v) return;
     const m = /^\s*(\d+)\s*\/\s*(\d+)\s*(?:\(?\s*([\d+\s]+)\)?)?\s*$/.exec(v); if (!m || ![1, 2, 4, 8, 16].includes(+m[2])) return U().toast(t('cpro.badSig')); const num = +m[1], den = +m[2], G = m[3] ? m[3].split('+').map(Number).filter(Boolean) : null; if (G && G.reduce((a, b) => a + b, 0) !== num) return U().toast(t('cpro.badSig'));
-    const bar = tm().barAt(tm().secondsToTicks(s)).bar; S().tx('Time signature ' + num + '/' + den, () => S().tempo(M => { M.sigs = M.sigs.filter(x => x.bar !== bar).concat([{ bar, num, den, groups: G }]).sort((a, b) => a.bar - b.bar); M.sigs[0].bar = 0; M.rebuild(); })); });
+    const bar = tm().barAt(tm().secondsToTicks(s)).bar; S().tx('Time signature ' + num + '/' + den, () => S().tempo(M => { M.sigs = M.sigs.filter(x => x.bar !== bar).concat([{ bar, num, den, groups: G, manual: true }]).sort((a, b) => a.bar - b.bar); M.sigs[0].bar = 0; M.rebuild(); })); });
   add('beat.anchorPlayhead', 'tempo', kind => { const s = E().position(), T = tm(), sg = T.sigAtTime(s), unit = kind === 'bar' ? 'bar' : T.beatTicks(sg), tk = T.snapTicks(T.secondsToTicks(s), unit); S().tx('Beat anchor', () => S().tempo(M => { if (!M.anchors.length && tk > 0) M.addAnchor(0, M.ticksToSeconds(0)); M.addAnchor(tk, s, { kind: kind === 'bar' ? 'bar' : 'beat' }); })); });
   add('beat.reset', 'tempo', async () => { if (await U().confirm(ka() ? 'Tempo Map-ის განულება? (anchors წაიშლება; Undo შესაძლებელია)' : 'Reset the tempo map? (anchors are removed; Undo works)')) S().tx('Reset tempo map', () => S().tempo(M => M.reset())); });
   add('beat.firstBeat', 'tempo', () => { const s = E().position(), tr = C.transients ? C.transients(s - .1, s + .1) : [], at = tr.length ? tr.reduce((b, x) => Math.abs(x - s) < Math.abs(b - s) ? x : b) : s; S().tx('Correct first beat', () => S().tempo(M => M.addAnchor(0, at, { kind: 'bar' }))); });
-  add('beat.freeRange', 'tempo', () => { const r = C.sel.range || { a: E().T.loop.a, b: E().T.loop.b }, T = tm(), bt = T.beatTicks(T.sigAtTime(r.a)), tr = C.transients ? C.transients(r.a - .2, r.b + .2) : []; if (!tr.length) return U().toast(ka() ? 'Transient-ები ჯერ არ არის დათვლილი — გახსენი Beat Mapping' : 'No transients yet — open Beat Mapping'); let n = 0;
-    S().tx('Free tempo', () => S().tempo(M => { for (let tk = Math.ceil(M.secondsToTicks(r.a) / bt) * bt; M.ticksToSeconds(tk) <= r.b; tk += bt) { const want = M.ticksToSeconds(tk), near = tr.reduce((b, x) => Math.abs(x - want) < Math.abs(b - want) ? x : b); if (Math.abs(near - want) < 60 / M.tempoAtTicks(tk) * .35) { M.addAnchor(tk, near); n++; } } })); U().toast(n + ' anchors'); });
+  /** free tempo: every beat line drawn in the range (bar-relative, every metre) moves to its transient; locked anchors stay */
+  add('beat.freeRange', 'tempo', () => { const r = C.sel.range || { a: E().T.loop.a, b: E().T.loop.b }, T = tm(), tr = C.transients ? C.transients(r.a - .2, r.b + .2) : []; if (!tr.length) return U().toast(ka() ? 'Transient-ები ჯერ არ არის დათვლილი — გახსენი Beat Mapping' : 'No transients yet — open Beat Mapping'); let n = 0, kept = 0;
+    const lines = T.getGridPositions(r.a, r.b, 'beat', 5000), locked = new Set(T.anchors.filter(a => a.lock).map(a => Math.round(a.tk)));
+    S().tx('Free tempo', () => S().tempo(M => { lines.forEach(q => { if (locked.has(Math.round(q.tk))) { kept++; return; } const want = q.s, near = tr.reduce((b, x) => Math.abs(x - want) < Math.abs(b - want) ? x : b); if (Math.abs(near - want) < 60 / T.tempoAtTicks(q.tk) * .35) { M.addAnchor(q.tk, near, { kind: q.lvl === 0 ? 'bar' : 'beat' }); n++; } }); })); U().toast(n + ' anchors' + (kept ? ' · 🔒 ' + kept : '')); });
   add('marker.add', 'edit', s => { const at = typeof s === 'number' ? s : E().position(), n = P().events.filter(e => e.type === 'marker').length + 1; const e = S().tx('Marker', () => S().add({ type: 'marker', trackId: '_markers', tb: 'abs', s: at, d: 0, name: (ka() ? 'მარკერი ' : 'Marker ') + n })); C.sel.set([e.id]); });
   /* ---- view ---- */
   add('view.zoomIn', 'view', () => A().zoomAt(1.4)); add('view.zoomOut', 'view', () => A().zoomAt(1 / 1.4));
   add('view.zoomSel', 'view', () => { const r = C.sel.range || (sel() ? { a: Math.min(...C.sel.events().map(C.ev.s)), b: Math.max(...C.sel.events().map(C.ev.e)) } : null); if (r) A().zoomTo(r.a, Math.max(r.b, r.a + .05)); });
   add('view.fit', 'view', () => A().fit()); add('view.fitLoop', 'view', () => A().zoomTo(E().T.loop.a, E().T.loop.b)); add('view.vzoomIn', 'view', () => A().vzoom(1.25)); add('view.vzoomOut', 'view', () => A().vzoom(.8));
-  const lay = (k, label) => add('view.' + label, 'view', () => { U().layout[k] = !U().layout[k]; }, { check: () => !!U().layout[k], when: () => true });
-  lay('follow', 'follow'); lay('rulerTime', 'rulerTime'); lay('rulerBars', 'rulerBars'); lay('globals', 'globals'); lay('showLeft', 'browser'); lay('showRight', 'inspector'); lay('showBottom', 'editor');
+  const lay = (k, label, pane) => add('view.' + label, 'view', () => {
+    const visible = U().layoutOn(k);
+    U().layout[k] = !visible;
+    if (pane && U().layout.max) U().layout.max = null;
+  }, { check: () => U().layoutOn(k), when: () => true });
+  lay('follow', 'follow'); lay('rulerTime', 'rulerTime'); lay('rulerBars', 'rulerBars'); lay('globals', 'globals');
+  lay('showLeft', 'browser', true); lay('showRight', 'inspector', true); lay('showBottom', 'editor', true);
   add('view.maxTimeline', 'view', () => { U().layout.max = U().layout.max === 'timeline' ? null : 'timeline'; if (C.ws.active !== 'arrange') U().go('arrange'); }, { check: () => U().layout.max === 'timeline' });
   add('view.maxEditor', 'view', () => { U().layout.max = U().layout.max === 'editor' ? null : 'editor'; if (C.ws.active !== 'arrange') U().go('arrange'); }, { check: () => U().layout.max === 'editor' });
   add('view.fullscreen', 'view', () => { if (document.fullscreenElement) document.exitFullscreen(); else (U().root() || document.documentElement).requestFullscreen().catch(() => {}); }, { when: () => true });
@@ -110,10 +117,10 @@ PD.cpro = PD.cpro || {};
   /* ---- tools ---- */
   ['pointer', 'pencil', 'eraser', 'scissors', 'glue', 'marquee', 'hand', 'zoom', 'fade', 'velocity', 'automation', 'beatmap'].forEach(k => add('tool.' + k, 'tools', () => A().setTool(k), { check: () => A().tool === k }));
   /* ---- workspaces ---- */
-  ['arrange', 'rhythm', 'piano', 'chords', 'beat', 'mixer', 'ai', 'sampler', 'lesson', 'export', 'settings'].forEach(id => add('ws.' + id, 'ws', () => U().go(id), { label: 'cpro.ws.' + id, check: () => C.ws.active === id }));
+  ['arrange', 'rhythm', 'piano', 'chords', 'beat', 'mixer', 'ai', 'sampler', 'lesson', 'export', 'settings'].forEach(id => add('ws.' + id, 'ws', () => id === 'settings' ? C.openSettings() : id === 'export' ? C.openExport() : U().go(id), { label: 'cpro.ws.' + id, check: () => C.ws.active === id }));   // Settings and Export open as windows of their own
   [['ws.beat2', 'beat'], ['ws.mixer2', 'mixer'], ['ws.export2', 'export']].forEach(([id, w]) => add(id, 'ws', () => U().go(w), { label: 'cpro.ws.' + w, hidden: true }));
   /* ---- transport ---- */
-  add('transport.toggle', 'transport', () => { if (E().T.playing) { if (C.midi.Rec.on) C.cmd.run('transport.record'); else if (E().R.on) C.cmd.run('transport.record'); else E().pause(); E().endPass(); } else E().play(); });
+  add('transport.toggle', 'transport', () => { if (E().T.starting) return E().cancelStart(); if (E().T.playing) { if (C.midi.Rec.on) C.cmd.run('transport.record'); else if (E().R.on) C.cmd.run('transport.record'); else E().pause(); E().endPass(); } else E().play(); });
   add('transport.start', 'transport', () => { E().seek(E().T.loop.on ? E().T.loop.a : 0); A().scrollTo && A().scrollTo(0); });
   add('transport.stop', 'transport', () => { if (C.midi.Rec.on || E().R.on) return C.cmd.run('transport.record'); E().stop(); E().endPass(); });
   add('transport.rewind', 'transport', () => { const T = tm(), p = E().position(), B = T.barAt(T.secondsToTicks(p) - 1); E().seek(T.ticksToSeconds(B.tk)); });
@@ -130,16 +137,22 @@ PD.cpro = PD.cpro || {};
     C.midi.setCfg('mode', armed.kind === 'rhythm' ? 'rhythm' : armed.kind === 'chords' ? 'chord' : 'melody'); C.sel.track = armed.id; C.midi.Rec.start({ countIn: P().prefs.countIn || 0 });
   });
   /* ---- the rest ---- */
-  add('palette.open', 'help', () => U().palette(), { when: () => true }); add('help.shortcuts', 'help', () => { C._focusKeys = true; U().go('settings'); }, { when: () => true });
-  add('help.about', 'help', () => U().dialog({ title: 'PANDURI Creator Pro', body: PD.h('p', { style: 'line-height:1.6;margin:0', text: t('cpro.about') }) }), { when: () => true });
+  add('palette.open', 'help', () => U().palette(), { when: () => true }); add('help.shortcuts', 'help', () => C.openSettings('keys'), { when: () => true });
+  /** About: what this is and exactly which build runs (to compare two computers or a report with the source) */
+  add('help.about', 'help', () => {
+    const ua = navigator.userAgent, el = (ua.match(/Electron\/([\d.]+)/) || [])[1], cr = (ua.match(/Chrome\/([\d.]+)/) || [])[1], c = C.eng.raw;
+    const rows = [['Build', PD.BUILD || 'dev'], ['Creator Pro', PD.CPRO_BUILD || 'dev'], [K('გარემო', 'Runtime'), (el ? 'Electron ' + el + ' · ' : '') + (cr ? 'Chromium ' + cr : ua.slice(0, 60)) + ' · ' + (navigator.platform || '')], ['Audio', c ? c.sampleRate + ' Hz · ' + Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) + ' ms · ' + c.state : '—'], ['PANDURI VI', C.vi.bankReady().ok + '/' + C.vi.bankReady().n]];
+    const txt = rows.map(r => r[0] + ': ' + r[1]).join('\n');
+    return U().dialog({ title: 'PANDURI Creator Pro', body: PD.h('div', { class: 'col', style: 'gap:10px;max-width:520px' }, [PD.h('p', { style: 'line-height:1.6;margin:0', text: t('cpro.about') }), PD.h('table', { class: 'cpr-tbl mono', style: 'font-size:11.5px' }, rows.map(r => PD.h('tr', {}, [PD.h('th', { text: r[0], style: 'text-align:left;padding-right:12px' }), PD.h('td', { text: r[1] })])))]), buttons: [{ label: K('ასლი', 'Copy'), run: () => { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); U().toast('✓'); return false; } }, { label: t('cpro.close'), pri: true }] });
+  }, { when: () => true });
   add('lesson.preview', 'lesson', () => C.lesson.preview()); add('lesson.publish', 'lesson', () => C.lesson.publish());
   add('ai.region', 'ai', () => { U().go('ai'); C.ai.run({ scope: 'region' }); }); add('ai.run', 'ai', () => { U().go('ai'); C.ai.run(); });
   add('note.transpose', 'edit', k => { const evs = C.sel.events().filter(e => e.type === 'note'); S().tx('Transpose', () => evs.forEach(e => { if (e.lock) return; const m = e.m + (+k || 0); S().set(e.id, Object.assign({ m, edited: true }, C.ed.tabFor(m, e.str))); })); }, { when: sel, hidden: true });
   add('lyrics.splitWords', 'edit', () => C.lesson.splitWords(), { when: sel }); add('lyrics.splitSyl', 'edit', () => C.lesson.splitSyl(), { when: sel });
 
   /* ================= hide behind the student preview, and the entrance from the app ================= */
-  U().hide = () => { const r = U().root(); if (r) r.style.display = 'none'; E().pause(); };
-  U().show = () => { const r = U().root(); if (r) r.style.display = ''; };
+  U().hide = () => { const r = U().root(); if (r) r.style.display = 'none'; E().pause(); if (U().inertBehind) U().inertBehind(false); };   // the lesson page in front gets the focus order back
+  U().show = () => { const r = U().root(); if (r) r.style.display = ''; if (U().inertBehind) U().inertBehind(true); };
   C.route = (r, w) => {
     if (r !== 'creatorpro') return false;
     if (!C.allowed()) { w.append(PD.h('div', { class: 'cr' }, [PD.h('h1', { text: t('cpro.app') }), PD.h('p', { class: 'notice', text: C.desktop() ? t('cpro.only') : t('cpro.onlyDesk') })])); return true; }

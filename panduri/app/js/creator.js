@@ -276,7 +276,11 @@ PD.creator = (() => {
   }
   const pct = x => Math.round(x * 100);
   /** every step on the real upload; each result says which method produced it, and what it was unsure of */
+  const RUNNING = new Set();   // analyses running in this session: a saved 'analyzing' without one was interrupted (the app closed)
   async function analyse(id, api, want, src, say) {
+    RUNNING.add(id); try { return await analyse2(id, api, want, src, say); } finally { RUNNING.delete(id); }
+  }
+  async function analyse2(id, api, want, src, say) {
     const D = api.data, R = { at: Date.now(), methods: {}, review: [], done: {}, fail: {} }, A = PD.ai, M = PD.aimus;
     if (online()) rpc('song_lesson_set_status', { p_id: id, p_status: 'analyzing' }).catch(() => {});
     say(t('cr.step', { s: t('cr.s.decode') }));
@@ -575,7 +579,7 @@ PD.creator = (() => {
     catch (_) { return new Date(ms).toLocaleDateString(); }
   };
   const STATE = { 'not-analyzed': '', analyzing: 'run', 'analysis-completed': 'ok', 'needs-review': 'warn', 'manually-edited': 'ok', 'teacher-verified': 'ok', published: 'live' };
-  const pill = st => h('span', { class: 'cr-pill ' + (STATE[st] || ''), 'data-t': 'ml.st.' + st });
+  const pill = (st, id) => { if (st === 'analyzing' && !(id && RUNNING.has(id))) st = 'not-analyzed'; return h('span', { class: 'cr-pill ' + (STATE[st] || ''), 'data-t': 'ml.st.' + st }); };
   /* one project as a card: the whole card opens the project, the button goes straight to the work */
   const card = (p, pickTrack) => {
     const go = () => pickTrack ? openEditor(p.id, pickTrack === 'analysis' ? 'chords' : TRACK[pickTrack] || 'chords', pickTrack === 'analysis') : PD.app.go('creator', 'p:' + p.id);
@@ -584,7 +588,7 @@ PD.creator = (() => {
       ico(ICO[kind] ? kind : 'song', 'tile k-' + kind),
       h('div', { class: 'cr-proj-t' }, [h('b', { text: PD.i18n.pick(p.title) || p.id }),
         h('small', { text: [t('cr.type.' + kind), ago(p.updated), p.local ? t('cr.localNote') : '', p.published && p.cats && p.cats.length ? p.cats.map(c => t('cr.cat.' + c)).join(', ') : ''].filter(Boolean).join(' · ') })]),
-      pill(p.published ? 'published' : (p.status || 'not-analyzed')),
+      pill(p.published ? 'published' : (p.status || 'not-analyzed'), p.id),
       pickTrack ? h('button', { class: 'btn small primary', 'data-t': 'cr.open', onclick: e => { e.stopPropagation(); go(); } })
         : h('button', { class: 'btn small', 'data-t': 'cr.h.edit', onclick: e => { e.stopPropagation(); openEditor(p.id, 'chords'); } }),
       ico('chev', 'chev')]);
@@ -632,7 +636,7 @@ PD.creator = (() => {
     body.append(h('div', { class: 'cr-hero cr-phero' }, [
       D.creator && D.creator.cover ? h('img', { class: 'cr-cov', src: D.creator.cover, alt: '' }) : ico(ICO[kind] ? kind : 'song', 'tile big k-' + kind),
       h('div', { class: 'cr-phero-t' }, [h('h1', { text: PD.i18n.pick(D.title) }), D.artist && PD.i18n.pick(D.artist) ? h('p', { text: PD.i18n.pick(D.artist) }) : null,
-        h('div', { class: 'cr-chips' }, [pill(st), chip(t('cr.type.' + kind)), chip(D.key), chip(D.bpm ? Math.round(D.bpm) + ' BPM' : ''), chip(D.meter && D.meter.label), chip(D.duration ? PD.fmtTime(D.duration) : '')])])]));
+        h('div', { class: 'cr-chips' }, [pill(st, id), chip(t('cr.type.' + kind)), chip(D.key), chip(D.bpm ? Math.round(D.bpm) + ' BPM' : ''), chip(D.meter && D.meter.label), chip(D.duration ? PD.fmtTime(D.duration) : '')])])]));
     const act = (k, icon, d, fn) => h('button', { class: 'cr-act', onclick: fn }, [ico(icon, 'tile'), h('span', { class: 'cr-tool-t' }, [h('b', { 'data-t': k }), h('small', { 'data-t': d })])]);
     body.append(h('div', { class: 'cr-acts' }, [
       h('button', { class: 'btn primary cr-edit', 'data-t': 'le.title', onclick: () => openEditor(id, 'chords') }),

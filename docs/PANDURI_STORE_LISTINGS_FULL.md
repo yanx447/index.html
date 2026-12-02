@@ -1,6 +1,6 @@
-# PANDURI 1.1.1 (build 3) — App Store-ის ტექსტები, სრული ვერსია
+# PANDURI 1.1.1 (build 5) — App Store-ის ტექსტები, სრული ვერსია
 
-**სტატუსი: მონახაზი.** აქ აღწერილი ფუნქციები build 3-ის კოდში არსებობს და Simulator-ში შემოწმდა. App Store Connect-ში ჩასვით მხოლოდ მას შემდეგ, რაც შესრულდება სამი პირობა:
+**სტატუსი: მონახაზი.** ტექსტი განკუთვნილია სრული iOS build 5-ისთვის. App Store Connect-ში ჩასვით მხოლოდ მას შემდეგ, რაც შესრულდება სამი პირობა:
 
 1. ჩართულია სერვერის კონფიგურაცია: Sign in with Apple, APNs, RevenueCat-ის პროდუქტები, `TERMS_URL` და `PRIVACY_URL`. დეტალები: [აუდიტი](PANDURI_FULL_RELEASE_AUDIT.md) → „რა სჭირდება მფლობელს“.
 2. ნამდვილ iPhone-ზე გავლილია შემოწმების სია.
@@ -43,24 +43,30 @@ CREATE AND SHARE
 
 You can start learning without an account. An account adds sync, the community, chat and the Marketplace. Report or block anyone from any post, comment, message or profile.
 
-PANDURI Premium is an optional auto-renewing subscription (monthly or yearly). Payment is charged to your Apple ID; it renews unless cancelled at least 24 hours before the end of the period, in your Apple ID settings. Terms of Service: [TERMS_URL] · Privacy Policy: [PRIVACY_URL]
+PANDURI Premium is available as an optional monthly or yearly auto-renewing subscription. You can manage or cancel your subscription in your Apple Account settings. Cancel at least 24 hours before the current subscription period ends to prevent renewal.
+
+Terms of Use: https://yanx447.github.io/index.html/panduri/app/terms.html
+
+Privacy Policy: https://yanx447.github.io/index.html/panduri/app/privacy.html
 
 **What’s New in This Version**
 The full PANDURI: accounts with Sign in with Apple, the community, chat and calls, the Marketplace, games, the AI studio, Premium and notifications, alongside every lesson, chord, rhythm and the tuner.
 
-**Support URL** [owner: a public HTTPS page with contact information]
+**Support URL** https://yanx447.github.io/index.html/panduri/app/support.html
 **Marketing URL** (optional)
-**Privacy Policy URL** [PRIVACY_URL — the published `privacy.html`]
+**Privacy Policy URL** https://yanx447.github.io/index.html/panduri/app/privacy.html
 
 ### App Review Information → Notes
 
 PANDURI teaches the Georgian panduri. It works without an account: choose a language, complete the short introduction, and open Learn, Chords, Tuner or Theory. To try playing without an instrument, choose “Not yet” in the introduction.
 
-Demo account for the account features (community, chat, Marketplace, Premium): [owner: create a reviewer account and enter its e-mail and password here]
+Use the demo account in the App Review Information sign-in fields to try the community, chat, Marketplace and Premium.
+
+Creator Pro is the owner’s authoring tool for Mac and Windows. It is unavailable in the iOS app.
 
 • Microphone: the tuner, lessons and games listen to the instrument; analysis is on the device. You can review the app without a panduri.
 • Camera: practice mirror, video calls, photos/videos for chat, posts and listings — only when the user starts them.
-• User-generated content: community rules are accepted before the first post. Every post, comment, message and profile has Report and Block. Reports go to the moderation queue (admin only); a blocked user can no longer message, call or be seen. Contact and appeals: Settings › Terms of Service.
+• User-generated content: community rules are accepted before the first post. Every post, comment, message and profile has Report and Block. Reports go to the moderation queue (admin only). Blocking restricts visibility, messages and calls. The community rules and appeals procedure are available at https://yanx447.github.io/index.html/panduri/app/community-guidelines.html.
 • Account deletion: Settings › Your data › Delete account. It removes the account, its files and its server data.
 • Sima’s AI answers ask for consent first and are sent to OpenRouter (a Google Gemini model) through our server, without name, e-mail or account ID.
 • Premium and Marketplace listing time are in-app purchases (StoreKit through RevenueCat). Restore Purchases is on the paywall. Physical items on the Marketplace are sold between members outside the app; the app takes no payment for them.

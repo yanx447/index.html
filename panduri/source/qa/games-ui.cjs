@@ -46,7 +46,12 @@ const waitState = (p, s, ms) => p.waitForFunction(s => PD.games.current && PD.ga
         const raw = await p.evaluate(() => [...document.querySelectorAll('#page [data-t]')].filter(e => e.textContent === e.dataset.t).map(e => e.dataset.t)); if (raw.length) bad.push((r || 'hub') + ' raw keys: ' + raw.join(','));
         await shot(p, 'page-' + (r || 'hub') + '-' + w);
       }
-      await p.evaluate(() => PD.app.go('home')); await settle(p); const home = await p.$$eval('.gm-cont', x => x.length); if (!home) bad.push('no games card on Home');
+      await p.evaluate(() => PD.app.go('home')); await settle(p);
+      const home = p.locator('.hm-tool').filter({ has: p.locator('[data-t="gm.title"]') });
+      if (await home.isVisible()) {
+        await home.click(); await settle(p);
+        if (await p.evaluate(() => PD.app.route) !== 'games') bad.push('Games shortcut did not open the hub');
+      } else bad.push('no Games shortcut on Home');
       await ctx.close();
       assert.equal(errs.length, 0, errs.join(' | ')); assert.equal(bad.length, 0, bad.join(' | '));
       return { ok: true };

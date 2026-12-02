@@ -105,8 +105,9 @@ PD.billing = (() => {
       const purchases = await store(), r = await purchases.getProducts({ productIdentifiers: [id], type: 'NON_SUBSCRIPTION' });
       const product = r && r.products && r.products.find(p => p.identifier === id);
       if (!product) throw new Error('product-unavailable');
-      const out = await purchases.purchaseStoreProduct({ product });
       if (C.uid !== uid) throw new Error('account-changed');
+      const out = await purchases.purchaseStoreProduct({ product });
+      // The caller saves this receipt for the original buyer even if they signed out while the store was open.
       const tx = out && out.transaction && (out.transaction.transactionIdentifier || out.transaction.transactionId);
       if (!tx) throw new Error('purchase-unverified');
       return String(tx);

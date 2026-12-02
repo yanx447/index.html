@@ -49,12 +49,12 @@ PD.cpro = PD.cpro || {};
       this.ppq = PPQ; this.offset = +j.offset || 0;
       this.tempos = (j.tempos && j.tempos.length ? j.tempos : [{ tk: 0, bpm: 120 }]).map(t => ({ tk: Math.max(0, +t.tk || 0), bpm: C.clamp(+t.bpm || 120, 5, 999), ramp: !!t.ramp, end: t.end != null ? C.clamp(+t.end, 5, 999) : null, anc: !!t.anc })).sort((a, b) => a.tk - b.tk);
       this.tempos[0].tk = 0;
-      this.sigs = (j.sigs && j.sigs.length ? j.sigs : [{ bar: 0, num: 4, den: 4 }]).map(s => ({ bar: Math.max(0, Math.round(+s.bar || 0)), num: C.clamp(Math.round(+s.num || 4), 1, 32), den: [1, 2, 4, 8, 16, 32].includes(+s.den) ? +s.den : 4, groups: Array.isArray(s.groups) && s.groups.length ? s.groups.map(Number) : null, pulse: s.pulse || null })).sort((a, b) => a.bar - b.bar);
+      this.sigs = (j.sigs && j.sigs.length ? j.sigs : [{ bar: 0, num: 4, den: 4 }]).map(s => ({ bar: Math.max(0, Math.round(+s.bar || 0)), num: C.clamp(Math.round(+s.num || 4), 1, 32), den: [1, 2, 4, 8, 16, 32].includes(+s.den) ? +s.den : 4, groups: Array.isArray(s.groups) && s.groups.length ? s.groups.map(Number) : null, pulse: s.pulse || null, manual: !!s.manual })).sort((a, b) => a.bar - b.bar);
       this.sigs[0].bar = 0;
-      this.anchors = (j.anchors || []).map(a => ({ tk: Math.max(0, +a.tk), s: +a.s, ramp: !!a.ramp, kind: a.kind === 'bar' ? 'bar' : 'beat', lock: !!a.lock })).filter(a => isFinite(a.tk) && isFinite(a.s)).sort((a, b) => a.tk - b.tk);
+      this.anchors = (j.anchors || []).map(a => ({ tk: Math.max(0, +a.tk), s: +a.s, ramp: !!a.ramp, kind: a.kind === 'bar' ? 'bar' : 'beat', lock: !!a.lock, ai: !!a.ai })).filter(a => isFinite(a.tk) && isFinite(a.s)).sort((a, b) => a.tk - b.tk);
       this.rebuild();
     }
-    toJSON() { return { offset: this.offset, tempos: this.tempos.filter(t => !t.anc).map(t => Object.assign({ tk: t.tk, bpm: t.bpm }, t.ramp ? { ramp: true } : {}, t.end != null ? { end: t.end } : {})), sigs: this.sigs.map(s => Object.assign({ bar: s.bar, num: s.num, den: s.den }, s.groups ? { groups: s.groups } : {}, s.pulse ? { pulse: s.pulse } : {})), anchors: this.anchors.map(a => Object.assign({ tk: a.tk, s: a.s }, a.ramp ? { ramp: true } : {}, a.kind === 'bar' ? { kind: 'bar' } : {}, a.lock ? { lock: true } : {})) }; }
+    toJSON() { return { offset: this.offset, tempos: this.tempos.filter(t => !t.anc).map(t => Object.assign({ tk: t.tk, bpm: t.bpm }, t.ramp ? { ramp: true } : {}, t.end != null ? { end: t.end } : {})), sigs: this.sigs.map(s => Object.assign({ bar: s.bar, num: s.num, den: s.den }, s.groups ? { groups: s.groups } : {}, s.pulse ? { pulse: s.pulse } : {}, s.manual ? { manual: true } : {})), anchors: this.anchors.map(a => Object.assign({ tk: a.tk, s: a.s }, a.ramp ? { ramp: true } : {}, a.kind === 'bar' ? { kind: 'bar' } : {}, a.lock ? { lock: true } : {}, a.ai ? { ai: true } : {})) }; }
     /** the anchors define the tempo between them; everything else is derived again from the events */
     rebuild() {
       this.bad = [];
@@ -161,7 +161,7 @@ PD.cpro = PD.cpro || {};
     }
     snapTicks(tk, res) { const B = this.barAt(tk), step = res === 'bar' ? B.len : res === 'beat' ? this.beatTicks(B.sig) : res; return Math.min(B.tk + B.len, B.tk + Math.round((tk - B.tk) / step) * step); }
     /* ---- Beat Mapping ---- */
-    addAnchor(tk, s, o) { o = o || {}; this.anchors = this.anchors.filter(a => Math.abs(a.tk - tk) > .5).concat([{ tk: Math.max(0, tk), s, ramp: !!o.ramp, kind: o.kind || 'beat', lock: !!o.lock }]).sort((a, b) => a.tk - b.tk); this.rebuild(); }
+    addAnchor(tk, s, o) { o = o || {}; this.anchors = this.anchors.filter(a => Math.abs(a.tk - tk) > .5).concat([{ tk: Math.max(0, tk), s, ramp: !!o.ramp, kind: o.kind || 'beat', lock: !!o.lock, ai: !!o.ai }]).sort((a, b) => a.tk - b.tk); this.rebuild(); }
     removeAnchor(tk) { this.anchors = this.anchors.filter(a => Math.abs(a.tk - tk) > .5); if (!this.anchors.length) this.tempos = this.tempos.filter(t => !t.anc).length ? this.tempos.filter(t => !t.anc) : [{ tk: 0, bpm: Math.round(this.tempos[0].bpm * 100) / 100 }]; this.rebuild(); }
     /** forget the anchors: keep the tempo the grid has now at its start */
     reset(bpm) { this.anchors = []; this.tempos = [{ tk: 0, bpm: bpm || Math.round(this.tempos[0].bpm * 100) / 100 }]; this.offset = 0; this.rebuild(); }
@@ -226,8 +226,11 @@ PD.cpro = PD.cpro || {};
   /* ================= the project ================= */
   C.TRACK_KINDS = ['audio', 'chords', 'rhythm', 'melody', 'solo', 'lyrics', 'midi', 'bus', 'aux'];
   C.ROLES = ['original', 'panduri', 'chonguri', 'doli', 'garmoni', 'duduki', 'salamuri', 'bass', 'vocals', 'drums', 'other', 'recorded'];
-  C.COLORS = { original: '#9AA0AA', panduri: '#D7A574', chonguri: '#C9935F', doli: '#E58B88', garmoni: '#91B5D7', duduki: '#B3A0DC', salamuri: '#8FD0C2', bass: '#8BC7A9', vocals: '#B3A0DC', drums: '#E0A06A', other: '#A7A7AF', recorded: '#FF7A70',
+  C.COLORS = { original: '#7FA7C9', panduri: '#D7A574', chonguri: '#C9935F', doli: '#E58B88', garmoni: '#91B5D7', duduki: '#B3A0DC', salamuri: '#8FD0C2', bass: '#8BC7A9', vocals: '#B3A0DC', drums: '#E0A06A', other: '#A7A7AF', recorded: '#FF7A70',
     chords: '#D7A574', rhythm: '#8BC7A9', melody: '#B3A0DC', solo: '#E0B0E8', lyrics: '#C9B48A', midi: '#91B5D7', bus: '#77777F', aux: '#6E8CA8' };
+  /** a track's colour: its own, or the colour of its kind (functional: the same kind looks the same everywhere) */
+  const KCOL = { audio: '#7FA7C9', chords: '#D8A573', rhythm: '#8BC7A9', melody: '#B3A0DC', solo: '#E0B0E8', midi: '#91B5D7', lyrics: '#C9B48A', bus: '#8A8F99', aux: '#8FD0C2', master: '#D8A573' };
+  C.trackColor = tr => (tr && tr.color) || KCOL[tr && tr.kind] || '#A7A7AF';
   C.track = o => Object.assign({ id: C.uid('t'), kind: 'audio', name: '', role: null, color: null, mute: false, solo: false, arm: false, mon: false, vol: 0, pan: 0, trim: 0, phase: false, mono: false, height: 52, collapsed: false, lock: false, out: 'master', sends: [], fx: [], auto: {}, autoMode: 'read', input: null, group: null, tb: 'mus' }, o, { color: o.color || C.COLORS[o.role] || C.COLORS[o.kind] || '#A7A7AF' });
   C.newProject = o => {
     o = o || {};
@@ -253,7 +256,7 @@ PD.cpro = PD.cpro || {};
 
   /* ================= the store: transactions, undo / redo ================= */
   C.store = (() => {
-    let P = null, open = null, undo = [], redo = [], byId = new Map(), byTrack = null, saved = 0, seq = 0;
+    let P = null, open = null, undo = [], redo = [], gest = new Map(), byId = new Map(), byTrack = null, saved = 0, seq = 0;
     const subs = new Set();
     const reindex = () => { byId = new Map(P.events.map(e => [e.id, e])); byTrack = null; };
     const emit = f => subs.forEach(fn => { try { fn(f); } catch (e) { console.error('cpro listener', e); } });
@@ -287,8 +290,8 @@ PD.cpro = PD.cpro || {};
     function getPath(o, p) { return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
     function setPath(o, p, v) { const ks = p.split('.'), last = ks.pop(); const tgt = ks.reduce((a, k) => (a[k] == null ? (a[k] = {}) : a[k]), o); if (v === undefined) delete tgt[last]; else tgt[last] = v; }
     const S = {
-      get P() { return P; }, get seq() { return seq; }, get dirty() { return seq !== saved; }, markSaved() { saved = seq; emit({ saved: true }); },
-      load(p) { P = C.migrate(p); C.tm = new TempoMap(P.tempo); reindex(); undo = []; redo = []; seq = 0; saved = 0; emit({ all: true, ev: true, trk: true, tempo: true, meta: true }); },
+      get P() { return P; }, get seq() { return seq; }, get dirty() { return seq !== saved; }, markSaved(at) { saved = at != null ? at : seq; emit({ saved: true }); },   // at: the change number the written snapshot had (an edit made while saving stays unsaved)
+      load(p) { P = C.migrate(p); C.tm = new TempoMap(P.tempo); reindex(); undo = []; redo = []; seq = 0; saved = 0; gest.clear(); emit({ all: true, ev: true, trk: true, tempo: true, meta: true }); },
       close() { P = null; undo = []; redo = []; byId = new Map(); emit({ all: true, closed: true }); },
       on(fn) { subs.add(fn); return () => subs.delete(fn); },
       ev: id => byId.get(id), track: id => P && (P.tracks.find(t => t.id === id) || (id === 'master' ? P.master : null)),
@@ -325,9 +328,13 @@ PD.cpro = PD.cpro || {};
       delTrack(id) { S.tx('delete track', () => { S.of(id).slice().forEach(e => S.del(e.id)); const i = P.tracks.findIndex(x => x.id === id); if (i < 0) return; const t = P.tracks[i]; P.tracks.splice(i, 1); rec({ t: 'tdel', t2: C.clone(t), i }); flag('trk'); flag('ev'); }); },
       setTrack(id, patch, o) {
         const t = S.track(id); if (!t) return;
-        if (o && o.noUndo) { setKeys(t, patch); emit({ trk: true, mix: true, ids: [id] }); return; }   // a fader while playing: the engine follows, the history does not fill
-        if (open) { const key = 't:' + id; let op = open.touched.get(key); if (!op) { op = { t: 'tset', id, before: {}, after: {} }; open.touched.set(key, op); open.ops.push(op); } for (const k in patch) { if (!(k in op.before)) op.before[k] = C.clone(t[k]); op.after[k] = C.clone(patch[k]); } setKeys(t, patch); open.f.trk = true; if (open.live) emit({ trk: true, live: true, ids: [id] }); return; }
-        const before = {}; for (const k in patch) before[k] = C.clone(t[k]); setKeys(t, patch); rec({ t: 'tset', id, before, after: C.clone(patch) }); emit({ trk: true, ids: [id] });
+        if (o && o.noUndo) {   // a fader while it moves: the engine follows, the history does not fill
+          if (o.live) for (const k in patch) { const g = id + '\u0000' + k, q = gest.get(g); if (!q || performance.now() - q.at > 30000) gest.set(g, { v: C.clone(t[k]), at: performance.now() }); else q.at = performance.now(); }   // …but where it started is kept for the step that ends the gesture
+          setKeys(t, patch); emit(Object.assign({ trk: true, mix: true, ids: [id] }, o.live ? { live: true } : {})); return;
+        }
+        const orig = k => { const g = id + '\u0000' + k, q = gest.get(g); if (!q) return C.clone(t[k]); gest.delete(g); return performance.now() - q.at > 30000 ? C.clone(t[k]) : q.v; };
+        if (open) { const key = 't:' + id; let op = open.touched.get(key); if (!op) { op = { t: 'tset', id, before: {}, after: {} }; open.touched.set(key, op); open.ops.push(op); } for (const k in patch) { if (!(k in op.before)) op.before[k] = orig(k); op.after[k] = C.clone(patch[k]); } setKeys(t, patch); open.f.trk = true; if (open.live) emit({ trk: true, live: true, ids: [id] }); return; }
+        const before = {}; for (const k in patch) before[k] = orig(k); setKeys(t, patch); rec({ t: 'tset', id, before, after: C.clone(patch) }); emit({ trk: true, ids: [id] });
       },
       moveTrack(id, to) { const from = P.tracks.findIndex(x => x.id === id); if (from < 0 || to === from) return; const [t] = P.tracks.splice(from, 1); P.tracks.splice(to, 0, t); rec({ t: 'tmove', id, from, to }); flag('trk'); if (!open) emit({ trk: true }); },
       /** change the tempo map through a function on a working copy; one step */

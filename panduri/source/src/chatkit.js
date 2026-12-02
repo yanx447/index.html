@@ -178,9 +178,13 @@ authorization of the copyright holder.
     const cols = [0, 1, 2].map(() => h('div', { class: 'ck-gcol' })), grid = h('div', { class: 'ck-gifs' }, cols);
     const state = h('div', { class: 'ck-gstate', hidden: true }), end = h('div', { class: 'ck-gend', 'aria-hidden': 'true' });
     const by = h('small', { class: 'muted ck-by', 'data-t': 'ck.gifBy' });
+    const results = h('div', { class: 'ck-gresults no-drag' }, [grid, state, end, by]);
+    const el = h('div', { class: 'ck-gifbox' }, [q, results]);
     let tm = 0, seq = 0, page = 0, done = false, busy = false, tall = [0, 0, 0];
     const seen = new Set(), clear = () => cols.forEach(c => c.replaceChildren());
-    const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) load(true); }) : null;
+    const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(e => {
+      if (e.some(x => x.isIntersecting)) load(true);
+    }, { root: results }) : null;
     const watch = () => { if (io && !done) { io.unobserve(end); io.observe(end); } };
     function say(key, retry) {
       state.hidden = false;
@@ -199,12 +203,15 @@ authorization of the copyright holder.
       if (more && (busy || done || !seen.size)) return;
       const my = more ? seq : ++seq;
       if (!more) {
+        results.scrollTop = 0;
         page = 0; done = false; tall = [0, 0, 0]; seen.clear(); state.hidden = true;
         cols.forEach((c, i) => c.replaceChildren(...[0, 1, 2].map(k => h('span', { class: 'ck-gsk', style: 'aspect-ratio:' + [1, 1.35, .8][(i + k) % 3] }))));
       }
       busy = true;
       try {
-        if (!await gifsAvailable()) { if (my === seq) { clear(); q.disabled = true; say('ck.gifOff'); } return; }
+        const available = await gifsAvailable();
+        if (my !== seq) return;
+        if (!available) { clear(); q.disabled = true; say('ck.gifOff'); return; }
         q.disabled = false;
         const rows = await C.gifs.search(q.value.trim(), PD.i18n.lang, use, page);
         if (my !== seq) return;
@@ -219,15 +226,39 @@ authorization of the copyright holder.
     }
     q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => load(), 380); };
     q.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(tm); load(); } };
+    PD.i18n.apply(el);
     load();
-    const box = h('div', { class: 'ck-gifbox' }, [q, grid, state, end, by]); PD.i18n.apply(box);
-    return box;
+    return { el, dispose() { clearTimeout(tm); seq++; done = true; io?.disconnect(); } };
   }
   /** a GIF from GIPHY as a profile photo or a banner: a sheet with the search, onPick(row) */
   function gifSheet(use, onPick) {
     PD.ui.sheet((b, close) => {
       b.classList.add('ck-gsheet');
-      b.append(h('h2', { text: t(use === 'banner' ? 'ck.gifBanner' : 'ck.gifAvatar') }), gifGrid(r => { close(); onPick(r); }, use));
+      const back = b.parentElement;
+      back.classList.add('ck-gback');
+      const picker = gifGrid(r => { close(); onPick(r); }, use);
+      const title = h('h2', { text: t(use === 'banner' ? 'ck.gifBanner' : 'ck.gifAvatar') });
+      const dismiss = h('button', { type: 'button', class: 'ck-gclose', html: PD.ic.close, 'aria-label': t('ck.close'), onclick: close });
+      b.append(h('div', { class: 'ck-ghead' }, [title, dismiss]), picker.el);
+
+      // Keep the picker above the keyboard when it shrinks the visual viewport.
+      const viewport = window.visualViewport;
+      function fitViewport() {
+        Object.assign(back.style, {
+          top: viewport.offsetTop + 'px', left: viewport.offsetLeft + 'px', right: 'auto', bottom: 'auto',
+          width: viewport.width + 'px', height: viewport.height + 'px'
+        });
+      }
+      if (viewport) {
+        fitViewport();
+        viewport.addEventListener('resize', fitViewport);
+        viewport.addEventListener('scroll', fitViewport);
+      }
+      return () => {
+        picker.dispose();
+        viewport?.removeEventListener('resize', fitViewport);
+        viewport?.removeEventListener('scroll', fitViewport);
+      };
     });
   }
 
@@ -239,7 +270,7 @@ authorization of the copyright holder.
     const closeButton = h('button', { type: 'button', class: 'ck-close', text: '×', 'aria-label': t('ck.close'), onclick: close });
     const grab=h('button',{type:'button',class:'cx-grab','aria-label':t('ck.close'),onclick:close},[h('span',{'aria-hidden':'true'})]);el.append(grab,tabs,body);let gestureCleanup=null;
     tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const buttons=[...tabs.querySelectorAll('[role=tab]')],at=buttons.indexOf(document.activeElement);if(at<0)return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(at+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;buttons[next].click();tabs.querySelectorAll('[role=tab]')[next]?.focus();});
-    let cur = null, revision = 0;
+    let cur = null, revision = 0, gifs = null;
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(position):null;observer?.observe(opts.input.closest('.ms-composer')||opts.input);
     const vv = window.visualViewport;
     function position() {
@@ -258,7 +289,9 @@ authorization of the copyright holder.
     }
     function show(k) {
       cur=k;el.dataset.tab=k; const token=++revision;
-      body.replaceChildren(k==='emoji' ? emojiGrid(e=>insert(opts.input,e)) : k==='stickers' ? stickerGrid(id=>{close();opts.onSticker(id);}) : gifGrid(r=>{close();opts.onGif(r);},'chat'));
+      gifs?.dispose();
+      gifs = k === 'gif' ? gifGrid(r => { close(); opts.onGif(r); }, 'chat') : null;
+      body.replaceChildren(gifs ? gifs.el : k==='emoji' ? emojiGrid(e=>insert(opts.input,e)) : stickerGrid(id=>{close();opts.onSticker(id);}));
       paintTabs(gifOn === true); position(); body.scrollTop=0;
       if(opts.onGif) gifsAvailable().then(ok=>{if(token===revision && !el.hidden)paintTabs(ok);});
     }
@@ -268,7 +301,7 @@ authorization of the copyright holder.
       if(!el.hidden && (!k || k===cur))return close();
       document.body.append(el);if(!gestureCleanup&&PD.chatUI)gestureCleanup=PD.chatUI.gestures(el,close);el.hidden=false;show(k||cur||'emoji');
     }
-    function close() { el.hidden=true; revision++; }
+    function close() { el.hidden=true; revision++; gifs?.dispose(); gifs=null; }
     function destroy() { close();gestureCleanup?.();observer?.disconnect();el.remove();document.removeEventListener('pointerdown',away,true);document.removeEventListener('keydown',key);window.removeEventListener('resize',position);window.removeEventListener('scroll',position,true);vv && vv.removeEventListener('resize',position);vv && vv.removeEventListener('scroll',position); }
     document.addEventListener('pointerdown',away,true);document.addEventListener('keydown',key);window.addEventListener('resize',position);window.addEventListener('scroll',position,true);vv && vv.addEventListener('resize',position);vv && vv.addEventListener('scroll',position);
     return {el,toggle,close,destroy,get open(){return !el.hidden;}};
@@ -297,5 +330,5 @@ authorization of the copyright holder.
       else if (part) el.append(...(PD.cmp && PD.cmp.richText ? PD.cmp.richText(part, true) : [document.createTextNode(part)]));   // @nickname opens that profile
     });
   }
-  return { emojiGrid, appendEmoji, isEmojiMessage, panel, emojiButton, sticker, stickerIcon, STICKERS, insert, gifsAvailable, gifGrid, gifSheet, get gifReady() { return gifOn === true; }, get gifState() { return gifOn; } };
+  return { emojiGrid, appendEmoji, isEmojiMessage, panel, emojiButton, sticker, stickerIcon, STICKERS, insert, gifsAvailable, gifSheet, get gifReady() { return gifOn === true; }, get gifState() { return gifOn; } };
 })();

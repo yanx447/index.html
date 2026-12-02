@@ -134,9 +134,9 @@ PD.cpro = PD.cpro || {};
     const nm = h('input', { type: 'text', value: tr.name || '' }); nm.onchange = () => ST({ name: nm.value }, 'Rename'); F(PD.i18n.lang === 'ka' ? 'სახელი' : 'Name', nm);
     if (tr.kind === 'audio') F(ka() ? 'ინსტრუმენტი' : 'Instrument', U().sel(C.ROLES.map(r => [r, t('cpro.r.' + r)]), tr.role || 'other', v => ST({ role: v, color: C.COLORS[v] }, 'Role')));
     const vol = h('input', { type: 'range', min: '-60', max: '6', step: '.1', value: tr.vol || 0 }), vl = h('span', { class: 'mono', text: (tr.vol || 0).toFixed(1) + ' dB' });
-    vol.oninput = () => { S().setTrack(tr.id, { vol: +vol.value }, { noUndo: true }); vl.textContent = (+vol.value).toFixed(1) + ' dB'; E().autoTouch(tr.id, 'vol', +vol.value, 'move'); }; vol.onchange = () => { E().autoTouch(tr.id, 'vol', +vol.value, 'end'); ST({ vol: +vol.value }, 'Volume'); };
+    vol.oninput = () => { S().setTrack(tr.id, { vol: +vol.value }, { noUndo: true, live: true }); vl.textContent = (+vol.value).toFixed(1) + ' dB'; E().autoTouch(tr.id, 'vol', +vol.value, 'move'); }; vol.onchange = () => { E().autoTouch(tr.id, 'vol', +vol.value, 'end'); ST({ vol: +vol.value }, 'Volume'); };
     F('Volume', h('div', { class: 'row' }, [vol, vl]));
-    const pan = h('input', { type: 'range', min: '-1', max: '1', step: '.01', value: tr.pan || 0 }); pan.oninput = () => S().setTrack(tr.id, { pan: +pan.value }, { noUndo: true }); pan.onchange = () => ST({ pan: +pan.value }, 'Pan'); F('Pan', pan);
+    const pan = h('input', { type: 'range', min: '-1', max: '1', step: '.01', value: tr.pan || 0 }); pan.oninput = () => S().setTrack(tr.id, { pan: +pan.value }, { noUndo: true, live: true }); pan.onchange = () => ST({ pan: +pan.value }, 'Pan'); F('Pan', pan);
     wrap.append(h('div', { class: 'row' }, [h('button', { class: tr.mute ? 'on' : '', text: 'Mute', onclick: () => ST({ mute: !tr.mute }, 'Mute') }), h('button', { class: tr.solo ? 'on' : '', text: 'Solo', onclick: () => ST({ solo: !tr.solo }, 'Solo') }), h('button', { class: tr.lock ? 'on' : '', text: ka() ? 'ბლოკი' : 'Lock', onclick: () => ST({ lock: !tr.lock }, 'Lock track') })]));
     F(t('cpro.i.out2'), U().sel([['master', 'Master']].concat(P().tracks.filter(b => (b.kind === 'bus' || b.kind === 'aux') && b.id !== tr.id).map(b => [b.id, b.name || b.kind])), tr.out || 'master', v => ST({ out: v }, 'Route')));
     if (tr.kind !== 'audio') F(ka() ? 'ახალი მოვლენების Time base' : 'Time base for new events', U().sel([['mus', t('cpro.i.mus')], ['abs', t('cpro.i.abs')]], tr.tb || 'mus', v => ST({ tb: v }, 'Time base')));
@@ -172,7 +172,7 @@ PD.cpro = PD.cpro || {};
     tbl.append(thead, tb); inner.append(tbl); body.append(inner);
     host.append(h('div', { class: 'col', style: 'height:100%;gap:6px;padding:8px' }, [h('div', { class: 'row' }, [search, tsel, trSel, count, h('span', { class: 'sp' }), U().btn({ text: 'Quantize', cmd: 'edit.quantize' }), U().btn({ text: ka() ? 'წაშლა' : 'Delete', cmd: 'edit.delete' })]), body]));
     search.oninput = () => { q = search.value.toLowerCase(); build(); };
-    const label = e => e.type === 'chord' ? e.name : e.type === 'rhythm' ? (C.STROKES[e.k] || {}).sym + ' ' + (ka() ? (C.STROKES[e.k] || {}).ka : (C.STROKES[e.k] || {}).en) : e.type === 'note' ? PD.theory.name(e.m) + (e.str ? ' · ' + PD.instrument.profile.strings[e.str - 1].label + e.fret : '') : e.type === 'audio' ? e.name : e.text || e.name || '';
+    const label = e => e.type === 'chord' ? e.name : e.type === 'rhythm' ? (C.STROKES[e.k] || {}).sym + ' ' + (ka() ? (C.STROKES[e.k] || {}).ka : (C.STROKES[e.k] || {}).en) : e.type === 'note' ? PD.theory.name(e.m) + (e.str ? ' · ' + ((PD.instrument.profile.strings[e.str - 1] || {}).label || '?' + e.str) + e.fret : '') : e.type === 'audio' ? e.name : e.text || e.name || '';
     function build() { const tn = id => { const x = S().track(id); return x ? x.name || t('cpro.k.' + x.kind) : id === '_sections' ? 'Sections' : ''; }; rows = P().events.filter(e => (!type || e.type === type) && (!trackF || e.trackId === trackF) && (!q || (label(e) + ' ' + tn(e.trackId) + ' ' + C.fmt(C.ev.s(e))).toLowerCase().includes(q))).sort((a, b) => C.ev.s(a) - C.ev.s(b)); count.textContent = rows.length + (ka() ? ' მოვლენა' : ' events'); inner.style.height = (rows.length * RH + 34) + 'px'; last = -1; paint(); }
     function paint() {
       const first = Math.max(0, Math.floor(body.scrollTop / RH) - 5), n = Math.ceil(body.clientHeight / RH) + 12, key = first + ':' + rows.length + ':' + S().seq + ':' + C.sel.ids.size; if (key === last) return; last = key;
@@ -203,11 +203,23 @@ PD.cpro = PD.cpro || {};
   const DOCK = ['rhythm', 'piano', 'chords', 'tab', 'audio', 'mixer', 'auto', 'list'];
   let dockHost = null, dockTab = PD.store.get('cpro.dock', 'rhythm'), dockBody = null;
   ed.mountDock = host => {
-    if (dockHost === host && host.firstChild) return; dockHost = host; host.innerHTML = '';
-    const tabs = h('div', { class: 'row', style: 'padding:3px 8px;border-bottom:1px solid var(--line);gap:2px;background:#131316' });
-    DOCK.forEach(k => tabs.append(h('button', { class: 'ghost' + (k === dockTab ? ' on' : ''), text: t('cpro.dock.' + k), 'data-k': k, onclick: () => { dockTab = k; PD.store.set('cpro.dock', k); tabs.querySelectorAll('button[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === k)); paintDock(); } })));
-    tabs.append(h('span', { class: 'sp' }), h('button', { class: 'ghost', text: t('cpro.dock.open'), onclick: () => U().go({ rhythm: 'rhythm', piano: 'piano', tab: 'piano', chords: 'chords', mixer: 'mixer', list: 'arrange', audio: 'beat', auto: 'mixer' }[dockTab]) }));
-    dockBody = h('div', { style: 'position:absolute;top:31px;left:0;right:0;bottom:0;overflow:hidden' }); host.append(tabs, dockBody); paintDock();
+    if (dockHost === host && host.firstChild) return;
+    dockHost = host;
+    if (!DOCK.includes(dockTab)) dockTab = DOCK[0];
+    const select = U().sel(DOCK.map(k => [k, t('cpro.dock.' + k)]), dockTab, k => {
+      dockTab = k;
+      PD.store.set('cpro.dock', k);
+      paintDock();
+    });
+    const header = h('div', { class: 'ar-pane-head' }, [
+      h('label', {}, [h('span', { text: t('cpro.editor') }), select]),
+      h('span', { class: 'sp' }),
+      U().btn({ icon: 'exp', cmd: 'view.maxEditor', tip: t('cpro.c.view.maxEditor') }),
+      U().btn({ icon: 'x', cmd: 'view.editor', tip: t('cpro.c.view.editor') })
+    ]);
+    dockBody = h('div', { class: 'ar-pane-dock' });
+    host.replaceChildren(header, dockBody);
+    paintDock();
   };
   function paintDock() {
     if (!dockBody) return; if (dockBody._un) dockBody._un(); if (dockBody._ws && dockBody._ws.unmount) dockBody._ws.unmount(); dockBody.innerHTML = ''; dockBody._un = null; dockBody._ws = null;
@@ -219,11 +231,20 @@ PD.cpro = PD.cpro || {};
   ed.dockFrame = (pos, now) => { if (dockBody && dockBody._ws && dockBody._ws.frame) dockBody._ws.frame(pos, now, true); };
 
   /* ================= the browser (left) ================= */
+  const BROWSER = ['inst', 'files', 'samples', 'chords', 'rhythms', 'projects'];
   let bTab = PD.store.get('cpro.btab', 'inst');
   ed.browser = host => {
-    host.innerHTML = ''; const tabs = h('div', { class: 'row', style: 'flex-wrap:wrap;gap:2px;padding:6px;border-bottom:1px solid var(--line)' }), body = h('div', { class: 'col', style: 'padding:8px;gap:5px;overflow:auto;height:calc(100% - 66px)' });
-    ['inst', 'files', 'samples', 'chords', 'rhythms', 'projects'].forEach(k => tabs.append(h('button', { class: 'ghost' + (k === bTab ? ' on' : ''), style: 'font-size:11px', text: t('cpro.b.' + k), onclick: () => { bTab = k; PD.store.set('cpro.btab', k); ed.browser(host); } })));
-    host.append(tabs, body); const dragItem = (el2, d) => { el2.draggable = true; el2.ondragstart = e => { e.dataTransfer.setData('text/x-cpro', JSON.stringify(d)); e.dataTransfer.effectAllowed = 'copy'; }; return el2; };
+    if (!BROWSER.includes(bTab)) bTab = BROWSER[0];
+    const select = U().sel(BROWSER.map(k => [k, t('cpro.b.' + k)]), bTab, k => {
+      bTab = k;
+      PD.store.set('cpro.btab', k);
+      ed.browser(host);
+      host.querySelector('select').focus();
+    });
+    const header = h('div', { class: 'ar-pane-head' }, [h('label', {}, [h('span', { text: t('cpro.library') }), select])]);
+    const body = h('div', { class: 'col ar-pane-library' });
+    host.replaceChildren(header, body);
+    const dragItem = (el2, d) => { el2.draggable = true; el2.ondragstart = e => { e.dataTransfer.setData('text/x-cpro', JSON.stringify(d)); e.dataTransfer.effectAllowed = 'copy'; }; return el2; };
     const item = (txt, sub, d, click) => { const el2 = h('div', { class: 'cpr-bi', style: 'padding:6px 8px;border:1px solid #26262B;border-radius:6px;background:#17171A;cursor:grab' }, [h('div', { text: txt, style: 'font-weight:550' }), sub ? h('small', { class: 'mut', text: sub }) : null]); if (click) el2.ondblclick = click; return d ? dragItem(el2, d) : el2; };
     const p = P();
     if (bTab === 'inst') { body.append(h('p', { class: 'mut', style: 'margin:0', text: t('cpro.b.drag') })); ['chords', 'rhythm', 'melody', 'solo', 'lyrics', 'midi', 'bus', 'aux'].forEach(k => body.append(item(t('cpro.k.' + k), k === 'rhythm' ? t('cpro.b.vi') : '', { kind: 'track', k }, () => C.cmd.run('track.add' + k[0].toUpperCase() + k.slice(1))))); C.ROLES.forEach(r => body.append(item(t('cpro.r.' + r), ka() ? 'აუდიო ტრეკი' : 'Audio track', { kind: 'track', k: 'audio', role: r }))); }

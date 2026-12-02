@@ -592,7 +592,7 @@ PD.cloud = (() => {
     sima: body => http('/functions/v1/sima', { method: 'POST', body, timeout: 45000 }),
     billing: body => http('/functions/v1/billing', { method: 'POST', body, timeout: 65000 }),
     /** the marketplace's checkout and payment verification (backend/supabase/functions/market) */
-    market: body => http('/functions/v1/market', { method: 'POST', body, timeout: 65000 }),
+    market: (body, user) => http('/functions/v1/market', { method: 'POST', body, user, timeout: 65000 }),
     get configured() { return configured(); },
     get session() { return S; },
     get user() { return S && S.user; },

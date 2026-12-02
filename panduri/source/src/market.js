@@ -90,6 +90,7 @@ PD.i18n.add({
   'mk.p.method': ['გადახდის მეთოდი', 'Payment method'], 'mk.p.pay': ['გადახდა · {p}', 'Pay {p}'],
   'mk.p.noPay': ['განცხადების გამოქვეყნება ჩაირთვება, როგორც კი ბარათით გადახდა გააქტიურდება. მონახაზი შენახულია.', 'Publishing switches on once card payment is activated. Your draft is saved.'],
   'mk.p.noStore': ['ამ ვერსიაში რეკლამის შეძენა ჯერ შეუძლებელია.', 'Advertisements cannot be bought in this version yet.'],
+  'mk.p.noPackages': ['სარეკლამო პაკეტები ამჟამად მიუწვდომელია.', 'Advertisement packages are currently unavailable.'],
   'mk.p.safe': ['ბარათის მონაცემებს ფანდური ვერ ხედავს — მათ ბანკის ან PayPal-ის დაცულ გვერდზე შეიყვან.', 'Fanduri never sees your card — you type it on the bank’s or PayPal’s secure page.'],
   'mk.p.store': ['App Store / Google Play', 'App Store / Google Play'], 'mk.p.storeD': ['გადახდა შენი მაღაზიის ანგარიშით', 'Paid with your store account'],
   /* back from paying */
@@ -162,7 +163,7 @@ PD.market = (() => {
   const CATS = ['panduri', 'chonguri', 'instrument', 'parts', 'accessory'], CONDS = ['new', 'like_new', 'good', 'fair', 'repair'], SORTS = ['new', 'price_asc', 'price_desc', 'ending'];
   const ADS = ['ad24', 'ad72', 'ad168', 'ad720'];
   const rpc = (fn, args) => C.db.rpc(fn, args || {});
-  const fn = body => C.market(body);
+  const fn = (body, user) => C.market(body, user);
   const uid = () => C.uid;
   const moves = () => PD.ui.motion();
 
@@ -518,23 +519,29 @@ PD.market = (() => {
     head(w, 'mk.p.title', 'market');
     const box = h('div', { class: 'mk-pro', 'aria-busy': 'true' }, [loading()]);
     w.append(box);
+    const buyer = uid();
     let it, cat = null, pk = [];
     try {
       [it, pk] = await Promise.all([rpc('market_get', { listing: id }).then(stamp), C.db.select('market_packages', { select: 'id,kind,hours,price_minor,sale_minor,sale_until,currency,name_ka,name_en,active', order: 'sort.asc' })]);
-      if (C.session && !PD.billing.native) cat = await fn({ action: 'catalog' }).catch(() => null);
-      else if (C.session && PD.billing.native) cat = await fn({ action: 'catalog' }).catch(() => null);
+      if (C.session && buyer === uid()) cat = await fn({ action: 'catalog' }, buyer).catch(() => null);
     } catch (e) { box.innerHTML = ''; failBox(box, e, () => PD.app.render(true)); return; }
-    if (!w.isConnected) return;
+    if (!w.isConnected || buyer !== uid()) return;
     box.innerHTML = ''; box.removeAttribute('aria-busy');
     if (!it || !it.mine || (!it.live && !['draft', 'pending'].includes(it.status))) { box.append(h('div', { class: 'mk-empty' }, [h('p', { 'data-t': 'mk.gone' }), h('button', { class: 'btn', 'data-t': 'mk.toMarket', onclick: () => PD.app.go('market') })])); PD.i18n.apply(box); return; }
     const draft = it.status === 'draft', pending = it.status === 'pending', paidNow = it.live && it.sponsored;
     const h1 = w.querySelector('.mk-head h1'); h1.setAttribute('data-t', draft ? 'mk.p.title' : paidNow ? 'mk.p.titleX' : 'mk.p.titleAd'); h1.textContent = t(h1.getAttribute('data-t'));
     const name = p => PD.i18n.pick({ ka: p.name_ka, en: p.name_en });
     const ads = pk.filter(p => p.kind === 'ad' && p.active && ADS.includes(p.id));
-    let choice = ads[0] && ads[0].id, method = null;
+    if (!ads.length) {
+      box.append(h('p', { class: 'notice', 'data-t': 'mk.p.noPackages' }));
+      PD.i18n.apply(box);
+      return;
+    }
+    let choice = ads[0].id, method = null, paying = false;
     // native: the store's own prices
     let storeP = {};
     if (PD.billing.native && cat && cat.stores && cat.stores.products) { try { storeP = await PD.billing.consumablePrices(Object.values(cat.stores.products)); } catch (_) { storeP = {}; } }
+    if (!w.isConnected || buyer !== uid()) return;
     const providers = PD.billing.native ? (Object.keys(storeP).length ? [{ id: 'store', prices: Object.fromEntries(ads.filter(p => cat.stores.products[p.id] && storeP[cat.stores.products[p.id]]).map(p => [p.id, { display: storeP[cat.stores.products[p.id]] }])) }] : [])
       : ((cat && cat.providers) || []);
     box.append(h('p', { class: 'muted', 'data-t': 'mk.p.lead' }));
@@ -586,30 +593,44 @@ PD.market = (() => {
       if (!usable.find(x => x.id === method)) method = usable[0] ? usable[0].id : null;
       const row = (id2, icon, title, sub) => methods.append(h('button', { class: 'pay-m', role: 'radio', type: 'button', 'aria-checked': String(method === id2), onclick: () => { method = id2; draw(); } }, [
         h('span', { class: 'pay-m-ic', html: icon }), h('span', { class: 'pay-m-tx' }, [h('b', { text: title }), h('small', { text: sub })]), h('span'), h('span', { class: 'pay-radio', 'aria-hidden': 'true' })]));
-      usable.forEach(x => x.id === 'store' ? row('store', IC.store, t('mk.p.store'), t('mk.p.storeD')) : x.id === 'tbc' ? row('tbc', IC.card, t('pay.card'), t('pay.cardTBC')) : x.id === 'paypal-card' ? row('paypal-card', IC.card, t('pay.card'), t('pay.cardPP')) : row('paypal', IC.paypal, t('pay.paypal'), t('pay.paypalD')));
+      const walletNames = { apple_pay: 'Apple Pay', google_pay: 'Google Pay' };
+      usable.forEach(x => {
+        if (x.id === 'tbc') {
+          const wallets = (x.wallets || []).map(id => walletNames[id]).filter(Boolean);
+          row('tbc', IC.card, t('pay.card'), [t('pay.cardTBC'), ...wallets].join(' · '));
+        } else if (x.id === 'store') row('store', IC.store, t('mk.p.store'), t('mk.p.storeD'));
+        else if (x.id === 'paypal-card') row('paypal-card', IC.card, t('pay.card'), t('pay.cardPP'));
+        else if (x.id === 'paypal') row('paypal', IC.paypal, t('pay.paypal'), t('pay.paypalD'));
+      });
       if (!usable.length) { methodsWrap.hidden = true; msg.hidden = false; msg.className = 'ag-msg info'; msg.textContent = t(PD.billing.native ? 'mk.p.noStore' : 'mk.p.noPay'); go.disabled = true; go.innerHTML = '<span>' + PD.esc(t('mk.p.pay', { p: priceText(p) })) + '</span>'; }
-      else { go.disabled = false; go.innerHTML = IC.lock + '<span>' + PD.esc(t('mk.p.pay', { p: priceText(p) })) + '</span>'; }
+      else { go.disabled = paying; go.innerHTML = IC.lock + '<span>' + PD.esc(t('mk.p.pay', { p: priceText(p) })) + '</span>'; }
       PD.i18n.apply(box);
     }
     async function act() {
+      if (paying || !method || buyer !== uid()) return;
+      const selected = choice, provider = method;
+      paying = true;
       go.disabled = true; go.classList.add('is-loading'); msg.hidden = true;
       try {
-        if (PD.billing.native && method !== 'store') throw new Error('billing-not-configured');
-        if (method === 'store') {
-          const product = cat.stores.products[choice];
-          const tx = await PD.billing.consumable(product);
-          PD.store.set('mk.storePending.' + uid(), { listing: it.id, package: choice, transaction: tx, at: Date.now() });
-          await verifyStore();
-          PD.app.go('market', 'return', true); return;
+        if (PD.billing.native) {
+          if (provider !== 'store') throw new Error('billing-not-configured');
+          const key = 'mk.storePending.' + buyer, previous = PD.store.get(key, null);
+          if (!previous || previous.result) {
+            const tx = await PD.billing.consumable(cat.stores.products[selected]);
+            PD.store.set(key, { listing: it.id, package: selected, transaction: tx, at: Date.now() });
+          }
+          if (buyer === uid()) PD.app.go('market', 'return', true);
+          return;
         }
-        const r = await fn({ action: 'start', listing: it.id, package: choice, provider: method });
+        const r = await fn({ action: 'start', listing: it.id, package: selected, provider }, buyer);
+        if (buyer !== uid()) return;
         const u = new URL(r.url), hosts = r.provider === 'tbc' ? ['tpay.tbcbank.ge'] : ['www.paypal.com', 'www.sandbox.paypal.com'];
         if (u.protocol !== 'https:' || !hosts.includes(u.hostname) || !r.order) throw new Error('invalid-checkout');
-        PD.store.set('mk.pending.' + uid(), { provider: r.provider, order: r.order, listing: it.id, package: choice, at: Date.now() });
+        PD.store.set('mk.pending.' + buyer, { provider: r.provider, order: r.order, listing: it.id, package: selected, at: Date.now() });
         location.assign(u.href);
       } catch (e) {
         msg.hidden = false; msg.className = 'ag-msg'; msg.textContent = errText(e);
-        go.disabled = false; go.classList.remove('is-loading');
+        paying = false; go.disabled = false; go.classList.remove('is-loading');
       }
     }
     draw();
@@ -619,12 +640,25 @@ PD.market = (() => {
   const qs = new URLSearchParams(location.search), back0 = qs.get('payment');
   let returned = /^market-(tbc|paypal|cancelled)$/.test(back0 || '') ? back0.slice(7) : null;
   if (returned) { const u = new URL(location.href); ['payment', 'token', 'PayerID'].forEach(k => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+  const storeChecks = new Map();
   async function verifyStore() {
-    const p = uid() && PD.store.get('mk.storePending.' + uid(), null);
+    const buyer = uid(), key = 'mk.storePending.' + buyer;
+    const p = buyer && PD.store.get(key, null);
     if (!p) return null;
-    const r = await fn({ action: 'store', listing: p.listing, package: p.package, transaction: p.transaction });
-    if (r.paid || r.effect === 'orphaned') PD.store.del('mk.storePending.' + uid());
-    return Object.assign({ listing: p.listing }, r);
+    if (p.result) return p.result;
+    const receipt = key + ':' + p.transaction;
+    if (!storeChecks.has(receipt)) {
+      const check = fn({ action: 'store', listing: p.listing, package: p.package, transaction: p.transaction }, buyer).then(r => {
+        const current = PD.store.get(key, null);
+        if (!current || current.transaction !== p.transaction) return null;
+        const result = { ...r, listing: p.listing };
+        if (r.paid || r.effect === 'orphaned') PD.store.set(key, { ...p, result });
+        return result;
+      }).finally(() => storeChecks.delete(receipt));
+      storeChecks.set(receipt, check);
+    }
+    const result = await storeChecks.get(receipt);
+    return buyer === uid() ? result : null;
   }
   async function verifyWeb() {
     const p = uid() && PD.store.get('mk.pending.' + uid(), null);

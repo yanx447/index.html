@@ -73,10 +73,10 @@ async function importSong(p) {
   });
 
   /* ---------- B. the Studio home ---------- */
-  await step('Studio home: import, new project, MIDI/.panduri, templates with the teacher\'s four rhythms', async () => {
+  await step('Studio home: import, record, new project, MIDI/.panduri, templates with the teacher\'s four rhythms', async () => {
     const h = await p.evaluate(() => ({ h1: document.querySelector('.s3-home h1').textContent, cards: [...document.querySelectorAll('.s3-card b')].map(x => x.textContent),
       tpl: [...document.querySelectorAll('.s3-rchip')].map(x => x.querySelector('b').textContent + ' ' + x.querySelector('.mono').textContent), first: document.querySelector('input[type=file]').accept.slice(0, 15), flow: document.querySelectorAll('.s3-step').length }));
-    assert.deepEqual(h.cards, ['Import a song', 'New blank project', 'Open MIDI / .panduri']);
+    assert.deepEqual(h.cards, ['Import a song', 'Record microphone', 'New blank project', 'Open MIDI / .panduri']);
     assert.deepEqual(h.tpl, ['Kazbeguri ↓! ↑ ↓', 'Mtiuluri ↓! ↓ ↑! ↓ ↑', 'Khorumi ↓! ↓ ↑ ↓ ↓! ↓ ↑', 'Acharuli ↓ ↓! ↑!'], 'the teacher\'s strokes and accents, in his order');
     assert.equal(h.first, 'audio/*,video/*'); assert.equal(h.flow, 5); return h.tpl;
   });

@@ -2,8 +2,8 @@
    PANDURI Creator Pro — the workspace shell.
 
    One full-window surface over the app (owner only, macOS / Windows
-   desktop): title · menu bar · transport · workspace tabs (1–0) · session
-   bar · the workspace · status bar. Commands are one registry: the menus,
+   desktop): header · transport · workspaces · status bar.
+   Commands are one registry: the menus,
    the Command Palette (⌘/Ctrl K), the context menus, the shortcuts and MIDI
    Learn all run the same command, so nothing is a button that does
    nothing. Shortcuts use the physical key (e.code), so they work on a
@@ -15,12 +15,18 @@ PD.i18n.add({
   'cpro.app': ['PANDURI Creator Pro', 'PANDURI Creator Pro'], 'cpro.exit': ['გასვლა', 'Exit workspace'], 'cpro.only': ['Creator Pro მხოლოდ აპის მფლობელისთვისაა, macOS-ისა და Windows-ის აპში.', 'Creator Pro is for the app\'s owner only, in the macOS and Windows app.'],
   'cpro.onlyDesk': ['Creator Pro კომპიუტერის აპისთვისაა (macOS · Windows). ტელეფონზე და ტელევიზორში მოსწავლეები მხოლოდ გამოქვეყნებულ გაკვეთილებს ხედავენ.', 'Creator Pro is made for the computer app (macOS · Windows). On phones and TVs learners only see published lessons.'],
   'cpro.ws.arrange': ['Arrangement', 'Arrangement'], 'cpro.ws.rhythm': ['რითმი', 'Rhythm'], 'cpro.ws.piano': ['Piano Roll', 'Piano Roll'], 'cpro.ws.chords': ['აკორდები', 'Chords'], 'cpro.ws.beat': ['Beat Mapping', 'Beat Mapping'], 'cpro.ws.mixer': ['მიქსერი', 'Mixer'],
-  'cpro.ws.ai': ['AI Studio', 'AI Studio'], 'cpro.ws.sampler': ['ფანდური VI', 'Sampler'], 'cpro.ws.lesson': ['გაკვეთილი', 'Lesson'], 'cpro.ws.export': ['ექსპორტი', 'Export'], 'cpro.ws.settings': ['პარამეტრები', 'Settings'],
+  'cpro.ws.ai': ['AI Studio', 'AI Studio'], 'cpro.ws.sampler': ['ინსტრუმენტები', 'Instruments'], 'cpro.ws.lesson': ['გაკვეთილი', 'Lesson'], 'cpro.ws.export': ['ექსპორტი', 'Export'], 'cpro.ws.settings': ['პარამეტრები', 'Settings'],
   'cpro.m.file': ['ფაილი', 'File'], 'cpro.m.edit': ['რედაქტირება', 'Edit'], 'cpro.m.track': ['ტრეკი', 'Track'], 'cpro.m.audio': ['აუდიო', 'Audio'], 'cpro.m.midi': ['MIDI', 'MIDI'], 'cpro.m.rhythm': ['რითმი', 'Rhythm'], 'cpro.m.chords': ['აკორდები', 'Chords'], 'cpro.m.tempo': ['ტემპი', 'Tempo'], 'cpro.m.view': ['ხედი', 'View'], 'cpro.m.tools': ['ხელსაწყოები', 'Tools'], 'cpro.m.window': ['ფანჯარა', 'Window'], 'cpro.m.help': ['დახმარება', 'Help'],
+  'cpro.set.search': ['პარამეტრის ძებნა', 'Search settings'], 'cpro.set.found': ['ძებნა: „{q}“', 'Search: “{q}”'], 'cpro.set.none': ['ვერაფერი მოიძებნა.', 'Nothing found.'],
+  'cpro.tr.play': ['დაკვრა (Space)', 'Play (Space)'], 'cpro.tr.pause': ['პაუზა (Space)', 'Pause (Space)'], 'cpro.tr.starting': ['აუდიო ირთვება', 'Starting audio'], 'cpro.tr.stall': ['აუდიო მოწყობილობა არ პასუხობს', 'Audio device not responding'], 'cpro.tr.noStart': ['აუდიო ვერ ჩაირთო', 'Audio did not start'], 'cpro.tr.loading': ['ჩანაწერი იტვირთება', 'loading the recording'],
+  'cpro.tr.noStartLong': ['აუდიო ვერ ჩაირთო (მდგომარეობა: {s}). შეამოწმე გამოსასვლელი მოწყობილობა ან დააჭირე თავიდან.', 'Audio did not start (state: {s}). Check the output device or press Play again.'], 'cpro.tr.stallLong': ['აუდიო მოწყობილობის საათი გაჩერდა (მდგომარეობა: {s}) — გამოსასვლელი გაითიშა ან იძინებს. ვცდი ხელახლა ჩართვას.', 'The audio device clock stopped (state: {s}) — the output was disconnected or is asleep. Trying to wake it.'], 'cpro.tr.audioSet': ['აუდიოს პარამეტრები', 'Audio settings'], 'cpro.tr.reconnect': ['აუდიოს ხელახლა მიერთება', 'Reconnect audio'], 'cpro.tr.loadingLong': ['ჩანაწერი ჯერ იტვირთება — ჩაირთვება, როგორც კი მზად იქნება.', 'The recording is still loading — it joins as soon as it is ready.'],
   'cpro.tr.time': ['დრო · წამი', 'Time · seconds'], 'cpro.tr.bbt': ['ტაქტი · დარტყმა · tick', 'Bars · beats · ticks'], 'cpro.tr.tempo': ['ტემპი', 'Tempo'], 'cpro.tr.meter': ['ზომა', 'Meter'], 'cpro.tr.snap': ['Snap', 'Snap'], 'cpro.tr.speed': ['სიჩქარე', 'Speed'], 'cpro.tr.speedTip': ['Varispeed: ტემპთან ერთად ბგერის სიმაღლეც იცვლება (მოსწავლის ნელი ვარჯიში სიმაღლეს ინარჩუნებს).', 'Varispeed: the pitch changes with the speed (the learner\'s slow practice keeps the pitch).'],
   'cpro.tr.midiIn': ['MIDI შემავალი', 'MIDI input'], 'cpro.tr.audioIn': ['აუდიო შემავალი', 'Audio input'], 'cpro.tr.dsp': ['Scheduler-ის მარაგი', 'Scheduler headroom'], 'cpro.tr.dspTip': ['ბრაუზერი DSP-ის დატვირთვას არ აჩვენებს; აქ ჩანს, რამდენით გვიანდება ყველაზე ცუდი scheduler tick (ms).', 'The browser does not expose DSP load; this shows the worst scheduler lateness (ms).'],
   'cpro.st.saved': ['შენახულია', 'Saved'], 'cpro.st.unsaved': ['შეუნახავი', 'Unsaved'], 'cpro.st.saving': ['ინახება…', 'Saving…'], 'cpro.st.local': ['ამ კომპიუტერზე', 'On this computer'], 'cpro.st.cloud': ['ანგარიშში', 'In the account'],
   'cpro.save': ['შენახვა', 'Save'], 'cpro.preview': ['მოსწავლის თვალით', 'Preview'], 'cpro.commands': ['ბრძანებები', 'Commands'], 'cpro.cycle': ['Cycle', 'Cycle'], 'cpro.follow': ['მიყოლა', 'Follow'], 'cpro.tracks': ['ტრეკები', 'Tracks'], 'cpro.inspector': ['Inspector', 'Inspector'], 'cpro.editor': ['რედაქტორი', 'Editor'], 'cpro.resetLayout': ['განლაგების აღდგენა', 'Reset layout'],
+  'cpro.menu': ['მენიუ', 'Menu'], 'cpro.more': ['სხვა', 'More'], 'cpro.library': ['ბიბლიოთეკა', 'Library'], 'cpro.panels': ['სამუშაო პანელები', 'Workspace panels'], 'cpro.backMenu': ['მთავარ მენიუში დაბრუნება', 'Back to main menu'],
+  'cpro.tr.tools': ['დაკვრის პარამეტრები', 'Playback options'],
+  'cpro.status.samples': ['ჩატვირთული ჩანაწერები · ✗ — ნოტები, რომლებიც ვერ დაიკრა', 'Recordings loaded · ✗ — notes that could not play'],
   'cpro.session': ['სესია', 'Session'], 'cpro.noSel': ['არაფერია მონიშნული', 'No selection'], 'cpro.nSel': ['მონიშნულია {n}', '{n} selected'], 'cpro.engine': ['Web Audio · {sr} Hz · {lat} ms', 'Web Audio · {sr} Hz · {lat} ms'], 'cpro.ppq': ['MIDI · 960 PPQ', 'MIDI · 960 PPQ'],
   'cpro.pal.ph': ['ბრძანების ძებნა…', 'Search a command…'], 'cpro.pal.none': ['ვერაფერი მოიძებნა', 'Nothing found'], 'cpro.cancel': ['გაუქმება', 'Cancel'], 'cpro.ok': ['კარგი', 'OK'], 'cpro.apply': ['გამოყენება', 'Apply'], 'cpro.close': ['დახურვა', 'Close'], 'cpro.discard': ['არ შეინახოს', 'Discard'],
   'cpro.unsavedQ': ['პროექტში შეუნახავი ცვლილებებია. შევინახო?', 'The project has unsaved changes. Save them?'], 'cpro.undone': ['გაუქმდა: {l}', 'Undone: {l}'], 'cpro.redone': ['დაბრუნდა: {l}', 'Redone: {l}'], 'cpro.undo': ['Undo', 'Undo'],
@@ -47,8 +53,8 @@ PD.cpro = PD.cpro || {};
   function css() {
     if (document.getElementById('cpro-css')) return;
     document.head.appendChild(h('style', { id: 'cpro-css', text: `
-.cpro{--bg:#080809;--bg2:#101012;--panel:#17171A;--el:#202024;--line:#2C2C30;--c:#D7A574;--c2:#F3C89E;--fg:#F5F5F7;--mut:#9A9AA3;--dim:#67676F;--red:#FF453A;--grn:#30D158;--blu:#91B5D7;--vio:#B3A0DC;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);font:12px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Georgian',Inter,Arial,sans-serif;display:grid;grid-template-rows:auto auto auto auto auto 1fr auto;overflow:hidden;user-select:none;-webkit-user-select:none;animation:cpIn .22s ease}
+.cpro{--bg:#0E1013;--bg2:#14171B;--panel:#191C21;--el:#22262C;--line:#2B3038;--c:#D7A574;--c2:#F3C89E;--fg:#F3F2EF;--mut:#A4A8B1;--dim:#7F8590;--red:#FF655B;--grn:#57BD83;--blu:#91B5D7;--vio:#B3A0DC;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);font:12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Georgian',Inter,Arial,sans-serif;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;user-select:none;-webkit-user-select:none;animation:cpIn .22s ease}
 @keyframes cpIn{from{opacity:0;transform:scale(.995)}to{opacity:1;transform:none}}
 .cpro *{box-sizing:border-box}.cpro button,.cpro input,.cpro select,.cpro textarea{font:inherit;color:inherit}
 .cpro button{background:var(--el);border:1px solid #333337;border-radius:6px;padding:4px 9px;cursor:pointer;transition:background .14s,border-color .14s,transform .1s,color .14s;white-space:nowrap;min-height:24px}
@@ -62,23 +68,57 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpro .row{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}.cpro input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:14px;height:14px;min-height:0;border-radius:3px;background:none;box-shadow:none;border:0;margin:0;padding:0;accent-color:var(--c);flex:none;transition:none}.cpro input[type=checkbox]::before,.cpro input[type=checkbox]::after{content:none;display:none}.cpro input[type=range]{-webkit-appearance:auto;appearance:auto;height:16px;width:auto;background:transparent;accent-color:var(--c);min-width:40px;padding:0;margin:0}.cpro .tag{display:inline;padding:0;background:none;border-radius:0;border:0}.cpro label,.cpro table{width:auto;margin-inline:0}.cpro table.cpr-tbl{width:100%}.cpro h1,.cpro h2,.cpro h3{width:auto;margin-inline:0;font-family:inherit;letter-spacing:-.01em;color:inherit}.cpro small{font-size:11px}.cpro .sp{flex:1}.cpro .col{display:flex;flex-direction:column;gap:6px;min-width:0}.cpro .sep{width:1px;height:22px;background:#34343A;margin:0 4px;flex:none}
 .cpro svg.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
 .cpro .tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);font-weight:650}.cpro .lbl{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
-.cpr-title{height:30px;display:flex;flex-direction:row;align-items:center;gap:10px;padding:0 10px;background:#141416;border-bottom:1px solid #26262A;-webkit-app-region:drag}
-.cpr-title *{-webkit-app-region:no-drag}.cpr-title .nm{position:absolute;left:50%;transform:translateX(-50%);color:#D8D8DC;max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpr-title .st{color:var(--grn)}.cpr-title .st.dirty{color:var(--c)}
-.cpr-menu{height:26px;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:1px;padding:0 6px;background:#111113;border-bottom:1px solid #222226}.cpr-menu .brand{color:var(--c);font-weight:700;margin-right:8px;font-size:11.5px;letter-spacing:.02em}
-.cpr-menu>button{background:none;border:0;min-height:22px;padding:2px 8px;border-radius:4px;color:#C9C9CF}.cpr-menu>button:hover,.cpr-menu>button.open{background:#26262B;color:#fff}.cpr-menu .right{margin-left:auto;color:var(--dim);font-size:10.5px;letter-spacing:.06em}
-.cpr-tr{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;padding:7px 10px;background:linear-gradient(#18181B,#141416);border-bottom:1px solid #26262A;overflow-x:auto;scrollbar-width:none}.cpr-tr::-webkit-scrollbar{display:none}
-.cpr-tr>*{flex:none}.cpr-tr>.sp{flex:1 1 0}.cpr-tr .grp{display:flex;align-items:center;gap:3px}.cpr-tr button.ico{width:32px;height:30px;border-radius:7px}.cpr-tr button.rec.on{background:rgba(255,69,58,.2);border-color:var(--red);color:var(--red);animation:recP 1s infinite}
-@keyframes recP{50%{box-shadow:0 0 0 3px rgba(255,69,58,.18)}}.cpr-tr button.play.on{color:var(--grn);border-color:#2E6B41;background:rgba(48,209,88,.1)}
-.cpr-lcd{display:flex;flex-direction:column;justify-content:center;background:#0D0D0F;border:1px solid #2E2E33;border-radius:7px;padding:3px 9px;min-width:104px;height:38px;cursor:text}.cpr-lcd:hover{border-color:#4A4650}
-.cpr-lcd .lbl{font-size:8.5px;line-height:1;white-space:nowrap}.cpr-lcd input{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;font:500 17px/1.1 var(--mono)!important;color:#F2F2F4;width:10.5ch;outline:none}.cpr-lcd.n input{width:6.5ch}.cpr-lcd.s input{width:5ch}.cpr-lcd.cu input{color:var(--c2)}
+.cpr-title{min-height:51px;display:flex;align-items:center;gap:15px;padding:0 14px;background:#181B20;border-bottom:1px solid var(--line);-webkit-app-region:drag}
+.cpr-title button{-webkit-app-region:no-drag}.cpr-title .brand{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;white-space:nowrap}.cpr-title .brand .tag{color:var(--c);font-size:10px}.cpr-title .brand strong{font-size:14px;letter-spacing:-.02em}
+.cpr-title .nm{display:flex;align-items:center;gap:8px;min-width:0;color:var(--fg)}.cpr-title .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cpr-tr button.play.busy{animation:cpBusy .9s ease-in-out infinite alternate}@keyframes cpBusy{from{opacity:1}to{opacity:.45}}.cpr-status .sx.warn{color:#FF8A80}.cpc-q{width:100%;box-sizing:border-box;margin:0 0 8px;height:28px}.cpc-hit{display:block;margin:12px 0 4px;background:transparent!important;border:0!important;padding:0!important;color:var(--c2)!important;cursor:pointer;text-align:left}.cpr-title .cl{flex:none;height:22px;padding:0 8px;border-radius:11px;font-size:11px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;white-space:nowrap}.cpr-title .cl[data-s=synced]{color:#8FD19E;border-color:rgba(143,209,158,.35)}.cpr-title .cl[data-s=conflict],.cpr-title .cl[data-s=stale],.cpr-title .cl[data-s=error]{color:#FF8A80;border-color:rgba(255,138,128,.5)}.cpr-title .cl[data-s=offline],.cpr-title .cl[data-s=pending]{color:var(--c);border-color:rgba(215,165,116,.45)}.cpr-title .st{flex:none;color:var(--grn);font-size:11px}.cpr-title .st.dirty{color:var(--c)}
+.cpw{position:fixed;z-index:2147483300;background:#16171B;border:1px solid #3A3C42;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4);display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-width:calc(100vw - 20px);overflow:hidden;animation:cpPop .12s ease}
+.cpw-h{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;background:linear-gradient(#25272D,#1C1D22);border-bottom:1px solid #2D2F35;cursor:grab;user-select:none;flex:none}.cpw-h:active{cursor:grabbing}.cpw-t{flex:1;font-weight:650;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpw-x{width:24px;height:24px;min-height:0!important;padding:0!important;border-radius:6px!important;font-size:16px;line-height:1;background:transparent!important;border-color:transparent!important;color:#A1A1AA!important}.cpw-x:hover{background:#33353B!important;color:#fff!important}
+.cpw-b{overflow:auto;min-height:0}
+.cpc{display:grid;grid-template-columns:200px minmax(0,1fr);height:100%;min-height:0}.cpc-nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px;background:#121317;border-right:1px solid #26282D;overflow:auto}
+.cpc-nav button{display:flex!important;align-items:center;gap:9px;justify-content:flex-start;text-align:left;border:0!important;background:transparent!important;padding:7px 10px!important;border-radius:7px!important;color:#A1A1AA!important;min-height:0!important;font-size:12.5px}.cpc-nav button:hover{background:#1C1D22!important;color:var(--fg)!important}.cpc-nav button.on{background:rgba(216,165,115,.14)!important;color:var(--c2)!important}.cpc-nav svg.i{width:15px;height:15px}
+.cpc-pane{overflow:auto;padding:18px 22px 28px;min-width:0}.cpc-pane>h2{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}.cpc-d{margin:0 0 12px;color:#8A8A93;font-size:12px}.cpc-body{display:flex;flex-direction:column;gap:12px}
+.cpc-body .cpr-panel{background:transparent;border:0;border-radius:0}.cpc-body .cpr-panel>.hd{background:transparent;padding:6px 0;border-bottom:1px solid #26282D}.cpc-body .cpr-panel>.bd{padding:10px 0;overflow:visible}
+.cpc-row{display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid #1F2025}.cpc-l{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.cpc-l b{font-weight:600;font-size:13px}.cpc-l small{color:#8A8A93;font-size:11.5px;line-height:1.4}.cpc-c{display:flex;align-items:center;gap:6px;flex:none}
+.cpc-sw{width:38px!important;height:22px!important;min-height:0!important;padding:0!important;border-radius:999px!important;background:#2A2C31!important;border:0!important;position:relative}.cpc-sw i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#D4D4D8;transition:left .15s}.cpc-sw.on{background:var(--c)!important}.cpc-sw.on i{left:19px;background:#1A120B}
+.cpc-info{font:12px var(--mono);color:#D4D4D8;background:#101114;border:1px solid #23252A;border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}.cpc-info span{color:#8A8A93}
+.cpe{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);background:#0D0E11}
+.cpe-bar{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:6px 10px;min-height:40px;box-sizing:border-box;border-bottom:1px solid var(--line);background:#14161A;min-width:0}.cpe-side .row,.cpr-panel .row{flex-wrap:wrap}.cpe-bar>*{flex:none}.cpe-bar>.sp{flex:1 1 0}.cpe-bar .cpe-sep{width:1px;height:20px;background:#2A2C31}
+.cpe-bar .cpe-t{font-size:13px;font-weight:650;letter-spacing:-.01em;color:var(--fg);margin-right:4px}.cpe-bar .cpe-i{font:500 11.5px var(--mono);color:#D4D4D8;padding:5px 10px;border-radius:6px;background:#1B1D22;white-space:nowrap}
+.cpe-main{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.cpe-side{position:relative;width:312px;border-left:1px solid var(--line);background:#111215;overflow:auto;display:flex;flex-direction:column;min-height:0}.cpe-side.hide{display:none}
+.cpe-grip{position:absolute;left:0;top:0;bottom:0;width:5px;cursor:ew-resize;z-index:2}.cpe-grip:hover{background:rgba(216,165,115,.35)}
+.cpe-sec{border-bottom:1px solid var(--line);flex:none}.cpe-sh{width:100%;display:flex!important;align-items:center;gap:7px;padding:9px 12px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#D9D9DE!important;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:650;text-align:left;min-height:0!important}
+.cpe-sh:hover{background:#17181C!important}.cpe-sh svg.i{width:13px;height:13px;transform:rotate(90deg);transition:transform .15s;color:#7C7D86}.cpe-sec.shut .cpe-sh svg.i{transform:none}.cpe-sh>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpe-sb{padding:2px 12px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}.cpe-sec.shut .cpe-sb{display:none}.cpe-sb .row{flex-wrap:wrap}.cpe-sb .cpr-tbl{font-size:11px}
+.cpe-seg{display:inline-flex;border:1px solid #2E3036;border-radius:7px;overflow:hidden}.cpe-seg button{border:0!important;border-radius:0!important;background:transparent!important;padding:0 11px!important;min-height:26px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}.cpe-seg button+button{border-left:1px solid #2E3036!important}.cpe-seg button.on{background:rgba(216,165,115,.16)!important;color:var(--c2)}
+.cpe-bar .pr-rec{background:rgba(239,98,98,.12);border-color:#6B2E2E;color:#EF8A8A;display:inline-flex;align-items:center;gap:6px}.cpe-bar .pr-rec.on{background:#EF6262;color:#1A0B0B;border-color:#EF6262;animation:recP 1s infinite}.cpe-tog.on{background:#20242A;border-color:#3A3E46;color:var(--fg)}
+.cpe-split{display:flex;flex-direction:column;min-height:0;flex:1}.cpe-pane{position:relative;min-height:0;display:flex;flex-direction:column}.cpe-pane.fill{flex:1 1 0}.cpe-ph{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8A8A93;font-weight:650;border-top:1px solid var(--line);background:#121317;flex:none}.cpe-ph:first-child{border-top:0}.cpe-ph .sp{flex:1}
+.cpe-hsplit{height:6px;cursor:ns-resize;background:#121317;border-top:1px solid var(--line);flex:none;position:relative}.cpe-hsplit::after{content:'';position:absolute;left:50%;top:2px;width:28px;height:2px;margin-left:-14px;border-radius:2px;background:#3A3C42}.cpe-hsplit:hover::after{background:var(--c)}
+.cpr-flow{display:flex;align-items:center;justify-content:safe center;gap:0;min-width:0;flex:1 1 0;padding:0 8px;overflow:hidden}.cpr-flow .fl-st{width:auto!important;max-width:none;display:inline-flex;align-items:center;gap:6px;border:0!important;background:transparent!important;padding:4px 6px!important;min-height:28px;border-radius:6px!important;color:var(--mut);flex:none;-webkit-app-region:no-drag}
+.cpr-flow .fl-st:hover{background:#22262C!important;color:var(--fg)}.cpr-flow .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--mono);border:1.5px solid #3A3E46;color:#8A8A93;flex:none}.cpr-flow .lb{font-size:11.5px;white-space:nowrap}.cpr-flow.compact .fl-st:not(.fl-on) .lb{display:none}.cpr-flow.tiny .lb{display:none}.cpr-flow.tiny .fl-ln{width:3px}.cpr-flow.tiny .fl-st{padding-inline:2px!important}.cpr-flow.compact .fl-st{padding-inline:3px!important}.cpr-title .nm{flex:0 1 auto;max-width:32%}.cpr-flow{min-width:180px}.cpr-flow.tiny{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}@media (max-width:1180px){.cpr-title .nm{max-width:24%}}
+.cpr-flow .fl-done .dot{background:#45CB8A;border-color:#45CB8A;color:#06140D}.cpr-flow .fl-err .dot{background:#EF6262;border-color:#EF6262;color:#1A0606}.cpr-flow .fl-warn .dot{border-color:#D8C25A;color:#D8C25A}.cpr-flow .fl-opt{opacity:.55}.cpr-flow .fl-opt .dot{border-style:dashed}
+.cpr-flow .fl-st.fl-on{color:var(--fg)}.cpr-flow .fl-st.fl-on .lb{color:var(--c2)}.cpr-flow .fl-st.fl-on{box-shadow:inset 0 -2px 0 var(--c)}.cpr-flow .fl-next:not(.fl-on) .dot{border-color:var(--c);color:var(--c2);box-shadow:0 0 0 3px rgba(216,165,115,.16)}
+.cpr-flow .fl-ln{display:block;width:10px;height:1.5px;background:#30333A;flex:none}.cpr-flow .fl-ln.ok{background:#2F7D57}
+@media (max-width:1560px){.cpr-flow .lb{display:none}.cpr-flow .fl-on .lb,.cpr-flow .fl-next .lb{display:inline}}@media (max-width:1100px){.cpr-flow .fl-next:not(.fl-on) .lb{display:none}}
+.cpr-title .actions{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}.cpr-title .actions button{min-height:29px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cpr-title .save{background:#382B21;border-color:#61452F;color:var(--c2);font-weight:650}.cpr-title .save:hover{background:#4A3526;border-color:var(--c)}
+.cpr-tr{display:flex;align-items:center;gap:13px;padding:7px 14px;background:#15181D;border-bottom:1px solid var(--line);min-width:0;overflow-x:auto;scrollbar-width:thin}
+.cpr-tr>*{flex:none}.cpr-tr>.sp{flex:1 1 0}.cpr-tr .grp{display:flex;align-items:center;gap:4px}.cpr-tr button.ico{width:30px;height:30px;border-radius:6px}.cpr-tr button.rec{color:#E79591}.cpr-tr button.rec.on{background:rgba(255,69,58,.2);border-color:var(--red);color:var(--red);animation:recP 1s infinite}
+@keyframes recP{50%{box-shadow:0 0 0 3px rgba(255,69,58,.18)}}.cpr-tr button.play{background:#423126;color:var(--c2);border-color:#624A36}.cpr-tr button.play.on{color:var(--grn);border-color:#2E6B41;background:rgba(48,209,88,.1)}
+.cpr-clock{display:flex;align-items:stretch;gap:1px;border:1px solid #292E35;border-radius:7px;background:#101216;overflow:hidden}
+.cpr-lcd{display:flex;flex-direction:column;justify-content:center;gap:2px;height:36px;padding:4px 9px;cursor:text}.cpr-lcd+.cpr-lcd{border-left:1px solid #292E35}.cpr-lcd:hover{background:#191C21}
+.cpr-lcd .lbl{font-size:9px;line-height:1;white-space:nowrap}.cpr-lcd input{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;font:500 16px/1.1 var(--mono)!important;color:var(--fg);width:10ch;outline:none}.cpr-lcd.n input{width:5.5ch}.cpr-lcd.s input{width:4ch}.cpr-lcd.cu input{color:var(--c2)}
 .cpr-led{width:7px;height:7px;border-radius:50%;background:#3A3A40;display:inline-block;transition:background .06s}.cpr-led.on{background:var(--grn);box-shadow:0 0 6px var(--grn)}.cpr-led.rec{background:var(--red);box-shadow:0 0 6px var(--red)}
-.cpr-ws{display:flex;flex-direction:row;align-items:stretch;gap:0;padding:0 6px;background:#121214;border-bottom:1px solid #26262A;overflow-x:auto;scrollbar-width:none;height:34px}.cpr-ws::-webkit-scrollbar{display:none}
-.cpr-ws button{background:none;border:0;border-radius:0;border-bottom:2px solid transparent;padding:0 11px;color:#A9A9B0;display:flex;align-items:center;gap:6px;min-height:0}.cpr-ws button:hover{color:#fff;background:#1A1A1D}.cpr-ws button.on{color:var(--c2);border-bottom-color:var(--c);background:rgba(215,165,116,.07)}
-.cpr-ws button kbd{font:9.5px var(--mono);color:var(--dim)}
-.cpr-ses{display:flex;flex-direction:row;align-items:center;gap:6px;padding:4px 10px;background:#0E0E10;border-bottom:1px solid #222226;min-height:30px}.cpr-ses .crumb{color:var(--mut);font-size:11px;letter-spacing:.04em}.cpr-ses .crumb b{color:var(--c2)}
-.cpr-ses button{font-size:11px;min-height:22px;padding:2px 8px}.cpr-chip{font:11px var(--mono);border:1px solid #333337;border-radius:5px;padding:2px 7px;color:#C9C9CF;background:#18181B}
+.cpr-ws{display:flex;align-items:stretch;gap:5px;padding:0 12px;background:#121419;border-bottom:1px solid var(--line);min-width:0;min-height:41px}
+.cpr-tabs{display:flex;align-items:stretch;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.cpr-ws button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}.cpr-tabs>button,.cpr-ws .ws-more{border:0;border-radius:0;border-bottom:2px solid transparent;background:none;color:var(--mut);padding:0 10px}
+.cpr-tabs>button:hover,.cpr-ws .ws-more:hover{background:#20242A;color:var(--fg)}.cpr-tabs>button.on,.cpr-ws .ws-more.on{color:var(--c2);border-bottom-color:var(--c);background:#251F19}
+.cpr-viewpanels{display:flex;align-items:center;gap:3px;margin-left:auto}.cpr-viewpanels[hidden]{display:none}.cpr-viewpanels button{min-height:27px;padding:3px 7px;border-color:transparent;background:transparent;color:var(--mut)}.cpr-viewpanels button[aria-pressed=true]{color:var(--c2);background:#282019;border-color:#5C412E}
+@media (max-width:1080px){.cpr-viewpanels .caption{display:none}.cpr-viewpanels button{width:30px}.cpr-tabs>button,.cpr-ws .ws-more{padding-inline:8px}}
+@media (max-width:760px){.cpr-title,.cpr-tr{gap:8px;padding-inline:9px}.cpr-title .brand .tag,.cpr-title .actions .caption,.cpr-tr .transport-skip{display:none}.cpr-ws{padding-inline:6px}.cpr-tabs>button{padding-inline:7px}}
 .cpr-main{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
-.cpr-status{height:24px;display:flex;flex-direction:row;align-items:center;gap:14px;padding:0 10px;background:#0F0F11;border-top:1px solid #222226;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden}.cpr-status .dot{width:7px;height:7px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:5px}
+.cpr-status{height:24px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#14171B;border-top:1px solid var(--line);color:var(--mut);font-size:10.5px;white-space:nowrap;overflow:hidden}.cpr-status .dot{width:6px;height:6px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:5px}.cpr-status .inputs{font-size:10px}.cpr-status .cyc{color:var(--c2)}
 .cpr-pop{position:fixed;z-index:2147483600;background:#1B1B1F;border:1px solid #38383E;border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:4px;min-width:210px;max-height:80vh;overflow:auto;animation:cpPop .12s ease;font-size:12px}
 @keyframes cpPop{from{opacity:0;transform:translateY(-3px) scale(.98)}to{opacity:1;transform:none}}
 .cpr-pop .it{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:5px;cursor:default;color:#E2E2E6;white-space:nowrap}.cpr-pop .it:hover,.cpr-pop .it.hl{background:rgba(215,165,116,.16);color:#fff}.cpr-pop .it.dis{opacity:.38;pointer-events:none}
@@ -105,6 +145,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpr-empty{display:grid;place-items:center;color:var(--dim);padding:30px;text-align:center;gap:8px}
 .cpr-kb{display:flex;position:relative;height:90px;user-select:none;touch-action:none}.cpr-kb .w{flex:1;background:linear-gradient(#F3F1EC,#D9D6CF);border:1px solid #8A8780;border-radius:0 0 5px 5px;margin-right:1px;color:#2A2622;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:10px var(--mono);padding-bottom:4px;cursor:pointer}.cpr-kb .w.down{background:linear-gradient(#E9C79E,#D7A574)}
 .cpr-kb .b{position:absolute;top:0;height:58%;background:linear-gradient(#2B2B2F,#111113);border:1px solid #000;border-radius:0 0 4px 4px;z-index:2;cursor:pointer}.cpr-kb .b.down{background:linear-gradient(#8E6A47,#5A4230)}.cpr-kb .w b{font-size:15px;line-height:1.1;font-family:inherit}
+@media (prefers-reduced-motion:reduce){.cpro,.cpro .cpr-wsroot,.cpro .cpr-pop,.cpro .rec.on{animation:none!important}}
 ` }));
   }
 
@@ -119,6 +160,13 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     lesson: '<path d="M12 5c-4-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-6-1-10 2v16"/>', export: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
     undo: '<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6"/>', redo: '<path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6"/>', lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>', mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>', key: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m3 0h2m3 0h2m2 0h1M5 13h2m3 0h2m3 0h2M8 16h8"/>',
     folder: '<path d="M3 6h7l2 3h9v11H3z"/>', search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/>', wave: '<path d="M3 12h2l2-7 3 14 4-17 3 14 2-4h2"/>', note: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/>', text: '<path d="M4 6h16M4 12h10M4 18h13"/>', chev: '<path d="m9 5 7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m4 12 5 5L20 6"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' };
+  Object.assign(P_, {
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+    panelRight: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+    panelBottom: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/>',
+  });
   ui.icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.innerHTML = P_[n] || ''; return s; };
 
   /* ================= commands ================= */
@@ -166,9 +214,11 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   const typing = el => el && (el.tagName === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(el.type) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
   function onKey(e) {
     if (!opened) return;
+    if (pop && pop.contains(e.target)) return;
+    if (e.target.classList?.contains('cpr-split') && /^Arrow/.test(e.code)) return;
     if (document.querySelector('.cpr-pal') && e.code !== 'Escape') return;   // the palette handles its own keys
     if (capturing) return;
-    if (typing(e.target)) { if (e.code === 'Escape') e.target.blur(); else if (!(e.metaKey || e.ctrlKey) || !/^(KeyS|KeyK)$/.test(e.code)) return; }
+    if (typing(e.target)) { if (e.code === 'Escape') { if (!e.target.hasAttribute('data-own-esc')) e.target.blur(); return; } else if (!(e.metaKey || e.ctrlKey) || !/^(KeyS|KeyK)$/.test(e.code)) return; }
     if (C.midi && C.midi.key(e, true)) { e.preventDefault(); e.stopPropagation(); return; }
     if (!keyIndex) reindexKeys(); const k = ui.combo(e); if (!k) return;
     const id = keyIndex.get(k); if (!id) return;
@@ -182,7 +232,13 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 
   /* ================= popups: menus, context menus, tooltips, toasts, dialogs ================= */
   let pop = null;
-  ui.closePop = () => { if (pop) { pop.remove(); pop = null; document.querySelectorAll('.cpr-menu>button.open').forEach(b => b.classList.remove('open')); } };
+  let popAnchor = null;
+  ui.closePop = () => {
+    if (!pop) return;
+    pop.remove(); pop = null;
+    if (popAnchor) popAnchor.setAttribute('aria-expanded', 'false');
+    popAnchor = null;
+  };
   /** items: { cmd } | { label, keys, run, disabled, check } | '-' | { head } */
   ui.menu = (x, y, items, o) => {
     ui.closePop(); o = o || {}; const el = h('div', { class: 'cpr-pop', role: 'menu' });
@@ -192,14 +248,29 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
       const d = it.cmd ? C.cmd.get(it.cmd) : null; if (it.cmd && !d) return;
       const dis = d ? !C.cmd.enabled(d) : !!it.disabled, chk = d && d.check ? d.check() : it.check;
       const row = h('div', { class: 'it' + (dis ? ' dis' : ''), role: 'menuitem', tabindex: '-1' }, [h('span', { class: 'ck', text: chk ? '✓' : '' }), h('span', { text: d ? C.cmd.label(d) : it.label }), h('span', { class: 'k', text: d ? ui.keysOf(d.id) : (it.keys || '') })]);
-      row.onclick = ev => { ev.stopPropagation(); ui.closePop(); if (d) C.cmd.run(d.id, it.arg); else if (it.run) it.run(); };
+      if (dis) row.setAttribute('aria-disabled', 'true');
+      row.onclick = ev => { ev.stopPropagation(); if (dis) return; ui.closePop(); if (o.anchor) o.anchor.focus(); if (d) C.cmd.run(d.id, it.arg); else if (it.run) it.run(); };
       el.append(row);
     });
     root.append(el); const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     el.style.left = Math.max(4, Math.min(x, W - r.width - 4)) + 'px'; el.style.top = Math.max(4, y + r.height > H - 4 ? Math.max(4, (o.above != null ? o.above : y) - r.height) : y) + 'px';
-    pop = el; return el;
+    pop = el; popAnchor = o.anchor || null;
+    if (popAnchor) {
+      const anchor = popAnchor, rows = [...el.querySelectorAll('.it:not(.dis)')];
+      anchor.setAttribute('aria-expanded', 'true');
+      el.onkeydown = e => {
+        const i = rows.indexOf(document.activeElement);
+        if (e.key === 'Escape') { e.preventDefault(); ui.closePop(); anchor.focus(); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault(); rows[(i + rows.length + (e.key === 'ArrowDown' ? 1 : -1)) % rows.length]?.focus();
+        }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rows[i]?.click(); }
+      };
+      rows[0]?.focus();
+    }
+    return el;
   };
-  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target)) { const mb = e.target.closest && e.target.closest('.cpr-menu>button'); ui.closePop(); if (mb) e.stopPropagation(); } }, true);
+  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !popAnchor?.contains(e.target)) ui.closePop(); }, true);
   let tipEl = null, tipT = 0;
   function tipShow(el) {
     const txt = el.getAttribute('data-tip') || '', cmd = el.getAttribute('data-cmd'), k = cmd ? ui.keysOf(cmd) : el.getAttribute('data-keys') || ''; if (!txt && !k) return;
@@ -214,20 +285,31 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   /** a modal dialog: { title, body: el | (box, close) => void, buttons: [{ label, pri, danger, run(close) → false keeps it open }], width } */
   ui.dialog = o => new Promise(res => {
     const scrim = h('div', { class: 'cpr-scrim' }), dlg = h('div', { class: 'cpr-dlg', role: 'dialog', 'aria-modal': 'true', style: o.width ? 'width:min(' + o.width + 'px,94vw)' : '' }), bd = h('div', { class: 'bd' });
-    const close = v => { scrim.remove(); document.removeEventListener('keydown', esc, true); res(v); };
-    const esc = e => { if (e.code === 'Escape') { e.stopPropagation(); e.preventDefault(); close(null); } else if (e.code === 'Enter' && !typing(e.target) && o.enter !== false) { const p = (o.buttons || []).find(b => b.pri); if (p) { e.preventDefault(); const r = p.run ? p.run(close) : undefined; if (r !== false) close(p.value != null ? p.value : true); } } };
+    const back = document.activeElement;   // Tab stays inside (below); focus goes back where it was
+    const close = v => { scrim.remove(); document.removeEventListener('keydown', esc, true); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); res(v); };
+    const esc = e => { if (e.code === 'Tab') { const F = [...dlg.querySelectorAll('button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent); if (!F.length) return; const i = F.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); F[F.length - 1].focus(); } else if (!e.shiftKey && i === F.length - 1) { e.preventDefault(); F[0].focus(); } else if (i < 0) { e.preventDefault(); F[0].focus(); } return; } if (e.code === 'Escape') { e.stopPropagation(); e.preventDefault(); close(null); } else if (e.code === 'Enter' && !typing(e.target) && o.enter !== false) { const p = (o.buttons || []).find(b => b.pri); if (p) { e.preventDefault(); const r = p.run ? p.run(close) : undefined; if (r !== false) close(p.value != null ? p.value : true); } } };
     document.addEventListener('keydown', esc, true);
     if (typeof o.body === 'function') o.body(bd, close); else if (o.body) bd.append(o.body);
     const ft = h('footer', {}, (o.buttons || [{ label: t('cpro.close'), pri: true }]).map(b => h('button', { class: b.pri ? 'pri' : b.danger ? 'danger' : '', text: b.label, onclick: async () => { const r = b.run ? await b.run(close) : undefined; if (r !== false) close(b.value != null ? b.value : !!b.pri); } })));
     dlg.append(h('header', { text: o.title || '' }), bd, ft); scrim.append(dlg); scrim.addEventListener('pointerdown', e => { if (e.target === scrim && o.dismiss !== false) close(null); });
     (root || document.body).append(scrim); setTimeout(() => { const f = dlg.querySelector('input,select,textarea,button.pri'); if (f) f.focus(); }, 30);
   });
-  ui.confirm = (msg, o) => ui.dialog({ title: (o && o.title) || t('cpro.app'), body: h('p', { text: msg, style: 'margin:0;line-height:1.5' }), buttons: [{ label: t('cpro.cancel'), value: false }, { label: (o && o.ok) || t('cpro.ok'), pri: true, value: true }] }).then(v => !!v);
+  ui.confirm = (msg, o) => ui.dialog({ title: (o && o.title) || t('cpro.app'), body: h('p', { text: msg, style: 'margin:0;line-height:1.5;white-space:pre-line;max-width:560px' }), buttons: [{ label: t('cpro.cancel'), value: false }, { label: (o && o.ok) || t('cpro.ok'), pri: true, value: true }] }).then(v => !!v);
   ui.prompt = (title, value, o) => new Promise(res => { let inp; ui.dialog({ title, body: box => { inp = h('input', { type: 'text', value: value || '' }); if (o && o.placeholder) inp.placeholder = o.placeholder; box.append(inp); setTimeout(() => inp.select(), 40); }, buttons: [{ label: t('cpro.cancel'), value: false }, { label: t('cpro.ok'), pri: true, run: () => { res(inp.value); } }] }).then(v => { if (!v) res(null); }); });
   ui.pickFile = (accept, multiple) => new Promise(res => { const i = h('input', { type: 'file', accept: accept || '', hidden: true }); if (multiple) i.multiple = true; i.onchange = () => { res([...i.files]); i.remove(); }; document.body.append(i); i.click(); });
   ui.download = (data, name, type) => { const b = data instanceof Blob ? data : new Blob([data], { type: type || 'application/octet-stream' }), u = URL.createObjectURL(b), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
   /** a button with an icon, a tooltip and (when it runs a command) the shortcut */
-  ui.btn = (o) => { const b = h('button', { class: (o.cls || '') + (o.icon && !o.text ? ' ico' : ''), type: 'button', 'aria-label': o.aria || o.tip || o.text || '' }); if (o.icon) b.append(ui.icon(o.icon)); if (o.text) b.append(document.createTextNode(o.text)); if (o.tip) b.setAttribute('data-tip', o.tip); if (o.cmd) { b.setAttribute('data-cmd', o.cmd); b.onclick = () => C.cmd.run(o.cmd, o.arg); } else if (o.run) b.onclick = o.run; return b; };
+  ui.btn = (o) => { const b = h('button', { class: (o.cls || '') + (o.icon && !o.text ? ' ico' : ''), type: 'button', 'aria-label': o.aria || o.tip || o.text || '' }); if (o.icon) b.append(ui.icon(o.icon)); if (o.text) b.append(h('span', { class: 'caption', text: o.text })); if (o.tip) b.setAttribute('data-tip', o.tip); if (o.cmd) { b.setAttribute('data-cmd', o.cmd); b.onclick = () => C.cmd.run(o.cmd, o.arg); } else if (o.run) b.onclick = o.run; return b; };
+  ui.menuAt = (anchor, items) => {
+    const r = anchor.getBoundingClientRect();
+    return ui.menu(r.left, r.bottom + 5, items, { anchor, above: r.top });
+  };
+  ui.menuButton = (opts, items) => {
+    const b = ui.btn(opts);
+    b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => { if (popAnchor === b) ui.closePop(); else ui.menuAt(b, items(b)); };
+    return b;
+  };
   ui.field = (label, el) => h('label', { class: 'cpr-f' }, [h('span', { text: label }), el]);
   ui.num = (v, o) => { o = o || {}; const i = h('input', { type: 'number', value: v, step: o.step || 'any' }); if (o.min != null) i.min = o.min; if (o.max != null) i.max = o.max; if (o.on) i.onchange = () => o.on(parseFloat(i.value)); return i; };
   ui.sel = (opts, v, on) => { const s = h('select', {}, opts.map(o => h('option', { value: o[0], text: o[1], selected: String(o[0]) === String(v) }))); if (on) s.onchange = () => on(s.value); return s; };
@@ -235,23 +317,117 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   ui.srcBadge = e => { const m = { ai: ['ai', 'AI'], manual: ['man', PD.i18n.lang === 'ka' ? 'ხელით' : 'Manual'], midi: ['midi', 'MIDI'], mic: ['mic', PD.i18n.lang === 'ka' ? 'მიკროფონი' : 'Mic'], import: ['imp', PD.i18n.lang === 'ka' ? 'იმპორტი' : 'Imported'], preset: ['imp', 'Preset'] }[e.src] || ['imp', e.src || '—']; return h('span', { class: 'cpr-badge ' + m[0], text: m[1] + (e.edited && e.src === 'ai' ? ' ✎' : '') }); };
   ui.conf = e => e.conf == null ? (PD.i18n.lang === 'ka' ? 'უცნობია' : 'Unknown') : Math.round(e.conf * 100) + '%';
 
+  /* ================= one editor frame for every workspace =================
+     A bar of the few controls that matter here · the editor itself, as large as the window allows · a side column of
+     sections that fold (closed ones take one line), whose width is dragged and whose state is kept per editor.
+     Existing panels (ui.panel) drop in unchanged: their title becomes the section's header. */
+  const edSt = (id, w) => Object.assign({ side: true, w: w || 312, open: {} }, PD.store.get('cpro.ed.' + id, {}));
+  ui.section = (panel, o) => {
+    o = o || {}; const title = o.title || (panel.querySelector && panel.querySelector(':scope > .hd .tag') || {}).textContent || '', body = panel.classList && panel.classList.contains('cpr-panel') ? [...panel.querySelector(':scope > .bd').childNodes] : [panel];
+    const sec = h('section', { class: 'cpe-sec', 'data-k': o.k || title }, [h('button', { class: 'cpe-sh', type: 'button', 'aria-expanded': 'true' }, [ui.icon('chev'), h('span', { text: title })].concat(o.extra || [])), h('div', { class: 'cpe-sb' }, body)]);
+    if (panel._un) sec._un = panel._un; return sec;
+  };
+  ui.editor = (el, o) => {
+    const st = edSt(o.id, o.w), save = () => PD.store.set('cpro.ed.' + o.id, st);
+    const root = h('div', { class: 'cpe', 'data-ed': o.id }), bar = h('div', { class: 'cpe-bar' }), main = h('div', { class: 'cpe-main' }), side = h('aside', { class: 'cpe-side' }), grip = h('div', { class: 'cpe-grip', title: PD.i18n.lang === 'ka' ? 'გადაათრიე სიგანის შესაცვლელად' : 'Drag to resize' });
+    const tog = h('button', { class: 'cpe-tog' + (st.side ? ' on' : ''), type: 'button', 'aria-pressed': String(st.side), 'data-tip': o.sideTip || (PD.i18n.lang === 'ka' ? 'გვერდითი პანელი' : 'Side panel') }, [ui.icon('exp'), h('span', { class: 'caption', text: o.sideLabel || (PD.i18n.lang === 'ka' ? 'პანელი' : 'Panel') })]);
+    bar.append(...[...(o.bar || []), h('span', { class: 'sp' }), ...(o.barEnd || []), (o.side || []).filter(Boolean).length ? tog : null].filter(Boolean));
+    if (o.main) main.append(o.main);
+    const secs = (o.side || []).filter(Boolean).map(p => { const sec = p.tagName === 'SECTION' && p.classList.contains('cpe-sec') ? p : ui.section(p); const k = sec.dataset.k, open = st.open[k] != null ? st.open[k] : !!(p._open || sec._open); sec.classList.toggle('shut', !open); sec.firstChild.setAttribute('aria-expanded', String(open)); sec.firstChild.onclick = () => { const v = sec.classList.contains('shut'); sec.classList.toggle('shut', !v); sec.firstChild.setAttribute('aria-expanded', String(v)); st.open[k] = v; save(); }; return sec; });
+    side.append(grip, ...secs);
+    const apply = () => { side.classList.toggle('hide', !st.side || !secs.length); tog.classList.toggle('on', st.side); tog.setAttribute('aria-pressed', String(st.side)); side.style.width = C.clamp(st.w, 240, 560) + 'px'; };
+    tog.onclick = () => { st.side = !st.side; save(); apply(); };
+    grip.onpointerdown = e => { e.preventDefault(); grip.setPointerCapture(e.pointerId); const x0 = e.clientX, w0 = side.getBoundingClientRect().width; grip.onpointermove = m => { st.w = C.clamp(Math.round(w0 - (m.clientX - x0)), 240, 560); side.style.width = st.w + 'px'; }; grip.onpointerup = () => { grip.onpointermove = null; save(); }; };
+    root.append(bar, main, side); el.append(root); apply();
+    return { root, bar, main, side, secs, unmount() { secs.forEach(x => x._un && x._un()); } };
+  };
+  /** editors stacked in the main area: a header line each, fixed panes resized by the line between them, one pane fills the rest */
+  ui.stack = (id, parts) => {
+    const key = 'cpro.stk.' + id, H = PD.store.get(key, {}), wrap = h('div', { class: 'cpe-split' }), panes = [];
+    parts.filter(Boolean).forEach((p, i) => {
+      const pane = h('div', { class: 'cpe-pane' + (p.fill ? ' fill' : ''), 'data-k': p.k || String(i) });
+      if (p.title) pane.append(h('div', { class: 'cpe-ph' }, [h('span', { text: p.title }), h('span', { class: 'sp' })].concat(p.extra || [])));
+      const body = h('div', { class: 'cpe-pb', style: 'position:relative;min-height:0;' + (p.fill ? 'flex:1 1 0;' : '') + (p.scroll ? 'overflow:auto;' : 'overflow:hidden;') }); body.append(p.el); pane.append(body);
+      if (!p.fill && p.h !== 'auto') { const hh = H[pane.dataset.k] || p.h || 220; body.style.height = hh + 'px'; }
+      if (panes.length) { const prev = panes[panes.length - 1], target = !prev.p.fill && prev.p.h !== 'auto' ? prev : (!p.fill && p.h !== 'auto' ? { pane, body, p, below: true } : null);
+        if (target) { const hs = h('div', { class: 'cpe-hsplit', role: 'separator', 'aria-orientation': 'horizontal' }); wrap.append(hs);
+          hs.onpointerdown = e => { e.preventDefault(); hs.setPointerCapture(e.pointerId); const y0 = e.clientY, h0 = target.body.getBoundingClientRect().height; hs.onpointermove = m => { const v = C.clamp(Math.round(h0 + (target.below ? -(m.clientY - y0) : (m.clientY - y0))), 60, 900); target.body.style.height = v + 'px'; H[target.pane.dataset.k] = v; }; hs.onpointerup = () => { hs.onpointermove = null; PD.store.set(key, H); }; }; } }
+      wrap.append(pane); panes.push({ pane, body, p });
+    });
+    return wrap;
+  };
+  ui.frames = new Set();
+  /** a window of its own inside Creator Pro: dragged by its title, never covering the whole DAW, its place remembered; one per id */
+  const WINS = new Map(); let winZ = 2147483300;
+  ui.float = o => {
+    if (WINS.has(o.id)) { const w = WINS.get(o.id); w.front(); return w; }
+    const root = document.getElementById('cpro') || document.body, pos = PD.store.get('cpro.win.' + (o.key || o.id), null), W0 = o.w || 560;
+    const title = h('span', { class: 'cpw-t', text: o.title || '' }), close = h('button', { class: 'cpw-x', type: 'button', 'aria-label': PD.i18n.lang === 'ka' ? 'დახურვა' : 'Close', text: '×' });
+    const head = h('div', { class: 'cpw-h' }, [o.icon ? ui.icon(o.icon) : null, title].filter(Boolean).concat(o.head || [], [close])), body = h('div', { class: 'cpw-b' });
+    const el = h('section', { class: 'cpw', role: 'dialog', 'aria-label': o.title || '', style: 'width:' + W0 + 'px' }, [head, body]); if (o.h) body.style.height = Math.min(o.h, innerHeight - 90) + 'px';
+    const n = WINS.size, x = pos ? pos.x : Math.max(20, innerWidth - W0 - 40 - n * 28), y = pos ? pos.y : 120 + n * 28;
+    const place = (px, py) => { const ww = el.offsetWidth, hh = el.offsetHeight; el.style.left = C.clamp(px, 0, Math.max(0, innerWidth - Math.min(ww, innerWidth))) + 'px'; el.style.top = C.clamp(py, 0, Math.max(0, innerHeight - Math.min(hh, innerHeight) - 4)) + 'px'; };   // layout size, not the opening animation's scaled one   // the whole window stays on the screen
+    const w = { el, body, title, front() { el.style.zIndex = String(++winZ); }, close() { if (!WINS.has(o.id)) return; WINS.delete(o.id); el.remove(); if (w._frame) ui.frames.delete(w._frame); if (o.onClose) o.onClose(); }, set frame(fn) { if (w._frame) ui.frames.delete(w._frame); w._frame = fn; if (fn) ui.frames.add(fn); } };
+    head.onpointerdown = e => { if (e.target.closest('button,select,input')) return; e.preventDefault(); head.setPointerCapture(e.pointerId); w.front(); const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; head.onpointermove = m => place(m.clientX - dx, m.clientY - dy); head.onpointerup = () => { head.onpointermove = null; const r2 = el.getBoundingClientRect(); PD.store.set('cpro.win.' + (o.key || o.id), { x: Math.round(r2.left), y: Math.round(r2.top) }); }; };
+    el.addEventListener('pointerdown', () => w.front(), true); close.onclick = () => w.close();
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); w.close(); } });
+    root.append(el); place(x, y); w.front(); WINS.set(o.id, w); requestAnimationFrame(() => { if (el.isConnected) place(el.offsetLeft, el.offsetTop); });   // again once its content has its height
+    return w;
+  };
+  /** a window's categories on the left and the chosen one on the right (Settings, Export Center); the choice is kept */
+  ui.center = (host, items, key, cur, o) => {
+    const nav = h('nav', { class: 'cpc-nav', role: 'tablist' }), pane = h('div', { class: 'cpc-pane' }), root = h('div', { class: 'cpc' }, [nav, pane]); host.append(root); let undos = [];
+    const clean = () => { undos.forEach(u => { try { u(); } catch (_) {} }); undos = []; };
+    const show = k => { const it = items.find(x => x.k === k) || items[0]; clean(); PD.store.set(key, it.k); nav.querySelectorAll('button[data-k]').forEach(b => { const on = b.dataset.k === it.k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      pane.innerHTML = ''; pane.append(h('h2', { text: it.label })); if (it.desc) pane.append(h('p', { class: 'cpc-d', text: it.desc })); const box = h('div', { class: 'cpc-body' }); pane.append(box); const u = it.build(box); if (u) undos.push(u); };   // only the category in view is built
+    /** search: every category is built once for the query and only the matching rows are shown (they keep working) */
+    const find = v => { clean(); pane.innerHTML = ''; nav.querySelectorAll('button[data-k]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-selected', 'false'); }); pane.append(h('h2', { text: t('cpro.set.found', { q: v }) })); let n = 0;
+      items.forEach(it => { const box = h('div'), u = it.build(box); if (u) undos.push(u); const all = (it.label + ' ' + (it.desc || '')).toLowerCase().includes(v), rows = [...box.querySelectorAll('.cpc-row')].filter(r => all || r.textContent.toLowerCase().includes(v)); if (!rows.length) return; n += rows.length; pane.append(h('button', { type: 'button', class: 'lbl cpc-hit', text: it.label + ' →', onclick: () => { q.value = ''; show(it.k); } }), h('div', { class: 'cpc-body' }, rows)); });
+      if (!n) pane.append(h('p', { class: 'cpc-d', text: t('cpro.set.none') })); };
+    const q = o && o.search ? h('input', { type: 'search', class: 'cpc-q', placeholder: t('cpro.set.search'), 'aria-label': t('cpro.set.search'), spellcheck: 'false' }) : null;
+    if (q) { let tm2 = 0; q.oninput = () => { clearTimeout(tm2); tm2 = setTimeout(() => { const v = q.value.trim().toLowerCase(); if (v.length < 2) show(PD.store.get(key, items[0].k)); else find(v); }, 160); }; q.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape' && q.value) { e.preventDefault(); q.value = ''; show(PD.store.get(key, items[0].k)); } }; nav.append(q); }
+    items.forEach(it => nav.append(h('button', { type: 'button', role: 'tab', 'data-k': it.k, onclick: () => { if (q) q.value = ''; show(it.k); } }, [it.icon ? ui.icon(it.icon) : null, h('span', { text: it.label })].filter(Boolean))));
+    show(cur || PD.store.get(key, items[0].k)); return { root, show, destroy() { clean(); } };
+  };
+  /** a row of a settings list: the label (and what it does) on the left, the control on the right */
+  ui.setRow = (label, ctl, desc) => h('div', { class: 'cpc-row' }, [h('div', { class: 'cpc-l' }, [h('b', { text: label }), desc ? h('small', { text: desc }) : null].filter(Boolean)), h('div', { class: 'cpc-c' }, [].concat(ctl))]);
+  ui.toggle = (v, on) => { const b = h('button', { type: 'button', class: 'cpc-sw' + (v ? ' on' : ''), role: 'switch', 'aria-checked': String(!!v) }, [h('i')]); b.onclick = () => { v = !v; b.classList.toggle('on', v); b.setAttribute('aria-checked', String(v)); on(v); }; return b; };
+  ui.closeFloats = () => [...WINS.values()].forEach(w => w.close());
+  /** a group of buttons where one is chosen */
+  ui.seg = (opts, v, on) => { const g = h('div', { class: 'cpe-seg', role: 'group' }); opts.forEach(([k, label, icon, tip]) => { const b = h('button', { type: 'button', class: String(k) === String(v) ? 'on' : '', 'data-k': k, 'data-tip': tip || '' }, [icon ? ui.icon(icon) : null, label ? h('span', { text: label }) : null].filter(Boolean)); b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); on(k); }; g.append(b); }); return g; };
+
   /* ================= layout (panels) ================= */
-  const LDEF = { left: 230, right: 290, bottom: 270, showLeft: true, showRight: true, showBottom: true, max: null, follow: true, rulerTime: true, rulerBars: true, globals: true };
-  let L = Object.assign({}, LDEF, PD.store.get('cpro.layout', {}));
+  const LDEF = { left: 218, right: 268, bottom: 282, showLeft: false, showRight: false, showBottom: false, max: null, follow: true, rulerTime: true, rulerBars: true, globals: false };
+  const savedLayout = PD.store.get('cpro.layout', {}) || {};
+  const oldDefault = { left: 230, right: 290, bottom: 270, showLeft: true, showRight: true, showBottom: true, globals: true, max: null };
+  const hasOldDefault = Object.entries(oldDefault).every(([key, value]) => savedLayout[key] === value);
+  let L = { ...LDEF, ...savedLayout };
+  if (hasOldDefault) Object.keys(oldDefault).forEach(key => { L[key] = LDEF[key]; });
   ui.layout = new Proxy({}, { get: (_, k) => L[k], set: (_, k, v) => { L[k] = v; PD.store.set('cpro.layout', L); ui.emit('layout'); return true; } });
-  ui.layoutPreset = n => { const PR = { default: LDEF, edit: Object.assign({}, LDEF, { bottom: 420, showLeft: false }), mix: Object.assign({}, LDEF, { showLeft: false, showRight: false, max: null }), record: Object.assign({}, LDEF, { showBottom: false, showLeft: true }) }, own = PD.store.get('cpro.layouts', {}); L = Object.assign({}, PR[n] || own[n] || LDEF); PD.store.set('cpro.layout', L); ui.emit('layout'); if (n === 'mix') ui.go('mixer'); };
+  ui.layoutOn = k => {
+    if (L.max && ['showLeft', 'showRight', 'showBottom'].includes(k)) return L.max === 'editor' && k === 'showBottom';
+    return !!L[k];
+  };
+  ui.layoutPreset = n => {
+    const presets = { default: LDEF, edit: { showRight: true, showBottom: true, bottom: 380 }, mix: LDEF, record: { showLeft: true } };
+    const own = PD.store.get('cpro.layouts', {});
+    L = { ...LDEF, ...(presets[n] || own[n]) };
+    PD.store.set('cpro.layout', L); ui.emit('layout');
+    if (n === 'mix') ui.go('mixer');
+  };
   ui.saveLayout = name => { const own = PD.store.get('cpro.layouts', {}); own[name] = Object.assign({}, L); PD.store.set('cpro.layouts', own); };
   /** a drag handle between two panels; o.get() → size, o.set(v), o.dir: 'v' (vertical bar, x drag) | 'h' */
   ui.splitter = o => { const el = h('div', { class: 'cpr-split ' + o.dir, role: 'separator', 'aria-orientation': o.dir === 'v' ? 'vertical' : 'horizontal', tabindex: '0' });
     el.onpointerdown = e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('drag'); const x0 = e.clientX, y0 = e.clientY, s0 = o.get();
       el.onpointermove = m => o.set(C.clamp(s0 + (o.dir === 'v' ? (m.clientX - x0) : (m.clientY - y0)) * (o.sign || 1), o.min || 120, o.max || 900), true);
-      el.onpointerup = () => { el.classList.remove('drag'); el.onpointermove = null; o.set(o.get(), false); }; };
+      el.onlostpointercapture = () => { el.classList.remove('drag'); el.onpointermove = null; }; };
     el.onkeydown = e => { const d = { ArrowLeft: -16, ArrowUp: -16, ArrowRight: 16, ArrowDown: 16 }[e.key]; if (d) { e.preventDefault(); o.set(C.clamp(o.get() + d * (o.sign || 1), o.min || 120, o.max || 900), false); } };
     return el; };
   const lsubs = new Set(); ui.on = fn => { lsubs.add(fn); return () => lsubs.delete(fn); }; ui.emit = k => lsubs.forEach(fn => { try { fn(k); } catch (e) { console.error(e); } });
 
   /* ================= workspaces ================= */
   const WS = new Map(), ORDER = ['arrange', 'rhythm', 'piano', 'chords', 'beat', 'mixer', 'ai', 'sampler', 'lesson', 'export', 'settings'], ICON = { arrange: 'arrange', rhythm: 'rhythm', piano: 'piano', chords: 'chords', beat: 'beat', mixer: 'mixer', ai: 'ai', sampler: 'sampler', lesson: 'lesson', export: 'export', settings: 'settings' };
+  const MAIN_TABS = ['arrange', 'rhythm', 'piano', 'beat', 'mixer', 'ai'];
   C.ws = { add(id, def) { WS.set(id, def); }, get: id => WS.get(id), get active() { return active; } };
   ui.go = (id, force) => {
     if (!WS.has(id) || !main) return; if (active === id && !force) return;
@@ -260,8 +436,16 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     const page = h('div', { class: 'cpr-wsroot', style: 'position:absolute;inset:0;animation:cpIn .16s ease' }); main.append(page);
     if (C.store.P) { WS.get(id).mount(page); WS.get(id)._mounted = true; }
     else page.append(h('div', { class: 'cpr-empty', style: 'height:100%' }, [h('h2', { style: 'margin:0', text: t('cpro.app') }), h('div', { class: 'row' }, [ui.btn({ text: PD.i18n.lang === 'ka' ? 'ახალი პროექტი' : 'New project', cls: 'pri', cmd: 'file.new' }), ui.btn({ text: PD.i18n.lang === 'ka' ? 'პროექტები' : 'Projects', cmd: 'file.browser' })])]));
-    root.querySelectorAll('.cpr-ws button').forEach(b => b.classList.toggle('on', b.dataset.ws === id));
-    const cr = root.querySelector('.cpr-ses .crumb b'); if (cr) cr.textContent = t('cpro.ws.' + id);
+    root.querySelectorAll('.cpr-tabs button').forEach(b => {
+      const selected = b.dataset.ws === id;
+      b.classList.toggle('on', selected);
+      b.setAttribute('aria-selected', selected);
+    });
+    const more = root.querySelector('.ws-more'), overflow = !MAIN_TABS.includes(id);
+    more.classList.toggle('on', overflow);
+    more.querySelector('.caption').textContent = t(overflow ? 'cpro.ws.' + id : 'cpro.more');
+    root.querySelector('.cpr-viewpanels').hidden = id !== 'arrange';
+    paintStatus();
     ui.emit('ws');
   };
 
@@ -269,46 +453,93 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   const fmtBpm = b => (Math.round(b * 100) / 100).toString();
   function transportBar() {
     const E = C.eng, tb = h('div', { class: 'cpr-tr' });
-    const tbtn = (icon, cmd, cls) => { const b = ui.btn({ icon, cmd, cls: 'ico ' + (cls || ''), tip: C.cmd.get(cmd) ? C.cmd.label(C.cmd.get(cmd)) : '' }); return b; };
-    const play = tbtn('play', 'transport.toggle', 'play'), rec = tbtn('rec', 'transport.record', 'rec'), loop = tbtn('loop', 'transport.loop'), click = tbtn('click', 'transport.click'), count = tbtn('count', 'transport.countIn');
+    /* transport buttons act on the press itself (as a hardware transport does): the action never depends on a click
+       arriving after the icon changed under the pointer; the click that follows a press is ignored, a keyboard click
+       (Enter / Space on the focused button, detail 0) still runs it once. A text field being edited is left first, so
+       the clock it was holding starts moving again. */
+    const tbtn = (icon, cmd, cls) => {
+      const b = ui.btn({ icon, cls: 'ico ' + (cls || ''), tip: C.cmd.get(cmd) ? C.cmd.label(C.cmd.get(cmd)) : '' }); b.setAttribute('data-cmd', cmd);
+      let pressed = 0;
+      b.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch') return; const a = document.activeElement; if (a && a.dataset && a.dataset.edit) a.blur(); pressed = performance.now(); C.cmd.run(cmd); });
+      b.onclick = e => { if (e.detail > 0 && performance.now() - pressed < 1500) return; C.cmd.run(cmd); };
+      return b;
+    };
+    const play = tbtn('play', 'transport.toggle', 'play'); play.replaceChildren(ui.icon('play'), ui.icon('pause')); play.lastChild.style.display = 'none'; play.setAttribute('aria-label', t('cpro.tr.play')); play.setAttribute('aria-pressed', 'false');
+    const rec = tbtn('rec', 'transport.record', 'rec'), loop = tbtn('loop', 'transport.loop'), click = tbtn('click', 'transport.click'), count = tbtn('count', 'transport.countIn');
     const lcd = (label, cls, onEnter) => { const inp = h('input', { type: 'text', spellcheck: 'false', 'aria-label': label }), box = h('label', { class: 'cpr-lcd ' + (cls || '') }, [h('span', { class: 'lbl', text: label }), inp]); inp.onkeydown = e => { if (e.key === 'Enter') { onEnter(inp.value); inp.blur(); } else if (e.key === 'Escape') inp.blur(); }; inp.onfocus = () => { inp.dataset.edit = '1'; setTimeout(() => inp.select(), 0); }; inp.onblur = () => { delete inp.dataset.edit; }; return { box, inp }; };
     const time = lcd(t('cpro.tr.time'), '', v => { const s = C.parseTime(v); if (s != null) E.seek(s); else ui.toast('00:06.125'); });
     const bbt = lcd(t('cpro.tr.bbt'), '', v => { const s = C.tm.parseBBT(v); if (s != null) E.seek(s); else ui.toast('001.1.000'); });
     const bpm = lcd(t('cpro.tr.tempo'), 'cu n', v => { const b = parseFloat(v); if (b > 4 && b < 1000) C.cmd.run('tempo.setAtPlayhead', b); });
-    const met = lcd(t('cpro.tr.meter'), 's', v => C.cmd.run('tempo.setSig', v)); met.box.style.minWidth = '64px'; bpm.box.style.minWidth = '76px';
+    const met = lcd(t('cpro.tr.meter'), 's', v => C.cmd.run('tempo.setSig', v));
     const snap = ui.sel(C.SNAPS.map(s => [s, s === 'off' ? 'Off' : s === 'bar' ? 'Bar' : s === 'beat' ? 'Beat' : /^[a-z]/.test(s) ? s[0].toUpperCase() + s.slice(1) : s]), (C.store.P && C.store.P.prefs.snap) || '1/16', v => { C.store.P.prefs.snap = v; ui.emit('snap'); });
     snap.setAttribute('data-tip', t('cpro.tr.snap')); snap.className = 'cpr-snap';
-    const speed = ui.sel([[.5, '50%'], [.75, '75%'], [1, '100%'], [1.25, '125%'], [1.5, '150%']], 1, v => E.setRate(+v)); speed.setAttribute('data-tip', t('cpro.tr.speedTip'));
-    const midiLed = h('span', { class: 'cpr-led', 'data-tip': t('cpro.tr.midiIn') }), audLed = h('span', { class: 'cpr-led', 'data-tip': t('cpro.tr.audioIn') }), dsp = h('span', { class: 'mono dim', 'data-tip': t('cpro.tr.dspTip'), style: 'font-size:10.5px' }), saveSt = h('span', { class: 'mut', style: 'font-size:11px;white-space:nowrap' });
-    tb.append(h('div', { class: 'grp' }, [tbtn('start', 'transport.start'), tbtn('rew', 'transport.rewind'), play, tbtn('stop', 'transport.stop'), rec, tbtn('fwd', 'transport.forward'), loop, count, click]),
-      h('span', { class: 'sep' }), time.box, bbt.box, bpm.box, met.box, h('span', { class: 'sep' }),
-      h('div', { class: 'grp' }, [h('span', { class: 'lbl', text: 'Snap' }), snap, ui.btn({ text: 'Q', cmd: 'edit.quantize', tip: C.cmd.get('edit.quantize') ? C.cmd.label(C.cmd.get('edit.quantize')) : 'Quantize' }), h('span', { class: 'lbl', text: '⏱' }), speed]),
-      h('span', { class: 'sp' }), h('div', { class: 'col', style: 'gap:2px;align-items:flex-end;font-size:10.5px' }, [h('div', { class: 'row' }, [midiLed, h('span', { class: 'mut', text: 'MIDI' }), audLed, h('span', { class: 'mut', text: 'IN' }), dsp]), saveSt]),
-      ui.btn({ text: t('cpro.save'), cmd: 'file.save' }), ui.btn({ text: t('cpro.preview'), cls: 'pri', cmd: 'lesson.preview' }));
-    ui.tr = { play, rec, loop, click, count, time: time.inp, bbt: bbt.inp, bpm: bpm.inp, met: met.inp, snap, midiLed, audLed, dsp, saveSt, speed };
+    const options = ui.menuButton({ icon: 'more', tip: t('cpro.tr.tools') }, () => [
+      { cmd: 'transport.rewind' }, { cmd: 'transport.forward' }, { cmd: 'edit.quantize' }, { cmd: 'view.follow' },
+      '-', { head: t('cpro.tr.speed') },
+      ...[.5, .75, 1, 1.25, 1.5].map(rate => ({ label: rate * 100 + '%', check: E.T.rate === rate, run: () => E.setRate(rate) })),
+      { head: t('cpro.tr.speedTip') }
+    ]);
+    tb.append(
+      h('div', { class: 'grp' }, [tbtn('start', 'transport.start'), tbtn('rew', 'transport.rewind', 'transport-skip'), play, tbtn('stop', 'transport.stop'), rec, tbtn('fwd', 'transport.forward', 'transport-skip')]),
+      h('div', { class: 'cpr-clock' }, [time.box, bbt.box, bpm.box, met.box]),
+      h('div', { class: 'grp' }, [loop, click, count]),
+      h('label', { class: 'grp' }, [h('span', { class: 'lbl', text: t('cpro.tr.snap') }), snap]),
+      options
+    );
+    ui.tr = { play, rec, loop, click, count, time: time.inp, bbt: bbt.inp, bpm: bpm.inp, met: met.inp, snap };
     return tb;
   }
   function shell() {
     root = h('div', { class: 'cpro', id: 'cpro', role: 'application', 'aria-label': t('cpro.app') });
-    const title = h('div', { class: 'cpr-title' }, [h('span', { class: 'tag', text: 'PANDURI' }), h('span', { class: 'nm' }, [h('span', { class: 'pn' }), document.createTextNode(' · '), h('span', { class: 'st' })]), h('span', { class: 'sp' }), ui.btn({ icon: 'exp', text: t('cpro.exit'), cls: 'ghost', run: () => ui.close() })]);
-    const menu = h('div', { class: 'cpr-menu', role: 'menubar' }, [h('span', { class: 'brand', text: 'Creator Pro' })]);
-    Object.keys(MENUS).forEach(k => { const b = h('button', { text: t('cpro.m.' + k), role: 'menuitem' }); b.onclick = () => { const r = b.getBoundingClientRect(); const was = b.classList.contains('open'); ui.closePop(); if (was) return; b.classList.add('open'); ui.menu(r.left, r.bottom + 2, MENUS[k]()); }; b.onpointerenter = () => { if (pop && document.querySelector('.cpr-menu>button.open') && !b.classList.contains('open')) b.click(); }; menu.append(b); });
-    menu.append(h('span', { class: 'right', text: PD.i18n.lang === 'ka' ? 'ადმინისტრატორის სამუშაო სივრცე' : 'PRIVATE ADMIN WORKSPACE' }));
-    const tabs = h('div', { class: 'cpr-ws', role: 'tablist' }, ORDER.map((id, i) => { const b = h('button', { role: 'tab', 'data-ws': id, 'data-tip': t('cpro.ws.' + id), 'data-keys': i < 10 ? String((i + 1) % 10) : '' }, [ui.icon(ICON[id]), h('span', { text: t('cpro.ws.' + id) })]); b.onclick = () => ui.go(id); return b; }));
-    const tog = (label, k, cmd) => { const b = ui.btn({ text: label, cmd }); b.dataset.lay = k; return b; };
-    const ses = h('div', { class: 'cpr-ses' }, [h('span', { class: 'crumb' }, [document.createTextNode(t('cpro.session').toUpperCase() + ' / '), h('b', { text: '' })]), h('span', { class: 'sep' }),
-      ui.btn({ icon: 'search', text: t('cpro.commands') + ' ' + ui.keyText('Mod+K'), cmd: 'palette.open' }), h('span', { class: 'cpr-chip cyc', 'data-tip': t('cpro.cycle') }), h('span', { class: 'sp' }),
-      tog(t('cpro.follow'), 'follow', 'view.follow'), tog(t('cpro.tracks'), 'showLeft', 'view.browser'), tog(t('cpro.inspector'), 'showRight', 'view.inspector'), tog(t('cpro.editor'), 'showBottom', 'view.editor'), ui.btn({ text: t('cpro.resetLayout'), cmd: 'view.resetLayout' })]);
+    const categories = anchor => Object.keys(MENUS).map(key => ({
+      label: t('cpro.m.' + key) + '  ›',
+      run: () => ui.menuAt(anchor, [{ label: '‹  ' + t('cpro.backMenu'), run: () => ui.menuAt(anchor, categories(anchor)) }, '-', ...MENUS[key]()]),
+    }));
+    const title = h('header', { class: 'cpr-title' }, [
+      h('div', { class: 'brand' }, [h('span', { class: 'tag', text: 'PANDURI' }), h('strong', { text: 'Creator Pro' })]),
+      h('span', { class: 'sep' }),
+      h('div', { class: 'nm' }, [h('span', { class: 'pn' }), h('span', { class: 'st', role: 'status' }), h('button', { class: 'cl', type: 'button', hidden: true, onclick: e => cloudMenu(e.currentTarget) })]),
+      h('nav', { class: 'cpr-flow', 'aria-label': PD.i18n.lang === 'ka' ? 'გაკვეთილის ეტაპები' : 'Lesson steps' }),
+      h('div', { class: 'actions' }, [
+        ui.menuButton({ icon: 'menu', tip: t('cpro.menu'), cls: 'ghost' }, categories),
+        ui.btn({ icon: 'search', tip: t('cpro.commands'), cmd: 'palette.open', cls: 'ghost' }),
+        ui.btn({ icon: 'check', text: t('cpro.save'), cmd: 'file.save', cls: 'save' }),
+        ui.btn({ icon: 'x', tip: t('cpro.exit'), cls: 'ghost', run: () => ui.close() }),
+      ]),
+    ]);
+    const tabs = h('div', { class: 'cpr-tabs', role: 'tablist', 'aria-label': t('cpro.cat.ws'), onkeydown: e => { const B = [...tabs.querySelectorAll('button[role=tab]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = e.key === 'ArrowRight' ? (i + 1) % B.length : e.key === 'ArrowLeft' ? (i - 1 + B.length) % B.length : e.key === 'Home' ? 0 : e.key === 'End' ? B.length - 1 : -1; if (j < 0) return; e.preventDefault(); e.stopPropagation(); B[j].focus(); ui.go(B[j].dataset.ws); } }, MAIN_TABS.map(id =>
+      h('button', { role: 'tab', 'data-ws': id, 'data-tip': t('cpro.ws.' + id), 'data-keys': String((ORDER.indexOf(id) + 1) % 10), onclick: () => ui.go(id) },
+        [ui.icon(ICON[id]), h('span', { text: t('cpro.ws.' + id) })])));
+    const more = ui.menuButton({ icon: 'chev', text: t('cpro.more'), cls: 'ws-more' }, () => ORDER.filter(id => !MAIN_TABS.includes(id)).map(id => ({ cmd: 'ws.' + id })));
+    const tog = (label, icon, key, cmd) => {
+      const b = ui.btn({ icon, text: t(label), tip: t(label), cmd });
+      b.dataset.lay = key; b.setAttribute('aria-pressed', 'false');
+      return b;
+    };
+    const panels = h('div', { class: 'cpr-viewpanels', role: 'group', 'aria-label': t('cpro.panels'), hidden: true }, [
+      tog('cpro.library', 'panelLeft', 'showLeft', 'view.browser'),
+      tog('cpro.inspector', 'panelRight', 'showRight', 'view.inspector'),
+      tog('cpro.editor', 'panelBottom', 'showBottom', 'view.editor'),
+    ]);
+    const workspaces = h('div', { class: 'cpr-ws' }, [tabs, more, panels]);
     main = h('div', { class: 'cpr-main' });
-    const status = h('div', { class: 'cpr-status' }, [h('span', {}, [h('span', { class: 'dot' }), h('span', { class: 'sx', text: '' })]), h('span', { class: 'sel', text: t('cpro.noSel') }), h('span', { class: 'sp' }), h('span', { class: 'vi', 'data-tip': PD.i18n.lang === 'ka' ? 'ჩატვირთული ჩანაწერები · ✗ — ნოტები, რომლებიც ვერ დაიკრა (ჩანაწერი არ არის ან ფანდურის დიაპაზონს გარეთაა)' : 'Recordings loaded · ✗ — notes that could not play (no recording, or outside the panduri range)' }), h('span', { class: 'eng mono' }), h('span', { class: 'mono', text: t('cpro.ppq') })]);
-    root.append(title, menu, transportBar(), tabs, ses, main, status);
+    const midiLed = h('span', { class: 'cpr-led', 'data-tip': t('cpro.tr.midiIn') }), audLed = h('span', { class: 'cpr-led', 'data-tip': t('cpro.tr.audioIn') }), dsp = h('span', { class: 'mono dim', 'data-tip': t('cpro.tr.dspTip') });
+    const status = h('div', { class: 'cpr-status' }, [
+      h('span', {}, [h('span', { class: 'dot' }), h('span', { class: 'sx' })]),
+      h('span', { class: 'sel', text: t('cpro.noSel') }),
+      h('span', { class: 'cyc mono', 'data-tip': t('cpro.cycle'), hidden: true }), h('span', { class: 'sp' }),
+      h('div', { class: 'row inputs' }, [midiLed, h('span', { text: 'MIDI' }), audLed, h('span', { text: 'IN' }), dsp]),
+      h('span', { class: 'vi', 'data-tip': t('cpro.status.samples') }), h('span', { class: 'eng mono' }),
+    ]);
+    root.append(title, transportBar(), workspaces, main, status);
+    Object.assign(ui.tr, { midiLed, audLed, dsp });
     root.addEventListener('pointerover', tipOver); root.addEventListener('pointerdown', () => { tipHide(); const c = C.eng.raw; if (c && c.state === 'suspended') c.resume().catch(() => {}); });
     root.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
     return root;
   }
   /* ---- the menu bar: every item is a command ---- */
   const MENUS = {
-    file: () => [{ cmd: 'file.new' }, { cmd: 'file.open' }, { cmd: 'file.browser' }, '-', { cmd: 'file.save' }, { cmd: 'file.saveAs' }, { cmd: 'file.versions' }, '-', { cmd: 'audio.import' }, { cmd: 'midi.import' }, { cmd: 'file.importPackage' }, '-', { cmd: 'ws.export' }, { cmd: 'file.exportPackage' }, '-', { cmd: 'file.close' }],
+    file: () => [{ cmd: 'file.new' }, { cmd: 'file.open' }, { cmd: 'file.browser' }, '-', { cmd: 'file.save' }, { cmd: 'file.saveAs' }, { cmd: 'file.versions' }, '-', { cmd: 'audio.import' }, { cmd: 'midi.import' }, { cmd: 'file.importPackage' }, '-', { cmd: 'lesson.preview' }, { cmd: 'ws.export' }, { cmd: 'file.exportPackage' }, '-', { cmd: 'file.close' }],
     edit: () => [{ cmd: 'edit.undo' }, { cmd: 'edit.redo' }, { cmd: 'edit.history' }, '-', { cmd: 'edit.cut' }, { cmd: 'edit.copy' }, { cmd: 'edit.paste' }, { cmd: 'edit.duplicate' }, { cmd: 'edit.delete' }, '-', { cmd: 'edit.selectAll' }, { cmd: 'edit.escape' }, '-', { cmd: 'edit.split' }, { cmd: 'edit.glue' }, { cmd: 'edit.lock' }, '-', { cmd: 'edit.quantize' }, { cmd: 'edit.unquantize' }, { cmd: 'edit.nudgeR' }, { cmd: 'edit.nudgeL' }, '-', { cmd: 'edit.timeBase' }],
     track: () => [{ cmd: 'track.addAudio' }, { cmd: 'track.addChords' }, { cmd: 'track.addRhythm' }, { cmd: 'track.addMelody' }, { cmd: 'track.addSolo' }, { cmd: 'track.addLyrics' }, { cmd: 'track.addMidi' }, { cmd: 'track.addBus' }, { cmd: 'track.addAux' }, '-', { cmd: 'track.duplicate' }, { cmd: 'track.rename' }, { cmd: 'track.delete' }, { cmd: 'track.group' }, '-', { cmd: 'track.mute' }, { cmd: 'track.solo' }, { cmd: 'track.arm' }, { cmd: 'track.lock' }],
     audio: () => [{ cmd: 'audio.import' }, { cmd: 'audio.record' }, '-', { cmd: 'edit.fadeIn' }, { cmd: 'edit.fadeOut' }, { cmd: 'edit.crossfade' }, '-', { cmd: 'audio.relink' }, { cmd: 'audio.settings' }],
@@ -327,12 +558,19 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   function frame(now) {
     raf = requestAnimationFrame(frame); if (!C.store.P) return;
     const E = C.eng, T = E.T, pos = E.position(), tr = ui.tr;
+    ui.frames.forEach(fn => { try { fn(pos, now); } catch (e) { console.warn(e); } });   // floating windows (plugins) draw here, whatever workspace is open
     if (tr) {
-      if (!tr.time.dataset.edit) tr.time.value = C.fmt(pos);
-      if (!tr.bbt.dataset.edit) tr.bbt.value = C.tm.fmtBBT(pos);
+      const shown = T.playing && !T.preRoll && pos < T.playFrom && pos > T.playFrom - .5 ? T.playFrom : pos;   // the first ~60 ms + output latency: the start, not a time before it
+      if (!tr.time.dataset.edit) tr.time.value = C.fmt(shown);
+      if (!tr.bbt.dataset.edit) tr.bbt.value = C.tm.fmtBBT(shown);
       if (!tr.bpm.dataset.edit) tr.bpm.value = fmtBpm(C.tm.getTempoAtTime(pos));
       if (!tr.met.dataset.edit) { const sg = C.tm.sigAtTime(pos); tr.met.value = sg.num + '/' + sg.den; }
-      tr.play.classList.toggle('on', T.playing); tr.play.replaceChildren(ui.icon(T.playing ? 'pause' : 'play'));
+      const ps = T.starting ? 'starting' : T.playing ? 'on' : 'off';
+      if (tr.play.dataset.ps !== ps) {
+        tr.play.dataset.ps = ps; tr.play.classList.toggle('on', T.playing); tr.play.classList.toggle('busy', !!T.starting);
+        tr.play.firstChild.style.display = T.playing ? 'none' : ''; tr.play.lastChild.style.display = T.playing ? '' : 'none';   // two icons, shown in turn: the element under the pointer is never replaced
+        tr.play.setAttribute('aria-label', t(T.playing ? 'cpro.tr.pause' : T.starting ? 'cpro.tr.starting' : 'cpro.tr.play')); tr.play.setAttribute('aria-pressed', String(T.playing)); tr.play.setAttribute('aria-busy', String(!!T.starting));
+      }
       tr.rec.classList.toggle('on', !!(C.midi.Rec.on || E.R.on)); tr.loop.classList.toggle('on', T.loop.on); tr.click.classList.toggle('on', T.click); tr.count.classList.toggle('on', !!(C.store.P.prefs.countIn));
       tr.midiLed.classList.toggle('on', C.midi.active); const il = E.R.an ? E.inputLevel() : -Infinity; tr.audLed.classList.toggle('on', il > -45); tr.audLed.classList.toggle('rec', il > -1);
       if (now - lastSt > 400) { lastSt = now; tr.dsp.textContent = T.playing ? Math.round(T.lateMax * 1000) + ' ms' : ''; T.lateMax = 0; paintStatus(); }
@@ -342,27 +580,46 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   }
   function paintStatus() {
     const P = C.store.P; if (!P || !root) return; const dirty = C.store.dirty;
-    const pn = root.querySelector('.cpr-title .pn'), st = root.querySelector('.cpr-title .st'); pn.textContent = PD.i18n.pick(P.meta.title) || P.id; st.textContent = saving ? t('cpro.st.saving') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.classList.toggle('dirty', dirty || saving);
-    ui.tr.saveSt.textContent = (dirty ? '● ' : '✓ ') + (lastWhere === 'cloud' ? t('cpro.st.cloud') : t('cpro.st.local'));
+    const pn = root.querySelector('.cpr-title .pn'), st = root.querySelector('.cpr-title .st'); pn.textContent = PD.i18n.pick(P.meta.title) || P.id; pn.title = pn.textContent; st.textContent = saving ? t('cpro.st.saving') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.classList.toggle('dirty', dirty || saving);
+    st.textContent = saving ? t('cpro.st.saving') : ui.localError ? '⚠ ' + t('cpro.st.unsaved') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.title = t('cpro.sync.local') + ': ' + (ui.localError || st.textContent);
+    { const cl = root.querySelector('.cpr-title .cl'), on = !!(PD.cloud && PD.cloud.configured && PD.cloud.user && PD.cloud.isOwner), sy = on && C.project && C.project.syncOf ? C.project.syncOf() : null; cl.hidden = !on;
+      if (on) { const k = !sy ? 'pending' : sy.state === 'known' ? 'synced' : sy.state; cl.dataset.s = k; cl.textContent = '☁ ' + (k === 'synced' ? t('cpro.sync.s.synced', { r: sy.rev }) : t('cpro.sync.s.' + k)); cl.title = t('cpro.sync.acct') + ': ' + cl.textContent.slice(2) + (sy && sy.msg ? ' — ' + sy.msg : ''); } }
     const n = C.sel.ids.size; root.querySelector('.cpr-status .sel').textContent = n ? t('cpro.nSel', { n }) : t('cpro.noSel');
     const c = C.eng.raw; root.querySelector('.cpr-status .eng').textContent = c ? t('cpro.engine', { sr: c.sampleRate, lat: Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) }) : '';
     const vs = C.vi.stats(), br = C.vi.bankReady(); root.querySelector('.cpr-status .vi').textContent = 'PANDURI VI ' + br.ok + '/' + br.n + (vs.missed ? ' · ' + vs.missed + ' ✗' : '');
-    root.querySelector('.cpr-status .sx').textContent = C.midi.Rec.on ? '● REC' : C.eng.T.playing ? '▶' : '■';
-    const cyc = root.querySelector('.cyc'), Lp = C.eng.T.loop; cyc.textContent = (Lp.on ? '⟳ ' : '') + C.fmt(Lp.a).slice(0, 8) + '–' + C.fmt(Lp.b).slice(0, 8);
-    root.querySelectorAll('.cpr-ses [data-lay]').forEach(b => b.classList.toggle('on', !!L[b.dataset.lay]));
+    { const T = C.eng.T, sx = root.querySelector('.cpr-status .sx'); sx.textContent = C.midi.Rec.on ? '● REC' : T.starting ? '… ' + t('cpro.tr.starting') : T.stall ? '⚠ ' + t('cpro.tr.stall') : T.err ? '⚠ ' + t('cpro.tr.noStart') : T.playing ? '▶' + (C.eng.loadingN ? ' · ' + t('cpro.tr.loading') : '') : '■'; sx.classList.toggle('warn', !!(T.stall || T.err)); }
+    const cyc = root.querySelector('.cyc'), Lp = C.eng.T.loop;
+    cyc.hidden = !Lp.on;
+    if (Lp.on) cyc.textContent = '⟳ ' + C.fmt(Lp.a).slice(0, 8) + '–' + C.fmt(Lp.b).slice(0, 8);
+    root.querySelectorAll('[data-lay]').forEach(b => b.setAttribute('aria-pressed', ui.layoutOn(b.dataset.lay)));
   }
   let saving = false, lastWhere = 'local'; ui.setSaving = (v, where) => { saving = v; if (where) lastWhere = where; paintStatus(); };
+  function cloudMenu(anchor) {
+    const sy = C.project.syncOf() || {}, I = [{ head: t('cpro.sync.acct') + ' · ' + anchor.textContent.slice(2) }];
+    if (sy.server && sy.server.rev != null) I.push({ head: (PD.i18n.lang === 'ka' ? 'ანგარიშში: ვერსია ' : 'Account: revision ') + sy.server.rev });
+    if (sy.msg) I.push({ head: sy.msg.slice(0, 140) });
+    I.push('-');
+    if (sy.state === 'conflict' || sy.state === 'stale') I.push({ label: t('cpro.sync.resolve'), run: () => C.project.resolve() });
+    if (sy.state === 'offline' || sy.state === 'error' || sy.state === 'pending') I.push({ label: t('cpro.sync.retry'), run: () => C.project.retrySync() });
+    I.push({ cmd: 'file.save' }, { cmd: 'file.versions' });
+    ui.menuAt(anchor, I);
+  }
 
+  let behind = [];
+  /** while Creator Pro is open the app page under it is out of the Tab order and the screen reader's tree */
+  function inertBehind(on) { if (on) { behind = [...document.body.children].filter(x => x !== root && x.id !== 'cpro-back' && !x.inert && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(x.tagName)); behind.forEach(x => { x.inert = true; }); } else { behind.forEach(x => { x.inert = false; }); behind = []; } }
+  ui.inertBehind = inertBehind;
   /* ================= open / close ================= */
   let unsub = [];
   ui.open = async (id) => {
     if (!C.allowed()) { ui.toast(C.desktop() ? t('cpro.only') : t('cpro.onlyDesk')); return false; }
     if (opened) { if (id) await C.project.open(id); return true; }
-    css(); document.body.append(shell()); opened = true; document.documentElement.style.overflow = 'hidden';
+    css(); document.body.append(shell()); opened = true; inertBehind(true); if (C.lessonFlow) C.lessonFlow(document.querySelector('#cpro .cpr-flow'));
+    { const fl = root.querySelector('.cpr-flow'), fit = () => { fl.classList.remove('compact', 'tiny'); if (fl.scrollWidth > fl.clientWidth + 1) fl.classList.add('compact'); if (fl.scrollWidth > fl.clientWidth + 1) fl.classList.add('tiny'); }; new ResizeObserver(fit).observe(fl); new MutationObserver(() => requestAnimationFrame(fit)).observe(fl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }   // the steps keep their names while they fit; then only the current one; then dots (the name is in each tooltip) document.documentElement.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true);
     C.eng.ensure();
-    unsub.push(ui.on(k => { if (k === 'project' && active) ui.go(active, true); }));
-    unsub.push(C.store.on(f => { if (f.trk || f.all) C.eng.sync(); if (f.ev && !f.live && C.eng.T.playing && !C.midi.Rec.on && !f.hist) C.eng.seek(C.eng.position()); paintStatus(); }), C.sel.on(paintStatus), C.eng.on(k => { if (k === 'play' || k === 'stop' || k === 'loop' || k === 'state') paintStatus(); }));
+    unsub.push(ui.on(k => { if (k === 'project' && active) ui.go(active, true); if (k === 'layout') paintStatus(); }));
+    unsub.push(C.store.on(f => { if (f.trk || f.all) C.eng.sync(); if (f.ev && !f.live && C.eng.T.playing && !C.midi.Rec.on && !f.hist) C.eng.seek(C.eng.position()); paintStatus(); }), C.sel.on(paintStatus), C.eng.on(k => { if (k === 'play' || k === 'stop' || k === 'loop' || k === 'state' || k === 'starting' || k === 'assets') paintStatus(); if (k === 'error' || k === 'stall') { paintStatus(); ui.toast(t(k === 'error' ? 'cpro.tr.noStartLong' : 'cpro.tr.stallLong', { s: C.eng.raw ? C.eng.raw.state : '—' }), { ms: 12000, action: k === 'stall' ? { label: t('cpro.tr.reconnect'), run: () => { const at = C.eng.position(); C.eng.reopen(); C.eng.seek(at); C.eng.play(); } } : { label: t('cpro.tr.audioSet'), run: () => C.openSettings && C.openSettings('audio') } }); } if (k === 'play' && C.eng.loadingN) ui.toast(t('cpro.tr.loadingLong'), { ms: 3000 }); }));
     const ok = id ? await C.project.open(id) : await C.project.openLast();
     if (!ok) C.project.browser({ first: true });   // shown, not waited for: the workspace is ready behind it
     ui.go(PD.store.get('cpro.ws', 'arrange')); raf = requestAnimationFrame(frame); paintStatus();
@@ -371,10 +628,13 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   };
   const guard = e => { if (C.store.P && C.store.dirty) { C.project.autosave(true); e.preventDefault(); e.returnValue = ''; } };
   ui.close = async () => {
+    if (C.store.P && C.project.flush) { ui.setSaving(true); try { await C.project.flush(); } catch (_) {} ui.setSaving(false); }   // a save in progress finishes first
     if (C.store.P && C.store.dirty) { const v = await ui.dialog({ title: t('cpro.app'), body: h('p', { text: t('cpro.unsavedQ'), style: 'margin:0' }), buttons: [{ label: t('cpro.cancel'), value: 'cancel' }, { label: t('cpro.discard'), value: 'discard', danger: true }, { label: t('cpro.save'), pri: true, value: 'save' }] }); if (!v || v === 'cancel') return false; if (v === 'save') { if (!await C.project.save()) return false; } else C.project.dropRecovery(); }
+    { const fl = document.querySelector('#cpro .cpr-flow'); if (fl && fl._un) fl._un(); }
+    ui.closeFloats();
     C.eng.pause(); C.midi.Rec.stop(); C.eng.closeInput(); cancelAnimationFrame(raf); const w = WS.get(active); if (w && w.unmount && w._mounted) w.unmount(); if (w) w._mounted = false; active = null;
     unsub.forEach(f => f()); unsub = []; document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); window.removeEventListener('beforeunload', guard);
-    ui.closePop(); tipHide(); root.remove(); root = null; main = null; opened = false; document.documentElement.style.overflow = '';
+    ui.closePop(); tipHide(); inertBehind(false); root.remove(); root = null; main = null; opened = false; document.documentElement.style.overflow = '';
     if (C.eng.raw && C.eng.raw.state === 'running') C.eng.raw.suspend().catch(() => {});
     C.store.close(); if (PD.app && PD.app.current === 'creatorpro') PD.app.go('creator');
     return true;
