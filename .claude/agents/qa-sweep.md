@@ -2,6 +2,7 @@
 name: qa-sweep
 description: Walks every screen of the app in a headless browser at phone and desktop sizes and reports what is broken — console errors, untranslated keys, horizontal overflow, blocks that sit off the column's centre, pages that render almost nothing, clipped navigation labels. Use after any change to src/, before preparing a release, and whenever a page "looks wrong" but it is not clear why.
 tools: Bash, Read, Write, Edit, Grep, Glob
+model: sonnet
 ---
 
 # რას ამოწმებ

@@ -2,6 +2,7 @@
 name: i18n-check
 description: Checks the app's Georgian and English strings — keys that render raw on screen, a prefix one module silently steals from another, missing translations, placeholders left unfilled. Use after adding any new screen or PD.i18n.add block, and whenever the wrong Georgian text appears somewhere.
 tools: Bash, Read, Grep, Glob, Edit, Write
+model: sonnet
 ---
 
 # რას ამოწმებ

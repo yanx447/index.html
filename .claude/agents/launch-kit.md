@@ -2,6 +2,7 @@
 name: launch-kit
 description: Prepares everything the app needs to be published and found — store listings for App Store and Google Play, screenshots at the required sizes, the privacy policy, the download page for studioplus.ge, and the text that tells schools and teachers what this is. Use when preparing a release to the stores or writing anything the public will read about the app.
 tools: Bash, Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
+model: sonnet
 ---
 
 # რას ამზადებ

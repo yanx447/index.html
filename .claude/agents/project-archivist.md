@@ -2,6 +2,7 @@
 name: project-archivist
 description: Keeps the whole project saved in git and ready to open in VS Code. Use when something was built or generated outside the repository, before a machine change, or to check that nothing irreplaceable exists only in a temporary workspace. Also use to prepare a clean clone for a new editor or computer.
 tools: Bash, Read, Write, Edit, Glob, Grep
+model: sonnet
 ---
 
 # რას აკეთებ

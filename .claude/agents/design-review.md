@@ -2,6 +2,7 @@
 name: design-review
 description: Looks at the app the way a person does — takes screenshots at phone, tablet and desktop widths, measures the geometry, and reports what is crooked, cramped, clipped or off-centre. Use after any CSS or layout change, and when something "looks bad" but the cause is not obvious.
 tools: Bash, Read, Write, Edit, Grep, Glob
+model: sonnet
 ---
 
 # რას აკეთებ

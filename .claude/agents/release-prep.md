@@ -2,6 +2,7 @@
 name: release-prep
 description: Prepares a release without publishing it — builds, checks the size limits, verifies the built output matches the source, writes the commit message, and hands everything over for the owner to push. Use before any deploy, or to find out whether the working tree is in a releasable state.
 tools: Bash, Read, Write, Edit, Grep, Glob
+model: sonnet
 ---
 
 # რას აკეთებ
