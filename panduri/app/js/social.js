@@ -15,7 +15,7 @@ PD.i18n.add({
   'fd.removeSticker': ['სტიკერის მოცილება', 'Remove sticker'], 'fd.longStickerComment': ['სტიკერის გასაგზავნად კომენტარი ოდნავ შეამოკლე.', 'Shorten the comment to leave room for the sticker.'],
   'fd.share': ['გაზიარება', 'Share'], 'fd.sendTo': ['გაუგზავნე მეგობარს ჩატში', 'Send to a friend in chat'], 'fd.sent': ['გაიგზავნა', 'Sent'], 'fd.noFriendsYet': ['გასაზიარებლად ჯერ მეგობარი დაამატე.', 'Add a friend first to share with them.'],
   'fd.shareOut': ['სხვაგან გაზიარება', 'Share elsewhere'], 'fd.copy': ['ბმულის კოპირება', 'Copy link'], 'fd.shareText': ['ნახე ფანდურის აპში: {s}', 'See it in the Fanduri app: {s}'],
-  'fd.delete': ['პოსტის წაშლა', 'Delete post'], 'fd.deleteQ': ['წაიშალოს ეს პოსტი?', 'Delete this post?'], 'fd.deleted': ['წაიშალა', 'Deleted'], 'fd.more': ['მეტი', 'more'],
+  'fd.delete': ['პოსტის წაშლა', 'Delete post'], 'fd.deleteQ': ['წაიშალოს ეს პოსტი?', 'Delete this post?'], 'fd.deleted': ['წაიშალა', 'Deleted'], 'fd.noDelete': ['ამ პოსტის წაშლა მხოლოდ მის ავტორს და ადმინისტრატორს შეუძლია.', 'Only its author and the administrator can delete this post.'], 'fd.more': ['მეტი', 'more'],
   'fd.rx.panduri': ['ფანდური', 'Fanduri'], 'fd.rx.heart': ['მიყვარს', 'Love'], 'fd.rx.fire': ['ცეცხლი', 'Fire'], 'fd.rx.clap': ['ტაში', 'Applause'], 'fd.rx.laugh': ['სასაცილო', 'Funny'], 'fd.rx.wow': ['ვაუ', 'Wow'], 'fd.rx.sad': ['სამწუხარო', 'Sad'],
   'fd.views': ['{n} ნახვა', '{n} views'],
   'fd.unavailable': ['პოსტი ვერ მოიძებნა.', 'Post unavailable.'], 'fd.friendsOnly': ['მხოლოდ მეგობრებისთვის', 'Friends only'],
@@ -735,8 +735,14 @@ PD.social = (() => {
     PD.ui.sheet((b, close) => {
       const mine = p.author === C.uid;
       b.append(h('h2', { text: label(p) }), h('div', { class: 'cm-list' }, [
-        mine || C.isAdmin ? h('button', { class: 'btn', html: IC.trash + '<span data-t="fd.delete"></span>', onclick: () => { close(); PD.ui.confirm(t('fd.deleteQ'), async () => {
-          try { if (mine) await C.storage.remove([p.media_path, p.thumb_path].filter(Boolean)).catch(() => {}); await C.social.remove(p.id); PD.ui.toast(t('fd.deleted')); onGone && onGone(); } catch (e) { PD.ui.toast(U().err(e)); } }); } }) : null,
+        // a post is deleted by its author, or by the app's owner (the server checks: feed_posts "own or owner posts remove")
+        mine || C.isOwner ? h('button', { class: 'btn', html: IC.trash + '<span data-t="fd.delete"></span>', onclick: () => { close(); PD.ui.confirm(t('fd.deleteQ'), async () => {
+          try {
+            if (mine) await C.storage.remove([p.media_path, p.thumb_path].filter(Boolean)).catch(() => {});
+            // no row deleted: someone else's post the server refused (it stays), or one of mine already gone
+            if (!(await C.social.remove(p.id)) && !mine) { PD.ui.toast(t('fd.noDelete')); return; }
+            PD.ui.toast(t('fd.deleted')); onGone && onGone();
+          } catch (e) { PD.ui.toast(U().err(e)); } }); } }) : null,
         !mine ? h('button', { class: 'btn', html: IC.flag + '<span data-t="md.report"></span>', onclick: () => { close(); U().reportSheet('feed', p.id); } }) : null,
         !mine ? h('button', { class: 'btn', 'data-t': 'md.block', onclick: () => { close(); U().confirmBlock(p.author, label(p), onGone); } }) : null].filter(Boolean)));
     });

@@ -216,7 +216,7 @@ PD.cloud = (() => {
     const patch = {};
     if (profile && !profile.display_name && (name || local.name)) patch.display_name = name || local.name;
     if (profile && local.name && !name && !profile.display_name) patch.display_name = local.name;
-    if (Object.keys(patch).length) { const r = await db.update('profiles', { id: 'eq.' + uid() }, patch).catch(() => null); if (r && r[0]) profile = r[0]; }
+    if (Object.keys(patch).length) { const r = await db.update('profiles', { id: 'eq.' + uid() }, patch).catch(() => null); if (r && r[0]) profile = Object.assign(r[0], { owner: !!(profile && profile.owner) }); }   // the row has no `owner`: keep the server's answer
     if (profile && profile.display_name) PD.account.setProfile({ name: profile.display_name });
     await syncProgress().catch(() => {});
     PD.store.set('account.mode', 'cloud');
@@ -390,7 +390,8 @@ PD.cloud = (() => {
     post: async row => { try { return (await db.insert('feed_posts', [row]))[0]; } catch (e) { if (!('song' in row) || !old(e)) throw e; const r = Object.assign({}, row); delete r.song; return (await db.insert('feed_posts', [r]))[0]; } },
     byMedia: async path => (await db.select('feed_posts', { media_path: 'eq.' + path, author: 'eq.' + uid(), limit: 1 }))[0],
     save: (post, keep) => db.rpc('save_post', { post, keep: !!keep }),
-    remove: id => db.remove('feed_posts', { id: 'eq.' + id }),
+    /** how many posts were deleted: 0 when the server's policy refused (not the author, not the owner) — no error then */
+    remove: async id => { const r = await http('/rest/v1/feed_posts?' + q({ id: 'eq.' + id, select: 'id' }), { method: 'DELETE', headers: { Prefer: 'return=representation' } }); return Array.isArray(r) ? r.length : 0; },
     react: (post, emoji) => db.rpc('react_post', { post, emoji: emoji || null }),
     seen: ids => db.rpc('feed_seen', { ids }),
     comments: post => db.select('feed_comments', { post_id: 'eq.' + post, select: 'id,author,author_name,body,created_at', order: 'id.asc', limit: '300' }),
@@ -598,9 +599,10 @@ PD.cloud = (() => {
     get user() { return S && S.user; },
     get uid() { return uid(); },
     get profile() { return profile; },
-    get isAdmin() { return !!(profile && profile.role === 'admin'); },
-    /** the app's owner: the only account that manages premium (checked again by the server on every change) */
-    get isOwner() { return !!(profile && profile.owner); },
+    // only the signed-in account's own profile counts: a copy left from another account never shows admin buttons
+    get isAdmin() { return !!(profile && profile.id === uid() && profile.role === 'admin'); },
+    /** the app's owner: the only account that manages premium and deletes other people's posts (checked again by the server on every change) */
+    get isOwner() { return !!(profile && profile.id === uid() && profile.owner); },
     get native() { return native(); },
     /** true once after arriving from a password-reset link */
     takeRecovery() { const r = recovery; recovery = false; return r; },

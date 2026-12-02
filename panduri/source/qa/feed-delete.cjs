@@ -1,0 +1,94 @@
+/* Who may delete a community post. A member deletes only their own; someone else's only the app's owner
+   (feed_posts "own or owner posts remove", backend/supabase/migrations/202612020001_feed_delete_owner.sql).
+   An account with role 'admin' that is not the owner gets no delete button on other people's posts.
+   A delete the server refuses changes no row and is not reported as „deleted"; the post stays on the screen.
+   A profile left in storage from another account never counts as admin or owner.
+   The server is played by this script (page.route), the app is served from dist/app on a fake host.
+   Run: python3 build.py && node qa/feed-delete.cjs */
+const path = require('path'), fs = require('fs');
+const assert = require('node:assert/strict');
+const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'));
+const ROOT = path.join(__dirname, '..', 'dist', 'app'), BASE = 'http://pd.test/';
+const SB = 'https://tecynfffgjgrcafmfqty.supabase.co', ME = '11111111-1111-1111-1111-111111111111', GIO = '33333333-3333-3333-3333-333333333333';
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.woff': 'font/woff' };
+const iso = m => new Date(Date.now() - m * 60000).toISOString(), JPG = fs.readFileSync(path.join(__dirname, '..', 'assets', 'pan-front.jpg'));
+const post = (id, who, name, nick) => ({ id, author: who, author_name: name, author_nick: nick, author_avatar: null, author_level: 3, kind: 'video', caption: 'ვიდეო ' + id, song: '', media_path: who + '/p/v' + id + '.webm', thumb_path: who + '/p/v' + id + '.jpg', media_meta: { dur: 2, w: 1080, h: 1920 }, visibility: 'public', reactions: 0, comments: 0, shares: 0, views: 0, created_at: iso(id), my_reaction: null, top: [], friend: false, seen: false, saved: false });
+const T = { del: 'პოსტის წაშლა', deleted: 'წაიშალა', noDelete: 'ამ პოსტის წაშლა მხოლოდ მის ავტორს და ადმინისტრატორს შეუძლია.' };
+
+async function run(b, who) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const pg = await ctx.newPage(), errs = [], deletes = [];
+  let refuse = false;   // the server's policy answers a DELETE: no row (refused) or the deleted row
+  pg.on('pageerror', e => errs.push(e.message));
+  await pg.route(BASE + '**', r => { let f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname)); if (f.endsWith('/')) f += 'index.html';
+    if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    return r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }); });
+  await pg.route(SB + '/**', async r => {
+    const u = new URL(r.request().url()), p = u.pathname, m = r.request().method();
+    const body = (() => { try { return JSON.parse(r.request().postData() || 'null'); } catch (_) { return null; } })();
+    const json = (v, s) => r.fulfill({ status: s || 200, contentType: 'application/json', body: JSON.stringify(v) });
+    if (p === '/auth/v1/user') return json({ id: ME, email: 'me@test.ge', created_at: iso(99999) });
+    if (p === '/rest/v1/profiles') { if (who.hangProfile) return; return json(m === 'GET' ? [{ id: ME, display_name: 'ნუკრი', nickname: 'nukri', role: who.role, level: 3, xp: 120, avatar_url: null }] : []); }
+    if (p === '/rest/v1/rpc/is_owner') return json(!!who.owner);
+    if (p === '/rest/v1/rpc/feed') return json(body.tab === 'foryou' ? [post(50, ME, 'ნუკრი', 'nukri'), post(40, GIO, 'გიორგი', 'gio')] : []);
+    if (p === '/rest/v1/feed_posts' && m === 'DELETE') { const id = +u.searchParams.get('id').replace('eq.', ''); deletes.push({ id, select: u.searchParams.get('select'), prefer: r.request().headers().prefer });
+      return json(refuse ? [] : [{ id }]); }
+    if (p === '/storage/v1/object/sign/social') return json(body.paths.map(x => ({ path: x, signedURL: '/object/sign/social/' + x + '?token=t', error: null })));
+    if (p.startsWith('/storage/v1/object/sign/social/')) return r.fulfill({ status: 200, contentType: 'image/jpeg', body: JPG });   // the poster; the video itself need not play here
+    if (p.startsWith('/storage/v1/object/')) return json([]);
+    return json([]);
+  });
+  await pg.addInitScript(([me, stale]) => {
+    const S = (k, v) => localStorage.setItem('pd2:' + k, JSON.stringify(v));
+    if (localStorage.getItem('pd2:qa')) return;
+    S('qa', 1); S('lang', 'ka'); S('language.chosen', true); S('onboarded', true); S('intro.done', true); S('md.rules.' + me, true); S('cm.tab', 'feed'); S('fd.tab', 'foryou');
+    S('cloud.session', { access_token: 'x.y.z', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: me, email: 'me@test.ge', created_at: '2026-01-01T00:00:00Z' } });
+    if (stale) S('cloud.profile', stale);
+  }, [ME, who.stale || null]);
+  await pg.goto(BASE + 'index.html'); await pg.waitForTimeout(1500);
+  const out = { errs, deletes };
+  if (who.hangProfile) { out.flags = await pg.evaluate(() => ({ admin: PD.cloud.isAdmin, owner: PD.cloud.isOwner })); await ctx.close(); return out; }
+  await pg.evaluate(() => { document.querySelectorAll('.ob,.lf,.ag').forEach(x => x.remove()); PD.app.go('community'); });
+  await pg.waitForSelector('.fd-card[data-id="40"]', { state: 'attached', timeout: 15000 });
+  const menu = async id => { await pg.evaluate(i => document.querySelector('.fd-card[data-id="' + i + '"] .fd-morebtn').click(), id); await pg.waitForSelector('.sheet .cm-list', { state: 'attached' }); await pg.waitForTimeout(250);
+    return pg.evaluate(() => [...document.querySelectorAll('.sheet .cm-list button')].map(x => x.textContent.trim())); };
+  const closeSheet = async () => { await pg.keyboard.press('Escape'); await pg.waitForTimeout(400); };
+  const del = async (id, refused) => { refuse = refused; await menu(id);
+    await pg.evaluate(t => [...document.querySelectorAll('.sheet .cm-list button')].find(x => x.textContent.trim() === t).click(), T.del); await pg.waitForTimeout(400);
+    await pg.evaluate(() => document.querySelector('.sheet .btn.primary').click()); await pg.waitForTimeout(900);
+    return { toast: await pg.evaluate(() => (document.getElementById('toast') || {}).textContent || ''), stays: await pg.evaluate(i => !!document.querySelector('.fd-card[data-id="' + i + '"]'), id) }; };
+  out.mineMenu = await menu(50); await closeSheet();
+  out.otherMenu = await menu(40); await closeSheet();
+  if (who.owner) { out.refused = await del(40, true); out.allowed = await del(40, false); }
+  else out.own = await del(50, false);
+  await ctx.close();
+  return out;
+}
+
+(async () => {
+  for (const f of ['index.html', 'js/social.js', 'js/cloud.js']) assert.ok(fs.existsSync(path.join(ROOT, f)), 'build first: dist/app/' + f);
+  const b = await chromium.launch();
+  try {
+    const member = await run(b, { role: 'user' });
+    assert.ok(member.mineMenu.includes(T.del), 'a member can delete their own post');
+    assert.ok(!member.otherMenu.includes(T.del), 'a member gets no delete on someone else\'s post');
+    assert.deepEqual(member.own, { toast: T.deleted, stays: false });
+    assert.deepEqual(member.deletes, [{ id: 50, select: 'id', prefer: 'return=representation' }], 'the delete asks the server which rows it removed');
+
+    const admin = await run(b, { role: 'admin', owner: false });
+    assert.ok(admin.mineMenu.includes(T.del), 'an admin deletes their own post');
+    assert.ok(!admin.otherMenu.includes(T.del), 'an admin who is not the owner gets no delete on someone else\'s post');
+
+    const owner = await run(b, { role: 'admin', owner: true });
+    assert.ok(owner.otherMenu.includes(T.del), 'the owner may delete someone else\'s post');
+    assert.deepEqual(owner.refused, { toast: T.noDelete, stays: true }, 'a refused delete is not reported as deleted and the post stays');
+    assert.deepEqual(owner.allowed, { toast: T.deleted, stays: false });
+    assert.deepEqual(owner.deletes.map(d => d.id), [40, 40]);
+
+    const stale = await run(b, { role: 'user', hangProfile: true, stale: { id: GIO, role: 'admin', owner: true, display_name: 'გიორგი' } });
+    assert.deepEqual(stale.flags, { admin: false, owner: false }, 'another account\'s stored profile grants nothing');
+
+    for (const [n, r] of [['member', member], ['admin', admin], ['owner', owner], ['stale', stale]]) assert.deepEqual(r.errs, [], n + ': page errors');
+    console.log('feed-delete: ok', JSON.stringify({ member: { mine: member.mineMenu, other: member.otherMenu }, admin: { other: admin.otherMenu }, owner: { other: owner.otherMenu, refused: owner.refused.toast } }));
+  } finally { await b.close(); }
+})().catch(e => { console.error(e); process.exit(1); });
