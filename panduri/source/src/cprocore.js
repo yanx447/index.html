@@ -256,7 +256,7 @@ PD.cpro = PD.cpro || {};
 
   /* ================= the store: transactions, undo / redo ================= */
   C.store = (() => {
-    let P = null, open = null, undo = [], redo = [], byId = new Map(), byTrack = null, saved = 0, seq = 0;
+    let P = null, open = null, undo = [], redo = [], gest = new Map(), byId = new Map(), byTrack = null, saved = 0, seq = 0;
     const subs = new Set();
     const reindex = () => { byId = new Map(P.events.map(e => [e.id, e])); byTrack = null; };
     const emit = f => subs.forEach(fn => { try { fn(f); } catch (e) { console.error('cpro listener', e); } });
@@ -290,8 +290,8 @@ PD.cpro = PD.cpro || {};
     function getPath(o, p) { return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
     function setPath(o, p, v) { const ks = p.split('.'), last = ks.pop(); const tgt = ks.reduce((a, k) => (a[k] == null ? (a[k] = {}) : a[k]), o); if (v === undefined) delete tgt[last]; else tgt[last] = v; }
     const S = {
-      get P() { return P; }, get seq() { return seq; }, get dirty() { return seq !== saved; }, markSaved() { saved = seq; emit({ saved: true }); },
-      load(p) { P = C.migrate(p); C.tm = new TempoMap(P.tempo); reindex(); undo = []; redo = []; seq = 0; saved = 0; emit({ all: true, ev: true, trk: true, tempo: true, meta: true }); },
+      get P() { return P; }, get seq() { return seq; }, get dirty() { return seq !== saved; }, markSaved(at) { saved = at != null ? at : seq; emit({ saved: true }); },   // at: the change number the written snapshot had (an edit made while saving stays unsaved)
+      load(p) { P = C.migrate(p); C.tm = new TempoMap(P.tempo); reindex(); undo = []; redo = []; seq = 0; saved = 0; gest.clear(); emit({ all: true, ev: true, trk: true, tempo: true, meta: true }); },
       close() { P = null; undo = []; redo = []; byId = new Map(); emit({ all: true, closed: true }); },
       on(fn) { subs.add(fn); return () => subs.delete(fn); },
       ev: id => byId.get(id), track: id => P && (P.tracks.find(t => t.id === id) || (id === 'master' ? P.master : null)),
@@ -328,9 +328,13 @@ PD.cpro = PD.cpro || {};
       delTrack(id) { S.tx('delete track', () => { S.of(id).slice().forEach(e => S.del(e.id)); const i = P.tracks.findIndex(x => x.id === id); if (i < 0) return; const t = P.tracks[i]; P.tracks.splice(i, 1); rec({ t: 'tdel', t2: C.clone(t), i }); flag('trk'); flag('ev'); }); },
       setTrack(id, patch, o) {
         const t = S.track(id); if (!t) return;
-        if (o && o.noUndo) { setKeys(t, patch); emit({ trk: true, mix: true, ids: [id] }); return; }   // a fader while playing: the engine follows, the history does not fill
-        if (open) { const key = 't:' + id; let op = open.touched.get(key); if (!op) { op = { t: 'tset', id, before: {}, after: {} }; open.touched.set(key, op); open.ops.push(op); } for (const k in patch) { if (!(k in op.before)) op.before[k] = C.clone(t[k]); op.after[k] = C.clone(patch[k]); } setKeys(t, patch); open.f.trk = true; if (open.live) emit({ trk: true, live: true, ids: [id] }); return; }
-        const before = {}; for (const k in patch) before[k] = C.clone(t[k]); setKeys(t, patch); rec({ t: 'tset', id, before, after: C.clone(patch) }); emit({ trk: true, ids: [id] });
+        if (o && o.noUndo) {   // a fader while it moves: the engine follows, the history does not fill
+          if (o.live) for (const k in patch) { const g = id + '\u0000' + k, q = gest.get(g); if (!q || performance.now() - q.at > 30000) gest.set(g, { v: C.clone(t[k]), at: performance.now() }); else q.at = performance.now(); }   // …but where it started is kept for the step that ends the gesture
+          setKeys(t, patch); emit(Object.assign({ trk: true, mix: true, ids: [id] }, o.live ? { live: true } : {})); return;
+        }
+        const orig = k => { const g = id + '\u0000' + k, q = gest.get(g); if (!q) return C.clone(t[k]); gest.delete(g); return performance.now() - q.at > 30000 ? C.clone(t[k]) : q.v; };
+        if (open) { const key = 't:' + id; let op = open.touched.get(key); if (!op) { op = { t: 'tset', id, before: {}, after: {} }; open.touched.set(key, op); open.ops.push(op); } for (const k in patch) { if (!(k in op.before)) op.before[k] = orig(k); op.after[k] = C.clone(patch[k]); } setKeys(t, patch); open.f.trk = true; if (open.live) emit({ trk: true, live: true, ids: [id] }); return; }
+        const before = {}; for (const k in patch) before[k] = orig(k); setKeys(t, patch); rec({ t: 'tset', id, before, after: C.clone(patch) }); emit({ trk: true, ids: [id] });
       },
       moveTrack(id, to) { const from = P.tracks.findIndex(x => x.id === id); if (from < 0 || to === from) return; const [t] = P.tracks.splice(from, 1); P.tracks.splice(to, 0, t); rec({ t: 'tmove', id, from, to }); flag('trk'); if (!open) emit({ trk: true }); },
       /** change the tempo map through a function on a working copy; one step */

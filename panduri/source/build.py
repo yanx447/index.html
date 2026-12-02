@@ -290,7 +290,8 @@ version = hashlib.sha1((tuner_digest + (open('lessons/songs.json').read() if os.
 sound_digest = hashlib.sha1(b''.join(open(p, 'rb').read() for p in ['src/sounddata.js', 'src/pianodata.js'] + sorted(str(q) for q in __import__('pathlib').Path('ext/sami-simi/audio').glob('*.mp3')) if os.path.exists(p))).hexdigest()[:10]
 open(app + '/sw.js', 'w').write(open('pwa/sw.js').read().replace('__VERSION__', version).replace('__SHELL__', json.dumps(shell)).replace('__SOUND__', sound_digest))
 # the running build's version, so Settings can show it and ask for an update
-open(app + '/js/config.js', 'a').write('\nPD.BUILD = ' + json.dumps(version) + ';\n')
+cpro_digest = hashlib.sha1(''.join(src(n + '.js') for n in ORDER if n.startswith('cpro')).encode()).hexdigest()[:10]   # Creator Pro's own code: two builds with the same id run the same DAW
+open(app + '/js/config.js', 'a').write('\nPD.BUILD = ' + json.dumps(version) + ';\nPD.CPRO_BUILD = ' + json.dumps(cpro_digest) + ';\n')
 # validation: exactly one document skeleton per standalone page, none in the fragment
 def count(html, pat): return len(re.findall(pat, html, re.I))
 for name, html, want in [('panduri-app.html', single, 1), ('app/index.html', index, 1), ('artifact.html', frag, 0)]:

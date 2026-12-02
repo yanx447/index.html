@@ -59,6 +59,31 @@ node qa/creator.cjs                   # regression: the older PANDURI Creator fl
 * The palette did not find English words in the Georgian interface.
 * An AI chord that touched one hand-edited chord was dropped whole; now it fills the free time around it.
 
+## 2026-12-02 — P0 / P1 fixes (branch `claude/creator-pro-redesign`, worktree changes)
+
+```
+node qa/cpro-p4.cjs [--only=transport,save,publish,beat,undo,music]   # the fixes, with real mouse clicks (≈ 6 min)
+node qa/cpro-layout.cjs [--sizes 1024x700,…] [--langs ka,en] [--shots DIR]   # clipped controls, 11 workspaces × 5 sizes × KA/EN
+node qa/cpro-shots.cjs --out DIR [--sizes 1440x900] [--lang ka|en]   # the same project in every workspace, for before / after
+```
+
+| Suite | Result (build 5f8609ed5e, Creator Pro efcbe790b5) |
+|---|---|
+| `cpro-p4` | save 15 · publish 7 · beat 21 · undo 6 · music 12 — all passed; transport 15/15 passed before the audio device stalled (see below); the 16th check (the project browser closes when a project comes in another way) passes its browser part, its playing-clock part waits for a working output |
+| `cpro-layout` | 110 of 110 workspace views clean (no control cut by a parent, none outside the window) |
+| `cpro-core` 55 · `creator-dsp` 20 · `cpro-ai-protect` 14 · `cpro-phase2` 23 | passed |
+| `cpro-e2e` 65 · `creator` 40 · `cpro-phase3` 17 · `cpro-melody` 24 | passed on build c4fe57b697 while audio ran; after the lid was closed only the checks that need a moving audio clock fail |
+
+**A closed MacBook lid stops the audio clock.** With the lid closed and "MacBook Air Speakers" as the output, an
+`AudioContext` reports `running` while `currentTime` does not move (measured: 0.005 s in 1 s). That is the frozen
+clock seen in 1.1.1. The transport now notices it within a second: status "⚠ Audio device not responding" and a
+"Reconnect audio" action. Re-run the realtime checks with the lid open (or another output device).
+
+**Packaged app.** Copy `Panduri.app` out of `საინსტალაციო/macos/*.dmg` into a scratch folder, replace
+`Contents/Resources/web` with `source/dist/app`, and change the copy's `app.asar` `main.js` line
+`app.setPath('userData', …)` to read `PANDURI_TEST_USERDATA` — `--user-data-dir` is not honoured. Use a new profile
+folder for every run; save and close Creator Pro before closing the app (its unsaved-changes guard keeps the window).
+
 ## Device test checklist (needs the owner's hardware)
 
 | # | Check | Expect |

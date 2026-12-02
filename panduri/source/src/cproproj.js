@@ -22,7 +22,13 @@ PD.i18n.add({
   'cpro.type.song': ['სიმღერა', 'Song'], 'cpro.type.melody': ['მელოდია', 'Melody'], 'cpro.type.solo': ['სოლო', 'Solo'], 'cpro.type.full': ['სრული გაკვეთილი', 'Full lesson'],
   'cpro.rec.q': ['„{t}" ავარიულად დაიხურა ან არ შეინახა ({d}). აღვადგინო ბოლო ავტომატური ასლი?', '“{t}” closed without saving ({d}). Restore the last automatic copy?'], 'cpro.rec.yes': ['აღდგენა', 'Restore'], 'cpro.rec.no': ['შენახული ვერსია', 'Saved version'],
   'cpro.saved': ['შენახულია', 'Saved'], 'cpro.savedCloud': ['შენახულია ანგარიშში (ვერსია {r})', 'Saved to the account (revision {r})'], 'cpro.noMig': ['სერვერზე Creator-ის ცხრილები ჯერ არ არის (migration 202611250001) — პროექტი ამ კომპიუტერზე ინახება.', 'The server has no Creator tables yet (migration 202611250001) — the project is kept on this computer.'],
-  'cpro.conflict': ['პროექტი სხვა მოწყობილობიდან შეიცვალა. ჩემი ვერსია ახალ ასლად შეინახა.', 'The project changed on another device. My version was saved as a new copy.'], 'cpro.offline': ['სერვერთან კავშირი ვერ დამყარდა — ცვლილებები ამ კომპიუტერზეა.', 'Could not reach the server — the changes are on this computer.'],
+  'cpro.conflict': ['ანგარიშში ამ პროექტის უფრო ახალი ვერსიაა (ვერსია {s}; ეს კომპიუტერი ვერსია {b}-ზე იყო). შენი ცვლილებები ამ კომპიუტერზე შენახულია, ანგარიში არ შეცვლილა.', 'The account has a newer version of this project (revision {s}; this computer was on revision {b}). Your changes are saved on this computer; the account was not changed.'], 'cpro.offline': ['ანგარიშში შენახვა ვერ მოხერხდა ({e}). ცვლილებები ამ კომპიუტერზეა; კავშირის აღდგენისას თავიდან ვცდი.', 'Could not save to the account ({e}). The changes are on this computer; I retry when the connection is back.'],
+  'cpro.saveLocalErr': ['ამ კომპიუტერზე ჩაწერა ვერ მოხერხდა: {e}. პროექტი გახსნილი რჩება, ავტომატური ასლი შენახულია — სცადე თავიდან.', 'Could not write to this computer: {e}. The project stays open and the automatic copy is kept — try again.'],
+  'cpro.sync.resolve': ['გადაწყვეტა…', 'Resolve…'], 'cpro.sync.retry': ['თავიდან ცდა', 'Retry'], 'cpro.sync.cfTitle': ['ვერსიების კონფლიქტი', 'Version conflict'],
+  'cpro.sync.cfBody': ['ანგარიშში ვერსია {s}-ია ({at}). ეს კომპიუტერი ვერსია {b}-დან აგრძელებდა — სხვა მოწყობილობამ ან ფანჯარამ შეინახა მეტი.', 'The account has revision {s} ({at}). This computer continued from revision {b} — another device or window saved since.'],
+  'cpro.sync.cfSafe': ['ამ კომპიუტერის ვერსია ნებისმიერ შემთხვევაში ვერსიების ისტორიაში რჩება.', 'Whatever you choose, this computer’s version stays in the version history.'],
+  'cpro.sync.mine': ['ჩემი დარჩეს (ანგარიშში გადაიწეროს)', 'Keep mine (overwrite the account)'], 'cpro.sync.copy': ['ორივე: ჩემი — ახალ ასლად', 'Keep both: mine as a new copy'], 'cpro.sync.theirs': ['ანგარიშის ვერსიის გახსნა', 'Open the account’s version'], 'cpro.sync.loaded': ['გაიხსნა ანგარიშის ვერსია {r}', 'Opened the account’s revision {r}'],
+  'cpro.sync.local': ['ამ კომპიუტერზე', 'This computer'], 'cpro.sync.acct': ['ანგარიში', 'Account'], 'cpro.sync.s.synced': ['ვერსია {r}', 'revision {r}'], 'cpro.sync.s.pending': ['ატვირთვას ელოდება', 'waiting to upload'], 'cpro.sync.s.offline': ['კავშირი არ არის — ელოდება', 'offline — waiting'], 'cpro.sync.s.error': ['შეცდომა', 'error'], 'cpro.sync.s.conflict': ['კონფლიქტი', 'conflict'], 'cpro.sync.s.stale': ['ანგარიშში უფრო ახალია', 'newer in the account'], 'cpro.sync.s.nomig': ['სერვერი მზად არ არის', 'server not ready'], 'cpro.sync.s.off': ['არ არის შესული', 'not signed in'],
   'cpro.ver.title': ['ვერსიების ისტორია', 'Version history'], 'cpro.ver.open': ['ამ ვერსიის გახსნა', 'Open this version'], 'cpro.ver.none': ['ჯერ შენახული ვერსია არ არის.', 'No saved versions yet.'], 'cpro.saveAs': ['შენახვა როგორც…', 'Save as…'],
   'cpro.pkg.what': ['რა ჩაიდოს', 'What goes in'], 'cpro.pkg.project': ['მხოლოდ პროექტი', 'Project only'], 'cpro.pkg.audio': ['პროექტი + აუდიო', 'Project with audio'], 'cpro.pkg.samples': ['პროექტი + სემპლები', 'Project with samples'], 'cpro.pkg.full': ['სრული პაკეტი', 'Full project package'],
   'cpro.pkg.bad': ['ეს ფაილი PANDURI-ს პროექტი არ არის.', 'This file is not a PANDURI project.'], 'cpro.pkg.opened': ['პროექტი გაიხსნა: {t}', 'Project opened: {t}'], 'cpro.relink': ['ფაილის მიბმა', 'Relink'], 'cpro.missing': ['ვერ მოიძებნა: {f}', 'Missing: {f}'],
@@ -44,63 +50,152 @@ PD.cpro = PD.cpro || {};
   const index = () => PD.store.get(IDX, {}) || {}, putIndex = (id, v) => { const m = index(); if (v) m[id] = Object.assign(m[id] || {}, v); else delete m[id]; PD.store.set(IDX, m); };
   const titleOf = P => PD.i18n.pick(P.meta ? P.meta.title : P.title) || P.id;
 
-  /* ================= saving ================= */
-  let timer = null, rev = {};
-  const project = C.project = {
-    /** write the project here; with the account, also the draft on the server (one revision) */
-    async save(o) {
-      const P = S().P; if (!P) return false; o = o || {}; C.ui.setSaving(true);
-      try {
-        P.updated = Date.now(); const json = JSON.stringify(P);
-        await PD.blobs.put('cpro.p.' + P.id, json); putIndex(P.id, { title: P.meta.title, updated: P.updated, status: P.lesson.status, type: P.meta.type, local: true, archived: index()[P.id] && index()[P.id].archived || false });
-        // the last 30 saved versions stay on this computer
-        const vk = 'cpro.ver.' + P.id, V = PD.store.get(vk, []), n = (V.length ? V[V.length - 1].n : 0) + 1; await PD.blobs.put('cpro.v.' + P.id + '.' + n, json); V.push({ n, at: Date.now(), label: o.label || (S().history().undo.slice(-1)[0] || {}).label || '' });
-        while (V.length > 30) { const x = V.shift(); PD.blobs.del('cpro.v.' + P.id + '.' + x.n); } PD.store.set(vk, V);
-        project.dropRecovery(); let where = 'local';
-        if (online() && !o.localOnly) {
-          const D = C.compile(P); if (o.noPro) delete D.pro;   // the revision a publish copies carries no Creator Pro project, whatever the server's version
-          try {
-            if (!rev[P.id]) { try { await PD.cloud.db.rpc('creator_create', { p_id: P.id, p_draft: D }); rev[P.id] = 1; } catch (e) { if (/exists|duplicate|23505/.test(e && (e.message || e.code) || '')) rev[P.id] = null; else throw e; } }
-            if (rev[P.id] !== 1) { const r = await PD.cloud.db.rpc('song_lesson_save', { p_id: P.id, p_draft: D, p_status: 'manually-edited', p_note: 'Creator Pro' + (o.label ? ' · ' + o.label : ''), p_base_rev: rev[P.id] || null }); rev[P.id] = r; }
-            where = 'cloud'; PD.cloud.db.rpc('creator_audit_log', { p_action: 'save', p_lesson: P.id, p_detail: { rev: rev[P.id], events: P.events.length } }).catch(() => {});
-            uploadAssets(P).catch(e => console.warn('upload', e));
-          } catch (e) {
-            if (noMig(e)) C.ui.toast(t('cpro.noMig'), { ms: 5000 });
-            else if (/conflict|40001/.test(e && (e.code || e.message) || '')) { rev[P.id] = null; C.ui.toast(t('cpro.conflict'), { ms: 6000 }); }
-            else C.ui.toast(t('cpro.offline'), { ms: 4000 });
-          }
+  /* ================= saving =================
+     Two separate states: this computer (IndexedDB) and the account (the server draft).
+     · every save of one project waits for the one before it (two quick Saves never race);
+     · the snapshot written is the one taken when the save began: an edit made meanwhile stays "unsaved";
+     · the account revision a project is based on is remembered (cloudRev) and sent as p_base_rev, so
+       another device's newer draft is never overwritten silently — that is a conflict the owner resolves;
+     · offline or a server error: the project is safe here, the account copy waits and is retried. */
+  let timer = null, loadGen = 0; const rev = {}, chain = {}, sync = {}, loadP = P => { ++loadGen; S().load(P); };   // every project put in front counts, so an older open still waiting cannot replace it
+  const errText = e => (e && (e.message || e.code || e.error_description)) || String(e || '');
+  const isConflict = e => /conflict|40001/.test((e && (e.code || '')) + ' ' + errText(e));
+  const baseRev = id => rev[id] != null ? rev[id] : (index()[id] && index()[id].cloudRev != null ? index()[id].cloudRev : null);
+  const setSync = (id, o) => { sync[id] = Object.assign({ at: Date.now() }, o); if (o.rev != null) { rev[id] = o.rev; putIndex(id, { cloudRev: o.rev, cloud: true, cloudAt: Date.now() }); } if (C.ui && C.ui.repaint) C.ui.repaint(); };
+  const serverRow = async id => { const r = await PD.cloud.db.select('song_lesson_drafts', { select: 'rev,updated_at,draft', id: 'eq.' + id }); return r && r[0] || null; };
+  /** one draft to the account; → { ok, rev, state: 'synced' | 'conflict' | 'offline' | 'nomig' | 'error', msg } */
+  async function pushCloud(P, D, o) {
+    const id = P.id; let base = baseRev(id);
+    try {
+      if (base == null) {
+        try { const r = await PD.cloud.db.rpc('creator_create', { p_id: id, p_draft: D }); setSync(id, { state: 'synced', rev: +r || 1 }); return { ok: true, rev: rev[id], state: 'synced' }; }
+        catch (e) {
+          if (!/exists|duplicate|23505/.test((e && e.code || '') + ' ' + errText(e))) throw e;
+          // the account already has it and this computer does not know which revision it came from: only the same project,
+          // never changed since its creation (a lost answer to our own create), is taken over; anything else is a conflict
+          const row = await serverRow(id), sp = row && row.draft && row.draft.pro;
+          if (row && row.rev === 1 && sp && sp.id === id && sp.created === P.created && (sp.updated || 0) <= (P.updated || 0)) base = 1;
+          else { setSync(id, { state: 'conflict', server: row && { rev: row.rev, at: row.updated_at }, base: null }); return { ok: false, state: 'conflict' }; }
         }
-        S().markSaved(); C.ui.setSaving(false, where); if (!o.quiet) C.ui.toast(where === 'cloud' ? t('cpro.savedCloud', { r: rev[P.id] || 1 }) : t('cpro.saved'));
-        return true;
-      } catch (e) { console.error('save', e); C.ui.setSaving(false); C.ui.toast(t('cpro.err', { e: e.message || e })); return false; }
+      }
+      const r = await PD.cloud.db.rpc('song_lesson_save', { p_id: id, p_draft: D, p_status: 'manually-edited', p_note: 'Creator Pro' + (o.label ? ' · ' + o.label : ''), p_base_rev: base });
+      setSync(id, { state: 'synced', rev: +r });
+      PD.cloud.db.rpc('creator_audit_log', { p_action: 'save', p_lesson: id, p_detail: { rev: +r, events: P.events.length } }).catch(() => {});
+      return { ok: true, rev: +r, state: 'synced' };
+    } catch (e) {
+      if (noMig(e)) { setSync(id, { state: 'nomig', msg: errText(e) }); return { ok: false, state: 'nomig', msg: errText(e) }; }
+      if (isConflict(e)) { const row = await serverRow(id).catch(() => null); setSync(id, { state: 'conflict', server: row && { rev: row.rev, at: row.updated_at }, base }); return { ok: false, state: 'conflict' }; }
+      const off = navigator.onLine === false || /fetch|network|Failed|timeout|offline/i.test(errText(e));
+      setSync(id, { state: off ? 'offline' : 'error', msg: errText(e) }); return { ok: false, state: off ? 'offline' : 'error', msg: errText(e) };
+    }
+  }
+  const syncToast = (id, quiet) => {
+    const s = sync[id]; if (!s) return;
+    if (s.state === 'conflict') C.ui.toast(t('cpro.conflict', { s: s.server ? s.server.rev : '?', b: s.base == null ? '?' : s.base }), { ms: 9000, action: { label: t('cpro.sync.resolve'), run: () => project.resolve() } });
+    else if (s.state === 'offline' || s.state === 'error') C.ui.toast(t('cpro.offline', { e: s.msg || '' }), { ms: 6000, action: { label: t('cpro.sync.retry'), run: () => project.retrySync() } });
+    else if (s.state === 'nomig') C.ui.toast(t('cpro.noMig'), { ms: 5000 });
+    else if (!quiet) C.ui.toast(t('cpro.savedCloud', { r: s.rev }));
+  };
+  async function doSave(o) {
+    const P = S().P; if (!P) return { local: false };
+    const at = S().seq; C.ui.setSaving(true);
+    let json;
+    try {
+      P.updated = Date.now(); json = JSON.stringify(P);
+      await PD.blobs.put('cpro.p.' + P.id, json); putIndex(P.id, { title: P.meta.title, updated: P.updated, status: P.lesson.status, type: P.meta.type, local: true, localAt: Date.now(), archived: index()[P.id] && index()[P.id].archived || false });
+      // the last 30 saved versions stay on this computer
+      const vk = 'cpro.ver.' + P.id, V = PD.store.get(vk, []), n = (V.length ? V[V.length - 1].n : 0) + 1; await PD.blobs.put('cpro.v.' + P.id + '.' + n, json); V.push({ n, at: Date.now(), label: o.label || (S().history().undo.slice(-1)[0] || {}).label || '', cloud: null });
+      while (V.length > 30) { const x = V.shift(); PD.blobs.del('cpro.v.' + P.id + '.' + x.n); } PD.store.set(vk, V);
+    } catch (e) {
+      console.error('save', e); C.ui.localError = errText(e); C.ui.setSaving(false);
+      C.ui.toast(t('cpro.saveLocalErr', { e: errText(e) }), { ms: 8000 }); return { local: false, msg: errText(e) };
+    }
+    C.ui.localError = null;
+    // this snapshot is on disk: mark exactly it as saved, and only drop the recovery copy when nothing newer exists
+    if (S().P === P) { S().markSaved(at); if (!S().dirty) project.dropRecovery(P.id); } else project.dropRecovery(P.id);
+    let cloud = { ok: false, state: 'local' };
+    if (online() && !o.localOnly) {
+      const D = C.compile(JSON.parse(json)); if (o.noPro) delete D.pro;   // the revision a publish copies carries no Creator Pro project, whatever the server's version
+      cloud = await pushCloud(P, D, o);
+      if (cloud.ok) { uploadAssets(P).catch(e => console.warn('upload', e)); const V = PD.store.get('cpro.ver.' + P.id, []); if (V.length) { V[V.length - 1].cloud = cloud.rev; PD.store.set('cpro.ver.' + P.id, V); } }
+    }
+    C.ui.setSaving(false, cloud.ok ? 'cloud' : 'local');
+    if (cloud.state === 'local') { if (!o.quiet) C.ui.toast(t('cpro.saved')); } else syncToast(P.id, o.quiet);
+    return { local: true, cloud, rev: cloud.rev, id: P.id };
+  }
+  const project = C.project = {
+    /** write the project here; with the account, also the draft on the server (one revision).
+        → true when it is safe on this computer (o.requireCloud: only when the account has this snapshot too) */
+    async save(o) {
+      o = o || {}; const P = S().P; if (!P) return false; const id = P.id;
+      const run = (chain[id] || Promise.resolve()).catch(() => {}).then(() => S().P === P ? doSave(o) : { local: false, msg: 'project closed' });
+      chain[id] = run; const r = await run; if (chain[id] === run) delete chain[id];
+      project.last = r;
+      return o.requireCloud ? !!(r.local && r.cloud && r.cloud.ok) : !!r.local;
+    },
+    /** the account copy that waits (offline / an error): the last snapshot saved on this computer, not the unsaved edits */
+    async retrySync() {
+      const P = S().P; if (!P || !online()) return false; const raw = await PD.blobs.get('cpro.p.' + P.id).catch(() => null); if (!raw) return false;
+      const run = (chain[P.id] || Promise.resolve()).catch(() => {}).then(async () => { C.ui.setSaving(true); const r = await pushCloud(P, C.compile(JSON.parse(raw)), { label: 'retry' }); C.ui.setSaving(false, r.ok ? 'cloud' : 'local'); syncToast(P.id); return r; });
+      chain[P.id] = run; const r = await run; if (chain[P.id] === run) delete chain[P.id]; return r.ok;
+    },
+    /** wait for a save in progress (closing, switching project) */
+    flush: id => chain[id || (S().P && S().P.id)] || Promise.resolve(),
+    syncOf: id => sync[id || (S().P && S().P.id)] || (index()[id || (S().P && S().P.id)] && index()[id || (S().P && S().P.id)].cloudRev != null ? { state: 'known', rev: index()[id || S().P.id].cloudRev } : null),
+    baseRev: id => baseRev(id || (S().P && S().P.id)),
+    /** a conflict: the account has a newer draft than the one this computer started from */
+    async resolve() {
+      const P = S().P; if (!P) return; const s = sync[P.id] || {}; let row = null; try { row = await serverRow(P.id); } catch (_) {}
+      const body = h('div', { class: 'col', style: 'gap:8px;max-width:520px' }, [
+        h('p', { style: 'margin:0', text: t('cpro.sync.cfBody', { s: row ? row.rev : '?', at: row ? new Date(row.updated_at).toLocaleString() : '?', b: s.base == null ? '—' : s.base }) }),
+        h('p', { class: 'dim', style: 'margin:0', text: t('cpro.sync.cfSafe') })]);
+      const v = await C.ui.dialog({ title: t('cpro.sync.cfTitle'), body, buttons: [{ label: t('cpro.cancel'), value: null }, { label: t('cpro.sync.theirs'), value: 'theirs' }, { label: t('cpro.sync.copy'), value: 'copy' }, { label: t('cpro.sync.mine'), pri: true, value: 'mine' }] });
+      if (v === 'mine' && row) { rev[P.id] = row.rev; putIndex(P.id, { cloudRev: row.rev }); return project.save({ label: 'overwrite after conflict' }); }
+      if (v === 'copy') { const Q = C.clone(P); Q.id = 'cr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); Q.meta.title = { ka: (Q.meta.title.ka || '') + ' (ასლი)', en: (Q.meta.title.en || '') + ' (copy)' }; Q.lesson.status = 'draft'; Q.lesson.publishedRev = null;
+        for (const a of Q.assets) { const b = await PD.blobs.get(C.eng.blobKey(P.id, a.id)).catch(() => null); if (b) await PD.blobs.put(C.eng.blobKey(Q.id, a.id), b); delete a.path; delete a.playPath; }
+        loadP(Q); await project.save({ label: 'copy after conflict' }); C.ui.emit('project'); return true; }
+      if (v === 'theirs' && row && row.draft) { const cp = row.draft.pro || C.fromLegacy(row.draft); rev[P.id] = row.rev; putIndex(P.id, { cloudRev: row.rev }); setSync(P.id, { state: 'synced', rev: row.rev }); loadP(cp); await PD.blobs.put('cpro.p.' + P.id, JSON.stringify(cp)); C.ui.emit('project'); C.ui.toast(t('cpro.sync.loaded', { r: row.rev })); return true; }
+      return false;
     },
     /** the recovery copy: a moment after a change, never while the audio would notice (idle time) */
     autosave(now) {
-      clearTimeout(timer); const go = () => { const P = S().P; if (!P || !S().dirty) return; PD.blobs.put('cpro.r.' + P.id, JSON.stringify(P)); const R = PD.store.get('cpro.recovery', {}); R[P.id] = Date.now(); PD.store.set('cpro.recovery', R); };
+      clearTimeout(timer); const go = () => { const P = S().P; if (!P || !S().dirty) return Promise.resolve(); const id = P.id, R = PD.store.get('cpro.recovery', {}); R[id] = Date.now(); PD.store.set('cpro.recovery', R); return PD.blobs.put('cpro.r.' + id, JSON.stringify(P)).catch(e => console.warn('recovery', e)); };
       if (now) return go(); timer = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : go()), 1500);
     },
-    dropRecovery() { const P = S().P; if (!P) return; const R = PD.store.get('cpro.recovery', {}); delete R[P.id]; PD.store.set('cpro.recovery', R); PD.blobs.del('cpro.r.' + P.id); },
+    dropRecovery(id) { id = id || (S().P && S().P.id); if (!id) return; const R = PD.store.get('cpro.recovery', {}); delete R[id]; PD.store.set('cpro.recovery', R); PD.blobs.del('cpro.r.' + id); },
     async open(id, o) {
-      o = o || {}; let P = null;
+      o = o || {}; let P = null; const my = ++loadGen;   // a later open or a new project wins over this one if it finishes first
       const raw = await PD.blobs.get('cpro.p.' + id).catch(() => null); if (raw) P = JSON.parse(raw);
-      if (online()) { try { const r = await PD.cloud.db.select('song_lesson_drafts', { select: 'draft,rev,updated_at', id: 'eq.' + id }); const row = r && r[0]; if (row && row.draft) { rev[id] = row.rev; const cp = row.draft.pro; if (cp && (!P || (cp.updated || 0) > (P.updated || 0))) P = cp; else if (!cp && !P) P = C.fromLegacy(row.draft); } } catch (_) {} }
+      if (online()) {
+        try {
+          const r = await PD.cloud.db.select('song_lesson_drafts', { select: 'draft,rev,updated_at', id: 'eq.' + id }), row = r && r[0];
+          if (row && row.draft) {
+            const cp = row.draft.pro, I = index()[id] || {};
+            if (cp && (!P || (cp.updated || 0) > (P.updated || 0))) { P = cp; rev[id] = row.rev; putIndex(id, { cloudRev: row.rev, cloud: true }); }
+            else if (!cp && !P) { P = C.fromLegacy(row.draft); rev[id] = row.rev; putIndex(id, { cloudRev: row.rev, cloud: true }); }
+            else if (P && I.cloudRev == null && !I.localAt) { rev[id] = row.rev; putIndex(id, { cloudRev: row.rev, cloud: true }); }   // saved by an older version that kept no revision
+            // the copy here keeps the revision it came from: when the account has moved on, the next save is a conflict, not an overwrite
+            const b = baseRev(id); sync[id] = { state: b === row.rev ? ((cp && P === cp) || (P && (P.updated || 0) <= ((cp && cp.updated) || 0)) ? 'synced' : 'pending') : 'stale', rev: b, server: { rev: row.rev, at: row.updated_at }, at: Date.now() };
+          }
+        } catch (_) {}
+      }
       if (!P) { const L = PD.store.get('cr.local', {})[id]; if (L && L.draft) P = L.draft.pro || C.fromLegacy(L.draft); }
       if (!P) { C.ui.toast(t('cpro.err', { e: id })); return false; }
       // crash recovery: save() drops the automatic copy, so one that is still here holds changes made after the last save
       const R = PD.store.get('cpro.recovery', {}); if (R[id] && !o.noRecover) { const rc = await PD.blobs.get('cpro.r.' + id).catch(() => null); if (rc && await C.ui.confirm(t('cpro.rec.q', { t: titleOf(P), d: new Date(R[id]).toLocaleString() }), { ok: t('cpro.rec.yes') })) P = JSON.parse(rc); }
-      S().load(P); PD.store.set('cpro.last', id); putIndex(id, { title: P.meta.title, opened: Date.now(), updated: P.updated, type: P.meta.type, status: P.lesson.status, local: true, legacy: !!P.legacy });
+      if (my !== loadGen) return false; delete P._sub; S().load(P); PD.store.set('cpro.last', id); putIndex(id, { title: P.meta.title, opened: Date.now(), updated: P.updated, type: P.meta.type, status: P.lesson.status, local: true, legacy: !!P.legacy });
       C.sel.clear(); C.eng.stop(); C.eng.T.pos = 0; C.eng.setLoop(0, Math.min(8, Math.max(2, (P.assets[0] && P.assets[0].dur) || 8)), false);
       P.assets.filter(a => a.kind === 'audio').forEach(a => C.eng.loadAsset(a).then(b => { if (!b) C.ui.toast(t('cpro.missing', { f: a.name }), { action: { label: t('cpro.relink'), run: () => project.relink(a) }, ms: 8000 }); }));
-      if (!S().P._sub) { S().on(f => { if (f.hist || f.ev || f.trk || f.tempo || f.meta) project.autosave(); }); S().P._sub = 1; }
+      watch();
       C.ui.emit('project'); C.ui.repaint(); return true;
     },
     async openLast() { const id = PD.store.get('cpro.last', null); return id && index()[id] ? project.open(id) : false; },
     /** a new project: a title, a starting tempo and metre, and (by choice) audio files that become tracks */
     async create(o) {
-      const P = C.newProject({ title: o.title, bpm: o.bpm, type: o.type }); if (o.sig) P.tempo.sigs = [o.sig];
-      S().load(P); PD.store.set('cpro.last', P.id); putIndex(P.id, { title: P.meta.title, updated: P.updated, created: Date.now(), type: P.meta.type, status: 'draft', local: true });
+      ++loadGen; const P = C.newProject({ title: o.title, bpm: o.bpm, type: o.type }); if (o.sig) P.tempo.sigs = [o.sig];
+      loadP(P); PD.store.set('cpro.last', P.id); putIndex(P.id, { title: P.meta.title, updated: P.updated, created: Date.now(), type: P.meta.type, status: 'draft', local: true });
       for (const f of o.files || []) await project.importAudio(f, { role: (o.files.length === 1 ? 'original' : null) });
-      await project.save({ quiet: true, label: 'new' }); C.ui.emit('project'); return P;
+      watch(); await project.save({ quiet: true, label: 'new' }); C.ui.emit('project'); return P;
     },
     /** an audio file → an asset, a track and a region at 0 (absolute time: it stays with the audio) */
     async importAudio(file, o) {
@@ -122,7 +217,7 @@ PD.cpro = PD.cpro || {};
     },
     async duplicate(id) { await project.open(id, { noRecover: true }); const P = C.clone(S().P); P.id = 'cr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); P.meta.title = { ka: (P.meta.title.ka || '') + ' (ასლი)', en: (P.meta.title.en || '') + ' (copy)' }; P.lesson.status = 'draft'; P.lesson.publishedRev = null;
       for (const a of P.assets) { const b = await PD.blobs.get(C.eng.blobKey(id, a.id)).catch(() => null); if (b) await PD.blobs.put(C.eng.blobKey(P.id, a.id), b); delete a.path; delete a.playPath; }
-      S().load(P); await project.save({ label: 'duplicate', localOnly: false }); return P.id; },
+      loadP(P); await project.save({ label: 'duplicate', localOnly: false }); return P.id; },
     async remove(id) {
       const I = index()[id] || {}; if (!await C.ui.confirm(t('cpro.pb.delQ', { t: PD.i18n.pick(I.title) || id }), { ok: t('cpro.pb.delete') })) return false;
       if (online() && I.cloud !== false) { try { await PD.cloud.db.rpc('song_lesson_delete', { p_id: id }); } catch (e) { if (/published/.test(e.message || '')) { C.ui.toast(PD.i18n.lang === 'ka' ? 'ჯერ გამოქვეყნება გააუქმე.' : 'Unpublish it first.'); return false; } } }
@@ -135,7 +230,7 @@ PD.cpro = PD.cpro || {};
       const P = S().P; if (!P) return; const V = PD.store.get('cpro.ver.' + P.id, []).slice().reverse();
       await C.ui.dialog({ title: t('cpro.ver.title'), width: 620, body: box => { if (!V.length) return box.append(h('p', { class: 'mut', text: t('cpro.ver.none') }));
         const tb = h('table', { class: 'cpr-tbl' }, [h('tr', {}, [h('th', { text: '#' }), h('th', { text: PD.i18n.lang === 'ka' ? 'დრო' : 'Time' }), h('th', { text: PD.i18n.lang === 'ka' ? 'ბოლო ცვლილება' : 'Last change' }), h('th')])]);
-        V.forEach(v => tb.append(h('tr', {}, [h('td', { class: 'mono', text: v.n }), h('td', { text: new Date(v.at).toLocaleString() }), h('td', { text: v.label || '' }), h('td', {}, [h('button', { text: t('cpro.ver.open'), onclick: async () => { const raw = await PD.blobs.get('cpro.v.' + P.id + '.' + v.n); if (!raw) return; S().load(JSON.parse(raw)); S().P.updated = Date.now(); C.ui.emit('project'); C.ui.toast('#' + v.n); document.querySelector('.cpr-scrim') && document.querySelector('.cpr-scrim').remove(); } })])])));
+        V.forEach(v => tb.append(h('tr', {}, [h('td', { class: 'mono', text: v.n }), h('td', { text: new Date(v.at).toLocaleString() }), h('td', { text: v.label || '' }), h('td', {}, [h('button', { text: t('cpro.ver.open'), onclick: async () => { const raw = await PD.blobs.get('cpro.v.' + P.id + '.' + v.n); if (!raw) return; loadP(JSON.parse(raw)); S().P.updated = Date.now(); C.ui.emit('project'); C.ui.toast('#' + v.n); document.querySelector('.cpr-scrim') && document.querySelector('.cpr-scrim').remove(); } })])])));
         box.append(tb); } });
     },
     async saveAs() { const P = S().P; if (!P) return; const n = await C.ui.prompt(t('cpro.saveAs'), titleOf(P) + ' 2'); if (!n) return; const old = P.id; P.id = 'cr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); P.meta.title = { ka: n, en: P.meta.title.en ? n : n };
@@ -143,6 +238,8 @@ PD.cpro = PD.cpro || {};
   };
   const guessRole = n => { n = n.toLowerCase(); return /fandur|pandur|ფანდურ/.test(n) ? 'panduri' : /chongur|ჩონგურ/.test(n) ? 'chonguri' : /doli|dol\b|დოლ/.test(n) ? 'doli' : /garmon|გარმონ/.test(n) ? 'garmoni' : /duduk|დუდუკ/.test(n) ? 'duduki' : /salamur|სალამურ/.test(n) ? 'salamuri' : /vocal|voice|ვოკალ/.test(n) ? 'vocals' : /bass|ბას/.test(n) ? 'bass' : /drum/.test(n) ? 'drums' : 'other'; };
   /** the audio to the private bucket (≤ 50 MB) once the draft is saved; the project remembers the path */
+  let watching = false;
+  function watch() { if (watching) return; watching = true; S().on(f => { if (f.hist || f.ev || f.trk || f.tempo || f.meta) project.autosave(); }); window.addEventListener('online', () => { const s = project.syncOf(); if (s && (s.state === 'offline' || s.state === 'error')) project.retrySync(); }); }
   async function uploadAssets(P) {
     for (const a of P.assets) { if (a.path || a.kind !== 'audio' || (a.size || 0) > 50 * 1024 * 1024) continue; const b = await PD.blobs.get(C.eng.blobKey(P.id, a.id)).catch(() => null); if (!b) continue;
       try { a.path = await PD.cloud.storage.upload(P.id + '/' + a.id + '.' + (a.ext || 'wav'), b, null, 'creator-audio'); } catch (e) { a.upload = 'failed'; } }
@@ -150,8 +247,9 @@ PD.cpro = PD.cpro || {};
 
   /* ================= the project browser ================= */
   project.browser = async (o) => {
-    o = o || {}; let filter = 'all', q = '';
+    o = o || {}; let filter = 'all', q = '', unBrowse = null;
     const v = await C.ui.dialog({ title: t('cpro.pb.title'), width: 820, dismiss: !o.first, buttons: [{ label: t('cpro.pb.new'), pri: true, value: 'new' }].concat(o.first && !S().P ? [] : [{ label: t('cpro.close'), value: null }]), enter: false, body: (box, close) => {
+      unBrowse = C.ui.on(k => { if (k === 'project' && S().P) close('loaded'); });   // a project put in front another way (a dropped file, a command, the last one opening) closes the browser: it never stays over it, eating every click
       const search = h('input', { type: 'search', placeholder: t('cpro.pb.search') }), tabs = h('div', { class: 'row' }), list = h('div', { class: 'col', style: 'gap:4px;max-height:52vh;overflow:auto' });
       const drop = h('div', { class: 'cpr-note', style: 'text-align:center;border-style:dashed', text: PD.i18n.lang === 'ka' ? 'ჩააგდე აქ .panduri, აუდიო ან MIDI ფაილი' : 'Drop a .panduri, audio or MIDI file here' });
       drop.ondragover = e => { e.preventDefault(); drop.style.borderColor = '#D7A574'; }; drop.ondragleave = () => { drop.style.borderColor = ''; };
@@ -170,7 +268,7 @@ PD.cpro = PD.cpro || {};
       }
       box.append(h('div', { class: 'row' }, [search, tabs]), list, drop); paint();
     } });
-    if (v === 'new') return project.newDialog();
+    if (unBrowse) unBrowse(); if (v === 'new') return project.newDialog();
   };
   project.newDialog = async () => {
     let files = []; const nm = h('input', { type: 'text' }), nmEn = h('input', { type: 'text' }), bpm = C.ui.num(90, { min: 20, max: 400 }), sig = C.ui.sel([['4/4', '4/4'], ['3/4', '3/4'], ['2/4', '2/4'], ['5/4', '5/4'], ['6/8', '6/8'], ['7/8', '7/8 (2+2+3)'], ['5/8', '5/8 (3+2)'], ['9/8', '9/8'], ['12/8', '12/8']], '4/4'), type = C.ui.sel(['song', 'melody', 'solo', 'full'].map(k => [k, t('cpro.type.' + k)]), 'song');
@@ -336,14 +434,14 @@ PD.cpro = PD.cpro || {};
         stems ? C.ui.setRow(K('ტრეკები', 'Tracks'), h('span', { class: 'mut', text: K('თითო ფაილი თითო ტრეკზე', 'one file per track') })) : C.ui.setRow(t('cpro.x.mode'), mode), stems ? trs : null, C.ui.setRow(t('cpro.x.range'), range), C.ui.setRow(t('cpro.x.tail'), tail, K('ბოლოში დამატებითი წამები (Reverb / Delay-ის კუდი).', 'Extra seconds at the end (reverb and delay tails).')),
         C.ui.setRow(K('ეფექტებით', 'Include effects'), sw('fx'), K('Insert-ები ჩართულია; გამორთვისას — მშრალი ხმა.', 'Inserts on; off — the dry sound.')), C.ui.setRow(K('ავტომატიზაციით', 'Include automation'), sw('auto'), K('Volume და Pan-ის ავტომატიზაცია; გამორთვისას — ფეიდერების მნიშვნელობები.', 'Volume and pan automation; off — the fader values.')),
         C.ui.setRow('Normalize', sw('normalize'), K('პიკი −0.1 dBFS-მდე.', 'Peak to −0.1 dBFS.')), C.ui.setRow('Dither', dith, K('TPDF, 16 და 24-bit-ისთვის.', 'TPDF, for 16 and 24-bit.')), C.ui.setRow(K('მეტრონომიც', 'With the metronome'), sw('click')),
-        h('div', { class: 'row', style: 'margin-top:6px' }, [go]), pr.el].filter(Boolean)); sync(); };
+        h('div', { class: 'row xp-act', style: 'margin-top:6px;position:sticky;bottom:0;z-index:2;padding:10px 0;background:linear-gradient(transparent,#14161A 30%)' }, [go, h('span', { class: 'mut', style: 'font-size:11px', text: K('ფორმატი, sample rate და არხები ზემოთაა', 'Format, sample rate and channels are above') })]), pr.el].filter(Boolean)); sync(); };   // the action stays in view, however long the settings
     const legacy = h('div'); const lp = { el: legacy }; LEGACY_EXPORT(legacy); const byT = {}; legacy.querySelectorAll('.cpr-panel').forEach(p => { byT[(p.querySelector(':scope > .hd .tag') || {}).textContent] = p; });
     const items = [
       { k: 'audio', icon: 'wave', label: K('აუდიო', 'Audio'), desc: K('მთელი მიქსი, ნაწილი ან ცალკე ტრეკები — WAV ან FLAC.', 'The whole mix, a part or single tracks — WAV or FLAC.'), build: audioPane(false) },
-      { k: 'stems', icon: 'mixer', label: K('Stem-ები', 'Individual stems'), desc: K('თითო ტრეკი ცალკე ფაილად, ერთ ZIP-ში.', 'Each track as its own file, in one ZIP.'), build: audioPane(true) },
       { k: 'midi', icon: 'piano', label: 'MIDI', desc: K('Tempo Map, ზომა, მელოდია, სოლო, აკორდები, რითმი.', 'Tempo map, time signature, melody, solo, chords, rhythm.'), build: el => { const p = byT[t('cpro.x.midi')]; if (p) el.append(p); } },
       { k: 'pdf', icon: 'text', label: 'PDF', desc: K('აკორდები, ტაბულატურა, რითმი, ტექსტი, ინსტრუქციები.', 'Chords, tablature, rhythm, lyrics, instructions.'), build: el => { const p = byT[t('cpro.x.pdf')]; if (p) el.append(p); } },
       { k: 'proj', icon: 'folder', label: K('პროექტი (.panduri)', 'Project (.panduri)'), desc: K('სრული პროექტი აუდიოთი — სარეზერვო ასლად ან სხვა კომპიუტერზე გასახსნელად.', 'The whole project with its audio — as a backup or to open on another computer.'), build: el => { const p = byT[t('cpro.x.proj')]; if (p) el.append(p); } },
+      { k: 'stems', icon: 'mixer', label: K('Stem-ები', 'Individual stems'), desc: K('თითო ტრეკი ცალკე ფაილად, ერთ ZIP-ში.', 'Each track as its own file, in one ZIP.'), build: audioPane(true) },
       { k: 'lesson', icon: 'lesson', label: K('გაკვეთილის გამოქვეყნება', 'Publish the lesson'), desc: K('გამოქვეყნება მოწმდება და შენს დადასტურებას ითხოვს — ის Lesson Builder-შია.', 'Publishing is checked and asks for your confirmation — it lives in the Lesson Builder.'), build: el => el.append(h('button', { type: 'button', class: 'pri', text: K('Lesson Builder — შემოწმება და გამოქვეყნება', 'Lesson Builder — check & publish'), onclick: () => { PD.store.set('cpro.ls.tab', 'pub'); C.ui.go('lesson', true); } })) }
     ];
     const c = C.ui.center(host, items, 'cpro.x.cat'); host._show = c.show; return () => { c.destroy(); if (job.token) job.token.cancel = true; };

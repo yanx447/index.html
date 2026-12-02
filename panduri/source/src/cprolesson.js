@@ -53,6 +53,19 @@ PD.i18n.add({
   'cpro.ls.rights': ['ვადასტურებ, რომ ამ ჩანაწერის გავრცელების უფლება მაქვს (ჩანაწერიც გამოქვეყნდება)', 'I confirm I have the right to distribute this recording (the recording is published too)'], 'cpro.ls.ackWarn': ['გაფრთხილებები გადავამოწმე', 'I reviewed the warnings'], 'cpro.ls.blocked': ['კრიტიკული შეცდომაა — გამოქვეყნება დაბლოკილია.', 'There is a critical error — publishing is blocked.'],
   'cpro.ls.pubQ': ['გამოვაქვეყნო ახალი ვერსია? მოსწავლეები ზუსტად ამ ვერსიას მიიღებენ; Draft-ში შემდგომი მუშაობა გამოქვეყნებულს არ შეცვლის.', 'Publish a new version? Learners get exactly this version; further work on the draft will not change what is published.'], 'cpro.ls.pubDone': ['გამოქვეყნდა (ვერსია {r})', 'Published (revision {r})'],
   'cpro.ls.needServer': ['გამოსაქვეყნებლად ანგარიში და სერვერის ცხრილები (migration 202611250001) საჭიროა — ახლა პროექტი მხოლოდ ამ კომპიუტერზეა.', 'Publishing needs the account and the server tables (migration 202611250001) — now the project is only on this computer.'],
+  'cpro.ls.pubNoSave': ['გამოქვეყნება შეჩერდა: ანგარიშში შენახვა ვერ მოხერხდა ({w}). გამოქვეყნებული ვერსია არ შეცვლილა.', 'Publishing stopped: saving to the account failed ({w}). The published version was not changed.'],
+  'cpro.ls.pubMoved': ['გამოქვეყნება შეჩერდა: ანგარიშის Draft-ი ({s}) შენახულს ({r}) არ ემთხვევა — სხვა ფანჯარამ შეინახა. გამოქვეყნებული ვერსია არ შეცვლილა.', 'Publishing stopped: the account draft ({s}) is not the one just saved ({r}) — another window saved. The published version was not changed.'],
+  'cpro.ls.pubAudioErr': ['ჩანაწერის ატვირთვა ვერ მოხერხდა ({e}) — არაფერი გამოქვეყნებულა.', 'The recording could not be uploaded ({e}) — nothing was published.'],
+  'cpro.ls.pubAttachErr': ['გაკვეთილი გამოქვეყნდა (ვერსია {r}), მაგრამ ჩანაწერი ვერ მიება ({e}). მოსწავლეები ხედავენ წინა ჩანაწერს ან ჩანაწერის გარეშე — სცადე თავიდან.', 'The lesson is published (revision {r}) but the recording could not be attached ({e}). Learners see the previous recording or none — try again.'],
+  'cpro.ls.pubOther': ['სერვერმა ვერსია {p} გამოაქვეყნა, შენახული კი {r} იყო — გადაამოწმე Preview-ში.', 'The server published revision {p}, while {r} was saved — check it in Preview.'],
+  'cpro.ls.pubDoneAudio': ['გამოქვეყნდა (ვერსია {r}), ჩანაწერით: {f}', 'Published (revision {r}) with the recording: {f}'], 'cpro.ls.pubDoneNoAudio': ['გამოქვეყნდა (ვერსია {r}) ჩანაწერის გარეშე', 'Published (revision {r}) without a recording'],
+  'cpro.ls.aud.title': ['ჩანაწერი ვერ გამოქვეყნდება', 'The recording cannot be published'], 'cpro.ls.aud.noMain': ['მთავარი ჩანაწერი არ არის მონიშნული.', 'No main recording is set.'], 'cpro.ls.aud.missing': ['ფაილი „{f}" ვერ მოიძებნა ამ კომპიუტერზე და ანგარიშში (Relink).', 'The file “{f}” is not on this computer or in the account (Relink).'],
+  'cpro.ls.aud.big': ['„{f}" {m} MB-ია — ზღვარი 50 MB. გადაიყვანე MP3/M4A-ში ან დაამოკლე.', '“{f}” is {m} MB — the limit is 50 MB. Convert it to MP3/M4A or shorten it.'], 'cpro.ls.aud.fmt': ['„{f}" ({x}) ყველა მოსწავლის მოწყობილობაზე (iPhone) არ იკვრება. გამოიყენე MP3, M4A, WAV ან FLAC.', '“{f}” ({x}) does not play on every learner device (iPhone). Use MP3, M4A, WAV or FLAC.'],
+  'cpro.ls.aud.rights': ['ჩანაწერის გამოქვეყნება არჩეულია, მაგრამ გავრცელების უფლება მონიშნული არ არის.', 'Publishing the recording is chosen, but the right to distribute it is not confirmed.'], 'cpro.ls.aud.without': ['ჩანაწერის გარეშე გამოქვეყნება', 'Publish without the recording'],
+  'cpro.ls.aud.q': ['გაკვეთილი შეიძლება ჩანაწერის გარეშე გამოქვეყნდეს — მოსწავლე ნახავს აკორდებს, რითმს და ნოტებს, ხმას კი ვირტუალური ფანდური დაუკრავს.', 'The lesson can be published without the recording — the learner sees the chords, rhythm and notes, and the virtual panduri plays them.'],
+  'cpro.ls.pubSum': ['გამოქვეყნდება: ამ წუთის Draft-ი ({n} მოვლენა) · {a}. მოსწავლე იღებს მხოლოდ გაკვეთილს — DAW-ის პროექტი, Stem-ები, AI-ის მიუღებელი შეთავაზებები და შენიშვნები Draft-ში რჩება.', 'To be published: the draft as it is now ({n} events) · {a}. The learner gets the lesson only — the DAW project, stems, unaccepted AI suggestions and notes stay in the draft.'],
+  'cpro.ls.pubWithA': ['ჩანაწერით: {f}', 'with the recording: {f}'], 'cpro.ls.pubNoA': ['ჩანაწერის გარეშე', 'without a recording'], 'cpro.ls.publishing': ['ქვეყნდება…', 'Publishing…'],
+  'cpro.ls.openEd': ['გახსენი რედაქტორში', 'Open in editor'], 'cpro.ls.ev.chord': ['აკორდი', 'chord'], 'cpro.ls.ev.rhythm': ['დარტყმა', 'stroke'], 'cpro.ls.ev.note': ['ნოტი', 'note'], 'cpro.ls.ev.lyric': ['ტექსტი', 'lyric'], 'cpro.ls.ev.section': ['ნაწილი', 'section'],
   'cpro.ls.back': ['← Creator Pro', '← Creator Pro'], 'cpro.ls.backAt': ['გახსნა აქ:', 'Open at:'], 'cpro.ls.previewNote': ['ეს აპის ნამდვილი გაკვეთილის გვერდია, შენი ამ წუთის Draft-ით. პრობლემის დრო ჩაწერე და დაბრუნდი შესაბამის რედაქტორში.', 'This is the app\'s real lesson page with your current draft. Type the time of a problem and go back to the right editor.']
 });
 PD.cpro = PD.cpro || {};
@@ -62,7 +75,12 @@ PD.cpro = PD.cpro || {};
   const BLOCKED = { instr: 'cpro.ai.why.instr', lyrRec: 'cpro.ai.why.lyrRec', geo: 'cpro.ai.why.geo' };
   const AI = C.ai = { jobs: [], opts: Object.assign({ tech: true, tempo: true, meter: true, chords: true, rhythm: true, melody: false, tab: false, sep: false, keych: false, solo: false, lyrAl: false, struct: false, scope: 'full', mel: 'mix', rhy: 'mix', asset: null }, PD.store.get('cpro.ai.opts', {})) };
   const subs = new Set(); AI.on = fn => { subs.add(fn); return () => subs.delete(fn); }; const emit = () => subs.forEach(f => { try { f(); } catch (e) { console.error(e); } });
-  const persist = () => { const p = P(); if (!p) return; p.ai.jobs = AI.jobs.map(j => ({ id: j.id, key: j.key, status: j.status, steps: j.steps.map(s => ({ k: s.k, status: s.status, err: s.err || null, ms: s.ms || null })), started: j.started, ended: j.ended || null, error: j.error || null, opts: j.opts })); };
+  C.ui.on && C.ui.on(k => { if (k !== 'project') return; const p = P(); if (!p) return;
+    AI.jobs.filter(j => j.pid && j.pid !== p.id && /^(queued|processing|separating|analyzing|generating)$/.test(j.status)).forEach(j => { try { j.ac.abort(); } catch (_) {} j.error = 'project closed'; });
+    AI.jobs = AI.jobs.filter(j => j.pid === p.id && /^(queued|processing|separating|analyzing|generating)$/.test(j.status));
+    (p.ai.jobs || []).forEach(j => { if (/^(queued|processing|separating|analyzing|generating)$/.test(j.status)) { j.status = 'failed'; j.error = j.error || (PD.i18n.lang === 'ka' ? 'შეწყდა: აპი დაიხურა ანალიზის დროს' : 'Interrupted: the app was closed during the analysis'); } });
+    if (p.lesson && p.lesson.status === 'analyzing') p.lesson.status = 'editing'; });
+  const persist = () => { const p = P(); if (!p) return; p.ai.jobs = AI.jobs.filter(j => !j.pid || j.pid === p.id).map(j => ({ id: j.id, key: j.key, status: j.status, steps: j.steps.map(s => ({ k: s.k, status: s.status, err: s.err || null, ms: s.ms || null })), started: j.started, ended: j.ended || null, error: j.error || null, opts: j.opts })); };
 
   /* ---------------- audio helpers ---------------- */
   async function monoOf(buf, a, b) { const n = Math.max(1, Math.ceil((b - a) * SR)), oc = new OfflineAudioContext(1, n, SR), s = oc.createBufferSource(); s.buffer = buf; s.connect(oc.destination); s.start(0, a, b - a); return (await oc.startRendering()).getChannelData(0); }
@@ -84,8 +102,8 @@ PD.cpro = PD.cpro || {};
     let A0 = 0, B0 = a.dur || 0; if (o.scope === 'region' && C.sel.range) { A0 = Math.max(0, C.sel.range.a - rs); B0 = Math.min(a.dur || 1e9, C.sel.range.b - rs); }
     const key = [a.id, A0.toFixed(2), B0.toFixed(2), KINDS.filter(k => o[k]).join(','), o.mel, o.rhy].join('|');
     const running = AI.jobs.find(j => j.key === key && /^(queued|processing|separating|analyzing|generating)$/.test(j.status)); if (running) return running;   // the same job twice: idempotent
-    const job = { id: C.uid('j'), key, status: 'queued', stage: '', progress: null, steps: KINDS.filter(k => o[k] || BLOCKED[k] && o[k]).map(k => ({ k, status: BLOCKED[k] ? 'blocked' : 'queued' })), started: Date.now(), opts: o, res: {}, ac: new AbortController(), asset: a.id, rs, A0, B0 };
-    AI.jobs.unshift(job); emit(); const prevStatus = p.lesson.status; p.lesson.status = 'analyzing';
+    const job = { id: C.uid('j'), key, status: 'queued', stage: '', progress: null, steps: KINDS.filter(k => o[k] || BLOCKED[k] && o[k]).map(k => ({ k, status: BLOCKED[k] ? 'blocked' : 'queued' })), started: Date.now(), opts: o, res: {}, ac: new AbortController(), asset: a.id, rs, A0, B0, pid: p.id };
+    AI.jobs.unshift(job); emit();   // the running state lives in the job, never in the saved lesson (a closed app left "analysing" there for good)
     // every engine starts after a turn of the event loop, so the UI stays live and Cancel can land between engines
     const step = async (k, status, fn) => { const st = job.steps.find(x => x.k === k); if (!st || st.status === 'blocked') return; await new Promise(r => setTimeout(r, 0)); if (job.ac.signal.aborted) throw new DOMException('cancelled', 'AbortError'); job.status = status; job.stage = k; job.progress = null; st.status = 'running'; emit(); const t0 = performance.now();
       try { await fn(st); st.status = 'done'; } catch (e) { if (e && e.name === 'AbortError') { st.status = 'cancelled'; throw e; } st.status = 'failed'; st.err = String(e && e.message || e); console.warn('cpro ai', k, e); } st.ms = Math.round(performance.now() - t0); emit(); };
@@ -122,7 +140,7 @@ PD.cpro = PD.cpro || {};
     } catch (e) {
       if (e && e.name === 'AbortError') { job.status = 'cancelled'; } else { job.status = 'failed'; job.error = String(e && (e.stack || e.message) || e); }
       job.ended = Date.now(); if (Object.keys(job.res).length) suggestions(job, true);
-    } finally { p.lesson.status = prevStatus === 'analyzing' ? 'editing' : prevStatus; job.progress = null; persist(); emit(); C.ui.repaint && C.ui.repaint(); }
+    } finally { job.progress = null; if (P() && P().id === job.pid) persist(); emit(); C.ui.repaint && C.ui.repaint(); }
     return job;
   };
   AI.cancel = id => { const j = AI.jobs.find(x => x.id === id); if (j && j.ac) j.ac.abort(); };
@@ -130,6 +148,7 @@ PD.cpro = PD.cpro || {};
 
   /* ---------------- suggestions: never applied by themselves ---------------- */
   function suggestions(job, partial) {
+    if (job.pid && (!P() || P().id !== job.pid)) return;   // another project is open now: nothing is written into it
     const R = job.res, p = P(), run = { id: job.id, at: Date.now(), partial: !!partial, counts: {} }, add = (kind, summary, data) => { p.ai.suggestions.push({ id: C.uid('s'), run: job.id, kind, summary, data, status: 'pending', at: Date.now() }); run.counts[kind] = Array.isArray(data) ? data.length : 1; };
     if (R.tech) add('tech', R.tech, R.tech);
     if (R.tempo) add('tempo', { n: R.tempo.beats.length, bpm: R.tempo.bpm, lo: Math.round(Math.min(...R.tempo.curve.map(c => c.bpm))), hi: Math.round(Math.max(...R.tempo.curve.map(c => c.bpm))), agree: R.tempo.agree != null ? +R.tempo.agree.toFixed(2) : null }, R.tempo.beats);
@@ -233,7 +252,11 @@ PD.cpro = PD.cpro || {};
     const ch = p.events.filter(e => e.type === 'chord'), st = p.events.filter(e => e.type === 'rhythm'), nt = p.events.filter(e => e.type === 'note');
     add('err', 'cpro.ls.v.content', ch.length + st.length + nt.length > 0, ch.length + ' / ' + st.length + ' / ' + nt.length);
     const miss = p.assets.filter(a => a.missing); add('err', 'cpro.ls.v.audio', !miss.length, miss.map(a => a.name).join(', '));
-    const dur = Math.max(0, ...p.assets.map(a => a.dur || 0)), oob = dur ? p.events.filter(e => e.type !== 'audio' && (C.ev.s(e) < -.001 || C.ev.s(e) > dur + .5)).length : 0; add('warn', 'cpro.ls.v.bounds', !oob, oob ? oob + '' : '');
+    // the recording as placed on the timeline (regions: their start, trim and length), not the file's length from 0;
+    // an event before it counts only when it is not a pickup marked as one
+    const regs = p.events.filter(e => e.type === 'audio' && !e.muted), ca = regs.length ? Math.min(...regs.map(e => C.ev.s(e))) : 0, cb = regs.length ? Math.max(...regs.map(e => C.ev.e(e))) : Math.max(0, ...p.assets.map(a => a.dur || 0));
+    const oobL = cb ? p.events.filter(e => ['chord', 'rhythm', 'note', 'lyric', 'section'].includes(e.type) && ((C.ev.s(e) < ca - .001 && !e.pickup) || C.ev.e(e) > cb + .5)).sort((a, b) => C.ev.s(a) - C.ev.s(b)) : [];
+    add('warn', 'cpro.ls.v.bounds', !oobL.length, oobL.length ? oobL.length + ' · ' + C.fmt(ca) + '–' + C.fmt(cb) : ''); if (oobL.length) out[out.length - 1].items = oobL.map(e => ({ e, label: (S().track(e.trackId) ? (S().track(e.trackId).name || t('cpro.k.' + S().track(e.trackId).kind)) : (ka() ? 'ნაწილები' : 'Sections')) + ' · ' + t('cpro.ls.ev.' + e.type) + ' ' + (e.name || (e.k && C.STROKES[e.k] ? C.STROKES[e.k].sym : '') || (e.m != null ? PD.theory.name(e.m) : '') || e.text || '') + ' · ' + C.fmt(C.ev.s(e)) + '–' + C.fmt(C.ev.e(e)) + (C.ev.s(e) < ca ? ' ← ' + C.fmt(ca) : ' → ' + C.fmt(cb)) }));
     const T = tm(), bad = T.bad.length || T.tempos.some(x => !(x.bpm > 10 && x.bpm < 500)); add('err', 'cpro.ls.v.tempo', !bad, bad ? T.bad.length + ' anchors' : '');
     const unp = [...new Set(ch.filter(e => e.name && !(e.voicing || C.voicingsOf(e.name).length)).map(e => e.name))]; add('err', 'cpro.ls.v.chords', !unp.length, unp.join(', '));
     const tabErr = C.validateNotes ? C.validateNotes(nt).filter(x => x.lvl === 'err') : []; add('err', 'cpro.ls.v.tab', !tabErr.length, tabErr.slice(0, 3).map(x => x.msg).join(' · '));
@@ -242,28 +265,70 @@ PD.cpro = PD.cpro || {};
     const unc = st.filter(e => e.unconfirmed).length; add('warn', 'cpro.ls.v.unconf', !unc, unc ? unc + '' : '');
     return out;
   };
+  /** an event in the editor it belongs to: selected, the playhead on it, that workspace in front */
+  L.openEvent = e => { const ws = { chord: 'chords', rhythm: 'rhythm', note: 'piano', lyric: 'arrange', section: 'arrange', marker: 'arrange' }[e.type] || 'arrange'; E().seek(C.ev.s(e)); C.sel.set([e.id]); U().go(ws); if (C.arr && C.arr.scrollTo) C.arr.scrollTo(C.ev.s(e)); };
   /** the learner's real lesson page with this draft; Creator Pro waits behind it */
   L.preview = () => {
     const p = P(); if (!p || !PD.musicLib) return; const D = C.compile(p, { public: true }); D.creator.preview = true; PD.musicLib.setPreview(p.id, D); PD.store.set('ml.student', p.id); PD.lessons.reload();
-    const keepPos = E().position(), keepWs = C.ws.active; E().pause(); C.ui.hide(); PD.app.go('lesson', p.id);
+    const keepPos = E().position(), keepWs = C.ws.active, keepSel = [...C.sel.ids]; E().pause(); C.ui.hide(); PD.app.go('lesson', p.id);
     const at = h('input', { type: 'text', value: C.fmt(keepPos), class: 'mono', style: 'width:96px;background:#1C1C20;color:#fff;border:1px solid #444;border-radius:5px;padding:3px 6px' }), ws = U().sel([['chords', t('cpro.ws.chords')], ['rhythm', t('cpro.ws.rhythm')], ['piano', t('cpro.ws.piano')], ['arrange', t('cpro.ws.arrange')], ['lesson', t('cpro.ws.lesson')]], keepWs === 'lesson' ? 'chords' : keepWs || 'arrange');
-    const bar = h('div', { id: 'cpro-back', style: 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;background:#18181B;border:1px solid #D7A574;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#F5F5F7;font:12px system-ui;max-width:94vw;flex-wrap:wrap' }, [h('b', { text: 'PANDURI Creator Pro' }), h('span', { style: 'color:#9A9AA3;max-width:360px', text: t('cpro.ls.previewNote') }), h('span', { text: t('cpro.ls.backAt') }), at, ws, h('button', { style: 'background:#D7A574;color:#18110C;border:0;border-radius:6px;padding:5px 10px;font-weight:650;cursor:pointer', text: t('cpro.ls.back'), onclick: () => { bar.remove(); PD.musicLib.setPreview(p.id, null); PD.store.del('ml.student'); PD.lessons.reload(); C.ui.show(); const s = C.parseTime(at.value); if (s != null) { E().seek(s); const c = P().events.find(e => e.type === 'chord' && C.ev.s(e) <= s + .001 && C.ev.e(e) > s); if (c) C.sel.set([c.id]); } U().go(ws.value); } })]);
+    const bar = h('div', { id: 'cpro-back', style: 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;background:#18181B;border:1px solid #D7A574;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#F5F5F7;font:12px system-ui;max-width:94vw;flex-wrap:wrap' }, [h('b', { text: 'PANDURI Creator Pro' }), h('span', { style: 'color:#9A9AA3;max-width:360px', text: t('cpro.ls.previewNote') }), h('span', { text: t('cpro.ls.backAt') }), at, ws, h('button', { style: 'background:#D7A574;color:#18110C;border:0;border-radius:6px;padding:5px 10px;font-weight:650;cursor:pointer', text: t('cpro.ls.back'), onclick: () => { bar.remove(); PD.musicLib.setPreview(p.id, null); PD.store.del('ml.student'); PD.lessons.reload(); C.ui.show(); const s = C.parseTime(at.value); if (s != null) { E().seek(s); if (at.value === C.fmt(keepPos) && keepSel.length) C.sel.set(keepSel.filter(id => S().ev(id))); else { const c = P().events.find(e => e.type === 'chord' && C.ev.s(e) <= s + .001 && C.ev.e(e) > s); if (c) C.sel.set([c.id]); } } U().go(ws.value); } })]);
     document.body.append(bar);
   };
-  L.publish = async () => {
-    const p = P(), V = L.validate(); if (V.some(x => x.lvl === 'err')) { U().toast(t('cpro.ls.blocked')); return false; }
+  /** the recording the learner would get: there, a format every learner device plays, at most 50 MB (the bucket's limit) */
+  const AUD_OK = ['mp3', 'm4a', 'aac', 'mp4', 'wav', 'flac'];
+  async function publishAudio(p) {
+    const a = p.assets.find(x => x.main && x.kind === 'audio') || null; if (!a) return { ok: false, why: t('cpro.ls.aud.noMain') };
+    const ext = (a.ext || ((a.name || '').match(/\.([a-z0-9]{1,5})$/i) || [])[1] || '').toLowerCase();
+    if (!AUD_OK.includes(ext)) return { ok: false, a, why: t('cpro.ls.aud.fmt', { f: a.name, x: ext || a.mime || '?' }) };
+    let b = await PD.blobs.get(C.eng.blobKey(p.id, a.id)).catch(() => null);
+    if (!b && (a.path || a.playPath) && PD.cloud.storage) b = await PD.cloud.storage.read(a.path || a.playPath, 'creator-audio').catch(() => null);
+    if (!b || !b.size) return { ok: false, a, why: t('cpro.ls.aud.missing', { f: a.name }) };
+    if (b.size > 50 * 1024 * 1024) return { ok: false, a, why: t('cpro.ls.aud.big', { f: a.name, m: (b.size / 1048576).toFixed(1) }) };
+    return { ok: true, a, b, ext };
+  }
+  /** Publish: one at a time (a double click or a retry while it runs joins the same run) */
+  let publishing = null, lastSnap = null;
+  L.publish = () => publishing || (publishing = doPublish().finally(() => { publishing = null; }));
+  L.isPublishing = () => !!publishing;
+  async function doPublish() {
+    const p = P(); if (!p) return false; const V = L.validate(); if (V.some(x => x.lvl === 'err')) { U().toast(t('cpro.ls.blocked')); return false; }
     if (!(PD.cloud && PD.cloud.configured && PD.cloud.user && PD.cloud.isOwner)) { U().toast(t('cpro.ls.needServer'), { ms: 6000 }); return false; }
-    if (!await U().confirm(t('cpro.ls.pubQ'), { ok: t('cpro.ls.publish') })) return false;
-    // the published copy is the draft's revision at this moment: save it once without the DAW project, publish, then save it whole again
-    if (!await C.project.save({ label: 'publish', noPro: true, quiet: true })) return false;
+    // the recording: checked before anything is written; publishing without it is an explicit choice
+    let aud = null;
+    if (p.lesson.publishAudio || p.meta.rights) {
+      const chk = !p.meta.rights ? { ok: false, why: t('cpro.ls.aud.rights') } : await publishAudio(p);
+      if (chk.ok) aud = chk;
+      else { const v = await U().dialog({ title: t('cpro.ls.aud.title'), body: h('div', { class: 'col', style: 'gap:8px;max-width:520px' }, [h('p', { style: 'margin:0', text: chk.why }), h('p', { class: 'dim', style: 'margin:0', text: t('cpro.ls.aud.q') })]), buttons: [{ label: t('cpro.cancel'), value: null }, { label: t('cpro.ls.aud.without'), pri: true, value: 'without' }] }); if (v !== 'without') return false; }
+    }
+    if (!await U().confirm(t('cpro.ls.pubQ') + '\n\n' + t('cpro.ls.pubSum', { n: p.events.length, a: aud ? t('cpro.ls.pubWithA', { f: aud.a.name }) : t('cpro.ls.pubNoA') }), { ok: t('cpro.ls.publish') })) return false;
+    // 1 · the snapshot: this project saved to the account without the DAW project → its exact revision (a retry with nothing changed reuses it)
+    let r = null;
+    if (lastSnap && lastSnap.id === p.id && lastSnap.seq === S().seq && !S().dirty) r = lastSnap.rev;
+    if (r == null) {
+      if (!await C.project.save({ label: 'publish', noPro: true, quiet: true, requireCloud: true })) { const sy = C.project.syncOf() || {}, why = sy.msg || t('cpro.sync.s.' + (sy.state || 'error')); U().toast(t('cpro.ls.pubNoSave', { w: why }), { ms: 9000, action: sy.state === 'conflict' ? { label: t('cpro.sync.resolve'), run: () => C.project.resolve() } : null }); return false; }
+      r = C.project.last.rev; lastSnap = { id: p.id, seq: S().seq, rev: r };
+    }
     try {
-      if (p.meta.rights && p.lesson.publishAudio) { const mainA = p.assets.find(a => a.main), b = mainA && (await PD.blobs.get(C.eng.blobKey(p.id, mainA.id)).catch(() => null)); if (b && b.size <= 50 * 1024 * 1024) { const path = p.id + '/' + Date.now().toString(36) + '.' + (mainA.ext || 'wav'); await PD.cloud.storage.upload(path, b, null, 'lesson-audio'); await PD.cloud.db.rpc('song_lesson_set_audio', { p_id: p.id, p_path: path }); } }
-      const rev = await PD.cloud.db.rpc('song_lesson_publish', { p_id: p.id, p_note: 'Creator Pro', p_categories: p.meta.cats });
-      S().tx('Published', () => { S().setPath('lesson.status', 'published'); S().setPath('lesson.publishedRev', rev); S().setPath('lesson.publishedAt', Date.now()); });
+      // 2 · the account holds exactly that revision
+      const row = (await PD.cloud.db.select('song_lesson_drafts', { select: 'rev', id: 'eq.' + p.id }) || [])[0];
+      if (!row || +row.rev !== +r) { lastSnap = null; U().toast(t('cpro.ls.pubMoved', { s: row ? row.rev : '—', r }), { ms: 9000 }); return false; }
+      // 3 · the recording goes up before anything public changes
+      let path = null;
+      if (aud) { path = p.id + '/' + Date.now().toString(36) + '.' + aud.ext; try { await PD.cloud.storage.upload(path, aud.b, null, 'lesson-audio'); } catch (e) { U().toast(t('cpro.ls.pubAudioErr', { e: e.message || e }), { ms: 9000 }); return false; } }
+      // 4 · publish: the server copies the draft's current revision; the published copy before it stays until this succeeds
+      const pub = +await PD.cloud.db.rpc('song_lesson_publish', { p_id: p.id, p_note: 'Creator Pro', p_categories: p.meta.cats });
+      if (pub !== +r) U().toast(t('cpro.ls.pubOther', { p: pub, r }), { ms: 9000 });
+      // 5 · the recording joins the published lesson (or the lesson is published without one, as chosen)
+      let attachErr = null; try { await PD.cloud.db.rpc('song_lesson_set_audio', { p_id: p.id, p_path: path }); } catch (e) { attachErr = e.message || String(e); }
+      lastSnap = null;
+      S().tx('Published', () => { S().setPath('lesson.status', 'published'); S().setPath('lesson.publishedRev', pub); S().setPath('lesson.publishedAt', Date.now()); S().setPath('lesson.publishedAudio', path && !attachErr ? aud.a.name : null); });
       await C.project.save({ quiet: true, label: 'published' }); if (PD.musicLib && PD.musicLib.loadPublished) { await PD.musicLib.loadPublished(); PD.lessons.reload(); }
-      U().toast(t('cpro.ls.pubDone', { r: rev })); return true;
-    } catch (e) { U().toast(/PGRST20|relation|does not exist|404|42883|function/.test(e && (e.code || e.message) || '') ? t('cpro.ls.needServer') : t('cpro.err', { e: e.message || e }), { ms: 6000 }); return false; }
-  };
+      if (attachErr && path) U().toast(t('cpro.ls.pubAttachErr', { r: pub, e: attachErr }), { ms: 10000 });
+      else U().toast(path ? t('cpro.ls.pubDoneAudio', { r: pub, f: aud.a.name }) : t('cpro.ls.pubDoneNoAudio', { r: pub }), { ms: 6000 });
+      return true;
+    } catch (e) { U().toast(/PGRST20|relation|does not exist|404|42883|function/.test(e && (e.code || e.message) || '') ? t('cpro.ls.needServer') : t('cpro.err', { e: e.message || e }), { ms: 8000 }); return false; }
+  }
   L.unpublish = async () => { if (!await U().confirm(ka() ? 'მოსწავლეებს ეს გაკვეთილი აღარ გამოუჩნდებათ (Draft რჩება). გავაგრძელო?' : 'Learners will no longer see this lesson (the draft stays). Continue?')) return; try { await PD.cloud.db.rpc('song_lesson_unpublish', { p_id: P().id }); S().setPath('lesson.status', 'unpublished'); if (PD.musicLib) { await PD.musicLib.loadPublished(); PD.lessons.reload(); } U().toast(t('cpro.ls.s.unpublished')); } catch (e) { U().toast(t('cpro.err', { e: e.message || e })); } };
   /** exercises from the project itself: the chords and their changes, the rhythm of each section, the melody, the solo, all together, slowly */
   L.generate = () => {
@@ -294,10 +359,11 @@ PD.cpro = PD.cpro || {};
     const lyrBox = h('div', { class: 'col' }); const paintLyr = () => { lyrBox.innerHTML = ''; const tr = P().tracks.find(x => x.kind === 'lyrics'), L2 = tr ? S().of(tr.id).filter(e => e.type === 'lyric') : [], ta = h('textarea', { rows: '4', placeholder: ka() ? 'ერთი სტრიქონი ერთ ხაზზე' : 'One line per row' }); ta.value = P().meta.lyricsText || '';
       lyrBox.append(ta, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { text: ka() ? 'ტექსტის შენახვა' : 'Save the text', onclick: () => setM('lyricsText', ta.value) }), h('button', { text: t('cpro.ls.lyrSpread'), onclick: () => { const lines = ta.value.split('\n').map(x => x.trim()).filter(Boolean); if (!lines.length) return; const T = E().T, a = T.loop.a, b = T.loop.b, d = (b - a) / lines.length, tr2 = tr || null; S().tx('Lyrics', () => { const t2 = tr2 || S().addTrack({ kind: 'lyrics', tb: 'abs' }); setM('lyricsText', ta.value); lines.forEach((l, i) => S().add({ type: 'lyric', trackId: t2.id, tb: 'abs', s: a + i * d, d: d * .95, text: l, kind: 'line', src: 'manual' })); }); } }), h('button', { text: ka() ? 'AI სინქრონი' : 'AI alignment', onclick: () => { setM('lyricsText', ta.value); U().go('ai'); } }), U().btn({ text: ka() ? 'სიტყვებად' : 'Into words', cmd: 'lyrics.splitWords' }), U().btn({ text: ka() ? 'მარცვლებად' : 'Into syllables', cmd: 'lyrics.splitSyl' })]), (() => { const k = h('div', { class: 'cpr-karaoke', style: 'font-size:16px;line-height:1.8;padding:8px;background:#121215;border-radius:8px;min-height:60px' }); lyrBox._k = k; return k; })()); lyrBox._L = L2; };
     const valBox = h('div', { class: 'col' }); const paintVal = () => { valBox.innerHTML = ''; const V = L.validate(), errs = V.filter(x => x.lvl === 'err'), warns = V.filter(x => x.lvl === 'warn');
-      V.forEach(x => valBox.append(h('div', { class: 'row', style: 'padding:3px 0' }, [h('span', { class: x.lvl === 'ok' ? 'grn' : x.lvl === 'err' ? 'red' : 'cu', text: x.lvl === 'ok' ? '✓' : x.lvl === 'err' ? '✗' : '!' }), h('span', { style: 'flex:1', text: t(x.key) }), h('span', { class: 'mono dim', style: 'font-size:10.5px;max-width:200px;overflow:hidden;text-overflow:ellipsis', text: x.detail })])));
+      V.forEach(x => { valBox.append(h('div', { class: 'row', style: 'padding:3px 0' }, [h('span', { class: x.lvl === 'ok' ? 'grn' : x.lvl === 'err' ? 'red' : 'cu', text: x.lvl === 'ok' ? '✓' : x.lvl === 'err' ? '✗' : '!' }), h('span', { style: 'flex:1', text: t(x.key) }), h('span', { class: 'mono dim', style: 'font-size:10.5px;max-width:240px;overflow:hidden;text-overflow:ellipsis', title: x.detail, text: x.detail })]));
+        (x.items || []).slice(0, 12).forEach(it => valBox.append(h('div', { class: 'row', style: 'padding:1px 0 1px 18px;font-size:11px' }, [h('span', { class: 'mono', style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: it.label, text: it.label }), h('button', { type: 'button', text: t('cpro.ls.openEd'), onclick: () => L.openEvent(it.e) })]))); });
       const rights = h('input', { type: 'checkbox' }); rights.checked = !!P().meta.rights; rights.onchange = () => { setM('rights', rights.checked); S().setPath('lesson.publishAudio', rights.checked, 'meta'); };
       const ack = h('input', { type: 'checkbox' }), pub = h('button', { class: 'pri', text: P().lesson.status === 'published' ? (ka() ? 'ახალი ვერსიის გამოქვეყნება' : 'Publish a new version') : t('cpro.ls.publish') }); pub.disabled = !!errs.length || (warns.length && !ack.checked); ack.onchange = () => { pub.disabled = !!errs.length || (warns.length && !ack.checked); };
-      pub.onclick = async () => { pub.disabled = true; await L.publish(); paintVal(); };
+      pub.onclick = async () => { if (L.isPublishing()) return; pub.disabled = true; pub.textContent = t('cpro.ls.publishing'); await L.publish(); paintVal(); };
       valBox.append(...[h('label', { class: 'row' }, [rights, h('span', { text: t('cpro.ls.rights') })]), warns.length ? h('label', { class: 'row' }, [ack, h('span', { text: t('cpro.ls.ackWarn') })]) : null, errs.length ? h('div', { class: 'cpr-note warn', text: t('cpro.ls.blocked') }) : null, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { text: t('cpro.ls.preview'), onclick: L.preview }), pub, P().lesson.status === 'published' ? h('button', { class: 'danger', text: t('cpro.ls.unpublish'), onclick: L.unpublish }) : null]), P().lesson.publishedRev ? h('div', { class: 'mut', text: (ka() ? 'გამოქვეყნებული ვერსია: ' : 'Published revision: ') + P().lesson.publishedRev + (P().lesson.publishedAt ? ' · ' + new Date(P().lesson.publishedAt).toLocaleString() : '') }) : null].filter(Boolean)); };
     const status = U().sel(['draft', 'analyzing', 'editing', 'review', 'published', 'unpublished', 'archived'].map(s => [s, t('cpro.ls.s.' + s)]), p.lesson.status || 'draft', v => S().setPath('lesson.status', v, 'meta'));
     /* one part of the lesson at a time: details · sections and practice · lyrics · check and publish */

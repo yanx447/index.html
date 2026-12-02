@@ -33,7 +33,7 @@ PD.i18n.add({
 });
 PD.cpro = PD.cpro || {};
 (() => {
-  const C = PD.cpro, t = (k, v) => PD.i18n.t(k, v), S = () => C.store, E = () => C.eng, U = () => C.ui, A = () => C.arr, P = () => S().P, ka = () => PD.i18n.lang === 'ka', tm = () => C.tm;
+  const C = PD.cpro, t = (k, v) => PD.i18n.t(k, v), S = () => C.store, E = () => C.eng, U = () => C.ui, A = () => C.arr, P = () => S().P, ka = () => PD.i18n.lang === 'ka', tm = () => C.tm, K = (a, b) => ka() ? a : b;
   const has = () => !!P(), sel = () => C.sel.ids.size > 0;
   const add = (id, cat, run, o) => C.cmd.add(Object.assign({ id, cat, label: 'cpro.c.' + id.replace(/2$/, ''), run, when: has }, o || {}));
   /* ---- file ---- */
@@ -93,8 +93,10 @@ PD.cpro = PD.cpro || {};
   add('beat.anchorPlayhead', 'tempo', kind => { const s = E().position(), T = tm(), sg = T.sigAtTime(s), unit = kind === 'bar' ? 'bar' : T.beatTicks(sg), tk = T.snapTicks(T.secondsToTicks(s), unit); S().tx('Beat anchor', () => S().tempo(M => { if (!M.anchors.length && tk > 0) M.addAnchor(0, M.ticksToSeconds(0)); M.addAnchor(tk, s, { kind: kind === 'bar' ? 'bar' : 'beat' }); })); });
   add('beat.reset', 'tempo', async () => { if (await U().confirm(ka() ? 'Tempo Map-ის განულება? (anchors წაიშლება; Undo შესაძლებელია)' : 'Reset the tempo map? (anchors are removed; Undo works)')) S().tx('Reset tempo map', () => S().tempo(M => M.reset())); });
   add('beat.firstBeat', 'tempo', () => { const s = E().position(), tr = C.transients ? C.transients(s - .1, s + .1) : [], at = tr.length ? tr.reduce((b, x) => Math.abs(x - s) < Math.abs(b - s) ? x : b) : s; S().tx('Correct first beat', () => S().tempo(M => M.addAnchor(0, at, { kind: 'bar' }))); });
-  add('beat.freeRange', 'tempo', () => { const r = C.sel.range || { a: E().T.loop.a, b: E().T.loop.b }, T = tm(), bt = T.beatTicks(T.sigAtTime(r.a)), tr = C.transients ? C.transients(r.a - .2, r.b + .2) : []; if (!tr.length) return U().toast(ka() ? 'Transient-ები ჯერ არ არის დათვლილი — გახსენი Beat Mapping' : 'No transients yet — open Beat Mapping'); let n = 0;
-    S().tx('Free tempo', () => S().tempo(M => { for (let tk = Math.ceil(M.secondsToTicks(r.a) / bt) * bt; M.ticksToSeconds(tk) <= r.b; tk += bt) { const want = M.ticksToSeconds(tk), near = tr.reduce((b, x) => Math.abs(x - want) < Math.abs(b - want) ? x : b); if (Math.abs(near - want) < 60 / M.tempoAtTicks(tk) * .35) { M.addAnchor(tk, near); n++; } } })); U().toast(n + ' anchors'); });
+  /** free tempo: every beat line drawn in the range (bar-relative, every metre) moves to its transient; locked anchors stay */
+  add('beat.freeRange', 'tempo', () => { const r = C.sel.range || { a: E().T.loop.a, b: E().T.loop.b }, T = tm(), tr = C.transients ? C.transients(r.a - .2, r.b + .2) : []; if (!tr.length) return U().toast(ka() ? 'Transient-ები ჯერ არ არის დათვლილი — გახსენი Beat Mapping' : 'No transients yet — open Beat Mapping'); let n = 0, kept = 0;
+    const lines = T.getGridPositions(r.a, r.b, 'beat', 5000), locked = new Set(T.anchors.filter(a => a.lock).map(a => Math.round(a.tk)));
+    S().tx('Free tempo', () => S().tempo(M => { lines.forEach(q => { if (locked.has(Math.round(q.tk))) { kept++; return; } const want = q.s, near = tr.reduce((b, x) => Math.abs(x - want) < Math.abs(b - want) ? x : b); if (Math.abs(near - want) < 60 / T.tempoAtTicks(q.tk) * .35) { M.addAnchor(q.tk, near, { kind: q.lvl === 0 ? 'bar' : 'beat' }); n++; } }); })); U().toast(n + ' anchors' + (kept ? ' · 🔒 ' + kept : '')); });
   add('marker.add', 'edit', s => { const at = typeof s === 'number' ? s : E().position(), n = P().events.filter(e => e.type === 'marker').length + 1; const e = S().tx('Marker', () => S().add({ type: 'marker', trackId: '_markers', tb: 'abs', s: at, d: 0, name: (ka() ? 'მარკერი ' : 'Marker ') + n })); C.sel.set([e.id]); });
   /* ---- view ---- */
   add('view.zoomIn', 'view', () => A().zoomAt(1.4)); add('view.zoomOut', 'view', () => A().zoomAt(1 / 1.4));
@@ -118,7 +120,7 @@ PD.cpro = PD.cpro || {};
   ['arrange', 'rhythm', 'piano', 'chords', 'beat', 'mixer', 'ai', 'sampler', 'lesson', 'export', 'settings'].forEach(id => add('ws.' + id, 'ws', () => id === 'settings' ? C.openSettings() : id === 'export' ? C.openExport() : U().go(id), { label: 'cpro.ws.' + id, check: () => C.ws.active === id }));   // Settings and Export open as windows of their own
   [['ws.beat2', 'beat'], ['ws.mixer2', 'mixer'], ['ws.export2', 'export']].forEach(([id, w]) => add(id, 'ws', () => U().go(w), { label: 'cpro.ws.' + w, hidden: true }));
   /* ---- transport ---- */
-  add('transport.toggle', 'transport', () => { if (E().T.playing) { if (C.midi.Rec.on) C.cmd.run('transport.record'); else if (E().R.on) C.cmd.run('transport.record'); else E().pause(); E().endPass(); } else E().play(); });
+  add('transport.toggle', 'transport', () => { if (E().T.starting) return E().cancelStart(); if (E().T.playing) { if (C.midi.Rec.on) C.cmd.run('transport.record'); else if (E().R.on) C.cmd.run('transport.record'); else E().pause(); E().endPass(); } else E().play(); });
   add('transport.start', 'transport', () => { E().seek(E().T.loop.on ? E().T.loop.a : 0); A().scrollTo && A().scrollTo(0); });
   add('transport.stop', 'transport', () => { if (C.midi.Rec.on || E().R.on) return C.cmd.run('transport.record'); E().stop(); E().endPass(); });
   add('transport.rewind', 'transport', () => { const T = tm(), p = E().position(), B = T.barAt(T.secondsToTicks(p) - 1); E().seek(T.ticksToSeconds(B.tk)); });
@@ -136,15 +138,21 @@ PD.cpro = PD.cpro || {};
   });
   /* ---- the rest ---- */
   add('palette.open', 'help', () => U().palette(), { when: () => true }); add('help.shortcuts', 'help', () => C.openSettings('keys'), { when: () => true });
-  add('help.about', 'help', () => U().dialog({ title: 'PANDURI Creator Pro', body: PD.h('p', { style: 'line-height:1.6;margin:0', text: t('cpro.about') }) }), { when: () => true });
+  /** About: what this is and exactly which build runs (to compare two computers or a report with the source) */
+  add('help.about', 'help', () => {
+    const ua = navigator.userAgent, el = (ua.match(/Electron\/([\d.]+)/) || [])[1], cr = (ua.match(/Chrome\/([\d.]+)/) || [])[1], c = C.eng.raw;
+    const rows = [['Build', PD.BUILD || 'dev'], ['Creator Pro', PD.CPRO_BUILD || 'dev'], [K('გარემო', 'Runtime'), (el ? 'Electron ' + el + ' · ' : '') + (cr ? 'Chromium ' + cr : ua.slice(0, 60)) + ' · ' + (navigator.platform || '')], ['Audio', c ? c.sampleRate + ' Hz · ' + Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) + ' ms · ' + c.state : '—'], ['PANDURI VI', C.vi.bankReady().ok + '/' + C.vi.bankReady().n]];
+    const txt = rows.map(r => r[0] + ': ' + r[1]).join('\n');
+    return U().dialog({ title: 'PANDURI Creator Pro', body: PD.h('div', { class: 'col', style: 'gap:10px;max-width:520px' }, [PD.h('p', { style: 'line-height:1.6;margin:0', text: t('cpro.about') }), PD.h('table', { class: 'cpr-tbl mono', style: 'font-size:11.5px' }, rows.map(r => PD.h('tr', {}, [PD.h('th', { text: r[0], style: 'text-align:left;padding-right:12px' }), PD.h('td', { text: r[1] })])))]), buttons: [{ label: K('ასლი', 'Copy'), run: () => { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); U().toast('✓'); return false; } }, { label: t('cpro.close'), pri: true }] });
+  }, { when: () => true });
   add('lesson.preview', 'lesson', () => C.lesson.preview()); add('lesson.publish', 'lesson', () => C.lesson.publish());
   add('ai.region', 'ai', () => { U().go('ai'); C.ai.run({ scope: 'region' }); }); add('ai.run', 'ai', () => { U().go('ai'); C.ai.run(); });
   add('note.transpose', 'edit', k => { const evs = C.sel.events().filter(e => e.type === 'note'); S().tx('Transpose', () => evs.forEach(e => { if (e.lock) return; const m = e.m + (+k || 0); S().set(e.id, Object.assign({ m, edited: true }, C.ed.tabFor(m, e.str))); })); }, { when: sel, hidden: true });
   add('lyrics.splitWords', 'edit', () => C.lesson.splitWords(), { when: sel }); add('lyrics.splitSyl', 'edit', () => C.lesson.splitSyl(), { when: sel });
 
   /* ================= hide behind the student preview, and the entrance from the app ================= */
-  U().hide = () => { const r = U().root(); if (r) r.style.display = 'none'; E().pause(); };
-  U().show = () => { const r = U().root(); if (r) r.style.display = ''; };
+  U().hide = () => { const r = U().root(); if (r) r.style.display = 'none'; E().pause(); if (U().inertBehind) U().inertBehind(false); };   // the lesson page in front gets the focus order back
+  U().show = () => { const r = U().root(); if (r) r.style.display = ''; if (U().inertBehind) U().inertBehind(true); };
   C.route = (r, w) => {
     if (r !== 'creatorpro') return false;
     if (!C.allowed()) { w.append(PD.h('div', { class: 'cr' }, [PD.h('h1', { text: t('cpro.app') }), PD.h('p', { class: 'notice', text: C.desktop() ? t('cpro.only') : t('cpro.onlyDesk') })])); return true; }

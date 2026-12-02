@@ -129,7 +129,7 @@ PD.cpro = PD.cpro || {};
     ro = new ResizeObserver(() => { applyLayout(); resize(); });
     ro.observe(el); ro.observe(scroll);
     unsub.push(
-      S().on(f => { if (f.trk || f.all || f.tempo) { layoutRows(); paintHeads(); } A.mark(); }),
+      S().on(f => { if ((f.trk && !f.live) || f.all || f.tempo) { layoutRows(); paintHeads(); } A.mark(); }),   // a fader or knob in motion (live) is not rebuilt under the pointer
       C.sel.on(() => { A.mark(); paintHeads(true); if (!right.hidden) C.ed.inspector(right); }),
       ui().on(k => {
         if (k === 'layout') {
@@ -195,12 +195,12 @@ PD.cpro = PD.cpro || {};
       /* a mini fader with the mixer's own law (drag sideways, Shift = fine, double-click = 0 dB, wheel ±1 dB) and a pan knob */
       const vol = h('div', { class: 'ah-vol', role: 'slider', tabindex: '0', 'aria-label': 'Volume', 'aria-valuemin': -60, 'aria-valuemax': 6 }, [h('i')]);
       const paintV = d => { vol.firstChild.style.width = ((1 - C.faderY(d)) * 100) + '%'; const txt = (d <= -60 ? '−∞' : (d > 0 ? '+' : '') + d.toFixed(1)) + ' dB'; vol.setAttribute('data-tip', 'Volume ' + txt); vol.setAttribute('aria-valuenow', d.toFixed(1)); };
-      const setV = (d, live) => { d = Math.round(C.clamp(d, -60, 6) * 10) / 10; paintV(d); if (live) { S().setTrack(tr.id, { vol: d }, { noUndo: true }); E().autoTouch(tr.id, 'vol', d, 'move'); } else { E().autoTouch(tr.id, 'vol', d, 'end'); S().tx('Volume', () => S().setTrack(tr.id, { vol: d })); } };
+      const setV = (d, live) => { d = Math.round(C.clamp(d, -60, 6) * 10) / 10; paintV(d); if (live) { S().setTrack(tr.id, { vol: d }, { noUndo: true, live: true }); E().autoTouch(tr.id, 'vol', d, 'move'); } else { E().autoTouch(tr.id, 'vol', d, 'end'); S().tx('Volume', () => S().setTrack(tr.id, { vol: d })); } };
       paintV(tr.vol || 0);
       vol.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); vol.setPointerCapture(e.pointerId); const w = vol.getBoundingClientRect().width, x0 = e.clientX, y0 = C.faderY(tr.vol || 0); let d = tr.vol || 0, moved = false; vol.onpointermove = m => { moved = true; d = C.faderDb(y0 - (m.clientX - x0) / w * (m.shiftKey ? .25 : 1)); setV(d, true); }; vol.onpointerup = () => { vol.onpointermove = null; if (moved) setV(d, false); }; };
       vol.ondblclick = e => { e.stopPropagation(); setV(0, false); }; vol.onwheel = e => { e.preventDefault(); setV((S().track(tr.id).vol || 0) - Math.sign(e.deltaY) * (e.shiftKey ? .1 : 1), false); };
       vol.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setV((S().track(tr.id).vol || 0) + 1, false); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setV((S().track(tr.id).vol || 0) - 1, false); } };
-      const pan = C.knob ? C.knob('Pan', tr.pan || 0, { min: -1, max: 1, step: .01, center: true, size: 20, fmt: v => Math.abs(v) < .005 ? 'C' : (v < 0 ? 'L' : 'R') + Math.round(Math.abs(v) * 100), on: (v, live) => { if (live) { S().setTrack(tr.id, { pan: v }, { noUndo: true }); E().autoTouch(tr.id, 'pan', v, 'move'); } else { E().autoTouch(tr.id, 'pan', v, 'end'); S().tx('Pan', () => S().setTrack(tr.id, { pan: v })); } } }) : h('span');
+      const pan = C.knob ? C.knob('Pan', tr.pan || 0, { min: -1, max: 1, step: .01, center: true, size: 20, fmt: v => Math.abs(v) < .005 ? 'C' : (v < 0 ? 'L' : 'R') + Math.round(Math.abs(v) * 100), on: (v, live) => { if (live) { S().setTrack(tr.id, { pan: v }, { noUndo: true, live: true }); E().autoTouch(tr.id, 'pan', v, 'move'); } else { E().autoTouch(tr.id, 'pan', v, 'end'); S().tx('Pan', () => S().setTrack(tr.id, { pan: v })); } } }) : h('span');
       pan.classList.add('ah-pan'); pan.addEventListener('pointerdown', e => e.stopPropagation());
       const meter = h('div', { class: 'mtr' }, [h('i'), h('i')]);
       const sw = h('span', { class: 'sw', style: 'background:' + C.trackColor(tr), 'data-tip': t('cpro.ctx.color') }); sw.onclick = e => { e.stopPropagation(); colorMenu(e.clientX, e.clientY, c => S().tx('Track color', () => S().setTrack(tr.id, { color: c }))); };
@@ -268,13 +268,15 @@ PD.cpro = PD.cpro || {};
   A._mf = 0;
   function meters() { if (!heads) return; heads.querySelectorAll('.ah[data-id]').forEach(b => { const m = E().meter(b.dataset.id); if (!m) return; const is = b.querySelectorAll('.mtr i'); [0, 1].forEach(i => { const v = C.clamp((m.peak[i] + 60) / 66, 0, 1); if (is[i]) { is[i].style.transform = 'scaleX(' + v + ')'; is[i].style.background = m.peak[i] > -1 ? '#FF453A' : m.peak[i] > -9 ? '#E0C060' : '#30D158'; } }); }); }
   function syncH() { if (!hbar) return; const end = Math.max(projEnd() + 30, A.x0 + W / A.pps); hspace.style.width = Math.ceil(end * A.pps) + 'px'; const sl = Math.max(0, A.x0 * A.pps); if (Math.abs(hbar.scrollLeft - sl) > 1) { hbar._set = true; hbar.scrollLeft = sl; } }
+  /** every Nth bar (1, 2, 4, 8 …) so that drawn bars are at least minPx apart: a whole song stays readable */
+  function barStep(s0, s1, w, minPx) { const T = tm(), a = T.barAt(T.secondsToTicks(Math.max(s0, -30))).bar, b = T.barAt(T.secondsToTicks(s1)).bar, px = w / Math.max(1, b - a + 1); return [1, 2, 4, 8, 16, 32, 64, 128, 256].find(n => n * px >= minPx) || 512; }
   function gridRes() { const want = 14 / A.pps, tk = tm().secondsToTicks(A.x0 + W / A.pps / 2), q = 60 / tm().tempoAtTicks(tk) / C.PPQ; const steps = [C.PPQ / 16, C.PPQ / 8, C.PPQ / 4, C.PPQ / 2, C.PPQ, C.PPQ * 2]; for (const s of steps) if (s * q >= want) return s; return 'bar'; }
   function draw() {
     if (!g || !P()) return; syncH(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = '#0C0C0E'; g.fillRect(0, 0, W, H);
     const top = scroll.scrollTop, s0 = A.x0, s1 = sOf(W), T = E().T;
     // grid
     const res = gridRes(), grid = tm().getGridPositions(Math.max(s0, -60), s1, res, 4000);
-    grid.forEach(q => { const x = Math.round(xOf(q.s)) + .5; g.strokeStyle = q.lvl === 0 ? '#34343A' : q.lvl === 1 ? '#222227' : '#18181C'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); });
+    const nB = barStep(s0, s1, W, 12), nB4 = nB * 4; grid.forEach(q => { let bar = 0; if (q.lvl === 0) { bar = tm().barAt(q.tk + .5).bar; if (bar % nB) return; } const x = Math.round(xOf(q.s)) + .5; g.strokeStyle = q.lvl === 0 ? (nB > 1 && bar % nB4 === 0 ? '#3E3E46' : '#34343A') : q.lvl === 1 ? '#222227' : '#18181C'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); });   // zoomed out: every Nth bar, not a solid curtain
     if (T.loop.on) { g.fillStyle = 'rgba(215,165,116,.05)'; g.fillRect(xOf(T.loop.a), 0, (T.loop.b - T.loop.a) * A.pps, H); }
     if (C.sel.range) { g.fillStyle = 'rgba(145,181,215,.12)'; g.fillRect(xOf(C.sel.range.a), 0, (C.sel.range.b - C.sel.range.a) * A.pps, H); }
     visibleRows().forEach(r => { const y = r.y - top; g.save(); g.beginPath(); g.rect(0, y, W, r.h); g.clip(); drawRow(r, y, s0, s1); g.restore(); g.strokeStyle = '#1D1D21'; g.beginPath(); g.moveTo(0, y + r.h - .5); g.lineTo(W, y + r.h - .5); g.stroke(); });
@@ -314,7 +316,7 @@ PD.cpro = PD.cpro || {};
       } else if (e.type === 'note') {
         const ny = y + 4 + (hi - e.m) / (hi - lo) * (hh - 10), out = !PD.theory.positions(e.m).length;
         g.fillStyle = out ? '#FF8A82' : sl ? '#F3C89E' : col; g.fillRect(x, ny - 2, Math.max(2, w - 1), Math.max(3, Math.min(8, (hh - 10) / (hi - lo))));
-        if (hh > 70 && w > 18) { g.fillStyle = '#B9B9C0'; g.font = '9px ui-monospace,monospace'; g.fillText(e.str ? PD.instrument.profile.strings[e.str - 1].label + e.fret : PD.theory.name(e.m), x + 2, ny - 4); }
+        if (hh > 70 && w > 18) { g.fillStyle = '#B9B9C0'; g.font = '9px ui-monospace,monospace'; g.fillText(e.str ? ((PD.instrument.profile.strings[e.str - 1] || {}).label || '?' + e.str) + e.fret : PD.theory.name(e.m), x + 2, ny - 4); }
       } else if (e.type === 'lyric') {
         rr(x + .5, y + 4, w - 1, hh - 8, 3); g.fillStyle = col + (e.kind === 'line' ? '26' : '3A'); g.fill(); g.strokeStyle = sl ? '#F3C89E' : col + '99'; g.stroke(); g.fillStyle = '#EDE7DC'; g.font = '11.5px "Noto Sans Georgian",system-ui'; g.fillText(e.text || '', x + 5, mid + 4, Math.max(10, w - 8));
       }
@@ -346,8 +348,8 @@ PD.cpro = PD.cpro || {};
     if (r.g === 'tempo') {
       const lo = 40, hi = 220, Y = b => y + r.h - 4 - (C.clamp(b, lo, hi) - lo) / (hi - lo) * (r.h - 8);
       g.strokeStyle = '#D7A574'; g.lineWidth = 1.5; g.beginPath(); const step = Math.max(2, 4); for (let px = 0; px <= W; px += step) { const b = tm().getTempoAtTime(sOf(px)); px ? g.lineTo(px, Y(b)) : g.moveTo(px, Y(b)); } g.stroke(); g.lineWidth = 1;
-      tm().tempos.forEach(tp => { const s = tm().ticksToSeconds(tp.tk); if (s < s0 - 1 || s > s1) return; const x = xOf(s); g.fillStyle = tp.anc ? '#8BC7A9' : '#D7A574'; g.beginPath(); g.arc(x, Y(tp.bpm), 3.2, 0, 7); g.fill(); g.fillStyle = '#C9C9CF'; g.font = '10px ui-monospace,monospace'; g.fillText((Math.round(tp.bpm * 10) / 10) + (tp.ramp ? '↗' : ''), x + 5, y + 11); });
-      tm().anchors.forEach(an => { const x = xOf(an.s); if (x < -5 || x > W + 5) return; g.strokeStyle = '#8BC7A9'; g.beginPath(); g.moveTo(x, y + r.h - 6); g.lineTo(x, y + r.h); g.stroke(); });
+      { let lp = -99, ll = -99; tm().tempos.forEach(tp => { const s = tm().ticksToSeconds(tp.tk); if (s < s0 - 1 || s > s1) return; const x = xOf(s); if (x - lp >= 6) { g.fillStyle = tp.anc ? '#8BC7A9' : '#D7A574'; g.beginPath(); g.arc(x, Y(tp.bpm), 3.2, 0, 7); g.fill(); lp = x; } if (x - ll >= 48) { g.fillStyle = '#C9C9CF'; g.font = '10px ui-monospace,monospace'; g.fillText((Math.round(tp.bpm * 10) / 10) + (tp.ramp ? '↗' : ''), x + 5, y + 11); ll = x; } }); }   // points and numbers only where they have room
+      { let la = -99; tm().anchors.forEach(an => { const x = xOf(an.s); if (x < -5 || x > W + 5 || x - la < 3) return; la = x; g.strokeStyle = an.ai ? '#9FB7E6' : '#8BC7A9'; g.beginPath(); g.moveTo(x, y + r.h - 6); g.lineTo(x, y + r.h); g.stroke(); }); }
     } else if (r.g === 'sig') {
       tm().sigs.forEach((sg, i) => { const s = tm().ticksToSeconds(tm().sigTk[i]); if (s > s1) return; const x = Math.max(0, xOf(s)); g.fillStyle = '#C9C9CF'; g.font = '600 11px ui-monospace,monospace'; g.fillText(sg.num + '/' + sg.den + (sg.groups ? ' (' + sg.groups.join('+') + ')' : ''), x + 4, y + 14); g.fillStyle = '#D7A574'; g.fillRect(xOf(s), y + 2, 2, r.h - 4); });
     } else {
@@ -366,9 +368,9 @@ PD.cpro = PD.cpro || {};
     if (Lo.rulerBars) { const res = gridRes(); rg.fillStyle = '#16161A'; rg.fillRect(0, y, w, 20);
       if (T.loop.on || T.loop.b > T.loop.a) { rg.fillStyle = T.loop.on ? 'rgba(215,165,116,.55)' : 'rgba(215,165,116,.18)'; rg.fillRect(X(T.loop.a), y, (T.loop.b - T.loop.a) * A.pps, 6); }
       if (T.punch.on) { rg.fillStyle = 'rgba(255,69,58,.5)'; rg.fillRect(X(T.punch.a), y + 6, (T.punch.b - T.punch.a) * A.pps, 3); }
-      const gp = tm().getGridPositions(Math.max(s0, -30), s1, res, 3000); let lastLab = -1e9;
-      gp.forEach(q => { const x = Math.round(X(q.s)) + .5; rg.strokeStyle = q.lvl === 0 ? '#6A6B75' : q.lvl === 1 ? '#41434B' : '#26272E'; rg.beginPath(); rg.moveTo(x, y + (q.lvl === 0 ? 4 : q.lvl === 1 ? 11 : 15)); rg.lineTo(x, y + 20); rg.stroke();
-        if (q.lvl === 0 && x - lastLab > 50) { const b = tm().ticksToBBT(q.tk); rg.fillStyle = '#D8D8DC'; rg.font = '600 10.5px ui-monospace,monospace'; rg.fillText(String(b.bar), x + 3, y + 14); lastLab = x; } }); }
+      const gp = tm().getGridPositions(Math.max(s0, -30), s1, res, 3000), nL = barStep(s0, s1, w, 10), nT = barStep(s0, s1, w, 46); let lastLab = -1e9;
+      gp.forEach(q => { let bi = 0; if (q.lvl === 0) { bi = tm().barAt(q.tk + .5).bar; if (bi % nL) return; } const x = Math.round(X(q.s)) + .5; rg.strokeStyle = q.lvl === 0 ? '#6A6B75' : q.lvl === 1 ? '#41434B' : '#26272E'; rg.beginPath(); rg.moveTo(x, y + (q.lvl === 0 ? 4 : q.lvl === 1 ? 11 : 15)); rg.lineTo(x, y + 20); rg.stroke();
+        if (q.lvl === 0 && bi % nT === 0 && x - lastLab > 30) { const b = tm().ticksToBBT(q.tk); rg.fillStyle = '#D8D8DC'; rg.font = '600 10.5px ui-monospace,monospace'; rg.fillText(String(b.bar), x + 3, y + 14); lastLab = x; } }); }
     // markers and sections in the ruler (small)
     P().events.filter(e => e.type === 'marker').forEach(e => { const x = X(C.ev.s(e)); if (x < -4 || x > w) return; rg.fillStyle = '#D7A574'; rg.fillRect(x, 0, 2, hh); });
   }

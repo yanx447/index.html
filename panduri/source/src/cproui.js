@@ -17,6 +17,9 @@ PD.i18n.add({
   'cpro.ws.arrange': ['Arrangement', 'Arrangement'], 'cpro.ws.rhythm': ['რითმი', 'Rhythm'], 'cpro.ws.piano': ['Piano Roll', 'Piano Roll'], 'cpro.ws.chords': ['აკორდები', 'Chords'], 'cpro.ws.beat': ['Beat Mapping', 'Beat Mapping'], 'cpro.ws.mixer': ['მიქსერი', 'Mixer'],
   'cpro.ws.ai': ['AI Studio', 'AI Studio'], 'cpro.ws.sampler': ['ინსტრუმენტები', 'Instruments'], 'cpro.ws.lesson': ['გაკვეთილი', 'Lesson'], 'cpro.ws.export': ['ექსპორტი', 'Export'], 'cpro.ws.settings': ['პარამეტრები', 'Settings'],
   'cpro.m.file': ['ფაილი', 'File'], 'cpro.m.edit': ['რედაქტირება', 'Edit'], 'cpro.m.track': ['ტრეკი', 'Track'], 'cpro.m.audio': ['აუდიო', 'Audio'], 'cpro.m.midi': ['MIDI', 'MIDI'], 'cpro.m.rhythm': ['რითმი', 'Rhythm'], 'cpro.m.chords': ['აკორდები', 'Chords'], 'cpro.m.tempo': ['ტემპი', 'Tempo'], 'cpro.m.view': ['ხედი', 'View'], 'cpro.m.tools': ['ხელსაწყოები', 'Tools'], 'cpro.m.window': ['ფანჯარა', 'Window'], 'cpro.m.help': ['დახმარება', 'Help'],
+  'cpro.set.search': ['პარამეტრის ძებნა', 'Search settings'], 'cpro.set.found': ['ძებნა: „{q}“', 'Search: “{q}”'], 'cpro.set.none': ['ვერაფერი მოიძებნა.', 'Nothing found.'],
+  'cpro.tr.play': ['დაკვრა (Space)', 'Play (Space)'], 'cpro.tr.pause': ['პაუზა (Space)', 'Pause (Space)'], 'cpro.tr.starting': ['აუდიო ირთვება', 'Starting audio'], 'cpro.tr.stall': ['აუდიო მოწყობილობა არ პასუხობს', 'Audio device not responding'], 'cpro.tr.noStart': ['აუდიო ვერ ჩაირთო', 'Audio did not start'], 'cpro.tr.loading': ['ჩანაწერი იტვირთება', 'loading the recording'],
+  'cpro.tr.noStartLong': ['აუდიო ვერ ჩაირთო (მდგომარეობა: {s}). შეამოწმე გამოსასვლელი მოწყობილობა ან დააჭირე თავიდან.', 'Audio did not start (state: {s}). Check the output device or press Play again.'], 'cpro.tr.stallLong': ['აუდიო მოწყობილობის საათი გაჩერდა (მდგომარეობა: {s}) — გამოსასვლელი გაითიშა ან იძინებს. ვცდი ხელახლა ჩართვას.', 'The audio device clock stopped (state: {s}) — the output was disconnected or is asleep. Trying to wake it.'], 'cpro.tr.audioSet': ['აუდიოს პარამეტრები', 'Audio settings'], 'cpro.tr.reconnect': ['აუდიოს ხელახლა მიერთება', 'Reconnect audio'], 'cpro.tr.loadingLong': ['ჩანაწერი ჯერ იტვირთება — ჩაირთვება, როგორც კი მზად იქნება.', 'The recording is still loading — it joins as soon as it is ready.'],
   'cpro.tr.time': ['დრო · წამი', 'Time · seconds'], 'cpro.tr.bbt': ['ტაქტი · დარტყმა · tick', 'Bars · beats · ticks'], 'cpro.tr.tempo': ['ტემპი', 'Tempo'], 'cpro.tr.meter': ['ზომა', 'Meter'], 'cpro.tr.snap': ['Snap', 'Snap'], 'cpro.tr.speed': ['სიჩქარე', 'Speed'], 'cpro.tr.speedTip': ['Varispeed: ტემპთან ერთად ბგერის სიმაღლეც იცვლება (მოსწავლის ნელი ვარჯიში სიმაღლეს ინარჩუნებს).', 'Varispeed: the pitch changes with the speed (the learner\'s slow practice keeps the pitch).'],
   'cpro.tr.midiIn': ['MIDI შემავალი', 'MIDI input'], 'cpro.tr.audioIn': ['აუდიო შემავალი', 'Audio input'], 'cpro.tr.dsp': ['Scheduler-ის მარაგი', 'Scheduler headroom'], 'cpro.tr.dspTip': ['ბრაუზერი DSP-ის დატვირთვას არ აჩვენებს; აქ ჩანს, რამდენით გვიანდება ყველაზე ცუდი scheduler tick (ms).', 'The browser does not expose DSP load; this shows the worst scheduler lateness (ms).'],
   'cpro.st.saved': ['შენახულია', 'Saved'], 'cpro.st.unsaved': ['შეუნახავი', 'Unsaved'], 'cpro.st.saving': ['ინახება…', 'Saving…'], 'cpro.st.local': ['ამ კომპიუტერზე', 'On this computer'], 'cpro.st.cloud': ['ანგარიშში', 'In the account'],
@@ -51,7 +54,7 @@ PD.cpro = PD.cpro || {};
     if (document.getElementById('cpro-css')) return;
     document.head.appendChild(h('style', { id: 'cpro-css', text: `
 .cpro{--bg:#0E1013;--bg2:#14171B;--panel:#191C21;--el:#22262C;--line:#2B3038;--c:#D7A574;--c2:#F3C89E;--fg:#F3F2EF;--mut:#A4A8B1;--dim:#7F8590;--red:#FF655B;--grn:#57BD83;--blu:#91B5D7;--vio:#B3A0DC;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);font:12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Georgian',Inter,Arial,sans-serif;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;overflow:hidden;user-select:none;-webkit-user-select:none;animation:cpIn .22s ease}
+position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);font:12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Georgian',Inter,Arial,sans-serif;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;user-select:none;-webkit-user-select:none;animation:cpIn .22s ease}
 @keyframes cpIn{from{opacity:0;transform:scale(.995)}to{opacity:1;transform:none}}
 .cpro *{box-sizing:border-box}.cpro button,.cpro input,.cpro select,.cpro textarea{font:inherit;color:inherit}
 .cpro button{background:var(--el);border:1px solid #333337;border-radius:6px;padding:4px 9px;cursor:pointer;transition:background .14s,border-color .14s,transform .1s,color .14s;white-space:nowrap;min-height:24px}
@@ -67,7 +70,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpro .tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);font-weight:650}.cpro .lbl{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .cpr-title{min-height:51px;display:flex;align-items:center;gap:15px;padding:0 14px;background:#181B20;border-bottom:1px solid var(--line);-webkit-app-region:drag}
 .cpr-title button{-webkit-app-region:no-drag}.cpr-title .brand{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;white-space:nowrap}.cpr-title .brand .tag{color:var(--c);font-size:10px}.cpr-title .brand strong{font-size:14px;letter-spacing:-.02em}
-.cpr-title .nm{display:flex;align-items:center;gap:8px;min-width:0;color:var(--fg)}.cpr-title .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cpr-title .st{flex:none;color:var(--grn);font-size:11px}.cpr-title .st.dirty{color:var(--c)}
+.cpr-title .nm{display:flex;align-items:center;gap:8px;min-width:0;color:var(--fg)}.cpr-title .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cpr-tr button.play.busy{animation:cpBusy .9s ease-in-out infinite alternate}@keyframes cpBusy{from{opacity:1}to{opacity:.45}}.cpr-status .sx.warn{color:#FF8A80}.cpc-q{width:100%;box-sizing:border-box;margin:0 0 8px;height:28px}.cpc-hit{display:block;margin:12px 0 4px;background:transparent!important;border:0!important;padding:0!important;color:var(--c2)!important;cursor:pointer;text-align:left}.cpr-title .cl{flex:none;height:22px;padding:0 8px;border-radius:11px;font-size:11px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;white-space:nowrap}.cpr-title .cl[data-s=synced]{color:#8FD19E;border-color:rgba(143,209,158,.35)}.cpr-title .cl[data-s=conflict],.cpr-title .cl[data-s=stale],.cpr-title .cl[data-s=error]{color:#FF8A80;border-color:rgba(255,138,128,.5)}.cpr-title .cl[data-s=offline],.cpr-title .cl[data-s=pending]{color:var(--c);border-color:rgba(215,165,116,.45)}.cpr-title .st{flex:none;color:var(--grn);font-size:11px}.cpr-title .st.dirty{color:var(--c)}
 .cpw{position:fixed;z-index:2147483300;background:#16171B;border:1px solid #3A3C42;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4);display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-width:calc(100vw - 20px);overflow:hidden;animation:cpPop .12s ease}
 .cpw-h{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;background:linear-gradient(#25272D,#1C1D22);border-bottom:1px solid #2D2F35;cursor:grab;user-select:none;flex:none}.cpw-h:active{cursor:grabbing}.cpw-t{flex:1;font-weight:650;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpw-x{width:24px;height:24px;min-height:0!important;padding:0!important;border-radius:6px!important;font-size:16px;line-height:1;background:transparent!important;border-color:transparent!important;color:#A1A1AA!important}.cpw-x:hover{background:#33353B!important;color:#fff!important}
@@ -80,7 +83,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpc-sw{width:38px!important;height:22px!important;min-height:0!important;padding:0!important;border-radius:999px!important;background:#2A2C31!important;border:0!important;position:relative}.cpc-sw i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#D4D4D8;transition:left .15s}.cpc-sw.on{background:var(--c)!important}.cpc-sw.on i{left:19px;background:#1A120B}
 .cpc-info{font:12px var(--mono);color:#D4D4D8;background:#101114;border:1px solid #23252A;border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}.cpc-info span{color:#8A8A93}
 .cpe{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);background:#0D0E11}
-.cpe-bar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:40px;box-sizing:border-box;border-bottom:1px solid var(--line);background:#14161A;min-width:0;overflow-x:auto;scrollbar-width:none}.cpe-bar>*{flex:none}.cpe-bar>.sp{flex:1 1 0}.cpe-bar .cpe-sep{width:1px;height:20px;background:#2A2C31}
+.cpe-bar{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:6px 10px;min-height:40px;box-sizing:border-box;border-bottom:1px solid var(--line);background:#14161A;min-width:0}.cpe-side .row,.cpr-panel .row{flex-wrap:wrap}.cpe-bar>*{flex:none}.cpe-bar>.sp{flex:1 1 0}.cpe-bar .cpe-sep{width:1px;height:20px;background:#2A2C31}
 .cpe-bar .cpe-t{font-size:13px;font-weight:650;letter-spacing:-.01em;color:var(--fg);margin-right:4px}.cpe-bar .cpe-i{font:500 11.5px var(--mono);color:#D4D4D8;padding:5px 10px;border-radius:6px;background:#1B1D22;white-space:nowrap}
 .cpe-main{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .cpe-side{position:relative;width:312px;border-left:1px solid var(--line);background:#111215;overflow:auto;display:flex;flex-direction:column;min-height:0}.cpe-side.hide{display:none}
@@ -93,7 +96,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpe-split{display:flex;flex-direction:column;min-height:0;flex:1}.cpe-pane{position:relative;min-height:0;display:flex;flex-direction:column}.cpe-pane.fill{flex:1 1 0}.cpe-ph{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8A8A93;font-weight:650;border-top:1px solid var(--line);background:#121317;flex:none}.cpe-ph:first-child{border-top:0}.cpe-ph .sp{flex:1}
 .cpe-hsplit{height:6px;cursor:ns-resize;background:#121317;border-top:1px solid var(--line);flex:none;position:relative}.cpe-hsplit::after{content:'';position:absolute;left:50%;top:2px;width:28px;height:2px;margin-left:-14px;border-radius:2px;background:#3A3C42}.cpe-hsplit:hover::after{background:var(--c)}
 .cpr-flow{display:flex;align-items:center;justify-content:safe center;gap:0;min-width:0;flex:1 1 0;padding:0 8px;overflow:hidden}.cpr-flow .fl-st{width:auto!important;max-width:none;display:inline-flex;align-items:center;gap:6px;border:0!important;background:transparent!important;padding:4px 6px!important;min-height:28px;border-radius:6px!important;color:var(--mut);flex:none;-webkit-app-region:no-drag}
-.cpr-flow .fl-st:hover{background:#22262C!important;color:var(--fg)}.cpr-flow .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--mono);border:1.5px solid #3A3E46;color:#8A8A93;flex:none}.cpr-flow .lb{font-size:11.5px;white-space:nowrap}
+.cpr-flow .fl-st:hover{background:#22262C!important;color:var(--fg)}.cpr-flow .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--mono);border:1.5px solid #3A3E46;color:#8A8A93;flex:none}.cpr-flow .lb{font-size:11.5px;white-space:nowrap}.cpr-flow.compact .fl-st:not(.fl-on) .lb{display:none}.cpr-flow.tiny .lb{display:none}.cpr-flow.tiny .fl-ln{width:3px}.cpr-flow.tiny .fl-st{padding-inline:2px!important}.cpr-flow.compact .fl-st{padding-inline:3px!important}.cpr-title .nm{flex:0 1 auto;max-width:32%}.cpr-flow{min-width:180px}.cpr-flow.tiny{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}@media (max-width:1180px){.cpr-title .nm{max-width:24%}}
 .cpr-flow .fl-done .dot{background:#45CB8A;border-color:#45CB8A;color:#06140D}.cpr-flow .fl-err .dot{background:#EF6262;border-color:#EF6262;color:#1A0606}.cpr-flow .fl-warn .dot{border-color:#D8C25A;color:#D8C25A}.cpr-flow .fl-opt{opacity:.55}.cpr-flow .fl-opt .dot{border-style:dashed}
 .cpr-flow .fl-st.fl-on{color:var(--fg)}.cpr-flow .fl-st.fl-on .lb{color:var(--c2)}.cpr-flow .fl-st.fl-on{box-shadow:inset 0 -2px 0 var(--c)}.cpr-flow .fl-next:not(.fl-on) .dot{border-color:var(--c);color:var(--c2);box-shadow:0 0 0 3px rgba(216,165,115,.16)}
 .cpr-flow .fl-ln{display:block;width:10px;height:1.5px;background:#30333A;flex:none}.cpr-flow .fl-ln.ok{background:#2F7D57}
@@ -215,7 +218,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     if (e.target.classList?.contains('cpr-split') && /^Arrow/.test(e.code)) return;
     if (document.querySelector('.cpr-pal') && e.code !== 'Escape') return;   // the palette handles its own keys
     if (capturing) return;
-    if (typing(e.target)) { if (e.code === 'Escape') e.target.blur(); else if (!(e.metaKey || e.ctrlKey) || !/^(KeyS|KeyK)$/.test(e.code)) return; }
+    if (typing(e.target)) { if (e.code === 'Escape') { if (!e.target.hasAttribute('data-own-esc')) e.target.blur(); return; } else if (!(e.metaKey || e.ctrlKey) || !/^(KeyS|KeyK)$/.test(e.code)) return; }
     if (C.midi && C.midi.key(e, true)) { e.preventDefault(); e.stopPropagation(); return; }
     if (!keyIndex) reindexKeys(); const k = ui.combo(e); if (!k) return;
     const id = keyIndex.get(k); if (!id) return;
@@ -282,15 +285,16 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   /** a modal dialog: { title, body: el | (box, close) => void, buttons: [{ label, pri, danger, run(close) → false keeps it open }], width } */
   ui.dialog = o => new Promise(res => {
     const scrim = h('div', { class: 'cpr-scrim' }), dlg = h('div', { class: 'cpr-dlg', role: 'dialog', 'aria-modal': 'true', style: o.width ? 'width:min(' + o.width + 'px,94vw)' : '' }), bd = h('div', { class: 'bd' });
-    const close = v => { scrim.remove(); document.removeEventListener('keydown', esc, true); res(v); };
-    const esc = e => { if (e.code === 'Escape') { e.stopPropagation(); e.preventDefault(); close(null); } else if (e.code === 'Enter' && !typing(e.target) && o.enter !== false) { const p = (o.buttons || []).find(b => b.pri); if (p) { e.preventDefault(); const r = p.run ? p.run(close) : undefined; if (r !== false) close(p.value != null ? p.value : true); } } };
+    const back = document.activeElement;   // Tab stays inside (below); focus goes back where it was
+    const close = v => { scrim.remove(); document.removeEventListener('keydown', esc, true); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); res(v); };
+    const esc = e => { if (e.code === 'Tab') { const F = [...dlg.querySelectorAll('button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent); if (!F.length) return; const i = F.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); F[F.length - 1].focus(); } else if (!e.shiftKey && i === F.length - 1) { e.preventDefault(); F[0].focus(); } else if (i < 0) { e.preventDefault(); F[0].focus(); } return; } if (e.code === 'Escape') { e.stopPropagation(); e.preventDefault(); close(null); } else if (e.code === 'Enter' && !typing(e.target) && o.enter !== false) { const p = (o.buttons || []).find(b => b.pri); if (p) { e.preventDefault(); const r = p.run ? p.run(close) : undefined; if (r !== false) close(p.value != null ? p.value : true); } } };
     document.addEventListener('keydown', esc, true);
     if (typeof o.body === 'function') o.body(bd, close); else if (o.body) bd.append(o.body);
     const ft = h('footer', {}, (o.buttons || [{ label: t('cpro.close'), pri: true }]).map(b => h('button', { class: b.pri ? 'pri' : b.danger ? 'danger' : '', text: b.label, onclick: async () => { const r = b.run ? await b.run(close) : undefined; if (r !== false) close(b.value != null ? b.value : !!b.pri); } })));
     dlg.append(h('header', { text: o.title || '' }), bd, ft); scrim.append(dlg); scrim.addEventListener('pointerdown', e => { if (e.target === scrim && o.dismiss !== false) close(null); });
     (root || document.body).append(scrim); setTimeout(() => { const f = dlg.querySelector('input,select,textarea,button.pri'); if (f) f.focus(); }, 30);
   });
-  ui.confirm = (msg, o) => ui.dialog({ title: (o && o.title) || t('cpro.app'), body: h('p', { text: msg, style: 'margin:0;line-height:1.5' }), buttons: [{ label: t('cpro.cancel'), value: false }, { label: (o && o.ok) || t('cpro.ok'), pri: true, value: true }] }).then(v => !!v);
+  ui.confirm = (msg, o) => ui.dialog({ title: (o && o.title) || t('cpro.app'), body: h('p', { text: msg, style: 'margin:0;line-height:1.5;white-space:pre-line;max-width:560px' }), buttons: [{ label: t('cpro.cancel'), value: false }, { label: (o && o.ok) || t('cpro.ok'), pri: true, value: true }] }).then(v => !!v);
   ui.prompt = (title, value, o) => new Promise(res => { let inp; ui.dialog({ title, body: box => { inp = h('input', { type: 'text', value: value || '' }); if (o && o.placeholder) inp.placeholder = o.placeholder; box.append(inp); setTimeout(() => inp.select(), 40); }, buttons: [{ label: t('cpro.cancel'), value: false }, { label: t('cpro.ok'), pri: true, run: () => { res(inp.value); } }] }).then(v => { if (!v) res(null); }); });
   ui.pickFile = (accept, multiple) => new Promise(res => { const i = h('input', { type: 'file', accept: accept || '', hidden: true }); if (multiple) i.multiple = true; i.onchange = () => { res([...i.files]); i.remove(); }; document.body.append(i); i.click(); });
   ui.download = (data, name, type) => { const b = data instanceof Blob ? data : new Blob([data], { type: type || 'application/octet-stream' }), u = URL.createObjectURL(b), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
@@ -371,12 +375,19 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     return w;
   };
   /** a window's categories on the left and the chosen one on the right (Settings, Export Center); the choice is kept */
-  ui.center = (host, items, key, cur) => {
-    const nav = h('nav', { class: 'cpc-nav', role: 'tablist' }), pane = h('div', { class: 'cpc-pane' }), root = h('div', { class: 'cpc' }, [nav, pane]); host.append(root); let undo = null;
-    const show = k => { const it = items.find(x => x.k === k) || items[0]; if (undo) { try { undo(); } catch (_) {} undo = null; } PD.store.set(key, it.k); nav.querySelectorAll('button').forEach(b => { const on = b.dataset.k === it.k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-      pane.innerHTML = ''; pane.append(h('h2', { text: it.label })); if (it.desc) pane.append(h('p', { class: 'cpc-d', text: it.desc })); const box = h('div', { class: 'cpc-body' }); pane.append(box); undo = it.build(box) || null; };
-    items.forEach(it => nav.append(h('button', { type: 'button', role: 'tab', 'data-k': it.k, onclick: () => show(it.k) }, [it.icon ? ui.icon(it.icon) : null, h('span', { text: it.label })].filter(Boolean))));
-    show(cur || PD.store.get(key, items[0].k)); return { root, show, destroy() { if (undo) undo(); } };
+  ui.center = (host, items, key, cur, o) => {
+    const nav = h('nav', { class: 'cpc-nav', role: 'tablist' }), pane = h('div', { class: 'cpc-pane' }), root = h('div', { class: 'cpc' }, [nav, pane]); host.append(root); let undos = [];
+    const clean = () => { undos.forEach(u => { try { u(); } catch (_) {} }); undos = []; };
+    const show = k => { const it = items.find(x => x.k === k) || items[0]; clean(); PD.store.set(key, it.k); nav.querySelectorAll('button[data-k]').forEach(b => { const on = b.dataset.k === it.k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      pane.innerHTML = ''; pane.append(h('h2', { text: it.label })); if (it.desc) pane.append(h('p', { class: 'cpc-d', text: it.desc })); const box = h('div', { class: 'cpc-body' }); pane.append(box); const u = it.build(box); if (u) undos.push(u); };   // only the category in view is built
+    /** search: every category is built once for the query and only the matching rows are shown (they keep working) */
+    const find = v => { clean(); pane.innerHTML = ''; nav.querySelectorAll('button[data-k]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-selected', 'false'); }); pane.append(h('h2', { text: t('cpro.set.found', { q: v }) })); let n = 0;
+      items.forEach(it => { const box = h('div'), u = it.build(box); if (u) undos.push(u); const all = (it.label + ' ' + (it.desc || '')).toLowerCase().includes(v), rows = [...box.querySelectorAll('.cpc-row')].filter(r => all || r.textContent.toLowerCase().includes(v)); if (!rows.length) return; n += rows.length; pane.append(h('button', { type: 'button', class: 'lbl cpc-hit', text: it.label + ' →', onclick: () => { q.value = ''; show(it.k); } }), h('div', { class: 'cpc-body' }, rows)); });
+      if (!n) pane.append(h('p', { class: 'cpc-d', text: t('cpro.set.none') })); };
+    const q = o && o.search ? h('input', { type: 'search', class: 'cpc-q', placeholder: t('cpro.set.search'), 'aria-label': t('cpro.set.search'), spellcheck: 'false' }) : null;
+    if (q) { let tm2 = 0; q.oninput = () => { clearTimeout(tm2); tm2 = setTimeout(() => { const v = q.value.trim().toLowerCase(); if (v.length < 2) show(PD.store.get(key, items[0].k)); else find(v); }, 160); }; q.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape' && q.value) { e.preventDefault(); q.value = ''; show(PD.store.get(key, items[0].k)); } }; nav.append(q); }
+    items.forEach(it => nav.append(h('button', { type: 'button', role: 'tab', 'data-k': it.k, onclick: () => { if (q) q.value = ''; show(it.k); } }, [it.icon ? ui.icon(it.icon) : null, h('span', { text: it.label })].filter(Boolean))));
+    show(cur || PD.store.get(key, items[0].k)); return { root, show, destroy() { clean(); } };
   };
   /** a row of a settings list: the label (and what it does) on the left, the control on the right */
   ui.setRow = (label, ctl, desc) => h('div', { class: 'cpc-row' }, [h('div', { class: 'cpc-l' }, [h('b', { text: label }), desc ? h('small', { text: desc }) : null].filter(Boolean)), h('div', { class: 'cpc-c' }, [].concat(ctl))]);
@@ -442,8 +453,19 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   const fmtBpm = b => (Math.round(b * 100) / 100).toString();
   function transportBar() {
     const E = C.eng, tb = h('div', { class: 'cpr-tr' });
-    const tbtn = (icon, cmd, cls) => { const b = ui.btn({ icon, cmd, cls: 'ico ' + (cls || ''), tip: C.cmd.get(cmd) ? C.cmd.label(C.cmd.get(cmd)) : '' }); return b; };
-    const play = tbtn('play', 'transport.toggle', 'play'), rec = tbtn('rec', 'transport.record', 'rec'), loop = tbtn('loop', 'transport.loop'), click = tbtn('click', 'transport.click'), count = tbtn('count', 'transport.countIn');
+    /* transport buttons act on the press itself (as a hardware transport does): the action never depends on a click
+       arriving after the icon changed under the pointer; the click that follows a press is ignored, a keyboard click
+       (Enter / Space on the focused button, detail 0) still runs it once. A text field being edited is left first, so
+       the clock it was holding starts moving again. */
+    const tbtn = (icon, cmd, cls) => {
+      const b = ui.btn({ icon, cls: 'ico ' + (cls || ''), tip: C.cmd.get(cmd) ? C.cmd.label(C.cmd.get(cmd)) : '' }); b.setAttribute('data-cmd', cmd);
+      let pressed = 0;
+      b.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch') return; const a = document.activeElement; if (a && a.dataset && a.dataset.edit) a.blur(); pressed = performance.now(); C.cmd.run(cmd); });
+      b.onclick = e => { if (e.detail > 0 && performance.now() - pressed < 1500) return; C.cmd.run(cmd); };
+      return b;
+    };
+    const play = tbtn('play', 'transport.toggle', 'play'); play.replaceChildren(ui.icon('play'), ui.icon('pause')); play.lastChild.style.display = 'none'; play.setAttribute('aria-label', t('cpro.tr.play')); play.setAttribute('aria-pressed', 'false');
+    const rec = tbtn('rec', 'transport.record', 'rec'), loop = tbtn('loop', 'transport.loop'), click = tbtn('click', 'transport.click'), count = tbtn('count', 'transport.countIn');
     const lcd = (label, cls, onEnter) => { const inp = h('input', { type: 'text', spellcheck: 'false', 'aria-label': label }), box = h('label', { class: 'cpr-lcd ' + (cls || '') }, [h('span', { class: 'lbl', text: label }), inp]); inp.onkeydown = e => { if (e.key === 'Enter') { onEnter(inp.value); inp.blur(); } else if (e.key === 'Escape') inp.blur(); }; inp.onfocus = () => { inp.dataset.edit = '1'; setTimeout(() => inp.select(), 0); }; inp.onblur = () => { delete inp.dataset.edit; }; return { box, inp }; };
     const time = lcd(t('cpro.tr.time'), '', v => { const s = C.parseTime(v); if (s != null) E.seek(s); else ui.toast('00:06.125'); });
     const bbt = lcd(t('cpro.tr.bbt'), '', v => { const s = C.tm.parseBBT(v); if (s != null) E.seek(s); else ui.toast('001.1.000'); });
@@ -476,7 +498,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     const title = h('header', { class: 'cpr-title' }, [
       h('div', { class: 'brand' }, [h('span', { class: 'tag', text: 'PANDURI' }), h('strong', { text: 'Creator Pro' })]),
       h('span', { class: 'sep' }),
-      h('div', { class: 'nm' }, [h('span', { class: 'pn' }), h('span', { class: 'st' })]),
+      h('div', { class: 'nm' }, [h('span', { class: 'pn' }), h('span', { class: 'st', role: 'status' }), h('button', { class: 'cl', type: 'button', hidden: true, onclick: e => cloudMenu(e.currentTarget) })]),
       h('nav', { class: 'cpr-flow', 'aria-label': PD.i18n.lang === 'ka' ? 'გაკვეთილის ეტაპები' : 'Lesson steps' }),
       h('div', { class: 'actions' }, [
         ui.menuButton({ icon: 'menu', tip: t('cpro.menu'), cls: 'ghost' }, categories),
@@ -485,7 +507,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
         ui.btn({ icon: 'x', tip: t('cpro.exit'), cls: 'ghost', run: () => ui.close() }),
       ]),
     ]);
-    const tabs = h('div', { class: 'cpr-tabs', role: 'tablist', 'aria-label': t('cpro.cat.ws') }, MAIN_TABS.map(id =>
+    const tabs = h('div', { class: 'cpr-tabs', role: 'tablist', 'aria-label': t('cpro.cat.ws'), onkeydown: e => { const B = [...tabs.querySelectorAll('button[role=tab]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = e.key === 'ArrowRight' ? (i + 1) % B.length : e.key === 'ArrowLeft' ? (i - 1 + B.length) % B.length : e.key === 'Home' ? 0 : e.key === 'End' ? B.length - 1 : -1; if (j < 0) return; e.preventDefault(); e.stopPropagation(); B[j].focus(); ui.go(B[j].dataset.ws); } }, MAIN_TABS.map(id =>
       h('button', { role: 'tab', 'data-ws': id, 'data-tip': t('cpro.ws.' + id), 'data-keys': String((ORDER.indexOf(id) + 1) % 10), onclick: () => ui.go(id) },
         [ui.icon(ICON[id]), h('span', { text: t('cpro.ws.' + id) })])));
     const more = ui.menuButton({ icon: 'chev', text: t('cpro.more'), cls: 'ws-more' }, () => ORDER.filter(id => !MAIN_TABS.includes(id)).map(id => ({ cmd: 'ws.' + id })));
@@ -538,13 +560,16 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     const E = C.eng, T = E.T, pos = E.position(), tr = ui.tr;
     ui.frames.forEach(fn => { try { fn(pos, now); } catch (e) { console.warn(e); } });   // floating windows (plugins) draw here, whatever workspace is open
     if (tr) {
-      if (!tr.time.dataset.edit) tr.time.value = C.fmt(pos);
-      if (!tr.bbt.dataset.edit) tr.bbt.value = C.tm.fmtBBT(pos);
+      const shown = T.playing && !T.preRoll && pos < T.playFrom && pos > T.playFrom - .5 ? T.playFrom : pos;   // the first ~60 ms + output latency: the start, not a time before it
+      if (!tr.time.dataset.edit) tr.time.value = C.fmt(shown);
+      if (!tr.bbt.dataset.edit) tr.bbt.value = C.tm.fmtBBT(shown);
       if (!tr.bpm.dataset.edit) tr.bpm.value = fmtBpm(C.tm.getTempoAtTime(pos));
       if (!tr.met.dataset.edit) { const sg = C.tm.sigAtTime(pos); tr.met.value = sg.num + '/' + sg.den; }
-      if (tr.play.classList.contains('on') !== T.playing) {
-        tr.play.classList.toggle('on', T.playing);
-        tr.play.replaceChildren(ui.icon(T.playing ? 'pause' : 'play'));
+      const ps = T.starting ? 'starting' : T.playing ? 'on' : 'off';
+      if (tr.play.dataset.ps !== ps) {
+        tr.play.dataset.ps = ps; tr.play.classList.toggle('on', T.playing); tr.play.classList.toggle('busy', !!T.starting);
+        tr.play.firstChild.style.display = T.playing ? 'none' : ''; tr.play.lastChild.style.display = T.playing ? '' : 'none';   // two icons, shown in turn: the element under the pointer is never replaced
+        tr.play.setAttribute('aria-label', t(T.playing ? 'cpro.tr.pause' : T.starting ? 'cpro.tr.starting' : 'cpro.tr.play')); tr.play.setAttribute('aria-pressed', String(T.playing)); tr.play.setAttribute('aria-busy', String(!!T.starting));
       }
       tr.rec.classList.toggle('on', !!(C.midi.Rec.on || E.R.on)); tr.loop.classList.toggle('on', T.loop.on); tr.click.classList.toggle('on', T.click); tr.count.classList.toggle('on', !!(C.store.P.prefs.countIn));
       tr.midiLed.classList.toggle('on', C.midi.active); const il = E.R.an ? E.inputLevel() : -Infinity; tr.audLed.classList.toggle('on', il > -45); tr.audLed.classList.toggle('rec', il > -1);
@@ -555,29 +580,46 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   }
   function paintStatus() {
     const P = C.store.P; if (!P || !root) return; const dirty = C.store.dirty;
-    const pn = root.querySelector('.cpr-title .pn'), st = root.querySelector('.cpr-title .st'); pn.textContent = PD.i18n.pick(P.meta.title) || P.id; st.textContent = saving ? t('cpro.st.saving') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.classList.toggle('dirty', dirty || saving);
-    st.title = t(lastWhere === 'cloud' ? 'cpro.st.cloud' : 'cpro.st.local');
+    const pn = root.querySelector('.cpr-title .pn'), st = root.querySelector('.cpr-title .st'); pn.textContent = PD.i18n.pick(P.meta.title) || P.id; pn.title = pn.textContent; st.textContent = saving ? t('cpro.st.saving') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.classList.toggle('dirty', dirty || saving);
+    st.textContent = saving ? t('cpro.st.saving') : ui.localError ? '⚠ ' + t('cpro.st.unsaved') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.title = t('cpro.sync.local') + ': ' + (ui.localError || st.textContent);
+    { const cl = root.querySelector('.cpr-title .cl'), on = !!(PD.cloud && PD.cloud.configured && PD.cloud.user && PD.cloud.isOwner), sy = on && C.project && C.project.syncOf ? C.project.syncOf() : null; cl.hidden = !on;
+      if (on) { const k = !sy ? 'pending' : sy.state === 'known' ? 'synced' : sy.state; cl.dataset.s = k; cl.textContent = '☁ ' + (k === 'synced' ? t('cpro.sync.s.synced', { r: sy.rev }) : t('cpro.sync.s.' + k)); cl.title = t('cpro.sync.acct') + ': ' + cl.textContent.slice(2) + (sy && sy.msg ? ' — ' + sy.msg : ''); } }
     const n = C.sel.ids.size; root.querySelector('.cpr-status .sel').textContent = n ? t('cpro.nSel', { n }) : t('cpro.noSel');
     const c = C.eng.raw; root.querySelector('.cpr-status .eng').textContent = c ? t('cpro.engine', { sr: c.sampleRate, lat: Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) }) : '';
     const vs = C.vi.stats(), br = C.vi.bankReady(); root.querySelector('.cpr-status .vi').textContent = 'PANDURI VI ' + br.ok + '/' + br.n + (vs.missed ? ' · ' + vs.missed + ' ✗' : '');
-    root.querySelector('.cpr-status .sx').textContent = C.midi.Rec.on ? '● REC' : C.eng.T.playing ? '▶' : '■';
+    { const T = C.eng.T, sx = root.querySelector('.cpr-status .sx'); sx.textContent = C.midi.Rec.on ? '● REC' : T.starting ? '… ' + t('cpro.tr.starting') : T.stall ? '⚠ ' + t('cpro.tr.stall') : T.err ? '⚠ ' + t('cpro.tr.noStart') : T.playing ? '▶' + (C.eng.loadingN ? ' · ' + t('cpro.tr.loading') : '') : '■'; sx.classList.toggle('warn', !!(T.stall || T.err)); }
     const cyc = root.querySelector('.cyc'), Lp = C.eng.T.loop;
     cyc.hidden = !Lp.on;
     if (Lp.on) cyc.textContent = '⟳ ' + C.fmt(Lp.a).slice(0, 8) + '–' + C.fmt(Lp.b).slice(0, 8);
     root.querySelectorAll('[data-lay]').forEach(b => b.setAttribute('aria-pressed', ui.layoutOn(b.dataset.lay)));
   }
   let saving = false, lastWhere = 'local'; ui.setSaving = (v, where) => { saving = v; if (where) lastWhere = where; paintStatus(); };
+  function cloudMenu(anchor) {
+    const sy = C.project.syncOf() || {}, I = [{ head: t('cpro.sync.acct') + ' · ' + anchor.textContent.slice(2) }];
+    if (sy.server && sy.server.rev != null) I.push({ head: (PD.i18n.lang === 'ka' ? 'ანგარიშში: ვერსია ' : 'Account: revision ') + sy.server.rev });
+    if (sy.msg) I.push({ head: sy.msg.slice(0, 140) });
+    I.push('-');
+    if (sy.state === 'conflict' || sy.state === 'stale') I.push({ label: t('cpro.sync.resolve'), run: () => C.project.resolve() });
+    if (sy.state === 'offline' || sy.state === 'error' || sy.state === 'pending') I.push({ label: t('cpro.sync.retry'), run: () => C.project.retrySync() });
+    I.push({ cmd: 'file.save' }, { cmd: 'file.versions' });
+    ui.menuAt(anchor, I);
+  }
 
+  let behind = [];
+  /** while Creator Pro is open the app page under it is out of the Tab order and the screen reader's tree */
+  function inertBehind(on) { if (on) { behind = [...document.body.children].filter(x => x !== root && x.id !== 'cpro-back' && !x.inert && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(x.tagName)); behind.forEach(x => { x.inert = true; }); } else { behind.forEach(x => { x.inert = false; }); behind = []; } }
+  ui.inertBehind = inertBehind;
   /* ================= open / close ================= */
   let unsub = [];
   ui.open = async (id) => {
     if (!C.allowed()) { ui.toast(C.desktop() ? t('cpro.only') : t('cpro.onlyDesk')); return false; }
     if (opened) { if (id) await C.project.open(id); return true; }
-    css(); document.body.append(shell()); opened = true; if (C.lessonFlow) C.lessonFlow(document.querySelector('#cpro .cpr-flow')); document.documentElement.style.overflow = 'hidden';
+    css(); document.body.append(shell()); opened = true; inertBehind(true); if (C.lessonFlow) C.lessonFlow(document.querySelector('#cpro .cpr-flow'));
+    { const fl = root.querySelector('.cpr-flow'), fit = () => { fl.classList.remove('compact', 'tiny'); if (fl.scrollWidth > fl.clientWidth + 1) fl.classList.add('compact'); if (fl.scrollWidth > fl.clientWidth + 1) fl.classList.add('tiny'); }; new ResizeObserver(fit).observe(fl); new MutationObserver(() => requestAnimationFrame(fit)).observe(fl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }   // the steps keep their names while they fit; then only the current one; then dots (the name is in each tooltip) document.documentElement.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true);
     C.eng.ensure();
     unsub.push(ui.on(k => { if (k === 'project' && active) ui.go(active, true); if (k === 'layout') paintStatus(); }));
-    unsub.push(C.store.on(f => { if (f.trk || f.all) C.eng.sync(); if (f.ev && !f.live && C.eng.T.playing && !C.midi.Rec.on && !f.hist) C.eng.seek(C.eng.position()); paintStatus(); }), C.sel.on(paintStatus), C.eng.on(k => { if (k === 'play' || k === 'stop' || k === 'loop' || k === 'state') paintStatus(); }));
+    unsub.push(C.store.on(f => { if (f.trk || f.all) C.eng.sync(); if (f.ev && !f.live && C.eng.T.playing && !C.midi.Rec.on && !f.hist) C.eng.seek(C.eng.position()); paintStatus(); }), C.sel.on(paintStatus), C.eng.on(k => { if (k === 'play' || k === 'stop' || k === 'loop' || k === 'state' || k === 'starting' || k === 'assets') paintStatus(); if (k === 'error' || k === 'stall') { paintStatus(); ui.toast(t(k === 'error' ? 'cpro.tr.noStartLong' : 'cpro.tr.stallLong', { s: C.eng.raw ? C.eng.raw.state : '—' }), { ms: 12000, action: k === 'stall' ? { label: t('cpro.tr.reconnect'), run: () => { const at = C.eng.position(); C.eng.reopen(); C.eng.seek(at); C.eng.play(); } } : { label: t('cpro.tr.audioSet'), run: () => C.openSettings && C.openSettings('audio') } }); } if (k === 'play' && C.eng.loadingN) ui.toast(t('cpro.tr.loadingLong'), { ms: 3000 }); }));
     const ok = id ? await C.project.open(id) : await C.project.openLast();
     if (!ok) C.project.browser({ first: true });   // shown, not waited for: the workspace is ready behind it
     ui.go(PD.store.get('cpro.ws', 'arrange')); raf = requestAnimationFrame(frame); paintStatus();
@@ -586,12 +628,13 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
   };
   const guard = e => { if (C.store.P && C.store.dirty) { C.project.autosave(true); e.preventDefault(); e.returnValue = ''; } };
   ui.close = async () => {
+    if (C.store.P && C.project.flush) { ui.setSaving(true); try { await C.project.flush(); } catch (_) {} ui.setSaving(false); }   // a save in progress finishes first
     if (C.store.P && C.store.dirty) { const v = await ui.dialog({ title: t('cpro.app'), body: h('p', { text: t('cpro.unsavedQ'), style: 'margin:0' }), buttons: [{ label: t('cpro.cancel'), value: 'cancel' }, { label: t('cpro.discard'), value: 'discard', danger: true }, { label: t('cpro.save'), pri: true, value: 'save' }] }); if (!v || v === 'cancel') return false; if (v === 'save') { if (!await C.project.save()) return false; } else C.project.dropRecovery(); }
     { const fl = document.querySelector('#cpro .cpr-flow'); if (fl && fl._un) fl._un(); }
     ui.closeFloats();
     C.eng.pause(); C.midi.Rec.stop(); C.eng.closeInput(); cancelAnimationFrame(raf); const w = WS.get(active); if (w && w.unmount && w._mounted) w.unmount(); if (w) w._mounted = false; active = null;
     unsub.forEach(f => f()); unsub = []; document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); window.removeEventListener('beforeunload', guard);
-    ui.closePop(); tipHide(); root.remove(); root = null; main = null; opened = false; document.documentElement.style.overflow = '';
+    ui.closePop(); tipHide(); inertBehind(false); root.remove(); root = null; main = null; opened = false; document.documentElement.style.overflow = '';
     if (C.eng.raw && C.eng.raw.state === 'running') C.eng.raw.suspend().catch(() => {});
     C.store.close(); if (PD.app && PD.app.current === 'creatorpro') PD.app.go('creator');
     return true;

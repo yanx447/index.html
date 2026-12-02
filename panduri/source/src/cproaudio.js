@@ -26,7 +26,7 @@ PD.cpro.eng = (() => {
   const C = PD.cpro, LOOK = .15, TICK = 25;
   let ctx = null, G = null, timer = null, clickBufs = null;
   const subs = new Set(), buffers = new Map(), peaks = new Map(), loading = new Map(), workletReady = new WeakMap();
-  const T = { playing: false, pos: 0, playFrom: 0, aCtx: 0, aPos: 0, rate: 1, loop: { on: false, a: 0, b: 8 }, click: false, clickMode: 'pulse', countIn: 0, preview: false, schedTo: 0, segCont: false, punch: { on: false, a: 0, b: 0 }, recStart: null, clickLevel: .7, preRoll: 0, lateMax: 0 };
+  const T = { playing: false, pos: 0, playFrom: 0, aCtx: 0, aPos: 0, rate: 1, loop: { on: false, a: 0, b: 8 }, click: false, clickMode: 'pulse', countIn: 0, preview: false, schedTo: 0, segCont: false, punch: { on: false, a: 0, b: 0 }, recStart: null, clickLevel: .7, preRoll: 0, lateMax: 0, starting: null, err: null, stall: false, wd: { ct: 0, at: 0 } };
   const emit = k => subs.forEach(fn => { try { fn(k); } catch (e) { console.error(e); } });
   const cfg = () => PD.store.get('cpro.audio', {});
   const P = () => C.store.P;
@@ -258,7 +258,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
       if (!b && a.main) b = await PD.blobs.get('ml.own.' + pid).catch(() => null);
       if (!b && (a.playPath || a.path) && PD.cloud && PD.cloud.user) b = await PD.cloud.storage.read(a.playPath || a.path, 'creator-audio').catch(() => null);
       if (!b) { a.missing = true; emit('assets'); return null; }
-      const d = await decode(b, a.name); a.missing = false; buffers.set(a.id, d.buf); makePeaks(a.id, d.buf); emit('assets'); return d.buf;
+      const d = await decode(b, a.name); a.missing = false; buffers.set(a.id, d.buf); makePeaks(a.id, d.buf); emit('assets'); if (T.playing) seek(position()); return d.buf;   // playing already: it joins now, not at the next start
     })().finally(() => loading.delete(a.id));
     loading.set(a.id, job); return job;
   }
@@ -341,14 +341,34 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   function position() { return T.playing ? posAt(ctx.currentTime - outLat()) : T.pos; }
   /** context time of a timeline second in the current pass (for an immediate sound at a place) */
   function ctxAt(s) { return T.aCtx + (s - T.aPos) / T.rate; }
+  /** Play from the playhead. When the audio device is not running yet (suspended, a Bluetooth output waking up) the
+      transport waits for it — T.starting — instead of starting a clock that does not move; a device that does not start
+      within 2.5 s is an error the UI shows (T.err), never a silent "playing" state. */
   function play(o) {
-    o = o || {}; const c = ensure(); if (T.playing) return;
+    o = o || {}; const c = ensure(); if (T.playing) return Promise.resolve(true); if (T.starting) return T.starting;
+    if (c.state !== 'running') {
+      const tok = {}; T.startTok = tok;
+      const job = (async () => {
+        emit('starting');
+        const ok = await Promise.race([c.resume().then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 2500))]);
+        if (T.startTok !== tok) return false;   // pressed again while waiting: cancelled
+        T.starting = null;
+        if (!ok || c.state !== 'running') { T.err = { at: Date.now(), why: 'ctx:' + c.state }; emit('error'); return false; }
+        if (T.playing) return true; begin(c, o); return true;
+      })();
+      T.starting = job; return job;
+    }
+    begin(c, o); return Promise.resolve(true);
+  }
+  function begin(c, o) {
+    T.err = null; T.stall = false;
     resetLoudness(); C.vi.resetStats();
     let from = o.from != null ? o.from : T.pos;
     if (T.loop.on && (from >= T.loop.b || from < T.loop.a - 1e-6) && o.loopStart !== false && !o.keepPos) from = T.loop.a;
     T.playFrom = from; T.preRoll = 0;
     if (o.countIn) { const bar = barSec(from); T.preRoll = bar * o.countIn; }
     T.aCtx = c.currentTime + .06; T.aPos = from - T.preRoll; T.playing = true; T.schedTo = T.aCtx; T.segCont = false; T.started = new Set(); T.live = [];
+    T.wd = { ct: c.currentTime, at: performance.now() };
     G.sync(P());
     clearInterval(timer); timer = setInterval(tick, TICK); tick();
     emit('play');
@@ -365,6 +385,8 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   function tick() {
     if (!T.playing) return;
     const now = ctx.currentTime, until = now + LOOK, late = now - T.schedTo; if (late > 0) T.lateMax = Math.max(T.lateMax, late);
+    // the device clock must move: a stalled output (device gone, asleep) is reported and woken, not shown as playing
+    { const w = T.wd, pn = performance.now(); if (now > w.ct + 1e-4) { w.ct = now; w.at = pn; if (T.stall) { T.stall = false; emit('state'); } } else if (pn - w.at > 1000 && !T.stall) { T.stall = true; emit('stall'); ctx.resume().catch(() => {}); } }
     if (T.schedTo < now) T.schedTo = now;
     while (T.schedTo < until - 1e-4) {
       const c0 = T.schedTo, L = T.loop;
@@ -536,7 +558,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   }
 
   return {
-    get ctx() { return ensure(); }, get raw() { return ctx; }, get graph() { return G; }, get T() { return T; }, buffers, peaks, R,
+    get ctx() { return ensure(); }, get raw() { return ctx; }, get loadingN() { return loading.size; }, cancelStart() { if (T.starting) { T.startTok = null; T.starting = null; emit('stop'); } }, get graph() { return G; }, get T() { return T; }, buffers, peaks, R,
     on: fn => { subs.add(fn); return () => subs.delete(fn); }, emit,
     ensure, play, pause, stop, seek, setRate, setLoop, position, posAt, ctxAt, outLat,
     sync() { if (G && P()) G.sync(P()); }, dest: id => { ensure(); if (!G.strips.has(id) && P()) G.sync(P()); return G.target(id).input; }, meter, loudness, resetLoudness, clearClip,

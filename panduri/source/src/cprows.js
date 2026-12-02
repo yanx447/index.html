@@ -23,6 +23,22 @@ PD.i18n.add({
   'cpro.bm.free': ['თავისუფალი ტემპი: ყველა დარტყმა transient-ზე (მონაკვეთში)', 'Free tempo: every beat to its transient (in the range)'], 'cpro.bm.ramp': ['Ramp (შემდეგ anchor-მდე თანდათან)', 'Ramp (gradual to the next anchor)'], 'cpro.bm.inspector': ['ANCHOR INSPECTOR', 'ANCHOR INSPECTOR'], 'cpro.bm.none': ['აირჩიე anchor ან დარტყმა', 'Select an anchor or a beat'],
   'cpro.bm.sig': ['მუსიკალური ზომა', 'Time signature'], 'cpro.bm.groups': ['დაჯგუფება (მაგ. 2+2+3)', 'Grouping (e.g. 2+2+3)'], 'cpro.bm.pulse': ['მეტრონომი: პულსი (6/8 → 2)', 'Metronome: the pulse (6/8 → 2)'], 'cpro.bm.all': ['მეტრონომი: ყველა მერვედი', 'Metronome: every eighth'], 'cpro.bm.tb': ['TIME BASE', 'TIME BASE'],
   'cpro.bm.tbD': ['აუდიო რეგიონები: აბსოლუტური · დაბლოკილი. Tempo Map-ის ცვლილებისას მუსიკალური მოვლენები (ticks) ბადეს მიჰყვება, აბსოლუტური (AI, ჩაწერილი) — აუდიოს.', 'Audio regions: absolute · locked. When the tempo map changes, musical events (ticks) follow the grid, absolute ones (AI, recorded) stay with the audio.'],
+  'cpro.vi.say1': ['54 ნამდვილი ჩანაწერი: თითო სიმი × თითო ლადი (A · C♯ · E). ხმა ჩანაწერიდანაა, არა სინთეზიდან.', '54 real recordings: each string × each fret (A · C♯ · E). The sound comes from the recordings, not a synthesizer.'],
+  'cpro.vi.sayVel': ['Velocity: ჩაწერილია ერთი ძალით; velocity ცვლის ხმამაღლობას და ფერს (filter), არა ჩანაწერს.', 'Velocity: recorded at one strength; velocity changes level and tone (a filter), not the recording.'], 'cpro.vi.sayVelOwn': ['Velocity: შენი სემპლების ფენებიდან ირჩევა ჩანაწერი.', 'Velocity: a recording is chosen from your own samples’ layers.'],
+  'cpro.vi.sayRR': ['Round robin: თითო ნოტზე ერთი ჩანაწერია — გამეორება ერთნაირად ჟღერს.', 'Round robin: one recording per note — a repeated note sounds the same.'], 'cpro.vi.sayRROwn': ['Round robin: შენი სემპლების რამდენიმე take მორიგეობით იკვრება.', 'Round robin: several takes of your own samples play in turn.'],
+  'cpro.vi.sayRel': ['Release: ბოლო ADSR-ით ქრება; ცალკე release-ჩანაწერები ჯერ არ იკვრება.', 'Release: the end fades with the ADSR; separate release recordings are not played yet.'], 'cpro.vi.sayDiag': ['ტექნიკური სტატუსი: Settings → დიაგნოსტიკა.', 'Technical status: Settings → Diagnostics.'],
+  'cpro.bm.isLocked': ['ეს anchor დაბლოკილია — ჯერ განბლოკე.', 'This anchor is locked — unlock it first.'], 'cpro.bm.lock': ['დაბლოკვა', 'Lock'], 'cpro.bm.unlock': ['განბლოკვა', 'Unlock'], 'cpro.bm.delOne': ['ამ anchor-ის წაშლა', 'Delete this anchor'], 'cpro.bm.manualS': ['ხელით', 'manual'], 'cpro.bm.lockS': ['დაბლოკილი', 'locked'],
+  'cpro.bm.filter': ['ფილტრი', 'Filter'], 'cpro.bm.f.all': ['ყველა', 'All'], 'cpro.bm.f.manual': ['ხელით', 'Manual'], 'cpro.bm.f.ai': ['AI', 'AI'], 'cpro.bm.f.lock': ['🔒', '🔒'], 'cpro.bm.f.sel': ['მონიშნ.', 'Selected'], 'cpro.bm.f.bad': ['⚠ რიგი', '⚠ order'], 'cpro.bm.f.none': ['ამ ფილტრით anchor არ არის.', 'No anchors with this filter.'], 'cpro.bm.none0': ['ჯერ anchor არ არის: გადაათრიე ბადის ხაზი, ორმაგად დააჭირე waveform-ზე ან „ამოცნობა".', 'No anchors yet: drag a grid line, double-click the waveform or use Detect.'],
+  'cpro.bm.c.time': ['დრო', 'Time'], 'cpro.bm.c.kind': ['ტიპი', 'Kind'], 'cpro.bm.editHint': ['ორმაგი დაჭერა ან Enter — რედაქტირება', 'Double-click or Enter — edit'], 'cpro.bm.tblHint': ['დაჭერა — მონიშვნა და Playhead · Shift — დიაპაზონი · ⌘ — დამატება · ↑↓ · Delete · ⌘A', 'Click — select and move the playhead · Shift — range · ⌘ — add · ↑↓ · Delete · ⌘A'],
+  'cpro.bm.e.time': ['„{v}" — დრო ვერ წავიკითხე (მაგ. 00:06.125 ან 6.125).', '“{v}” — not a time (e.g. 00:06.125 or 6.125).'], 'cpro.bm.e.order': ['დრო მეზობელ anchor-ებს შორის უნდა იყოს: {a} – {b}.', 'The time must lie between the neighbouring anchors: {a} – {b}.'], 'cpro.bm.e.bbt': ['„{v}" — ტაქტი.დარტყმა[.tick] (მაგ. 3.2 ან 3.2.240).', '“{v}” — bar.beat[.tick] (e.g. 3.2 or 3.2.240).'],
+  'cpro.bm.e.range': ['„{v}": ამ ტაქტში {n}/{d}-ია — დარტყმა 1–{n}, tick 0–{b}.', '“{v}”: this bar is {n}/{d} — beat 1–{n}, tick 0–{b}.'], 'cpro.bm.e.dup': ['{v}-ზე უკვე არის anchor.', 'There is already an anchor at {v}.'], 'cpro.bm.e.orderT': ['ამ პოზიციაზე anchor-ები დროის მიხედვით აირეოდა.', 'At this position the anchors would be out of time order.'],
+  'cpro.bm.nSel': ['მონიშნული: {n}', 'Selected: {n}'], 'cpro.bm.delSelN': ['მონიშნულის წაშლა ({n})', 'Delete selected ({n})'], 'cpro.bm.clearAI': ['AI anchor-ების წაშლა ({n})', 'Clear AI anchors ({n})'], 'cpro.bm.clearAll': ['ყველა anchor-ის წაშლა ({n})', 'Clear all anchors ({n})'],
+  'cpro.bm.q.ai': ['წავშალო {n} AI anchor? ხელით დასმული და დაბლოკილი რჩება. Undo მუშაობს.', 'Delete {n} AI anchors? Manual and locked ones stay. Undo works.'], 'cpro.bm.q.all': ['წავშალო {n} anchor? დაბლოკილი ({l}) რჩება. Undo მუშაობს.', 'Delete {n} anchors? Locked ones ({l}) stay. Undo works.'],
+  'cpro.bm.r.del': ['წაიშალა {n} anchor', 'Deleted {n} anchors'], 'cpro.bm.r.ai': ['წაიშალა {n} AI anchor', 'Cleared {n} AI anchors'], 'cpro.bm.r.all': ['წაიშალა {n} anchor', 'Cleared {n} anchors'], 'cpro.bm.r.keptLock': ['დაბლოკილი დარჩა: {n}', 'locked kept: {n}'],
+  'cpro.bm.noRegion': ['ამ ფაილს ტაიმლაინზე რეგიონი არ აქვს.', 'This file has no region on the timeline.'], 'cpro.bm.fewBeats': ['რეგიონში დარტყმები ვერ ვიპოვე.', 'No beats found in the region.'],
+  'cpro.bm.pv.title': ['ამოცნობის შედეგი', 'Detection result'], 'cpro.bm.pv.found': ['{n} დარტყმა · {a}–{b} BPM', '{n} beats · {a}–{b} BPM'], 'cpro.bm.pv.note': ['წყვეტილი ხაზებით ჩანს · ჯერ არაფერი შეცვლილა', 'shown dashed · nothing changed yet'], 'cpro.bm.pv.all': ['მთელი ჩანაწერი', 'Whole recording'], 'cpro.bm.pv.view': ['მხოლოდ ხილული', 'Visible range only'],
+  'cpro.bm.pv.mine': ['ჩემი anchor-ებიც ჩანაცვლდეს ({n})', 'Replace my anchors too ({n})'], 'cpro.bm.pv.locked': ['{n} დაბლოკილი არ შეიცვლება', '{n} locked stay'], 'cpro.bm.pv.apply': ['გამოყენება', 'Apply'], 'cpro.bm.pv.short': ['ამოცნობა', 'detected'],
+  'cpro.bm.pv.done': ['დაემატა {n} · ხელით დარჩა {m} · დაბლოკილი {l} · AI ჩანაცვლდა {x}', 'Added {n} · manual kept {m} · locked {l} · AI replaced {x}'], 'cpro.bm.pv.repl': ['ჩემი ჩანაცვლდა {n}', 'mine replaced {n}'], 'cpro.bm.pv.skip': ['{n} დარტყმა შენს anchor-ებს არ დაემთხვა და გამოტოვდა', '{n} beats did not fit your anchors and were skipped'],
   'cpro.bm.noAudio': ['პროექტში აუდიო არ არის — შემოიტანე ფაილი.', 'No audio in the project — import a file.'], 'cpro.bm.bad': ['{n} anchor დროის მიხედვით არასწორ რიგშია და არ გამოიყენება.', '{n} anchors are out of time order and are not used.'], 'cpro.bm.detected': ['{n} დარტყმა · {a}–{b} BPM — მიიღებ?', '{n} beats · {a}–{b} BPM — accept?'],
   'cpro.bm.accept': ['მიღება (Anchors)', 'Accept (anchors)'], 'cpro.bm.manual': ['Tempo Map ხელით შეცვალე — AI შედეგი მხოლოდ შენი თანხმობით ჩაანაცვლებს.', 'You edited the tempo map by hand — the AI result replaces it only if you accept.'], 'cpro.bm.tapN': ['Tap: {b} BPM ({n} დარტყმა) — Enter გამოიყენებს', 'Tap: {b} BPM ({n} taps) — Enter applies'],
   'cpro.mx.title': ['Mixer / FX', 'Mixer / FX'], 'cpro.mx.sub': ['არხები · inserts · sends · buses · master', 'Channel strips · inserts · sends · buses · master'], 'cpro.mx.inserts': ['Inserts', 'Inserts'], 'cpro.mx.sends': ['Sends', 'Sends'], 'cpro.mx.addFx': ['+ FX', '+ FX'], 'cpro.mx.addSend': ['+ Send', '+ Send'], 'cpro.mx.reset': ['მიქსის აღდგენა', 'Reset mix'],
@@ -84,19 +100,35 @@ PD.cpro = PD.cpro || {};
   /* ================= Beat Mapping ================= */
   const BM = { asset: null, x0: 0, pps: 120, sel: null, tap: [], many: new Set() };
   /** delete the selected beat anchors (or the one selected), one Undo step */
-  BM.delSel = () => { const L = BM.many.size ? [...BM.many] : BM.sel != null ? [BM.sel] : []; if (!L.length) return 0; S().tx(L.length > 1 ? 'Delete ' + L.length + ' anchors' : 'Delete anchor', () => S().tempo(M => L.forEach(tk => M.removeAnchor(tk)))); BM.many.clear(); BM.sel = null; return L.length; };
   C.beatSel = BM;
+  /** the next / previous beat line in ticks: beats restart with every bar, so 5/8 → 4/4 and pickups keep their grid */
+  const nextBeatTk = (T, tk) => { const B = T.barAt(tk + .5), bt = T.beatTicks(B.sig), n = tk + bt; return n > B.tk + B.len - .5 ? B.tk + B.len : n; };
+  const prevBeatTk = (T, tk) => { const B = T.barAt(tk - .5); if (B.tk >= tk - .5) return tk - T.beatTicks(B.sig); const bt = T.beatTicks(B.sig), w = tk - B.tk; return B.tk + Math.max(0, Math.ceil(w / bt - 1e-9) - 1) * bt; };
   C.beat = {
-    /** drag the beat line nearest to the pointer to a new audio time (it snaps to a transient unless Alt) */
+    nextBeatTk, prevBeatTk,
+    /** the beat or bar line drawn nearest to second s (the same lines the canvas shows: bar-relative, every metre) */
+    near(s) { const T = tm(); let best = null; T.getGridPositions(s - 4, s + 4, 'beat', 600).forEach(q => { if (!best || Math.abs(q.s - s) < Math.abs(best.s - s)) best = q; }); return best; },
+    /** drag the grid line nearest to the pointer to a new audio time. Nothing changes until the pointer really moves
+        (a click is a click); it snaps to a transient unless Alt is held; Esc or a cancelled pointer puts everything back;
+        the whole drag is one Undo step. A locked anchor does not move. */
     dragGrid(e0, s0, V) {
-      const T = tm(), tk0 = T.secondsToTicks(s0), sgn = T.sigAtTk(tk0), bt = T.beatTicks(sgn), tk = Math.round(tk0 / bt) * bt, lineS = T.ticksToSeconds(tk);
-      if (Math.abs(V.xOf(lineS) - V.xOf(s0)) > 10) { E().seek(s0); return; }
-      const existing = T.anchors.length;
-      S().begin('Beat mapping'); if (!existing) S().tempo(M => { M.addAnchor(0, M.ticksToSeconds(0)); });
-      const mv = m => { const r = V.cv.getBoundingClientRect(); let s = V.sOf(m.clientX - r.left); if (!m.altKey) { const tr = C.transients(s - .08, s + .08); if (tr.length) { const near = tr.reduce((b, x) => Math.abs(x - s) < Math.abs(b - s) ? x : b, tr[0]); if (Math.abs(V.xOf(near) - V.xOf(s)) < 12) s = near; } }
-        S().tempo(M => M.addAnchor(tk, s, { kind: tk === M.barAt(tk).tk ? 'bar' : 'beat' })); V.mark(); const b = tm().ticksToBBT(tk); V.info(m.clientX - r.left, m.clientY - r.top, b.bar + '.' + b.beat + ' → ' + C.fmt(s) + ' · ' + Math.round(tm().getTempoAtTime(s - .01) * 10) / 10 + ' BPM'); };
-      const up = () => { V.cv.removeEventListener('pointermove', mv); V.cv.removeEventListener('pointerup', up); V.hide(); S().commit(); BM.sel = tk; };
-      V.cv.addEventListener('pointermove', mv); V.cv.addEventListener('pointerup', up);
+      const q = C.beat.near(s0); if (!q || Math.abs(V.xOf(q.s) - V.xOf(s0)) > 10) { E().seek(s0); return; }
+      const tk = q.tk, own = tm().anchors.find(a => Math.abs(a.tk - tk) < .5), x0 = e0.clientX; let begun = false, done = false;
+      if (own && own.lock) { U().toast(t('cpro.bm.isLocked'), { ms: 1800 }); BM.sel = tk; E().emit('beatsel'); return; }
+      const cv = V.cv, off = () => { done = true; cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', cancel); cv.removeEventListener('lostpointercapture', lost); document.removeEventListener('keydown', key, true); V.hide(); };
+      const mv = m => {
+        if (done) return; const r = cv.getBoundingClientRect();
+        if (!begun) { if (Math.abs(m.clientX - x0) < 3) return; begun = true; S().begin('Beat mapping'); if (!tm().anchors.length && tk > 0) S().tempo(M => M.addAnchor(0, M.ticksToSeconds(0))); }
+        let s = V.sOf(m.clientX - r.left);
+        if (!m.altKey) { const tr = C.transients(s - .08, s + .08); if (tr.length) { const nr = tr.reduce((b, x) => Math.abs(x - s) < Math.abs(b - s) ? x : b, tr[0]); if (Math.abs(V.xOf(nr) - V.xOf(s)) < 12) s = nr; } }
+        S().tempo(M => M.addAnchor(tk, s, { kind: tk === M.barAt(tk + .5).tk ? 'bar' : 'beat', ramp: own ? own.ramp : false })); V.mark();
+        const b = tm().ticksToBBT(tk); V.info(m.clientX - r.left, m.clientY - r.top, b.bar + '.' + b.beat + ' → ' + C.fmt(s) + ' · ' + Math.round(tm().getTempoAtTime(s - .01) * 10) / 10 + ' BPM' + (m.altKey ? ' · Alt' : ''));
+      };
+      const up = () => { if (done) return; off(); if (begun) S().commit(); BM.sel = tk; BM.many = new Set(tm().anchors.some(a => Math.abs(a.tk - tk) < .5) ? [tk] : []); E().emit('beatsel'); V.mark(); };
+      const cancel = () => { if (done) return; off(); if (begun) S().cancel(); V.mark(); };
+      const lost = () => { if (!done) up(); };   // the capture went away without a pointerup: keep what was dragged
+      const key = k => { if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); cancel(); } };
+      cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', cancel); cv.addEventListener('lostpointercapture', lost); document.addEventListener('keydown', key, true);
     }
   };
   let BMv = null;
@@ -120,61 +152,185 @@ PD.cpro = PD.cpro || {};
       C.transients(s0, s1).forEach(s => { const x = xOf(s); g.strokeStyle = 'rgba(255,214,120,.35)'; g.beginPath(); g.moveTo(x, mid - amp - 6); g.lineTo(x, mid + amp + 6); g.stroke(); });
       // the grid: bars and beats
       const T = tm(); T.getGridPositions(Math.max(-5, s0), s1, 'beat', 2000).forEach(q => { const x = Math.round(xOf(q.s)) + .5; g.strokeStyle = q.lvl === 0 ? '#D7A574' : 'rgba(215,165,116,.38)'; g.lineWidth = q.lvl === 0 ? 2 : 1; g.beginPath(); g.moveTo(x, 18); g.lineTo(x, H); g.stroke(); g.lineWidth = 1; if (q.lvl === 0) { const bb = T.ticksToBBT(q.tk); g.fillStyle = '#F3C89E'; g.font = '600 11px ui-monospace,monospace'; g.fillText(String(bb.bar), x + 3, 13); } if (BM.sel != null && Math.abs(q.tk - BM.sel) < 1) { g.fillStyle = 'rgba(215,165,116,.2)'; g.fillRect(x - 3, 18, 6, H - 18); } });
-      T.anchors.forEach(an => { const x = xOf(an.s); if (x < -6 || x > W + 6) return; const sl = BM.many.has(an.tk) || BM.sel === an.tk; if (sl) { g.fillStyle = 'rgba(216,165,115,.22)'; g.fillRect(x - 4, 18, 8, H - 18); } g.fillStyle = sl ? '#F3C89E' : an.ai ? '#9FB7E6' : '#45CB8A'; g.beginPath(); g.moveTo(x - 7, H - 2); g.lineTo(x + 7, H - 2); g.lineTo(x, H - 14); g.fill(); });
+      // anchors: green = set by hand, blue = from the analysis (AI), a white bar on top = locked; thinned when they crowd
+      { let lastX = -99; T.anchors.forEach(an => { const x = xOf(an.s); if (x < -6 || x > W + 6) return; const sl = BM.many.has(an.tk) || BM.sel === an.tk; if (sl) { g.fillStyle = 'rgba(216,165,115,.22)'; g.fillRect(x - 4, 18, 8, H - 18); }
+        g.fillStyle = sl ? '#F3C89E' : an.ai ? '#9FB7E6' : '#45CB8A'; if (x - lastX < 5 && !sl) { g.fillRect(x - .5, H - 10, 1.5, 10); return; } lastX = x;
+        if (an.ai) { g.beginPath(); g.moveTo(x - 6, H - 2); g.lineTo(x + 6, H - 2); g.lineTo(x, H - 13); g.closePath(); g.strokeStyle = g.fillStyle; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 1; } else { g.beginPath(); g.moveTo(x - 7, H - 2); g.lineTo(x + 7, H - 2); g.lineTo(x, H - 14); g.fill(); }
+        if (an.lock) { g.fillStyle = '#F5F5F7'; g.fillRect(x - 4, H - 19, 8, 3); } }); }
+      // the analysis waiting for a decision: dashed lines, and the range it would replace
+      if (BM.preview) { const pv = BM.preview; if (pv.range === 'view') { g.fillStyle = 'rgba(100,210,255,.06)'; g.fillRect(0, 18, W, H - 18); } g.strokeStyle = 'rgba(100,210,255,.85)'; g.setLineDash([3, 3]); pv.beats.forEach(b2 => { const x = xOf(b2); if (x < 0 || x > W) return; g.beginPath(); g.moveTo(x + .5, 30); g.lineTo(x + .5, H - 18); g.stroke(); }); g.setLineDash([]); }
+      // time ruler: seconds, spaced by the zoom
+      { const steps = [.01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 15, 30, 60, 120, 300], st = steps.find(x => x * BM.pps >= 70) || 600; g.fillStyle = 'rgba(11,11,13,.85)'; g.fillRect(0, H - 30, W, 12); g.font = '9.5px ui-monospace,monospace';
+        for (let v = Math.ceil(s0 / st) * st; v <= s1; v += st) { const x = Math.round(xOf(v)) + .5; g.fillStyle = '#6B6B74'; g.fillRect(x, H - 30, 1, 4); g.fillStyle = '#9A9AA3'; g.fillText(C.fmt(v).replace(/^00:/, '').replace(/0+$/, '').replace(/\.$/, ''), x + 3, H - 21); } }
       if (BM.marq) { const m = BM.marq; g.strokeStyle = '#D8A573'; g.setLineDash([4, 3]); g.strokeRect(Math.min(m.x0, m.x1), 18, Math.abs(m.x1 - m.x0), H - 20); g.setLineDash([]); }
       const ph = xOf(E().position()); g.fillStyle = '#fff'; g.fillRect(ph, 0, 1.5, H);
     }
     cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect(), x = e.clientX - r.left, s = sOf(x), T = tm(), an = T.anchors.find(q => Math.abs(xOf(q.s) - x) < 7);
       cv.focus({ preventScroll: true });
-      if (an && e.altKey) { S().tx('Delete anchor', () => S().tempo(M => M.removeAnchor(an.tk))); return; }
+      if (an && e.altKey) { if (an.lock) return U().toast(t('cpro.bm.isLocked'), { ms: 1800 }); S().tx('Delete anchor', () => S().tempo(M => M.removeAnchor(an.tk))); return; }
       if (e.shiftKey && an) { if (BM.many.has(an.tk)) BM.many.delete(an.tk); else BM.many.add(an.tk); BM.sel = an.tk; dirty = true; E().emit('beatsel'); return; }
       if (e.shiftKey) { BM.marq = { x0: x, x1: x }; const before = new Set(BM.many); const mv = m => { BM.marq.x1 = m.clientX - r.left; const a0 = sOf(Math.min(BM.marq.x0, BM.marq.x1)), b0 = sOf(Math.max(BM.marq.x0, BM.marq.x1)); BM.many = new Set([...before, ...tm().anchors.filter(q => q.s >= a0 && q.s <= b0).map(q => q.tk)]); dirty = true; }; const up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); BM.marq = null; dirty = true; E().emit('beatsel'); }; cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); return; }
       if (an) { BM.many = new Set([an.tk]); BM.sel = an.tk; E().emit('beatsel'); } else if (BM.many.size) { BM.many.clear(); E().emit('beatsel'); }
       C.beat.dragGrid(e, s, { xOf, sOf, cv, mark: () => { dirty = true; }, info: (x2, y2, txt) => { info.hidden = false; info.textContent = txt; info.style.left = Math.min(W - 240, x2 + 12) + 'px'; info.style.top = y2 + 'px'; }, hide: () => { info.hidden = true; } }); });
-    cv.addEventListener('keydown', e => { if ((e.key === 'Delete' || e.key === 'Backspace') && (BM.many.size || BM.sel != null)) { e.preventDefault(); e.stopPropagation(); const n = BM.delSel(); U().toast((ka() ? 'წაიშალა: ' : 'Deleted: ') + n, { ms: 1200 }); dirty = true; } else if (e.key === 'Escape') { BM.many.clear(); dirty = true; } });
-    cv.addEventListener('dblclick', e => { if (e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return; const r = cv.getBoundingClientRect(), s = sOf(e.clientX - r.left), tr = C.transients(s - .06, s + .06), at = tr.length ? tr.reduce((b, x) => Math.abs(x - s) < Math.abs(b - s) ? x : b) : s, T = tm(), tk = Math.round(T.secondsToTicks(at) / T.beatTicks(T.sigAtTime(at))) * T.beatTicks(T.sigAtTime(at)); S().tx('Add anchor', () => S().tempo(M => M.addAnchor(tk, at))); BM.sel = tk; });
+    cv.addEventListener('keydown', e => { if ((e.key === 'Delete' || e.key === 'Backspace') && (BM.many.size || BM.sel != null)) { e.preventDefault(); e.stopPropagation(); const r = C.beat.deleteSel(); U().toast(t('cpro.bm.r.del', { n: r.n }) + (r.locked ? ' · ' + t('cpro.bm.r.keptLock', { n: r.locked }) : ''), { ms: 1800 }); dirty = true; } else if (e.key === 'Escape') { BM.many.clear(); dirty = true; } });
+    cv.addEventListener('dblclick', e => { if (e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return; const r = cv.getBoundingClientRect(), s = sOf(e.clientX - r.left), tr = C.transients(s - .06, s + .06), at = tr.length ? tr.reduce((b, x) => Math.abs(x - s) < Math.abs(b - s) ? x : b) : s, q = C.beat.near(at); if (!q) return; const own = tm().anchors.find(a => Math.abs(a.tk - q.tk) < .5); if (own && own.lock) return U().toast(t('cpro.bm.isLocked'), { ms: 1800 }); S().tx('Add anchor', () => S().tempo(M => { if (!M.anchors.length && q.tk > 0) M.addAnchor(0, M.ticksToSeconds(0)); M.addAnchor(q.tk, at, { kind: q.lvl === 0 ? 'bar' : 'beat' }); })); BM.sel = q.tk; BM.many = new Set([q.tk]); E().emit('beatsel'); });
     cv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) { const r = cv.getBoundingClientRect(), s = sOf(e.clientX - r.left); BM.pps = C.clamp(BM.pps * Math.exp(-e.deltaY * .0025), 8, 8000); BM.x0 = s - (e.clientX - r.left) / BM.pps; } else BM.x0 += (e.deltaX || e.deltaY) / BM.pps; dirty = true; }, { passive: false });
-    const un = [S().on(() => { dirty = true; }), E().on(k => { if (k === 'peaks' || k === 'assets' || k === 'beatsel') dirty = true; })];
-    return { frame(pos) { if (E().T.playing && (xOf(pos) > W * .9 || xOf(pos) < 0)) { BM.x0 = pos - W / BM.pps * .1; dirty = true; } if (dirty || E().T.playing) { dirty = false; draw(); } }, destroy() { un.forEach(f => f()); }, mark() { dirty = true; } };
+    const un = [S().on(() => { dirty = true; }), E().on(k => { if (k === 'peaks' || k === 'assets' || k === 'beatsel' || k === 'beatpv') dirty = true; })];
+    return { frame(pos) { if (E().T.playing && (xOf(pos) > W * .9 || xOf(pos) < 0)) { BM.x0 = pos - W / BM.pps * .1; dirty = true; } if (dirty || E().T.playing) { dirty = false; draw(); } }, destroy() { un.forEach(f => f()); }, mark() { dirty = true; }, width: () => W || cv.getBoundingClientRect().width, reveal(s) { const w = W || cv.getBoundingClientRect().width || 800; if (xOf(s) < 20 || xOf(s) > w - 20) { BM.x0 = s - w / BM.pps * .25; dirty = true; } } };
   }
+  /** the tempo curve under the waveform: the same time range and zoom, so a beat above is the point below.
+      Labels and points are thinned by the space they have (hundreds of anchors stay readable). */
   function tempoCurve(host) {
-    const cv = h('canvas', { style: 'display:block;width:100%;height:100%;min-height:120px' }); host.append(cv); const g = cv.getContext('2d'); let dirty = true; new ResizeObserver(() => { dirty = true; }).observe(cv);
-    function draw() { const dpr = devicePixelRatio || 1, W = cv.getBoundingClientRect().width, H = Math.max(120, cv.getBoundingClientRect().height || 170); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0E0E10'; g.fillRect(0, 0, W, H); const T = tm(), end = Math.max(10, ...P().assets.map(a => a.dur || 0), ...P().events.map(e => C.ev.e(e)).filter(isFinite)), bp = [];
-      for (let x = 0; x <= W; x += 2) bp.push(T.getTempoAtTime(x / W * end)); const lo = Math.max(10, Math.floor(Math.min(...bp) / 10) * 10 - 10), hi = Math.ceil(Math.max(...bp) / 10) * 10 + 10, Y = b => H - 14 - (b - lo) / (hi - lo) * (H - 28);
-      g.fillStyle = '#55555D'; g.font = '10px ui-monospace,monospace'; for (let b = lo; b <= hi; b += Math.max(10, Math.round((hi - lo) / 5 / 10) * 10)) { g.fillText(String(b), 4, Y(b) + 3); g.strokeStyle = '#1E1E22'; g.beginPath(); g.moveTo(30, Y(b)); g.lineTo(W, Y(b)); g.stroke(); }
+    const cv = h('canvas', { style: 'display:block;width:100%;height:100%;min-height:120px;cursor:pointer' }); host.append(cv); const g = cv.getContext('2d'); let dirty = true, key = ''; new ResizeObserver(() => { dirty = true; }).observe(cv);
+    cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); E().seek(BM.x0 + (e.clientX - r.left) / BM.pps); });
+    cv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) { const r = cv.getBoundingClientRect(), s = BM.x0 + (e.clientX - r.left) / BM.pps; BM.pps = C.clamp(BM.pps * Math.exp(-e.deltaY * .0025), 8, 8000); BM.x0 = s - (e.clientX - r.left) / BM.pps; } else BM.x0 += (e.deltaX || e.deltaY) / BM.pps; BMv && BMv.mark(); }, { passive: false });
+    function draw() {
+      const dpr = devicePixelRatio || 1, W = cv.getBoundingClientRect().width, H = Math.max(120, cv.getBoundingClientRect().height || 170); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0E0E10'; g.fillRect(0, 0, W, H);
+      const T = tm(), xOf = s => (s - BM.x0) * BM.pps, s0 = BM.x0, s1 = BM.x0 + W / BM.pps, all = T.tempos.map(x => x.bpm), bp = [];
+      for (let x = 0; x <= W; x += 2) bp.push(T.getTempoAtTime(s0 + x / BM.pps));
+      const lo = Math.max(10, Math.floor(Math.min(...all, ...bp) / 10) * 10 - 10), hi = Math.ceil(Math.max(...all, ...bp) / 10) * 10 + 10, Y = b => H - 14 - (b - lo) / (hi - lo) * (H - 34);
+      g.font = '10px ui-monospace,monospace'; for (let b = lo; b <= hi; b += Math.max(10, Math.round((hi - lo) / 5 / 10) * 10)) { g.strokeStyle = '#1E1E22'; g.beginPath(); g.moveTo(30, Y(b)); g.lineTo(W, Y(b)); g.stroke(); g.fillStyle = '#55555D'; g.fillText(String(b), 4, Y(b) + 3); }
       g.strokeStyle = '#D7A574'; g.lineWidth = 2; g.beginPath(); bp.forEach((b, i) => i ? g.lineTo(i * 2, Y(b)) : g.moveTo(0, Y(b))); g.stroke(); g.lineWidth = 1;
-      T.tempos.forEach(tp => { const x = T.ticksToSeconds(tp.tk) / end * W; g.fillStyle = tp.anc ? '#30D158' : '#D7A574'; g.beginPath(); g.arc(x, Y(tp.bpm), 4, 0, 7); g.fill(); g.fillStyle = '#E8E8EC'; g.fillText(String(Math.round(tp.bpm * 10) / 10) + (tp.ramp ? '↗' : ''), x + 6, Y(tp.bpm) - 6); });
-      g.fillStyle = '#141518'; g.fillRect(0, 0, W, 16); T.sigs.forEach(sg => { const x = T.ticksToSeconds(T.barStartTk(sg.bar)) / end * W; g.fillStyle = '#D8A573'; g.fillRect(x, 0, 1.5, 16); g.fillStyle = '#F3C89E'; g.font = '600 10px ui-monospace,monospace'; g.fillText(sg.num + '/' + sg.den + (sg.groups ? ' (' + sg.groups.join('+') + ')' : ''), x + 4, 11); });
-      const px = E().position() / end * W; g.fillStyle = '#fff'; g.fillRect(px, 0, 1, H); }
-    const un = S().on(f => { if (f.tempo || f.all) dirty = true; }); return { frame() { if (dirty) { dirty = false; draw(); } }, destroy: un };
+      const anc = new Map(T.anchors.map(a => [Math.round(a.tk), a])); let lastP = -99, lastL = -99;
+      T.tempos.forEach(tp => { const s = T.ticksToSeconds(tp.tk), x = xOf(s); if (x < -40 || x > W + 4) return; const a = anc.get(Math.round(tp.tk)), col = a ? (a.ai ? '#9FB7E6' : '#30D158') : '#D7A574';
+        if (x - lastP >= 6) { g.fillStyle = col; g.beginPath(); g.arc(x, Y(tp.bpm), a && a.lock ? 4.5 : 3.5, 0, 7); g.fill(); if (a && a.lock) { g.strokeStyle = '#F5F5F7'; g.stroke(); } lastP = x; }
+        if (x - lastL >= 46) { g.fillStyle = '#E8E8EC'; g.fillText(String(Math.round(tp.bpm * 10) / 10) + (tp.ramp ? '↗' : ''), x + 5, Y(tp.bpm) - 6); lastL = x; } });
+      g.fillStyle = '#141518'; g.fillRect(0, 0, W, 16); let lastS = -99; T.sigs.forEach(sg => { const x = xOf(T.ticksToSeconds(T.barStartTk(sg.bar))); if (x < -60 || x > W) return; g.fillStyle = '#D8A573'; g.fillRect(x, 0, 1.5, 16); if (x - lastS < 54) return; lastS = x; g.fillStyle = '#F3C89E'; g.font = '600 10px ui-monospace,monospace'; g.fillText(sg.num + '/' + sg.den + (sg.groups ? ' (' + sg.groups.join('+') + ')' : '') + (sg.manual ? ' ✎' : ''), x + 4, 11); });
+      const px = xOf(E().position()); g.fillStyle = '#fff'; g.fillRect(px, 0, 1, H);
+    }
+    const un = S().on(f => { if (f.tempo || f.all) dirty = true; });
+    return { frame(pos) { const k = BM.x0.toFixed(4) + ':' + BM.pps.toFixed(3) + ':' + (E().T.playing ? pos.toFixed(2) : ''); if (dirty || k !== key) { key = k; dirty = false; draw(); } }, destroy: un, mark() { dirty = true; } };
   }
+  /** Beat anchors: a list that draws only the rows in view (hundreds of anchors, one small DOM), a filter, several
+      selected, exact counts for every action, the time / BBT typed in a field and checked before it is applied. */
   function anchorsTable(host) {
-    const body = h('div', { style: 'max-height:260px;overflow:auto' }); host.append(body);
-    const paint = () => { body.innerHTML = ''; const T = tm(), tb = h('table', { class: 'cpr-tbl' }, [h('tr', {}, [ka() ? 'დრო' : 'Time', 'BPM', ka() ? 'მუსიკალური პოზიცია' : 'Musical position', ka() ? 'ტიპი' : 'Kind', 'Ramp', ''].map(x => h('th', { text: x })))]);
-      if (!T.anchors.length) T.tempos.forEach((tp, i) => { const bpm = U().num(Math.round(tp.bpm * 100) / 100, { step: .01, on: v => S().tx('Tempo', () => S().tempo(M => { const q = M.tempos.find(z => z.tk === tp.tk); if (q) q.bpm = C.clamp(v, 5, 999); M.rebuild(); })) }); bpm.style.width = '80px'; const rp = h('input', { type: 'checkbox' }); rp.checked = !!tp.ramp; rp.onchange = () => S().tx('Ramp', () => S().tempo(M => { const q = M.tempos.find(z => z.tk === tp.tk); if (q) q.ramp = rp.checked; M.rebuild(); }));
-        tb.append(h('tr', {}, [h('td', { class: 'mono', text: C.fmt(T.ticksToSeconds(tp.tk)) }), h('td', {}, [bpm]), h('td', { class: 'mono', text: T.fmtBBT(T.ticksToSeconds(tp.tk)) }), h('td', { text: ka() ? 'ტემპის წერტილი' : 'Tempo point' }), h('td', {}, [i < T.tempos.length - 1 ? rp : null]), h('td', {}, [i ? h('button', { text: '✕', onclick: () => S().tx('Delete tempo point', () => S().tempo(M => { M.tempos = M.tempos.filter(z => z.tk !== tp.tk); M.rebuild(); })) }) : null])])); });
-      T.anchors.forEach(an => { const ti = C.ed.timeIn(an.s, v => S().tx('Move anchor', () => S().tempo(M => M.addAnchor(an.tk, v, an)))); ti.style.width = '100px'; const bb = h('input', { type: 'text', class: 'mono', value: T.fmtBBT(an.s), style: 'width:90px' }); bb.onchange = () => { const m = /^(\d+)[.:](\d+)(?:[.:](\d+))?$/.exec(bb.value.trim()); if (!m) return; const tk2 = T.BBTToTicks({ bar: +m[1], beat: +m[2], tick: +(m[3] || 0) }); S().tx('Anchor position', () => S().tempo(M => { M.removeAnchor(an.tk); M.addAnchor(tk2, an.s, an); })); };
-        const rp = h('input', { type: 'checkbox' }); rp.checked = !!an.ramp; rp.onchange = () => S().tx('Ramp', () => S().tempo(M => { const q = M.anchors.find(z => z.tk === an.tk); if (q) q.ramp = rp.checked; M.rebuild(); }));
-        tb.append(h('tr', { class: BM.many.has(an.tk) || BM.sel === an.tk ? 'sel' : '', onclick: ev => { if (ev.shiftKey || ev.metaKey || ev.ctrlKey) { if (BM.many.has(an.tk)) BM.many.delete(an.tk); else BM.many.add(an.tk); } else { BM.many = new Set([an.tk]); E().seek(an.s); } BM.sel = an.tk; E().emit('beatsel'); paint(); } }, [h('td', {}, [ti]), h('td', { class: 'mono cu', text: (Math.round(T.tempoAtTicks(an.tk + 1) * 100) / 100).toFixed(2) }), h('td', {}, [bb]), h('td', { text: an.kind === 'bar' ? 'Bar' : 'Beat' }), h('td', {}, [rp]), h('td', {}, [h('button', { text: '✕', onclick: e => { e.stopPropagation(); S().tx('Delete anchor', () => S().tempo(M => M.removeAnchor(an.tk))); } })])])); });
-      body.append(tb); if (T.bad.length) body.append(h('div', { class: 'cpr-note warn', text: t('cpro.bm.bad', { n: T.bad.length }) })); };
-    const un = [S().on(f => { if (f.tempo || f.all) paint(); }), E().on(k => { if (k === 'beatsel') paint(); })]; paint(); return () => un.forEach(f => f());
+    const RH = 26, st = { f: 'all', ed: null, pend: false, anchor: null };
+    const chips = h('div', { class: 'row bm-f', role: 'radiogroup', 'aria-label': t('cpro.bm.filter') }), list = h('div', { class: 'bm-list', tabindex: '0', role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': t('cpro.bm.anchors') }), spacer = h('div', { style: 'position:relative' }), win = h('div', { style: 'position:absolute;left:0;right:0;top:0' }), msg = h('div', { class: 'cpr-note', role: 'status', 'aria-live': 'polite', hidden: true });
+    const head = h('div', { class: 'bm-row bm-head', 'aria-hidden': 'true' }, [t('cpro.bm.c.time'), 'BBT', 'BPM', t('cpro.bm.c.kind'), ''].map(x => h('span', { text: x })));
+    spacer.append(win); list.append(spacer); host.append(chips, head, list, msg);
+    const say = (txt, bad) => { msg.hidden = !txt; msg.textContent = txt || ''; msg.classList.toggle('warn', !!bad); };
+    const sorted = () => tm().anchors.slice().sort((a, b) => a.tk - b.tk);
+    const rowsOf = () => { const A = sorted(), bad = new Set(tm().bad.map(a => Math.round(a.tk))); return A.filter(a => st.f === 'all' || (st.f === 'manual' && !a.ai) || (st.f === 'ai' && a.ai) || (st.f === 'lock' && a.lock) || (st.f === 'sel' && BM.many.has(a.tk)) || (st.f === 'bad' && bad.has(Math.round(a.tk)))).map(a => Object.assign({ bad: bad.has(Math.round(a.tk)) }, a)); };
+    function paintChips() { const A = tm().anchors, n = { all: A.length, manual: A.filter(a => !a.ai).length, ai: A.filter(a => a.ai).length, lock: A.filter(a => a.lock).length, sel: BM.many.size, bad: tm().bad.length };
+      chips.replaceChildren(...['all', 'manual', 'ai', 'lock', 'sel'].concat(n.bad ? ['bad'] : []).map(k => h('button', { type: 'button', role: 'radio', 'aria-checked': String(st.f === k), class: st.f === k ? 'on' : '', text: t('cpro.bm.f.' + k) + ' ' + n[k], onclick: () => { st.f = k; list.scrollTop = 0; paint(); } }))); }
+    function edit(a, field, cell) {
+      const T = tm(), inp = h('input', { type: 'text', class: 'mono', value: field === 'time' ? C.fmt(a.s) : T.fmtBBT(a.s), 'aria-label': field === 'time' ? t('cpro.bm.c.time') : 'BBT', spellcheck: 'false', 'data-own-esc': '' });   // Esc here cancels the edit (the global keys leave it alone)
+      st.ed = { tk: a.tk, field, inp }; cell.replaceChildren(inp); inp.focus(); inp.select();
+      const finish = apply => { if (!st.ed || st.ed.inp !== inp) return; if (apply) { const err = commit(a, field, inp.value); if (err) { inp.setAttribute('aria-invalid', 'true'); say(err, true); inp.focus({ preventScroll: true }); return; } } st.ed = null; say(''); if (st.pend) { st.pend = false; } paint(); list.focus({ preventScroll: true }); };
+      inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); st.ed = null; say(''); paint(); list.focus({ preventScroll: true }); } };
+      inp.onblur = () => setTimeout(() => { if (st.ed && st.ed.inp === inp) finish(true); }, 0);
+    }
+    /** → an error text, or null when the change was applied (one Undo step) */
+    function commit(a, field, v) {
+      const T = tm(), A = sorted(), i = A.findIndex(x => Math.abs(x.tk - a.tk) < .5), prev = A[i - 1], next = A[i + 1];
+      if (a.lock) return t('cpro.bm.isLocked');
+      if (field === 'time') {
+        const s = C.parseTime(v); if (s == null || !isFinite(s) || s < 0) return t('cpro.bm.e.time', { v });
+        if ((prev && s <= prev.s + .001) || (next && s >= next.s - .001)) return t('cpro.bm.e.order', { a: prev ? C.fmt(prev.s) : '—', b: next ? C.fmt(next.s) : '—' });
+        S().tx('Move anchor', () => S().tempo(M => M.addAnchor(a.tk, s, Object.assign({}, a, { ai: false })))); return null;
+      }
+      const m = /^\s*(\d+)\s*[.:]\s*(\d+)(?:\s*[.:]\s*(\d+))?\s*$/.exec(v); if (!m) return t('cpro.bm.e.bbt', { v });
+      const bar = +m[1], beat = +m[2], tick = +(m[3] || 0), tk0 = T.barStartTk(Math.max(0, bar - 1)), sg = T.sigAtTk(tk0 + .5), bt = T.beatTicks(sg);
+      if (bar < 1 || beat < 1 || beat > sg.num || tick >= bt) return t('cpro.bm.e.range', { v, n: sg.num, d: sg.den, b: Math.round(bt) - 1 });
+      const tk2 = T.BBTToTicks({ bar, beat, tick }); if (A.some(x => x !== A[i] && Math.abs(x.tk - tk2) < .5)) return t('cpro.bm.e.dup', { v: T.ticksToBBT ? T.fmtBBT(T.ticksToSeconds(tk2)) : v });
+      const B = A.filter(x => x !== A[i]).concat([Object.assign({}, a, { tk: tk2 })]).sort((x, y) => x.tk - y.tk); for (let k = 1; k < B.length; k++) if (B[k].s <= B[k - 1].s) return t('cpro.bm.e.orderT');
+      S().tx('Anchor position', () => S().tempo(M => { M.removeAnchor(a.tk); M.addAnchor(tk2, a.s, Object.assign({}, a, { ai: false, kind: tk2 === M.barAt(tk2 + .5).tk ? 'bar' : 'beat' })); })); BM.many.delete(a.tk); BM.many.add(tk2); BM.sel = tk2; return null;
+    }
+    function rowEl(a, idx, R) {
+      const T = tm(), sel = BM.many.has(a.tk), bpm = T.tempoAtTicks(a.tk + 1);
+      const tc = h('span', { class: 'mono bm-c', text: C.fmt(a.s), title: t('cpro.bm.editHint') }), bc = h('span', { class: 'mono bm-c', text: T.fmtBBT(a.s), title: t('cpro.bm.editHint') });
+      const ed = (cell, f) => e => { if (e.type === 'click' && !(BM.many.size === 1 && BM.many.has(a.tk))) return; e.stopPropagation(); edit(a, f, cell); };   // a click on the selected row's cell, or a double-click, edits it
+      tc.ondblclick = ed(tc, 'time'); bc.ondblclick = ed(bc, 'bbt'); tc.addEventListener('click', ed(tc, 'time')); bc.addEventListener('click', ed(bc, 'bbt'));
+      const lk = h('button', { type: 'button', class: 'bm-ic' + (a.lock ? ' on' : ''), title: t(a.lock ? 'cpro.bm.unlock' : 'cpro.bm.lock'), 'aria-label': t(a.lock ? 'cpro.bm.unlock' : 'cpro.bm.lock'), 'aria-pressed': String(!!a.lock), text: a.lock ? '🔒' : '🔓', onclick: e => { e.stopPropagation(); S().tx(a.lock ? 'Unlock anchor' : 'Lock anchor', () => S().tempo(M => { const q = M.anchors.find(z => Math.abs(z.tk - a.tk) < .5); if (q) q.lock = !q.lock; M.rebuild(); })); } });
+      const del = h('button', { type: 'button', class: 'bm-ic', title: t('cpro.bm.delOne'), 'aria-label': t('cpro.bm.delOne'), text: '✕', disabled: !!a.lock, onclick: e => { e.stopPropagation(); S().tx('Delete anchor', () => S().tempo(M => M.removeAnchor(a.tk))); BM.many.delete(a.tk); say(t('cpro.bm.r.del', { n: 1 })); } });
+      const el = h('div', { class: 'bm-row' + (sel ? ' sel' : '') + (a.bad ? ' bad' : ''), role: 'option', 'aria-selected': String(sel), 'data-tk': String(a.tk), style: 'top:' + (idx * RH) + 'px' }, [tc, bc, h('span', { class: 'mono cu', text: isFinite(bpm) ? (Math.round(bpm * 100) / 100).toFixed(2) : '—' }),
+        h('span', { class: 'bm-k ' + (a.ai ? 'ai' : 'mn'), text: (a.kind === 'bar' ? 'Bar' : 'Beat') + ' · ' + (a.ai ? 'AI' : t('cpro.bm.manualS')) + (a.bad ? ' ⚠' : '') }), h('span', { class: 'row', style: 'gap:2px;justify-content:flex-end' }, [lk, del])]);
+      el.onclick = ev => {
+        if (ev.shiftKey && st.anchor != null) { const ks = R.map(x => x.tk), i0 = ks.indexOf(st.anchor), i1 = ks.indexOf(a.tk); if (i0 >= 0 && i1 >= 0) { const [p0, p1] = i0 < i1 ? [i0, i1] : [i1, i0]; BM.many = new Set(ks.slice(p0, p1 + 1)); } }
+        else if (ev.metaKey || ev.ctrlKey) { if (BM.many.has(a.tk)) BM.many.delete(a.tk); else BM.many.add(a.tk); st.anchor = a.tk; }
+        else { BM.many = new Set([a.tk]); st.anchor = a.tk; E().seek(a.s); if (BMv && BMv.reveal) BMv.reveal(a.s); }
+        BM.sel = a.tk; E().emit('beatsel');
+      };
+      return el;
+    }
+    function paint() {
+      if (st.ed) { st.pend = true; return; }   // a field being typed in is not rebuilt under the caret
+      paintChips(); const R = rowsOf(); spacer.style.height = Math.max(RH, R.length * RH) + 'px';
+      const top = list.scrollTop, n0 = Math.max(0, Math.floor(top / RH) - 6), n1 = Math.min(R.length, Math.ceil((top + (list.clientHeight || 260)) / RH) + 6);
+      win.replaceChildren(...R.slice(n0, n1).map((a, k) => rowEl(a, n0 + k, R)));
+      if (!R.length) win.replaceChildren(h('div', { class: 'mut', style: 'padding:8px;font-size:11.5px', text: tm().anchors.length ? t('cpro.bm.f.none') : t('cpro.bm.none0') }));
+    }
+    let raf = 0; list.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); });
+    list.addEventListener('keydown', e => {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && BM.many.size) { e.preventDefault(); e.stopPropagation(); const n = C.beat.deleteSel(); say(t('cpro.bm.r.del', { n: n.n }) + (n.locked ? ' · ' + t('cpro.bm.r.keptLock', { n: n.locked }) : '')); }
+      else if ((e.metaKey || e.ctrlKey) && e.code === 'KeyA') { e.preventDefault(); e.stopPropagation(); BM.many = new Set(rowsOf().map(a => a.tk)); E().emit('beatsel'); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); const R = rowsOf(), i = R.findIndex(a => a.tk === BM.sel), j = C.clamp((i < 0 ? -1 : i) + (e.key === 'ArrowDown' ? 1 : -1), 0, R.length - 1), a = R[j]; if (!a) return; BM.many = e.shiftKey ? new Set([...BM.many, a.tk]) : new Set([a.tk]); BM.sel = a.tk; st.anchor = st.anchor == null || !e.shiftKey ? a.tk : st.anchor; E().seek(a.s); if (j * RH < list.scrollTop) list.scrollTop = j * RH; else if ((j + 1) * RH > list.scrollTop + list.clientHeight) list.scrollTop = (j + 1) * RH - list.clientHeight; E().emit('beatsel'); }
+      else if (e.key === 'Enter' && BM.sel != null) { e.preventDefault(); e.stopPropagation(); const R = rowsOf(), a = R.find(x => x.tk === BM.sel), i = R.indexOf(a); if (!a) return; paint(); const el = win.children[i - Math.max(0, Math.floor(list.scrollTop / RH) - 6)]; if (el) edit(a, 'time', el.firstChild); }
+    });
+    /** the selection changed: classes on the rows already there (a rebuild under the pointer would eat a double-click) */
+    function paintSel() { if (st.f === 'sel') return paint(); paintChips(); [...win.querySelectorAll('.bm-row')].forEach(el => { const on = BM.many.has(+el.dataset.tk); el.classList.toggle('sel', on); el.setAttribute('aria-selected', String(on)); }); }
+    const un = [S().on(f => { if ((f.tempo || f.all) && !f.live) paint(); }), E().on(k => { if (k === 'beatsel') paintSel(); })]; new ResizeObserver(() => paint()).observe(list); paint();
+    return { destroy: () => un.forEach(f => f()), say };
   }
-  /** beats from the audio (crdsp: tempogram + Viterbi tempo path + beat DP) → anchors, only when the owner accepts */
+  /** beats from the audio (crdsp: tempogram + Viterbi tempo path + beat DP). Nothing changes until the owner applies
+      them: they are drawn dashed on the waveform first. Applying keeps locked anchors always and hand-set anchors and
+      the time signature unless "replace mine" is chosen; the range is the whole recording or only what is in view.
+      Only the region under the playhead (or the first) is measured, in its own place: a trimmed or moved region and the
+      same file used twice keep their timing. One Undo step. */
   async function detectBeats(withDownbeats) {
-    const a = P().assets.find(x => x.id === BM.asset) || P().assets.find(x => x.main); if (!a) return; U().toast(ka() ? 'ვზომავ…' : 'Measuring…', { ms: 1500 }); const b = await E().loadAsset(a); if (!b) return;
-    const mono = await mono22(b);
-    const R = await C.dsp('tempo', mono), ev = P().events.find(e => e.type === 'audio' && e.asset === a.id), shift = ev ? C.ev.s(ev) - (ev.off || 0) : 0, beats = R.beats.map(x => x + shift);
+    const a = P().assets.find(x => x.id === BM.asset) || P().assets.find(x => x.main); if (!a) return;
+    const regs = P().events.filter(e => e.type === 'audio' && e.asset === a.id).sort((x, y) => C.ev.s(x) - C.ev.s(y)); if (!regs.length) return U().toast(t('cpro.bm.noRegion'));
+    const ph = E().position(), reg = regs.find(e => C.ev.s(e) <= ph && C.ev.e(e) > ph) || regs[0];
+    U().toast(ka() ? 'ვზომავ…' : 'Measuring…', { ms: 1500 }); const b = await E().loadAsset(a); if (!b) return;
+    const R = await C.dsp('tempo', await mono22(b)), off = reg.off || 0, rs = C.ev.s(reg), rd = C.ev.d(reg);
+    const beats = R.beats.filter(x => x >= off - 1e-3 && x <= off + rd + 1e-3).map(x => rs + (x - off));
+    if (beats.length < 2) return U().toast(t('cpro.bm.fewBeats'));
     let bpb = tm().sigs[0].num, phase = 0, conf = null; if (withDownbeats && PD.aimus && PD.aimus.metre) { try { const m = PD.aimus.metre(R.beats, R.env.on, R.env.dt, R.env.t0, []); bpb = m.beatsPerBar || bpb; phase = m.phase || 0; conf = m.conf; } catch (_) {} }
-    const bp = R.curve.map(c => c.bpm), lo = Math.round(Math.min(...bp)), hi = Math.round(Math.max(...bp));
-    const locked = tm().anchors.filter(x => x.lock).length; if (locked) { U().toast(t('cpro.ai.lockedAnchors', { n: locked }), { ms: 5000 }); return; }
-    const manual = tm().anchors.some(x => !x.ai) || P().tempo.tempos.length > 1;
-    const ok = await U().dialog({ title: t('cpro.bm.detect'), body: h('div', { class: 'col' }, [h('p', { text: t('cpro.bm.detected', { n: beats.length, a: lo, b: hi }) }), withDownbeats ? h('p', { class: 'mut', text: (ka() ? 'ტაქტში ' : 'Beats per bar: ') + bpb + (ka() ? ' დარტყმა · ფაზა ' : ' · phase ') + phase + (conf != null ? ' · ' + Math.round(conf * 100) + '%' : '') }) : null, h('p', { class: 'mut', text: 'Creator DSP: tempogram + Viterbi tempo path + beat DP (crdsp.js) · ' + (ka() ? 'ნავარაუდევია — შეამოწმე.' : 'suggested — check it.') }), manual ? h('div', { class: 'cpr-note warn', text: t('cpro.bm.manual') }) : null]), buttons: manual ? [{ label: t('cpro.ai.keepMine'), pri: true, value: false }, { label: t('cpro.ai.replaceMine'), danger: true, value: true }] : [{ label: t('cpro.cancel'), value: false }, { label: t('cpro.bm.accept'), pri: true, value: true }] });
-    if (!ok) return; const T0 = tm(), sg = T0.sigs[0], beatTk = T0.beatTicks(sg) * (sg.den === 8 && T0.groups(sg).every(x => x === 3) ? 3 : 1), first = withDownbeats ? (bpb - phase) % bpb : 0;
-    S().tx('Beat map from audio', () => S().tempo(M => { M.anchors = beats.map((s, i) => ({ tk: (i + first) * beatTk, s, kind: (i + first) % bpb === 0 ? 'bar' : 'beat', ai: true })); if (withDownbeats && bpb !== sg.num && sg.den === 4) M.sigs = [{ bar: 0, num: bpb, den: 4 }]; M.rebuild(); }));
-    P().ai.runs.push({ at: Date.now(), kind: 'beats', n: beats.length, method: 'crdsp.tempo' });
+    const bp = R.curve.map(c => c.bpm);
+    BM.preview = { beats, bpb, phase, conf, withDownbeats, lo: Math.round(Math.min(...bp)), hi: Math.round(Math.max(...bp)), range: 'all', replaceMine: false, reg: reg.id };
+    if (BMv) { BMv.reveal(beats[0]); BMv.mark(); } E().emit('beatpv');
   }
+  /** apply BM.preview → { added, keptManual, keptLocked, removedAI, skipped } */
+  C.beat.applyPreview = (o) => {
+    const pv = BM.preview; if (!pv) return null; o = Object.assign({ range: pv.range, replaceMine: pv.replaceMine }, o || {});
+    const T0 = tm(), W = BMv ? BMv.width() : 800, ra = o.range === 'view' ? BM.x0 : -Infinity, rb = o.range === 'view' ? BM.x0 + W / BM.pps : Infinity, inR = s => s >= ra && s <= rb;
+    const A = T0.anchors.slice(), locked = A.filter(x => x.lock), manual = A.filter(x => !x.lock && !x.ai);
+    const keep = A.filter(x => x.lock || !inR(x.s) || (!x.ai && !o.replaceMine)).sort((x, y) => x.s - y.s);
+    const det = pv.beats.filter(inR).sort((x, y) => x - y), out = [], used = new Set(); let skipped = 0;
+    const kindOf = (M, tk) => tk === M.barAt(tk + .5).tk ? 'bar' : 'beat';
+    S().tx('Beat map from audio', () => S().tempo(M => {
+      if (pv.withDownbeats && !keep.length && !M.sigs.some(x => x.manual) && M.sigs.length === 1 && pv.bpb !== M.sigs[0].num && M.sigs[0].den === 4) { M.sigs = [{ bar: 0, num: pv.bpb, den: 4 }]; M.rebuild(); }
+      const beatLen = i => det[i + 1] != null ? det[i + 1] - det[i] : det[i] - det[i - 1] || .5;
+      if (!keep.length) {   // a new map: numbered from the first detected beat (its place in the bar from the downbeats)
+        let tk = 0; if (o.range === 'view' && det.length) tk = M.snapTicks(M.secondsToTicks(det[0]), M.beatTicks(M.sigAtTime(det[0]))); else { const first = pv.withDownbeats ? (pv.bpb - pv.phase) % pv.bpb : 0; for (let i = 0; i < first; i++) tk = nextBeatTk(M, tk); }
+        det.forEach(s => { out.push({ tk, s, ai: true }); tk = nextBeatTk(M, tk); });
+      } else {
+        // between two kept anchors: their beats in order, each to the nearest detected beat (±35 % of a beat), never out of order
+        for (let k = 0; k <= keep.length; k++) {
+          const L = keep[k - 1], Rr = keep[k];
+          if (L && Rr) { const ticks = []; for (let tk = nextBeatTk(M, L.tk); tk < Rr.tk - .5; tk = nextBeatTk(M, tk)) ticks.push(tk); let last = L.s;
+            ticks.forEach(tk => { const want = L.s + (Rr.s - L.s) * (tk - L.tk) / (Rr.tk - L.tk), win = .35 * (Rr.s - L.s) / Math.max(1, ticks.length + 1); let best = -1; det.forEach((s, i) => { if (used.has(i) || s <= last + 1e-3 || s >= Rr.s - 1e-3) return; if (Math.abs(s - want) <= win && (best < 0 || Math.abs(s - want) < Math.abs(det[best] - want))) best = i; }); if (best >= 0) { used.add(best); out.push({ tk, s: det[best], ai: true }); last = det[best]; } else skipped++; });
+          } else if (Rr && !L) {   // before the first kept anchor: backwards from it (never before tick 0)
+            if (Rr.tk > .5) { let tk = prevBeatTk(M, Rr.tk); for (let i = det.length - 1; i >= 0 && tk > -.5; i--) { const s = det[i]; if (s >= Rr.s - .3 * beatLen(i) || used.has(i)) continue; used.add(i); out.push({ tk, s, ai: true }); if (tk < .5) break; tk = prevBeatTk(M, tk); } }
+          } else if (L && !Rr) {   // after the last kept anchor: forwards from it
+            let tk = nextBeatTk(M, L.tk); for (let i = 0; i < det.length; i++) { const s = det[i]; if (s <= L.s + .3 * beatLen(i) || used.has(i)) continue; used.add(i); out.push({ tk, s, ai: true }); tk = nextBeatTk(M, tk); }
+          }
+        }
+      }
+      const byTk = new Map(keep.map(x => [Math.round(x.tk), x])); out.forEach(x => { if (!byTk.has(Math.round(x.tk))) byTk.set(Math.round(x.tk), Object.assign(x, { kind: kindOf(M, x.tk), ramp: false, lock: false })); });
+      M.anchors = [...byTk.values()].sort((x, y) => x.tk - y.tk); M.rebuild();
+    }));
+    const res = { added: out.length, keptManual: keep.filter(x => !x.ai && !x.lock).length, keptLocked: locked.length, removedAI: A.filter(x => x.ai && !x.lock && inR(x.s)).length, replacedManual: o.replaceMine ? manual.filter(x => inR(x.s)).length : 0, skipped, bad: tm().bad.length };
+    P().ai.runs.push({ at: Date.now(), kind: 'beats', n: res.added, method: 'crdsp.tempo', range: o.range });
+    BM.preview = null; E().emit('beatpv'); if (BMv) BMv.mark(); return res;
+  };
+  /** delete the selected anchors (locked ones stay) → { n, locked } */
+  C.beat.deleteSel = () => { const L = BM.many.size ? [...BM.many] : BM.sel != null ? [BM.sel] : []; const A = tm().anchors, lk = L.filter(tk => (A.find(a => Math.abs(a.tk - tk) < .5) || {}).lock), del = L.filter(tk => !lk.includes(tk)); if (del.length) S().tx(del.length > 1 ? 'Delete ' + del.length + ' anchors' : 'Delete anchor', () => S().tempo(M => del.forEach(tk => M.removeAnchor(tk)))); BM.many = new Set(lk); if (!lk.includes(BM.sel)) BM.sel = null; E().emit('beatsel'); return { n: del.length, locked: lk.length }; };
+  BM.delSel = () => C.beat.deleteSel().n;
+  /** clear: 'ai' — the analysis' anchors; 'all' — every anchor that is not locked → { n, locked } */
+  C.beat.clear = (what) => { const A = tm().anchors, del = A.filter(a => !a.lock && (what === 'all' || a.ai)), lk = A.filter(a => a.lock).length; if (del.length) S().tx(what === 'ai' ? 'Clear AI anchors' : 'Clear anchors', () => S().tempo(M => { const ks = new Set(del.map(a => Math.round(a.tk))); M.anchors = M.anchors.filter(a => !ks.has(Math.round(a.tk))); if (!M.anchors.length) { const own = M.tempos.filter(x => !x.anc); M.tempos = own.length ? own : [{ tk: 0, bpm: Math.round(M.tempoAtTicks(0) * 100) / 100 }]; } M.rebuild(); })); BM.many.clear(); E().emit('beatsel'); return { n: del.length, locked: lk }; };
   function tapTempo() { const now = performance.now(); BM.tap = BM.tap.filter(x => now - x < 3000).concat([now]); if (BM.tap.length < 2) { U().toast('Tap…', { ms: 900 }); return null; } const iv = []; for (let i = 1; i < BM.tap.length; i++) iv.push(BM.tap[i] - BM.tap[i - 1]); const bpm = Math.round(60000 / (iv.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, iv.length)) * 10) / 10; BM.lastTap = bpm; U().toast(t('cpro.bm.tapN', { b: bpm, n: BM.tap.length }), { action: { label: 'Enter', run: () => C.cmd.run('tempo.setAtPlayhead', bpm) }, ms: 2500 }); return bpm; }
-  C.tapTempo = tapTempo;
+  C.tapTempo = tapTempo; C.beatDetect = detectBeats;
   function sigPanel() {
     const body = h('div', { class: 'col' }); const paint = () => { body.innerHTML = ''; const T = tm(), pos = E().position(), sg = T.sigAtTime(pos), B = T.barAt(T.secondsToTicks(pos));
       const sel = U().sel(['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '9/8', '12/8', '5/8', 'custom'].map(x => [x, x]), sg.num + '/' + sg.den, v => { if (v === 'custom') return C.cmd.run('tempo.setSig', { s: pos }); const [n, d] = v.split('/').map(Number); S().tx('Time signature', () => S().tempo(M => { const bar = B.bar; M.sigs = M.sigs.filter(x => x.bar !== bar).concat([{ bar, num: n, den: d, groups: v === '7/8' ? [2, 2, 3] : v === '5/8' ? [3, 2] : null, manual: true }]).sort((a, b) => a.bar - b.bar); M.rebuild(); })); });
@@ -189,17 +345,37 @@ PD.cpro = PD.cpro || {};
   let BMed = null;
   C.ws.add('beat', {
     mount(el) {
-      const P_ = P();
-      const aSel = U().sel(P_.assets.map(a => [a.id, a.name]), BM.asset || (P_.assets.find(a => a.main) || {}).id, v => { BM.asset = v; C.detectTransients(P_.assets.find(a => a.id === v)); BMv && BMv.mark(); });
-      const wv = h('div', { style: 'position:absolute;inset:0' }), tc = h('div', { style: 'position:absolute;inset:0' }), at = h('div'), sp = sigPanel();
-      const nSel = h('span', { class: 'cpe-i' }), paintN = () => { const n = BM.many.size; nSel.textContent = (ka() ? 'მონიშნული: ' : 'Selected: ') + n; delB.disabled = !n && BM.sel == null; };
-      const delB = h('button', { type: 'button', class: 'danger', text: t('cpro.bm.delSel'), onclick: () => { BM.delSel(); paintN(); } });
-      const anc = U().panel(t('cpro.bm.anchors'), [h('small', { class: 'mut', text: ka() ? 'Shift / ⌘ + დაჭერა — რამდენიმეს მონიშვნა · Delete — წაშლა' : 'Shift / ⌘ + click selects several · Delete removes them' }), at, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { type: 'button', text: t('cpro.bm.addBar'), onclick: () => C.cmd.run('beat.anchorPlayhead', 'bar') }), h('button', { type: 'button', class: 'danger', text: t('cpro.bm.delAll'), onclick: async () => { if (await U().confirm(t('cpro.bm.delAll') + '?')) S().tx('Delete all anchors', () => S().tempo(M => M.reset())); } })])]); anc._open = true; sp._open = true;
-      BMed = U().editor(el, { id: 'beat', w: 400, bar: [h('span', { class: 'cpe-t', text: t('cpro.bm.title') }), aSel, U().menuButton({ text: (ka() ? 'ამოცნობა' : 'Detect') + ' ▾', icon: 'beat' }, () => [{ label: t('cpro.bm.detect'), run: () => detectBeats(false) }, { label: t('cpro.bm.downbeats'), run: () => detectBeats(true) }, { label: t('cpro.bm.first'), run: () => C.cmd.run('beat.firstBeat') }, { label: t('cpro.bm.free'), run: () => C.cmd.run('beat.freeRange') }]), h('span', { class: 'cpe-sep' }), U().btn({ text: t('cpro.bm.addPH'), cmd: 'beat.anchorPlayhead' }), h('button', { type: 'button', text: t('cpro.bm.tap'), onclick: tapTempo }), h('span', { class: 'cpe-sep' }), nSel, delB],
-        barEnd: [U().btn({ text: t('cpro.bm.reset'), cmd: 'beat.reset' })],
-        main: U().stack('beat', [{ k: 'wave', title: t('cpro.bm.audio') + ' — ' + (ka() ? 'გადაათრიე ბადის ხაზი · Shift — მონიშვნა · ორმაგი დაჭერა — anchor' : 'drag a grid line · Shift — select · double-click — anchor'), el: wv, fill: true }, { k: 'curve', title: t('cpro.bm.curve') + (ka() ? ' · მუსიკალური ზომა' : ' · time signature'), el: tc, h: 170 }]),
+      bmCss(); const P_ = P();
+      const aSel = U().sel(P_.assets.map(a => [a.id, a.name]), BM.asset || (P_.assets.find(a => a.main) || {}).id, v => { BM.asset = v; BM.preview = null; C.detectTransients(P_.assets.find(a => a.id === v)); BMv && BMv.mark(); });
+      const wv = h('div', { style: 'position:absolute;inset:0' }), tc = h('div', { style: 'position:absolute;inset:0' }), at = h('div', { class: 'col', style: 'gap:6px' }), sp = sigPanel();
+      // the analysis waiting for a decision: over the waveform, so the dashed beats stay visible
+      const pvBar = h('div', { class: 'bm-pv', hidden: true, role: 'region', 'aria-label': t('cpro.bm.pv.title') });
+      const paintPv = () => { const pv = BM.preview; pvBar.hidden = !pv; if (!pv) return; const A = tm().anchors, man = A.filter(a => !a.ai && !a.lock).length, lk = A.filter(a => a.lock).length;
+        const rng = U().seg([['all', t('cpro.bm.pv.all')], ['view', t('cpro.bm.pv.view')]], pv.range, v => { pv.range = v; BMv && BMv.mark(); });
+        const mine = h('input', { type: 'checkbox' }); mine.checked = pv.replaceMine; mine.onchange = () => { pv.replaceMine = mine.checked; };
+        pvBar.replaceChildren(...[h('b', { text: t('cpro.bm.pv.found', { n: pv.beats.length, a: pv.lo, b: pv.hi }) + (pv.withDownbeats ? ' · ' + pv.bpb + '/' + (tm().sigs[0].den) + (pv.conf != null ? ' ' + Math.round(pv.conf * 100) + '%' : '') : '') }), h('span', { class: 'mut', text: t('cpro.bm.pv.note') }), rng,
+          man ? h('label', { class: 'row' }, [mine, h('span', { text: t('cpro.bm.pv.mine', { n: man }) })]) : null, lk ? h('span', { class: 'mut', text: '🔒 ' + t('cpro.bm.pv.locked', { n: lk }) }) : null,
+          h('span', { style: 'flex:1' }), h('button', { type: 'button', text: t('cpro.cancel'), onclick: () => { BM.preview = null; E().emit('beatpv'); BMv && BMv.mark(); } }),
+          h('button', { type: 'button', class: 'pri', text: t('cpro.bm.pv.apply'), onclick: () => { const r = C.beat.applyPreview(); if (!r) return; U().toast(t('cpro.bm.pv.done', { n: r.added, m: r.keptManual, l: r.keptLocked, x: r.removedAI }) + (r.replacedManual ? ' · ' + t('cpro.bm.pv.repl', { n: r.replacedManual }) : '') + (r.skipped ? ' · ' + t('cpro.bm.pv.skip', { n: r.skipped }) : '') + ' · Undo ⌘Z', { ms: 7000 }); } })].filter(Boolean)); };
+      wv.append(pvBar);
+      const nSel = h('span', { class: 'cpe-i' }), cnt = () => { const A = tm().anchors; return { sel: BM.many.size, ai: A.filter(a => a.ai && !a.lock).length, all: A.filter(a => !a.lock).length, lock: A.filter(a => a.lock).length }; };
+      const delB = h('button', { type: 'button', class: 'danger' }), clrAI = h('button', { type: 'button' }), clrAll = h('button', { type: 'button', class: 'danger' }), rst = h('button', { type: 'button' }, [t('cpro.bm.reset')]);
+      let tbl = null;
+      const result = (key, r) => { const txt = t(key, { n: r.n }) + (r.locked ? ' · ' + t('cpro.bm.r.keptLock', { n: r.locked }) : ''); tbl && tbl.say(txt); U().toast(txt, { ms: 3000 }); };
+      delB.onclick = () => result('cpro.bm.r.del', C.beat.deleteSel());
+      clrAI.onclick = async () => { const n = cnt().ai; if (n && await U().confirm(t('cpro.bm.q.ai', { n }))) result('cpro.bm.r.ai', C.beat.clear('ai')); };
+      clrAll.onclick = async () => { const n = cnt().all; if (n && await U().confirm(t('cpro.bm.q.all', { n, l: cnt().lock }))) result('cpro.bm.r.all', C.beat.clear('all')); };
+      rst.onclick = () => C.cmd.run('beat.reset');
+      const paintN = () => { const c = cnt(); nSel.textContent = t('cpro.bm.nSel', { n: c.sel }); delB.textContent = t('cpro.bm.delSelN', { n: c.sel }); delB.disabled = !c.sel; clrAI.textContent = t('cpro.bm.clearAI', { n: c.ai }); clrAI.disabled = !c.ai; clrAll.textContent = t('cpro.bm.clearAll', { n: c.all }); clrAll.disabled = !c.all; };
+      const anc = U().panel(t('cpro.bm.anchors'), [h('small', { class: 'mut', text: t('cpro.bm.tblHint') }), at, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { type: 'button', text: t('cpro.bm.addBar'), onclick: () => C.cmd.run('beat.anchorPlayhead', 'bar') }), delB, clrAI, clrAll, rst])]); anc._open = true; sp._open = true;
+      const legend = h('span', { class: 'bm-leg', 'aria-hidden': 'true' }, [h('i', { class: 'mn' }), t('cpro.bm.manualS'), h('i', { class: 'ai' }), 'AI', h('i', { class: 'lk' }), t('cpro.bm.lockS'), h('i', { class: 'pv' }), t('cpro.bm.pv.short')]);
+      BMed = U().editor(el, { id: 'beat', w: 400, bar: [h('span', { class: 'cpe-t', text: t('cpro.bm.title') }), aSel, U().menuButton({ text: (ka() ? 'ამოცნობა' : 'Detect') + ' ▾', icon: 'beat' }, () => [{ label: t('cpro.bm.detect'), run: () => detectBeats(false) }, { label: t('cpro.bm.downbeats'), run: () => detectBeats(true) }, { label: t('cpro.bm.first'), run: () => C.cmd.run('beat.firstBeat') }, { label: t('cpro.bm.free'), run: () => C.cmd.run('beat.freeRange') }]), h('span', { class: 'cpe-sep' }), U().btn({ text: t('cpro.bm.addPH'), cmd: 'beat.anchorPlayhead' }), h('button', { type: 'button', text: t('cpro.bm.tap'), onclick: tapTempo }), h('span', { class: 'cpe-sep' }), nSel, legend],
+        barEnd: [],
+        main: U().stack('beat', [{ k: 'wave', title: t('cpro.bm.audio') + ' — ' + (ka() ? 'გადაათრიე ბადის ხაზი · Alt — transient-ის გარეშე · Esc — გაუქმება · Shift — მონიშვნა · ორმაგი დაჭერა — anchor' : 'drag a grid line · Alt — no transient snap · Esc — cancel · Shift — select · double-click — anchor'), el: wv, fill: true }, { k: 'curve', title: t('cpro.bm.curve') + (ka() ? ' · იგივე ხედი და zoom' : ' · same view and zoom'), el: tc, h: 170 }]),
         side: [anc, sp, U().panel(t('cpro.bm.tb'), [h('div', { class: 'cpr-note', text: t('cpro.bm.tbD') })])] });
-      BMv = beatView(wv); const T2 = tempoCurve(tc), u3 = anchorsTable(at), u4 = E().on(k => { if (k === 'beatsel') paintN(); }); paintN(); BMparts = [BMv, T2, { destroy: u3 }, { destroy: sp._un }, { destroy: u4 }];
+      BMv = beatView(wv); const T2 = tempoCurve(tc); tbl = anchorsTable(at);
+      const u4 = E().on(k => { if (k === 'beatsel') paintN(); if (k === 'beatpv') paintPv(); }), u5 = S().on(f => { if ((f.tempo || f.all) && !f.live) paintN(); }); paintN(); paintPv();
+      BMparts = [BMv, T2, tbl, { destroy: sp._un }, { destroy: u4 }, { destroy: u5 }];
     },
     unmount() { if (BMed) BMed.unmount(); BMed = null; BMparts.forEach(p => p && p.destroy && p.destroy()); BMparts = []; BMv = null; },
     frame(pos) { BMparts.forEach(p => p && p.frame && p.frame(pos)); },
@@ -239,9 +415,9 @@ PD.cpro = PD.cpro || {};
   }
   C.knob = (label, v, o) => knobCtl(label, v, o);
   function strip(tr, isMaster) {
-    const T = isMaster ? Object.assign({ id: 'master', name: 'MASTER', kind: 'master', color: '#D8A573' }, P().master) : tr, setT = (p, l, live) => live ? S().setTrack(T.id, p, { noUndo: true }) : S().tx(l || 'Mixer', () => S().setTrack(T.id, p));
+    const T = isMaster ? Object.assign({ id: 'master', name: 'MASTER', kind: 'master', color: '#D8A573' }, P().master) : tr, setT = (p, l, live) => live ? S().setTrack(T.id, p, { noUndo: true, live: true }) : S().tx(l || 'Mixer', () => S().setTrack(T.id, p));
     const el = h('div', { class: 'mx-strip' + (isMaster ? ' master' : ''), style: '--tc:' + C.trackColor(T) });
-    const sec = (label, kids) => h('div', { class: 'mx-sec' }, [h('div', { class: 'mx-sl', text: label })].concat(kids));
+    const sec = (label, kids, cls) => h('div', { class: 'mx-sec ' + (cls || '') }, [h('div', { class: 'mx-sl', text: label })].concat(kids));   // every strip has the same rows at the same heights: faders, meters and scales line up
     /* inserts: five slots, the empty ones add */
     const fxList = h('div', { class: 'mx-slots' }); (T.fx || []).forEach((f, i) => { fxList.append(h('div', { class: 'mx-slot' + (f.on === false ? ' byp' : '') + (C.pluginOpen && C.pluginOpen(T.id, i) ? ' sel' : '') }, [h('button', { class: 'pw', text: '⏻', 'data-tip': t('cpro.mx.bypass'), onclick: () => { const fx = C.clone(T.fx); fx[i].on = fx[i].on === false; setT({ fx }, 'Bypass'); } }), h('button', { class: 'nm', text: E().FX_NAMES[f.type], 'data-tip': ka() ? 'Plugin-ის ფანჯარა' : 'Open the plugin window', onclick: () => C.openPlugin(T.id, i) }), h('button', { class: 'x', text: '×', 'aria-label': 'Remove', onclick: () => { C.closePlugin(T.id, i); const fx = C.clone(T.fx); fx.splice(i, 1); setT({ fx }, 'Remove FX'); } })])); });
     for (let k = (T.fx || []).length; k < 5; k++) fxList.append(h('button', { class: 'mx-slot empty', text: k === (T.fx || []).length ? '+' : '', disabled: k !== (T.fx || []).length, onclick: e => { const r = e.currentTarget.getBoundingClientRect(); U().menu(r.left, r.bottom, Object.keys(E().FX_NAMES).map(q => ({ label: E().FX_NAMES[q], run: () => { const fx = C.clone(T.fx || []); fx.push({ id: C.uid('f'), type: q, on: true, p: C.clone(E().FX_DEF[q]) }); setT({ fx }, 'Add ' + E().FX_NAMES[q]); C.openPlugin(T.id, fx.length - 1); } }))); } }));
@@ -258,7 +434,7 @@ PD.cpro = PD.cpro || {};
     cap.onkeydown = e => { if (e.key === 'ArrowUp') { e.preventDefault(); setDb(fv.db + (e.shiftKey ? .1 : 1), false); } else if (e.key === 'ArrowDown') { e.preventDefault(); setDb(fv.db - (e.shiftKey ? .1 : 1), false); } };
     putCap();
     const hold = [{ v: -Infinity, t: 0 }, { v: -Infinity, t: 0 }]; let clipOn = false;
-    mcv.onclick = () => { E().clearClip(T.id); hold.forEach(x => { x.v = -Infinity; }); };
+    mcv.onclick = () => { E().clearClip(T.id); hold.forEach(x => { x.v = -Infinity; }); }; pko.onclick = () => mcv.onclick(); pko.style.cursor = 'pointer'; pko.setAttribute('data-tip', ka() ? 'Peak hold (dBFS) — დააჭირე გასასუფთავებლად' : 'Peak hold (dBFS) — click to reset');
     const drawMeter = m => { const r = devicePixelRatio || 1, W = mcv.clientWidth || 14, H = mcv.clientHeight || 100; if (mcv.width !== Math.round(W * r) || mcv.height !== Math.round(H * r)) { mcv.width = Math.round(W * r); mcv.height = Math.round(H * r); } const g = mcv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = '#08080A'; g.fillRect(0, 0, W, H);
       const top = 6, hh = H - top, bw = (W - 3) / 2, now = performance.now();
       g.fillStyle = clipOn ? '#EF6262' : '#2A1416'; g.fillRect(1, 0, W - 2, 4);
@@ -272,15 +448,14 @@ PD.cpro = PD.cpro || {};
     const inp = isMaster ? null : h('div', { class: 'mx-in', text: T.kind === 'audio' ? (T.arm ? (ka() ? 'მიკროფონი' : 'Mic / interface') : t('cpro.mx.file')) : (['rhythm', 'melody', 'solo', 'midi', 'chords'].includes(T.kind) ? 'PANDURI VI' : '—') });
     const auto = U().sel(['off', 'read', 'touch', 'latch', 'write'].map(m => [m, m[0].toUpperCase() + m.slice(1)]), T.autoMode || 'read', v => S().setTrack(T.id, { autoMode: v }, { noUndo: true })); auto.className = 'mx-auto' + ((T.autoMode || 'read') !== 'off' && (T.autoMode || 'read') !== 'read' ? ' hot' : '');
     el.append(...[
-      isMaster ? sec('Output', [h('div', { class: 'mx-in', text: 'Stereo Out' })]) : sec('I/O', [inp, io]),
-      sec(t('cpro.mx.inserts'), [fxList]), isMaster ? null : sec(t('cpro.mx.sends'), [sends]),
+      isMaster ? sec('Output', [h('div', { class: 'mx-in', text: 'Stereo Out' })], 'io') : sec('I/O', [inp, io], 'io'),
+      sec(t('cpro.mx.inserts'), [fxList], 'ins'), isMaster ? sec(ka() ? 'ხმამაღლობა' : 'Loudness', [h('div', { class: 'mx-lufs mono' })], 'snd') : sec(t('cpro.mx.sends'), [sends], 'snd'),
       h('div', { class: 'mx-knobs' }, [knobCtl('Trim', T.trim || 0, { min: -24, max: 24, step: .5, center: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1), on: (v, live) => setT({ trim: v }, 'Trim', live) }),
         isMaster ? null : knobCtl('Pan', T.pan || 0, { min: -1, max: 1, step: .01, center: true, fmt: v => Math.abs(v) < .005 ? 'C' : (v < 0 ? 'L' : 'R') + Math.round(Math.abs(v) * 100), on: (v, live) => { setT({ pan: v }, 'Pan', live); E().autoTouch(T.id, 'pan', v, live ? 'move' : 'end'); } })].filter(Boolean)),
       h('div', { class: 'mx-btns' }, isMaster ? [btn(T.mono ? 'MONO' : 'ST', 'mono', 'i', 'Mono / Stereo')] : [btn('M', 'mute', 'm', 'Mute'), btn('S', 'solo', 's', 'Solo'), ['audio', 'rhythm', 'melody', 'solo', 'midi', 'chords'].includes(T.kind) ? btn('R', 'arm', 'r', 'Record arm') : null, T.kind === 'audio' ? btn('I', 'mon', 'i', 'Input monitoring') : null, btn('Ø', 'phase', 'm', ka() ? 'ფაზის შებრუნება' : 'Phase invert')].filter(Boolean)),
       auto,
       h('div', { class: 'mx-fader' }, [scale, track, h('div', { class: 'mx-mw' }, [mcv])]),
       h('div', { class: 'mx-read' }, [dbo, pko]),
-      isMaster ? h('div', { class: 'mx-lufs mono' }) : null,
       h('div', { class: 'mx-plate', 'data-tip': T.name || '' }, [h('span', { text: T.name || t('cpro.k.' + T.kind) + (T.role ? ' · ' + t('cpro.r.' + T.role) : '') })])].filter(Boolean));
     el._mtr = () => { const m = E().meter(T.id); clipOn = !!(m && m.clip); drawMeter(m); if (!m) return; pko.textContent = isFinite(m.peak[0]) ? Math.max(m.peak[0], m.peak[1]).toFixed(1) : '−∞'; pko.classList.toggle('clip', clipOn);
       if (isMaster) { const L = E().loudness(); el.querySelector('.mx-lufs').innerHTML = ''; el.querySelector('.mx-lufs').append(h('div', {}, [h('span', { text: 'Peak' }), h('b', { text: isFinite(m.peak[0]) ? Math.max(m.peak[0], m.peak[1]).toFixed(1) : '−∞' })]), h('div', {}, [h('span', { text: 'RMS' }), h('b', { text: isFinite(m.rms[0]) ? Math.max(m.rms[0], m.rms[1]).toFixed(1) : '−∞' })]), h('div', { 'data-tip': 'ITU-R BS.1770, K-weighted' }, [h('span', { text: 'LUFS M' }), h('b', { text: isFinite(L.m) ? L.m.toFixed(1) : '−∞' })]), h('div', {}, [h('span', { text: 'LUFS I' }), h('b', { text: isFinite(L.i) ? L.i.toFixed(1) : '−∞' })])); } };
@@ -304,7 +479,7 @@ PD.cpro = PD.cpro || {};
   /** the editor of one insert, drawn into host; returns the function the frame loop calls (meters, spectrum) */
   function fxEditor(host, sel) {
     host.innerHTML = ''; const T = sel.track === 'master' ? P().master : S().track(sel.track); const f = T && T.fx && T.fx[sel.i]; if (!f) return null;
-    const id = sel.track, i = sel.i, p = Object.assign(C.clone(E().FX_DEF[f.type]), f.p), set = (patch, live) => { const fx = C.clone(T.fx); fx[i].p = Object.assign({}, fx[i].p, patch); if (live) S().setTrack(id, { fx }, { noUndo: true }); else S().tx(E().FX_NAMES[f.type], () => S().setTrack(id, { fx })); };
+    const id = sel.track, i = sel.i, p = Object.assign(C.clone(E().FX_DEF[f.type]), f.p), set = (patch, live) => { const fx = C.clone(T.fx); fx[i].p = Object.assign({}, fx[i].p, patch); if (live) S().setTrack(id, { fx }, { noUndo: true, live: true }); else S().tx(E().FX_NAMES[f.type], () => S().setTrack(id, { fx })); };
     const strip = () => id === 'master' ? E().graph.master : E().graph.strips.get(id), live = () => { const st = strip(); return st && st.fx && st.fx[i]; };
     let draw = null; const knobs = new Map();
     const kn = (label, key, min, max, step, sub, unit, o2) => { const k = knobCtl(label, sub ? p[sub][key] : p[key], Object.assign({ min, max, step, size: 46, fmt: v => fmtV(v, step, unit), on: (v, lv) => { if (sub) { const q = C.clone(p[sub]); q[key] = v; p[sub] = q; set({ [sub]: q }, lv); } else { p[key] = v; set({ [key]: v }, lv); } if (draw) draw(); } }, o2 || {})); knobs.set((sub ? sub + '.' : '') + key, k); return k; };
@@ -362,6 +537,20 @@ PD.cpro = PD.cpro || {};
     else if (f.type === 'gain') body.append(row([kn('Gain', 'db', -48, 24, .1, null, 'dB', { center: true })]));
     return null;
   }
+  function bmCss() { if (document.getElementById('cpr-bm-css')) return; document.head.append(h('style', { id: 'cpr-bm-css', text: `
+.bm-f{flex-wrap:wrap;gap:4px}.bm-f button{height:22px;padding:0 8px;font-size:11px;border-radius:11px}.bm-f button.on{background:rgba(215,165,116,.18);border-color:#D7A574;color:#F3C89E}
+.bm-row{display:grid;grid-template-columns:86px 70px 52px minmax(0,1fr) 52px;align-items:center;gap:4px;height:26px;padding:0 6px;box-sizing:border-box;font-size:11.5px;border-bottom:1px solid #1F1F23}
+.bm-list .bm-row{position:absolute;left:0;right:0;cursor:default}.bm-list .bm-row:hover{background:#18191D}.bm-list .bm-row.sel{background:rgba(215,165,116,.16);box-shadow:inset 2px 0 0 #D7A574}.bm-list .bm-row.bad{color:#FF8A80}
+.bm-head{color:var(--mut);font-size:10px;letter-spacing:.04em;text-transform:uppercase;height:22px;border-bottom:1px solid var(--line)}
+.bm-list{position:relative;height:clamp(150px,34vh,320px);overflow:auto;outline:none;border:1px solid var(--line);border-radius:6px;background:#0F1013}.bm-list:focus-visible{border-color:#D7A574}
+.bm-c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}.bm-c input{width:100%;height:20px;font-size:11.5px;padding:0 4px;box-sizing:border-box}.bm-c input[aria-invalid=true]{border-color:#FF6B5E;box-shadow:0 0 0 1px #FF6B5E}
+.bm-k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.bm-k.ai{color:#9FB7E6}.bm-k.mn{color:#6FD69A}
+.bm-ic{width:22px;height:20px;padding:0;font-size:11px;line-height:1;border-radius:4px;display:inline-grid;place-items:center}.bm-ic.on{border-color:#F5F5F7}
+.bm-pv{position:absolute;left:8px;right:8px;top:24px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;background:rgba(17,26,33,.94);border:1px solid rgba(100,210,255,.55);border-radius:8px;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.bm-pv b{color:#9FE3FF;font-weight:600}.bm-pv .mut{font-size:11px}
+.bm-leg{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--mut);white-space:nowrap}.bm-leg i{display:inline-block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;margin-left:6px}
+.bm-leg i.mn{border-bottom:9px solid #45CB8A}.bm-leg i.ai{border-bottom:9px solid #9FB7E6}.bm-leg i.lk{width:9px;height:3px;border:0;background:#F5F5F7}.bm-leg i.pv{width:0;height:10px;border:0;border-left:1px dashed #64D2FF}
+` })); }
   function plCss() { if (document.getElementById('cpr-pl-css')) return; document.head.append(h('style', { id: 'cpr-pl-css', text: `
 .pl-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #26282D;background:#1A1B20}.pl-bar .sp{flex:1}
 .pl-pw{display:inline-flex!important;align-items:center;gap:6px}.pl-pw svg.i{width:12px;height:12px}.pl-pw.on{color:#45CB8A!important;border-color:#2F7D57!important;background:rgba(69,203,138,.10)!important}.pl-pw:not(.on){color:#EF8A8A!important}
@@ -396,7 +585,7 @@ PD.cpro = PD.cpro || {};
 .mx-row.compact{height:auto;min-height:100%}
 .mx-strip{width:96px;flex:none;background:linear-gradient(#18191D,#141518);border:1px solid #23252A;border-radius:6px;display:flex;flex-direction:column;gap:6px;padding:6px 5px 0;font-size:10.5px;min-height:0;overflow:hidden}
 .mx-strip.master{width:150px;background:linear-gradient(#1E1A15,#16130F);border-color:#4A3A2A;margin-left:10px;position:sticky;right:0;box-shadow:-12px 0 18px rgba(0,0,0,.45)}
-.mx-strip>*{flex:none}.mx-strip>.mx-fader{flex:1 1 0;min-height:90px;overflow:hidden}.mx-sec{display:flex;flex-direction:column;gap:2px}.mx-sl{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:#7C7D86;padding:0 2px}
+.mx-strip>*{flex:none}.mx-strip>.mx-fader{flex:1 1 0;min-height:90px;overflow:hidden}.mx-sec{display:flex;flex-direction:column;gap:2px;flex:none;box-sizing:border-box;min-height:0;overflow:hidden}.mx-sec.io{height:58px}.mx-sec.ins{height:112px}.mx-sec.snd{height:76px;overflow-y:auto;border-top:1px solid #2A2C32;padding-top:4px}.mx-sec .mx-sl{flex:none}.mx-strip>.mx-knobs{flex:none;height:50px}.mx-strip>.mx-btns{flex:none;height:20px;flex-wrap:nowrap}.mx-strip>.mx-btns button{flex:1 1 0;min-width:0;padding:0!important;font-size:9.5px}.mx-strip>.mx-auto{flex:none;height:22px}.mx-strip>.mx-read{flex:none;height:16px}.mx-strip>.mx-plate{flex:none;height:26px;box-sizing:border-box}.mx-in{height:18px;box-sizing:border-box;line-height:13px}.mx-sec.snd .mx-lufs{gap:2px}.mx-sec.snd .mx-lufs div{padding:1px 4px}.mx-sl{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:#7C7D86;padding:0 2px}
 .mx-strip select{width:100%;min-height:19px!important;padding:0 3px!important;font-size:10px!important;background:#0F1013!important;border-color:#2A2C31!important;border-radius:3px!important}
 .mx-in{font-size:10px;color:#A1A1AA;background:#0F1013;border:1px solid #23252A;border-radius:3px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mx-slots{display:flex;flex-direction:column;gap:2px}
@@ -438,7 +627,9 @@ PD.cpro = PD.cpro || {};
     const V = C.vi, p = V.params, sl = (label, k, min, max, step, unit) => { const r = h('input', { type: 'range', min, max, step, value: p[k] }), o = h('span', { class: 'mono', text: p[k] + (unit || '') }); r.oninput = () => { V.set(k, +r.value); o.textContent = r.value + (unit || ''); }; return h('label', { class: 'cpr-f' }, [h('span', { text: label }), h('div', { class: 'row' }, [r, o])]); };
     const st = (label, s, note) => h('div', { class: 'row', style: 'padding:4px 0;border-bottom:1px solid #222226' }, [h('span', { style: 'flex:1', text: label }), h('span', { class: 'cpr-badge ' + (s === 'IMPLEMENTED' ? 'man' : s === 'PARTIAL' ? 'demo' : 'mic'), text: s, 'data-tip': note || '' })]);
     const own = PD.samples ? PD.samples.list : [];
-    return U().panel(t('cpro.sm.engine'), [st('Multi-sampling (string · fret)', 'IMPLEMENTED', '54 + own'), st('Velocity layers', own.some(x => x.vlo != null || x.dyn !== 'mf') ? 'IMPLEMENTED' : 'PARTIAL', ka() ? 'ჩაშენებულში ერთი ფენაა (ძალა: ხმა + ფერი); საკუთარი სემპლებით — რეალური ფენები' : 'one layer built in (velocity: level + colour); own samples give real layers'), st('Round robin', own.length ? 'IMPLEMENTED' : 'PARTIAL', ka() ? 'ჩაშენებულში თითო take-ია' : 'one take per note built in'), st('ADSR envelope', 'IMPLEMENTED'), st('Voice management · polyphony · string choke', 'IMPLEMENTED'), st('Articulation switching', 'IMPLEMENTED'), st('String selection', 'IMPLEMENTED'), st('Humanization', 'IMPLEMENTED'), st('Release samples', 'PARTIAL', ka() ? 'მონიშვნა შესაძლებელია; დაკვრისას ჯერ არ ირთვება' : 'can be labelled; not triggered yet'), st('Sample preloading', 'IMPLEMENTED'),
+    const said = h('div', { class: 'cpr-note', style: 'line-height:1.55' }, [h('div', { text: t('cpro.vi.say1') }), h('div', { text: own.some(x => x.vlo != null || x.dyn !== 'mf') ? t('cpro.vi.sayVelOwn') : t('cpro.vi.sayVel') }), h('div', { text: own.length ? t('cpro.vi.sayRROwn') : t('cpro.vi.sayRR') }), h('div', { text: t('cpro.vi.sayRel') }), h('div', { class: 'mut', text: t('cpro.vi.sayDiag') })]);
+    C.viStatus = () => [['Multi-sampling (string · fret)', 'IMPLEMENTED', '54 + own'], ['Velocity layers', own.some(x => x.vlo != null || x.dyn !== 'mf') ? 'IMPLEMENTED' : 'PARTIAL'], ['Round robin', own.length ? 'IMPLEMENTED' : 'PARTIAL'], ['ADSR envelope', 'IMPLEMENTED'], ['Voice management · polyphony · string choke', 'IMPLEMENTED'], ['Articulation switching', 'IMPLEMENTED'], ['String selection', 'IMPLEMENTED'], ['Humanization', 'IMPLEMENTED'], ['Release samples', 'PARTIAL'], ['Sample preloading', 'IMPLEMENTED']];
+    return U().panel(t('cpro.sm.engine'), [said,
       sl('Attack ms', 'attack', 0, 80, 1), sl('Decay ms', 'decay', 0, 2000, 10), sl('Sustain', 'sustain', 0, 1, .01), sl('Release ms', 'release', 10, 2000, 10), sl('Polyphony', 'poly', 4, 64, 1), sl(ka() ? '↓ სიმებს შორის ms' : '↓ spread ms', 'spreadDown', 0, 40, 1), sl(ka() ? '↑ სიმებს შორის ms' : '↑ spread ms', 'spreadUp', 0, 40, 1), sl('Humanize ± ms', 'humanize', 0, 25, 1), sl('Velocity curve', 'velCurve', .5, 3, .05), sl('Gain dB', 'gain', -24, 12, .5), sl(ka() ? 'სიკაშკაშე' : 'Brightness', 'bright', .3, 2, .05), h('button', { text: 'Reset', onclick: () => { V.reset(); U().go('arrange'); U().go('sampler'); } })]);
   }
   function sampleManager() {
@@ -557,22 +748,22 @@ PD.cpro = PD.cpro || {};
         U().setRow('Snap', sel(C.SNAPS.map(x => [x, x === 'off' ? 'Off' : x]), (P_ && P_.prefs.snap) || '1/16', v => { if (P_) { P_.prefs.snap = v; U().emit('snap'); } }), K('ამ პროექტის ბადე (იგივე, რაც Transport-ში).', 'This project\'s grid (the same as in the transport).')),
         U().setRow(K('Playhead-ის მიყოლა', 'Follow playhead'), U().toggle(L.follow, v => { L.follow = v; }), K('დაკვრისას Timeline თავად გადაიწევს.', 'The timeline scrolls itself while playing.')),
         U().setRow(K('ხელით შესწორებულის დაცვა', 'Protect hand edits'), U().toggle(!P_ || P_.prefs.protect !== false, v => { if (P_) P_.prefs.protect = v; }), K('AI ვერ ცვლის შენ მიერ შეცვლილ, ჩაწერილ ან დაბლოკილ მოვლენებს.', 'The AI never changes events you edited, recorded or locked.'))); } },
-      { k: 'look', icon: 'eye', label: K('იერსახე', 'Appearance'), desc: K('რა ჩანს Timeline-ზე.', 'What the timeline shows.'), build: el => { el.append(
+      { k: 'look', icon: 'eye', label: K('განლაგება და იერი', 'Layout & appearance'), desc: K('რა ჩანს Timeline-ზე.', 'What the timeline shows.'), build: el => { el.append(
         U().setRow(K('Ruler: დრო', 'Ruler: time'), U().toggle(L.rulerTime, v => { L.rulerTime = v; })), U().setRow(K('Ruler: ტაქტები', 'Ruler: bars'), U().toggle(L.rulerBars, v => { L.rulerBars = v; })),
         U().setRow(K('საერთო ტრეკები', 'Global tracks'), U().toggle(L.globals, v => { L.globals = v; }), K('ტემპი, ზომა, ტონალობა, მარკერები, ნაწილები.', 'Tempo, time signature, key, markers, sections.'))); } },
       { k: 'keys', icon: 'key', label: 'Keyboard Shortcuts', desc: K('ყველა ბრძანება, მისი კლავიში და შეცვლა. ტექსტის აკრეფისას shortcut-ები არ მუშაობს.', 'Every command, its key, and changing it. Shortcuts never fire while typing.'), build: el => { const p = pick('cpro.set.keys'); if (p) el.append(p); } },
       { k: 'samples', icon: 'sampler', label: 'Sample Libraries', desc: K('PANDURI VI-ს ჩანაწერები და შენი სემპლები.', 'PANDURI VI\'s recordings and your own samples.'), build: el => { const own = PD.samples ? PD.samples.list : [], bk = C.vi.bankReady(); el.append(h('div', { class: 'cpc-info' }, [h('span', { text: K('ჩაშენებული', 'Built in') }), h('b', { text: bk.ok + ' / ' + bk.n }), h('span', { text: K('შენი სემპლები', 'Your samples') }), h('b', { text: String(own.length) }), h('span', { text: K('სხვა ინსტრუმენტები', 'Other instruments') }), h('b', { text: K('ჩანაწერები ჯერ არ არის', 'no recordings yet') })]),
         h('div', { class: 'row' }, [h('button', { type: 'button', class: 'pri', text: K('ინსტრუმენტების გახსნა', 'Open Instruments'), onclick: () => { U().go('sampler'); } }), h('button', { type: 'button', text: 'Manifest (JSON)', onclick: () => U().download(JSON.stringify(C.vi.manifest(), null, 2), 'panduri-samples.manifest.json', 'application/json') })])); const p = pick('cpro.set.vi'); if (p) el.append(p); } },
-      { k: 'perf', icon: 'beat', label: 'Performance', desc: K('გაზომვები ამ კომპიუტერზე, ახლა.', 'Measured on this computer, now.'), build: el => { const info = h('div', { class: 'cpc-info' }); const paint = () => { const c = E().raw, bufs = [...E().buffers.values()], mb = bufs.reduce((a, b) => a + b.length * b.numberOfChannels * 4, 0) / 1048576, heap = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : K('ბრაუზერი არ ზომავს', 'not measured by this browser');
-          info.innerHTML = ''; [[K('აუდიო ძრავა', 'Audio engine'), c ? c.sampleRate + ' Hz · ' + c.state : '—'], ['Latency', c ? 'base ' + Math.round((c.baseLatency || 0) * 1000) + ' ms · out ' + Math.round((c.outputLatency || 0) * 1000) + ' ms' : '—'], [K('ანალიზი (transients · ტემპი)', 'Analysis (transients · tempo)'), C.dspWorker && C.dspWorker.w ? 'Web Worker · ' + C.dspWorker.runs : C.dspWorker && C.dspWorker.failed ? K('მთავარ thread-ზე', 'main thread') : K('ჯერ არ გაშვებულა', 'not started yet')], [K('გახსნილი აუდიო მეხსიერებაში', 'Decoded audio in memory'), bufs.length + ' · ' + mb.toFixed(1) + ' MB'], ['Waveform cache', E().peaks.size + ''], ['JS heap', heap]].forEach(([a, b]) => info.append(h('span', { text: a }), h('b', { text: b }))); };
-          paint(); const it = setInterval(paint, 1000); el.append(info, U().setRow(K('გამოუყენებელი აუდიოს გათავისუფლება', 'Free audio that is not used'), h('button', { type: 'button', text: K('გათავისუფლება', 'Free'), onclick: () => { const keep = new Set((P() ? P().assets : []).map(a => a.id)); let n = 0; [...E().buffers.keys()].forEach(k => { if (!keep.has(k)) { E().buffers.delete(k); E().peaks.delete(k); n++; } }); U().toast((ka() ? 'გათავისუფლდა: ' : 'Freed: ') + n); paint(); } }), K('აუდიო, რომელიც ამ პროექტში აღარ არის (წაშლილი ან სხვა პროექტისაა).', 'Audio no longer in this project (deleted, or from another project).'))); return () => clearInterval(it); } },
+      { k: 'perf', icon: 'beat', label: K('დიაგნოსტიკა', 'Diagnostics'), desc: K('გაზომვები ამ კომპიუტერზე, ახლა · latency · PANDURI VI-ს შესაძლებლობები.', 'Measured on this computer, now · latency · what PANDURI VI does.'), build: el => { const info = h('div', { class: 'cpc-info' }); const paint = () => { const c = E().raw, bufs = [...E().buffers.values()], mb = bufs.reduce((a, b) => a + b.length * b.numberOfChannels * 4, 0) / 1048576, heap = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : K('ბრაუზერი არ ზომავს', 'not measured by this browser');
+          info.innerHTML = ''; [[K('აუდიო ძრავა', 'Audio engine'), c ? c.sampleRate + ' Hz · ' + c.state : '—'], [K('Latency — პარამეტრი', 'Latency — configured'), (PD.store.get('cpro.audio', {}).latency || 'interactive') + (PD.store.get('cpro.audio', {}).sr ? ' · ' + PD.store.get('cpro.audio', {}).sr + ' Hz' : '')], [K('Latency — მოწყობილობა ამბობს', 'Latency — reported by the device'), c ? 'base ' + Math.round((c.baseLatency || 0) * 1000) + ' ms · out ' + Math.round((c.outputLatency || 0) * 1000) + ' ms' : '—'], [K('Latency — გაზომილი (კალიბრაცია)', 'Latency — measured (calibration)'), PD.store.get('cpro.audio', {}).inLatency != null ? PD.store.get('cpro.audio', {}).inLatency + ' ms round trip' : K('არ გაზომილა — Audio → კალიბრაცია', 'not measured — Audio → calibration')], ['Transport', E().T.stall ? K('საათი გაჩერებულია', 'clock stalled') : E().T.err ? K('ვერ ჩაირთო', 'did not start') : K('ნორმალურად', 'normal')], [K('ანალიზი (transients · ტემპი)', 'Analysis (transients · tempo)'), C.dspWorker && C.dspWorker.w ? 'Web Worker · ' + C.dspWorker.runs : C.dspWorker && C.dspWorker.failed ? K('მთავარ thread-ზე', 'main thread') : K('ჯერ არ გაშვებულა', 'not started yet')], [K('გახსნილი აუდიო მეხსიერებაში', 'Decoded audio in memory'), bufs.length + ' · ' + mb.toFixed(1) + ' MB'], ['Waveform cache', E().peaks.size + ''], ['JS heap', heap]].forEach(([a, b]) => info.append(h('span', { text: a }), h('b', { text: b }))); };
+          paint(); const it = setInterval(paint, 1000); const vst = (C.viStatus ? C.viStatus() : []).map(([a, b]) => h('div', { class: 'row', style: 'padding:3px 0;border-bottom:1px solid #222226' }, [h('span', { style: 'flex:1', text: a }), h('span', { class: 'cpr-badge ' + (b === 'IMPLEMENTED' ? 'man' : 'demo'), text: b })])); el.append(info, h('div', { class: 'lbl', style: 'margin-top:10px', text: 'PANDURI VI · engine status' }), ...vst, U().setRow(K('გამოუყენებელი აუდიოს გათავისუფლება', 'Free audio that is not used'), h('button', { type: 'button', text: K('გათავისუფლება', 'Free'), onclick: () => { const keep = new Set((P() ? P().assets : []).map(a => a.id)); let n = 0; [...E().buffers.keys()].forEach(k => { if (!keep.has(k)) { E().buffers.delete(k); E().peaks.delete(k); n++; } }); U().toast((ka() ? 'გათავისუფლდა: ' : 'Freed: ') + n); paint(); } }), K('აუდიო, რომელიც ამ პროექტში აღარ არის (წაშლილი ან სხვა პროექტისაა).', 'Audio no longer in this project (deleted, or from another project).'))); return () => clearInterval(it); } },
       { k: 'store', icon: 'folder', label: 'Storage & Backup', desc: K('სად ინახება პროექტი და როგორ აღდგება.', 'Where the project is kept and how it comes back.'), build: el => { const info = h('div', { class: 'cpc-info' }), V = P() ? PD.store.get('cpro.ver.' + P().id, []) : [];
           const put = (a, b) => info.append(h('span', { text: a }), h('b', { text: b })); put(K('ვერსიები ამ კომპიუტერზე', 'Versions on this computer'), V.length + (V.length ? ' · ' + new Date(V[V.length - 1].at || Date.now()).toLocaleString() : '')); put('Autosave', K('ცვლილებიდან რამდენიმე წამში + Recovery ასლი', 'a few seconds after a change + a recovery copy'));
           if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { put(K('დაკავებული ადგილი', 'Space used'), (e.usage / 1048576).toFixed(1) + ' MB / ' + (e.quota / 1073741824).toFixed(1) + ' GB'); if (navigator.storage.persisted) navigator.storage.persisted().then(p => put(K('დაცული საცავი', 'Persistent storage'), p ? K('დიახ', 'yes') : K('არა', 'no'))); });
           el.append(info, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { type: 'button', text: t('cpro.ver.title'), onclick: () => C.project.versions() }), U().btn({ text: K('სარეზერვო ასლი (.panduri)', 'Backup (.panduri)'), cmd: 'file.exportPackage' }), navigator.storage && navigator.storage.persist ? h('button', { type: 'button', text: K('საცავის დაცვის მოთხოვნა', 'Ask for persistent storage'), onclick: async () => { const ok = await navigator.storage.persist(); U().toast(ok ? '✓' : (ka() ? 'ბრაუზერმა უარი თქვა' : 'The browser declined')); } }) : null].filter(Boolean)),
             h('p', { class: 'cpc-d', text: K('პროექტი ამ კომპიუტერის საცავში ინახება; მფლობელის ანგარიშით შესვლისას — სერვერზეც (პირად, მხოლოდ შენთვის). ბოლო 30 ვერსია აქ რჩება.', 'The project is kept in this computer\'s storage; signed in as the owner, on the server too (private, yours only). The last 30 versions stay here.') })); } }
     ];
-    const c = U().center(host, items, 'cpro.set.cat', cat); host._show = c.show; return () => { c.destroy(); if (ctx._un) ctx._un(); };
+    const c = U().center(host, items, 'cpro.set.cat', cat, { search: true }); host._show = c.show; return () => { c.destroy(); if (ctx._un) ctx._un(); };
   };
   C.openSettings = cat => { const w = U().float({ id: 'settings', icon: 'settings', title: t('cpro.set.title'), w: 940, h: 640 }); if (w.body.firstChild) { if (cat && w.body._show) w.body._show(cat); return w; } const un = C.settingsUI(w.body, cat); const close0 = w.close; w.close = () => { un(); close0(); }; return w; };
   C.ws.add('settings', { mount(el) { const box = h('div', { style: 'position:absolute;inset:0' }); el.append(box); this._un = C.settingsUI(box, C._focusKeys ? 'keys' : null); C._focusKeys = false; }, unmount() { if (this._un) this._un(); } });

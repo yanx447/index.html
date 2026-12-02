@@ -78,8 +78,10 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
   console.log('\n# 7. rhythm editor: step sequencer → timeline, duplicate, delete, playback through PANDURI VI');
   await p.evaluate(() => { PD.cpro.eng.seek(0); PD.cpro.ui.go('rhythm'); }); await p.waitForTimeout(500);   // the step window opens where the playhead is
   const cells = await p.$$('.seq button.cell'), cell = async i => { const L = await p.$$('.seq button.cell'); await L[i].click(); await p.waitForTimeout(60); };   // the grid is drawn again after every change
-  ok(cells.length >= 9 * 16, 'the step sequencer shows ' + cells.length + ' cells (9 rows × steps)');
-  await cell(0); await cell(16 + 2); await cell(2 * 16 + 4); await cell(8 * 16 + 6); await cell(4 * 16 + 8); await p.waitForTimeout(150);
+  ok(cells.length === 5 * 16, 'the step sequencer first shows ↓ ↑ ↓! ↑! and the rest: ' + cells.length + ' cells (5 rows × 16 steps)');
+  if (!(await p.evaluate(() => PD.store.get('cpro.seq.more', false)))) { await p.locator('.cpe button', { hasText: /სხვა არტიკულაციები|More articulations/ }).first().click(); await p.waitForTimeout(150); }
+  ok((await p.$$('.seq button.cell')).length === 9 * 16, 'with “More articulations” open: 9 rows × 16 steps');
+  await cell(0); await cell(16 + 2); await cell(2 * 16 + 4); await cell(4 * 16 + 6); await cell(5 * 16 + 8); await p.waitForTimeout(150);   // rows: ↓ ↑ ↓! ↑! rest, then the triplet …
   const rh = await p.evaluate(() => { const C = PD.cpro, tr = C.store.P.tracks.find(t => t.kind === 'rhythm'); return C.store.of(tr.id).map(e => e.k + '@' + C.tm.fmtBBT(C.ev.s(e))); });
   ok(rh.length === 5 && rh.join() === 'd@001.1.000,u@001.1.480,D@001.2.000,r@001.2.480,t@001.3.000', 'down, up, accent, pause, triplet are on the timeline at once', rh);
   await cell(16 + 0); await p.waitForTimeout(100);
