@@ -6053,10 +6053,8 @@ button.xp-tile:active { background: var(--surface2); }
 .cp-gific { display: inline-grid; place-items: center; width: 22px; height: 22px; font-size: 8.5px; font-weight: 800; letter-spacing: .02em; border: 1.6px solid currentColor; border-radius: 5px; }
 
 /* a comment: the writer's current photo on the left, the name taps through to the profile */
-.fd-cmt { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; }
-.fd-cmt > * { grid-column: 2; }
-.fd-cmt > .fd-cmtface { grid-column: 1; grid-row: 1 / span 6; align-self: start; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
-.fd-cmtface .avatar { width: 34px; height: 34px; font-size: 14px; }
+/* the comment rows themselves: messenger.css (.fd-comments-sheet) */
+.fd-cmtface .avatar { width: 36px; height: 36px; font-size: 14px; }
 .fd-cmtface .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .fd-cmtname { padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; }
 .fd-cmtname:hover { text-decoration: underline; }
@@ -6547,6 +6545,47 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
 @keyframes ms-peek-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ms-peek,.ms-peek-acts,.ms-peek-back{animation:none}.cm-crow,.cm-pal{transition:none}}
 @media (min-width:900px){.ms-peek-back{flex-direction:row;align-items:center}.ms-peek-acts{align-self:center}}
+
+/* the comments sheet: a steady height; the head and the composer stay, the comments scroll between them */
+.sheet.fd-comments-sheet{height:min(76dvh,680px);overflow:hidden;gap:0;padding-bottom:calc(12px + var(--safe-b))}
+.fd-cmh{flex:none;display:flex;align-items:center;gap:8px;padding:2px 0 12px;border-bottom:1px solid var(--line)}
+.fd-cmh h2{margin:0}
+.fd-cmh-n{color:var(--muted);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.fd-cmh-x{margin-left:auto;flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--surface2);color:var(--fg2);cursor:pointer}
+.fd-cmh-x svg{width:17px;height:17px}.fd-cmh-x:hover{color:var(--fg)}
+.fd-comments-sheet .fd-cms{flex:1;min-height:0;max-height:none;overflow:auto;gap:0;padding:4px 0;overscroll-behavior:contain}
+.fd-cmt{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px;align-items:start;padding:10px 0}
+.fd-cmt + .fd-cmt{border-top:1px solid var(--line)}
+.fd-cmt > .fd-cmtface{padding:0;border:0;background:none;cursor:pointer;border-radius:50%}
+.fd-cmt-body{min-width:0;display:flex;flex-direction:column;gap:3px}
+.fd-cmt-body small{display:flex;align-items:baseline;gap:6px;min-width:0;color:var(--muted);font-size:12px}
+.fd-cmt-body .fd-cmtname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.fd-cmt.op .fd-cmtname{color:var(--brass2)}
+.fd-cmt-at{flex:none}
+.fd-cmt-body p{margin:0;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.fd-cms .fd-cmt .sp-sticker{width:max-content;align-items:flex-start;margin:2px 0}.fd-cms .fd-cmt .sp-sticker .ck-art{width:96px}
+.fd-cmt-acts{display:flex;margin:-6px -6px 0 0}
+.fd-cmt-acts .cm-flag{width:34px;height:34px;border-radius:50%;opacity:.42}
+.fd-cmt-acts .cm-flag svg{width:16px;height:16px}
+.fd-cmt-acts .cm-flag:is(:hover,:focus-visible){opacity:1;background:var(--surface2)}
+.fd-cmt-sk{display:grid;grid-template-columns:36px 1fr;column-gap:10px;padding:10px 0;animation:fdSk 1.2s ease-in-out infinite}
+.fd-cmt-sk i{width:36px;height:36px;border-radius:50%;background:var(--surface2)}
+.fd-cmt-sk span{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.fd-cmt-sk b{display:block;width:34%;height:10px;border-radius:5px;background:var(--surface2)}.fd-cmt-sk b+b{width:76%}
+@keyframes fdSk{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.fd-cmt-sk{animation:none}}
+.fd-cm-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:100%;padding:24px 12px;text-align:center;color:var(--muted)}
+.fd-cm-state > span{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--surface2);color:var(--brass2)}
+.fd-cm-state > span svg{width:28px;height:28px}
+.fd-cm-state p{margin:0;max-width:30ch;font-size:15px}
+.fd-comments-sheet .fd-comment-bar{flex:none;position:static;align-items:flex-end;gap:4px;margin-top:8px;padding:5px;border-radius:24px}
+.fd-comments-sheet .fd-comment-bar .input{min-height:40px;max-height:132px;padding:9px 12px;border:0;border-radius:18px;background:transparent;box-shadow:none;line-height:1.4;font-size:15px}
+.fd-comments-sheet .fd-comment-bar .ck-eb{width:40px;height:40px;border:0;border-radius:50%;background:transparent}
+.fd-comments-sheet .fd-comment-bar .ck-eb:focus:not(:focus-visible){outline:none;box-shadow:none}
+.fd-comments-sheet .fd-comment-bar .fd-comment-stickers[aria-expanded=true]{background:var(--brass-wash)}
+.fd-comments-sheet .fd-comment-bar .btn.primary.icon{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}
+.fd-cmh-x:focus:not(:focus-visible){outline:none;box-shadow:none}
+.fd-comments-sheet .fd-comment-bar textarea.input{border:0!important;box-shadow:none!important;outline:none}
 
 @layer ds {
 :root {

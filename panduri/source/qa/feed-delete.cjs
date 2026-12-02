@@ -76,7 +76,8 @@ async function run(b, who) {
     return pg.evaluate(() => [...document.querySelectorAll('.sheet .fd-cmt')].map(c => !!c.querySelector('.cm-flag[aria-label="წაშლა"]'))); };
   out.mineComments = await comments(50); await closeSheet();
   out.otherComments = await comments(40);
-  if (who.owner) { refuse = true; await pg.evaluate(() => document.querySelector('.sheet .fd-cmt .cm-flag[aria-label="წაშლა"]').click()); await pg.waitForTimeout(700);
+  if (who.owner) { refuse = true; await pg.evaluate(() => document.querySelector('.sheet .fd-cmt .cm-flag[aria-label="წაშლა"]').click()); await pg.waitForTimeout(500);
+    await pg.evaluate(() => [...document.querySelectorAll('.sheet')].pop().querySelector('.btn.primary').click()); await pg.waitForTimeout(700);   // „delete this comment?"
     out.commentRefused = await pg.evaluate(() => (document.getElementById('toast') || {}).textContent || ''); refuse = false; }
   await closeSheet();
   // the reports: a page of their own, and the friends page's link to it (only the owner's)

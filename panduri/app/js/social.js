@@ -11,7 +11,7 @@ PD.i18n.add({
   'fd.post': ['გამოქვეყნება', 'Post'], 'fd.uploading': ['იტვირთება… {p}%', 'Uploading… {p}%'], 'fd.preparing': ['მზადდება…', 'Preparing…'],
   'fd.tooBig': ['ფაილი ძალიან დიდია (მაქს. {n} MB).', 'The file is too large (max {n} MB).'], 'fd.tooLong': ['ძალიან გრძელია (მაქს. {n} წუთი).', 'Too long (max {n} minutes).'],
   'fd.badFile': ['ეს ფაილი ვერ წაიკითხა — სცადე სხვა ფორმატი.', 'This file could not be read — try another format.'],
-  'fd.comments': ['კომენტარები', 'Comments'], 'fd.noComments': ['ჯერ კომენტარი არ არის — დაწერე პირველი.', 'No comments yet — write the first.'], 'fd.writeC': ['დაწერე კომენტარი…', 'Write a comment…'],
+  'fd.comments': ['კომენტარები', 'Comments'], 'fd.noComments': ['ჯერ კომენტარი არ არის — დაწერე პირველი.', 'No comments yet — write the first.'], 'fd.cmFail': ['კომენტარები ახლა ვერ ჩაიტვირთა.', 'The comments could not be loaded just now.'], 'fd.retry': ['თავიდან ცდა', 'Try again'], 'fd.deleteCQ': ['წაიშალოს ეს კომენტარი?', 'Delete this comment?'], 'fd.writeC': ['დაწერე კომენტარი…', 'Write a comment…'],
   'fd.removeSticker': ['სტიკერის მოცილება', 'Remove sticker'], 'fd.longStickerComment': ['სტიკერის გასაგზავნად კომენტარი ოდნავ შეამოკლე.', 'Shorten the comment to leave room for the sticker.'],
   'fd.share': ['გაზიარება', 'Share'], 'fd.sendTo': ['გაუგზავნე მეგობარს ჩატში', 'Send to a friend in chat'], 'fd.sent': ['გაიგზავნა', 'Sent'], 'fd.noFriendsYet': ['გასაზიარებლად ჯერ მეგობარი დაამატე.', 'Add a friend first to share with them.'],
   'fd.shareOut': ['სხვაგან გაზიარება', 'Share elsewhere'], 'fd.copy': ['ბმულის კოპირება', 'Copy link'], 'fd.shareText': ['ნახე ფანდურის აპში: {s}', 'See it in the Fanduri app: {s}'],
@@ -700,29 +700,38 @@ PD.social = (() => {
         finally { sending = false; inp.disabled = open.disabled = submit.disabled = remove.disabled = false; }
       }
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
-      b.append(h('h2', { 'data-t': 'fd.comments' }), list, tray, draft, h('div', { class: 'cm-bar fd-comment-bar' }, [PD.chatkit.emojiButton(inp), open, inp, submit]));
+      // one line to start with, growing as the comment does (up to about five lines)
+      const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 132) + 'px'; };
+      inp.rows = 1; inp.addEventListener('input', grow);
+      const count = h('span', { class: 'fd-cmh-n' });
+      b.append(h('div', { class: 'fd-cmh' }, [h('h2', { 'data-t': 'fd.comments' }), count, h('button', { type: 'button', class: 'fd-cmh-x', 'aria-label': t('close'), html: PD.ic.close, onclick: () => close() })]),
+        list, tray, draft, h('div', { class: 'cm-bar fd-comment-bar' }, [PD.chatkit.emojiButton(inp), open, inp, submit]));
+      list.append(...[0, 1, 2].map(() => h('div', { class: 'fd-cmt-sk', 'aria-hidden': 'true' }, [h('i'), h('span', {}, [h('b'), h('b')])])));   // while the comments arrive
+      const state = (key, retry) => { list.replaceChildren(h('div', { class: 'fd-cm-state' }, [h('span', { html: ic.chat }), h('p', { 'data-t': key }), retry ? h('button', { type: 'button', class: 'btn small', 'data-t': 'fd.retry', onclick: () => load() }) : null].filter(Boolean))); PD.i18n.apply(list); };
+      const del = r => PD.ui.confirm(t('fd.deleteCQ'), async () => { try { if (!(await C.social.uncomment(r.id)) && r.author !== C.uid) PD.ui.toast(t('fd.noDeleteC')); load(); } catch (e) { PD.ui.toast(U().err(e)); } });
       async function load() {
         try {
           const rows = await C.social.comments(p.id) || [];
           if (!alive) return;
-          list.replaceChildren(); onCount && onCount(rows.length);
-          if (!rows.length) { list.appendChild(h('p', { class: 'muted', 'data-t': 'fd.noComments' })); PD.i18n.apply(list); return; }
+          onCount && onCount(rows.length); count.textContent = rows.length ? String(rows.length) : '';
+          if (!rows.length) return state('fd.noComments');
           const who = await faces(rows.map(r => r.author)); if (!alive) return;
+          list.replaceChildren();
           rows.forEach(r => {
             const f = who.get(r.author), nm = (f && (f.name || (f.nick && '@' + f.nick))) || r.author_name || '—';
             const { sticker, text } = readComment(r.body);
             const caption = text ? h('p') : null;
             if (caption) PD.chatkit.appendEmoji(caption, text);
             const go = () => { close(); PD.app.go('community', 'u:' + r.author); };
-            list.append(h('div', { class: 'cm-reply fd-cmt' }, [h('button', { type: 'button', class: 'fd-cmtface', 'aria-label': nm, onclick: go }, [avatar(f && f.avatar, nm)]),
-            h('small', {}, [h('button', { type: 'button', class: 'fd-cmtname', text: nm, onclick: go }), document.createTextNode(' · ' + U().ago(r.created_at))]), sticker ? PD.chatkit.sticker(sticker) : null, caption,
-            h('div', { class: 'row', style: 'gap:2px;justify-content:flex-end' }, [
-              // a comment is deleted by its author or by the app's owner — not by the video's author (feed_comments "own or owner comments remove")
-              (r.author === C.uid || C.isOwner) ? h('button', { class: 'cm-flag', 'aria-label': t('cm.delete'), html: IC.trash, onclick: async () => { try { if (!(await C.social.uncomment(r.id)) && r.author !== C.uid) PD.ui.toast(t('fd.noDeleteC')); load(); } catch (e) { PD.ui.toast(U().err(e)); } } }) : null,
-              r.author !== C.uid ? h('button', { class: 'cm-flag', 'aria-label': t('md.report'), html: IC.flag, onclick: () => U().reportSheet('comment', r.id) }) : null].filter(Boolean))].filter(Boolean)));
+            list.append(h('div', { class: 'fd-cmt' + (r.author === p.author ? ' op' : '') }, [h('button', { type: 'button', class: 'fd-cmtface', 'aria-label': nm, onclick: go }, [avatar(f && f.avatar, nm)]),
+              h('div', { class: 'fd-cmt-body' }, [h('small', {}, [h('button', { type: 'button', class: 'fd-cmtname', text: nm, onclick: go }), h('span', { class: 'fd-cmt-at', text: U().ago(r.created_at) })]), sticker ? PD.chatkit.sticker(sticker) : null, caption].filter(Boolean)),
+              h('div', { class: 'fd-cmt-acts' }, [
+                // a comment is deleted by its author or by the app's owner — not by the video's author (feed_comments "own or owner comments remove")
+                (r.author === C.uid || C.isOwner) ? h('button', { class: 'cm-flag', 'aria-label': t('cm.delete'), title: t('cm.delete'), html: IC.trash, onclick: () => del(r) }) : null,
+                r.author !== C.uid ? h('button', { class: 'cm-flag', 'aria-label': t('md.report'), title: t('md.report'), html: IC.flag, onclick: () => U().reportSheet('comment', r.id) }) : null].filter(Boolean))]));
           });
           list.scrollTop = list.scrollHeight;
-        } catch (e) { if (alive) list.textContent = U().err(e); }
+        } catch (e) { if (alive) { console.warn('comments:', e); state('fd.cmFail', true); } }   // loading, not sending: never „this cannot be sent"
       }
       load();
       return () => { alive = false; };
