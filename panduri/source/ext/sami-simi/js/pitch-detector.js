@@ -185,6 +185,22 @@ export class PitchDetector {
       }
     }
 
+    // A microphone can pick up much more of the bass string's second harmonic than
+    // its fundamental. When the periods are almost tied, require a resolved spectral
+    // peak at the lower pitch before selecting it. A real A4 has no such A3 peak.
+    let recoveredFundamental = 0;
+    if (this.refine && prior) {
+      const lag = this.peakLag[sel];
+      const f = this.sr / lag;
+      if (prior(f) < .3 && prior(f / 2) > .7) {
+        const lower = this.findPeakNear(2 * lag, Math.max(2, lag * .05));
+        if (lower >= 0 && this.peakVal[lower] >= Math.max(.88, this.peakVal[sel] - .025)) {
+          recoveredFundamental = this.refineFundamental(this.sr / this.peakLag[lower], true);
+          if (recoveredFundamental) { sel = lower; res.octaveCorrected = true; }
+        }
+      }
+    }
+
     const out = this._tmp || (this._tmp = new Float64Array(2));
     this.interp(this.peakLag[sel], out);
     const lag = out[0], val = out[1];
@@ -208,7 +224,7 @@ export class PitchDetector {
     //    can pull that compromise by >10¢. Tuners measure the fundamental, so — when H1 is clearly
     //    present — re-measure it directly as the peak of the windowed spectrum near the MPM pitch.
     if (this.refine) {
-      const f1 = this.refineFundamental(res.freq);
+      const f1 = recoveredFundamental || this.refineFundamental(res.freq, prior && prior(res.freq) > .7);
       if (f1 > 0) { res.mpmFreq = res.freq; res.freq = f1; res.lag = this.sr / f1; }
     }
     return res;
@@ -245,7 +261,7 @@ export class PitchDetector {
     return out;
   }
 
-  refineFundamental(f) {
+  refineFundamental(f, allowWeak = false) {
     const W = this.W;
     if (!this.hann) {
       this.hann = new Float64Array(W); this.xw = new Float64Array(W);
@@ -261,7 +277,11 @@ export class PitchDetector {
     // fundamental must be a real component, not a weak residue under strong harmonics
     let mh = 0;
     for (let h = 2; h <= 4; h++) { const m = this.mag(h * f1); if (m > mh) mh = m; }
-    if (m1 < 0.12 * mh) return 0;
+    if (m1 < 0.12 * mh) {
+      if (!allowWeak || m1 < .035 * mh) return 0;
+      const width = 2 * this.sr / W;
+      if (m1 < 3 * Math.max(this.mag(f1 - width), this.mag(f1 + width))) return 0;
+    }
     return f1;
   }
 }

@@ -134,6 +134,31 @@ PD.rhythmsUI = (() => {
     w.append(h('div', { class: 'row' }, [h('button', { class: 'btn small backbtn', html: PD.ic.back + '<span class="sr" data-t="back"></span>', onclick: () => PD.app.back('rhythms') })]),
       h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, [h('span', { class: 'kicker', text: t('nav.rhythms') + ' · ' + t('rh.strokes', { n: r.strokes.length }) }), h('h1', { text: PD.i18n.pick(r.name) }),
         h('div', { class: 'row' }, [(gen ? null : h('span', { class: 'tag' + (r.source === 'draft' ? ' warn' : ''), text: t(r.source === 'draft' ? 'rh.draft' : 'rh.teacher') })), h('span', { class: 'muted', text: t('rh.usage', { u: PD.i18n.pick(r.usage).join(' · ') }) })])]));
+    let doliPlayer = null;
+    if (r.id === 'acharuli' && PD.doli?.available()) {
+      const fanduri = h('div', { class: 'doli-mode-panel' });
+      doliPlayer = PD.doli.player();
+      const drum = h('section', { class: 'card doli-card' }, [
+        h('small', { class: 'tag', 'data-t': 'doli.original' }),
+        patternRow(r, true), doliPlayer.el,
+        h('button', { class: 'btn', 'data-t': 'doli.drills', onclick: () => PD.app.go('doli') })
+      ]);
+      const fanduriButton = h('button', { 'data-t': 'doli.fanduri', onclick: () => select(false) });
+      const doliButton = h('button', { 'data-t': 'doli.name', onclick: () => select(true) });
+      function select(showDoli) {
+        if (showDoli === fanduri.hidden) return;
+        if (showDoli) stop(); else doliPlayer.stop();
+        fanduri.hidden = showDoli;
+        drum.hidden = !showDoli;
+        fanduriButton.setAttribute('aria-pressed', String(!showDoli));
+        doliButton.setAttribute('aria-pressed', String(showDoli));
+      }
+      fanduriButton.setAttribute('aria-pressed', 'true');
+      doliButton.setAttribute('aria-pressed', 'false');
+      drum.hidden = true;
+      w.append(h('div', { class: 'seg doli-source', role: 'group', 'aria-label': t('doli.source') }, [fanduriButton, doliButton]), drum, fanduri);
+      w = fanduri;
+    }
     if (r.timing.src === 'default') w.append(h('p', { class: 'tag warn', style: 'display:block;padding:10px 12px;line-height:1.5', text: t('rh.timingDefault') }));
     /* live preview: pattern + current/next + right-hand animation */
     const row = patternRow(r, true);
@@ -420,7 +445,7 @@ PD.rhythmsUI = (() => {
     })();
 
     requestAnimationFrame(() => { draw(-1); mark(-1); });
-    const un = PD.bus.on('route', () => { stop(); un(); });
+    const un = PD.bus.on('route', () => { stop(); doliPlayer?.stop(); un(); });
   }
   return { list, detail, patternRow, arrowSVG, strokeAt, preview, hasRecording: rid => recsOf(rid).length > 0 };
 })();

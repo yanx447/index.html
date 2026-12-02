@@ -1,0 +1,204 @@
+name: PANDURI public installers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'panduri/package.json'
+      - '.github/workflows/panduri-public-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: panduri-public-release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      android_code: ${{ steps.version.outputs.android_code }}
+      build: ${{ steps.release.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the official app version
+        id: version
+        run: |
+          node <<'JS' >> "$GITHUB_OUTPUT"
+          const {version} = require('./panduri/package.json');
+          if (!/^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$/.test(version)) throw Error('A stable version is required');
+          const [major, minor, patch] = version.split('.').map(Number);
+          console.log(`version=${version}`);
+          console.log(`android_code=${1_000_000 + major * 1_000_000 + minor * 1_000 + patch}`);
+          JS
+      - name: Skip already published versions
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "panduri-v$VERSION" --json isDraft --jq '.isDraft == false' | grep -qx true; then
+            echo 'build=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'build=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  android:
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: panduri
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --no-audit --no-fund
+      - name: Build the same web app used by the desktop installers
+        run: |
+          python -m pip install Pillow
+          (cd source && python build.py)
+          node -e 'const fs = require("node:fs"); const file = "capacitor.config.json"; const config = require("./" + file); config.webDir = "source/dist/app"; fs.writeFileSync(file, JSON.stringify(config));'
+      - run: bash scripts/native-setup.sh android
+        env:
+          BUILD_NUMBER: ${{ needs.version.outputs.android_code }}
+      - name: Sign and verify the APK
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${KS_B64:?Set the Android release keystore in GitHub Actions}"
+          : "${KS_PASS:?Android release keystore password is missing}"
+          : "${KEY_ALIAS:?Android release key alias is missing}"
+          : "${KEY_PASS:?Android release key password is missing}"
+          umask 077
+          store="$RUNNER_TEMP/panduri-release.jks"
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "$KS_B64" | base64 -d > "$store"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$store" \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+          apk=app/build/outputs/apk/release/app-release.apk
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          "$apksigner" verify "$apk"
+          cp "$apk" "$RUNNER_TEMP/Panduri-$VERSION-Android.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panduri-android
+          path: ${{ runner.temp }}/Panduri-${{ needs.version.outputs.version }}-Android.apk
+          if-no-files-found: error
+          compression-level: 0
+
+  desktop:
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install desktop build tools
+        working-directory: panduri/desktop
+        run: |
+          python -m pip install Pillow
+          brew install makensis
+          npm ci --no-audit --no-fund
+      - name: Package both Mac installers
+        working-directory: panduri/desktop
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # An unset GitHub secret is an empty string. Electron Builder treats an empty CSC_LINK as a local path.
+          if [[ -z "$CSC_LINK" ]]; then unset CSC_LINK; fi
+          npm run installers:mac
+      - name: Package the Windows installer
+        working-directory: panduri/desktop
+        run: npm run installers:win -- --skip-web
+      - name: Collect the three desktop installers
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/panduri-desktop"
+          cp "საინსტალაციო/macos/Panduri-$VERSION-macOS-arm64.dmg" \
+            "საინსტალაციო/macos/Panduri-$VERSION-macOS-x64.dmg" \
+            "საინსტალაციო/windows/Panduri-$VERSION-Windows-Setup.exe" "$RUNNER_TEMP/panduri-desktop/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panduri-desktop
+          path: ${{ runner.temp }}/panduri-desktop/
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: [version, android, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: panduri-*
+          path: packages
+          merge-multiple: true
+      - name: Publish a complete GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="panduri-v$VERSION"
+          installers=(
+            "packages/Panduri-$VERSION-Android.apk"
+            "packages/Panduri-$VERSION-macOS-arm64.dmg"
+            "packages/Panduri-$VERSION-macOS-x64.dmg"
+            "packages/Panduri-$VERSION-Windows-Setup.exe"
+          )
+          for installer in "${installers[@]}"; do test -s "$installer"; done
+          if existing=$(gh release view "$tag" --json isDraft,targetCommitish); then
+            if [[ $(jq -r '.isDraft' <<< "$existing") != true ]]; then exit 0; fi
+            if [[ $(jq -r '.targetCommitish' <<< "$existing") != "$GITHUB_SHA" ]]; then
+              echo 'This draft belongs to another commit. Bump the app version or retry that commit.' >&2
+              exit 1
+            fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --draft \
+              --title "PANDURI $VERSION" --notes 'Download PANDURI for Android, Windows and macOS.'
+          fi
+          gh release upload "$tag" "${installers[@]}" --clobber
+          gh release edit "$tag" --draft=false --latest

@@ -3,7 +3,7 @@
 import { TuningModel } from './tuning.js';
 const namer = new TuningModel(); // sharp note names for the tuning editor
 import { PitchDetector } from './pitch-detector.js';
-import { PitchTracker, State } from './tracker.js';
+import { PitchTracker, State, TUNING_CONFIRM_MS } from './tracker.js';
 import { instruction, accuracyBand } from './guidance.js';
 import { AudioInput, micSupport, audioContext, resumeContext } from './audio-input.js';
 import { ReferenceEngine } from './reference.js';
@@ -21,7 +21,6 @@ const WINDOW = 4096;
 const SITE_URL = 'https://yanx447.github.io/index.html/sami-simi/';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const ANALYSIS_MS = 33;           // ≈30 analyses per second, independent of the display
-const DONE_MS = { auto: 700, manual: 700, guided: 900 };
 
 const $ = (s) => document.querySelector(s);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -117,7 +116,7 @@ function renderLabels() {
     aria: (s, d) => t('aria.peg', { n: s.number, note: noteName(s), sci: s.latin + s.octave }) + (d ? t('aria.pegDone') : ''),
   });
   if (!running || isIdle()) showIdleNote();
-  el.target.textContent = strs[current].freq.toFixed(2);
+  renderTarget();
 }
 
 function isIdle() {
@@ -131,8 +130,12 @@ function setCurrent(i) {
   if (i === current && head.active === i) return;
   current = i;
   head.setActive(i);
-  el.target.textContent = model.strings[i].freq.toFixed(2);
+  renderTarget();
   if (reference.droning) reference.droneTo(model.strings[i].freq, i);
+}
+
+function renderTarget() {
+  el.target.textContent = (model.strings[current].freq * (S.harmonic ? 2 : 1)).toFixed(2);
 }
 
 /** reference button: a single pluck, or a continuous tone until stopped */
@@ -152,8 +155,9 @@ function pickString(i) {
   S.selected = i;
   if (S.mode === 'guided') guidedNextAt = 0;
   persist();
-  tracker.configure({ mode: S.mode, selected: i, awaitOnset: running });
+  tracker.configure({ mode: S.mode, selected: i, awaitOnset: false });
   setCurrent(i);
+  if (isIdle()) showIdleNote();
   renderMode();
   if (reference.droning) { updateInstruction(true); return; } // the drone already moved to this string
   if (!running) { showIdleNote(); updateInstruction(true); playReference(i); }
@@ -168,7 +172,7 @@ function setMode(mode) {
     toast(t('toast.guided'));
   }
   persist();
-  tracker.configure({ mode, selected: S.selected });
+  tracker.configure({ mode, selected: S.selected, awaitOnset: false });
   setCurrent(S.selected);
   renderMode();
   showIdleNote();
@@ -192,6 +196,8 @@ function nextUndone(from = 0) {
 function resetDone() {
   queueMicrotask(syncViewer);
   done.fill(false);
+  guidedNextAt = 0;
+  outOfTuneSince = 0;
   completeShown = false;
   $('#complete').hidden = true;
   head.setDone(done);
@@ -208,7 +214,9 @@ function markDone(i) {
   }
   if (done.every(Boolean) && !completeShown) {
     completeShown = true;
-    setTimeout(() => { $('#complete').hidden = false; haptic([14, 70, 14]); }, 450);
+    setTimeout(() => {
+      if (completeShown && done.every(Boolean)) { $('#complete').hidden = false; haptic([14, 70, 14]); }
+    }, 450);
     announce(t('announce.done'));
   }
   renderSub();
@@ -255,7 +263,19 @@ function setInstruction(key, tone, icon, text) {
   if (bump && icon) { el.ins.classList.remove('bump'); void el.ins.offsetWidth; el.ins.classList.add('bump'); }
 }
 
-function updateInstruction(force) {
+function warningFor(snap) {
+  if (snap.octaveMismatch) {
+    if (S.harmonic && snap.octaveOffset === 0) return t('ins.harmonic');
+    return t(snap.octaveOffset > (S.harmonic ? 1 : 0) ? 'sub.octHigh' : 'sub.octLow');
+  }
+  if (S.mode === 'auto' || Math.abs(snap.cents) <= 180) return '';
+  const target = model.strings[snap.stringIndex];
+  const other = model.strings.find(s => s.index !== target.index &&
+    Math.abs(12 * Math.log2(snap.freq / (s.freq * (S.harmonic ? 2 : 1)))) < .8);
+  return other ? t('sub.wrongString', { other: noteName(other), on: other.number, target: noteName(target), tn: target.number }) : '';
+}
+
+function updateInstruction(force, warning = warningFor(tracker.snap)) {
   if (force) lastInsKey = '';
   const s = model.strings[current];
   if (reference.droning) return setInstruction('drone', 'neutral', 'ear', t('ins.drone'));
@@ -269,14 +289,26 @@ function updateInstruction(force) {
     case State.CALIBRATING: return setInstruction('cal', 'neutral', 'wait', t('ins.cal'));
     case State.LISTENING:
       if (S.harmonic) return setInstruction('har' + current, 'neutral', null, (S.mode === 'auto' ? '' : t('string', { n: s.number }) + ' — ') + t('ins.harmonic'));
-      if (S.mode === 'guided' || S.mode === 'manual') return setInstruction('lis' + current, 'neutral', null, t('ins.pluckN', { n: s.number, note: noteName(s) }));
+      if (S.mode !== 'auto') return setInstruction('lis' + current, 'neutral', null,
+        current === 0 && model.preset.id === 'panduri-standard'
+          ? t('ins.pluckBass', { note: s.latin + s.octave })
+          : t('ins.pluckN', { n: s.number, note: noteName(s) }));
       return setInstruction('lis', 'neutral', null, t('ins.pluck'));
     case State.ANALYZING: return setInstruction('ana', 'neutral', 'wait', t('ins.listening'));
-    case State.UNSTABLE:
-      if (performance.now() - unstableSince > 600) return setInstruction('uns', 'muted', null, t('ins.unstable'));
-      return;
-    case State.HOLD: return; // keep the last reliable instruction while the note fades
+    case State.UNSTABLE: {
+      const key = unstableSince && performance.now() - unstableSince > 350 ? 'ins.unstable' : 'ins.listening';
+      return setInstruction(key, 'muted', null, t(key));
+    }
+    case State.HOLD:
+      if (!warning && done[snap.stringIndex] && Math.abs(snap.cents) <= S.tol) {
+        return setInstruction('ok', 'ok', 'ok', t('ins.intuneShort'));
+      }
+      return setInstruction('hold', 'neutral', null, t('ins.hold'));
     default: {
+      if (warning) return setInstruction(warning, 'far', null, warning);
+      if (snap.state === State.IN_TUNE && !done[snap.stringIndex]) {
+        return setInstruction('confirm', 'neutral', 'wait', t('ins.confirm'));
+      }
       const ins = instruction(snap.cents, S.tol);
       const text = ins.dir === 0 ? t(S.ui === 'simple' ? 'ins.intuneShort' : 'ins.intune') : t(S.ui === 'simple' ? (ins.dir > 0 ? 'ins.up' : 'ins.down') : 'ins.' + ins.key);
       if (ins.dir === 0) return setInstruction('ok', 'ok', 'ok', text);
@@ -286,33 +318,22 @@ function updateInstruction(force) {
   }
 }
 
+let lastSub = null;
 function renderSub() {
-  const sub = el.sub;
   const snap = tracker.snap;
-  const reading = running && (snap.state === State.VALID || snap.state === State.IN_TUNE || snap.state === State.HOLD);
-  sub.classList.remove('warn');
-  if (reading && S.harmonic && snap.octaveOffset === 1) { sub.textContent = t('sub.harmonic'); return; } // expected: the harmonic is an octave up
-  if (reading && snap.octaveOffset !== 0) {
-    sub.classList.add('warn');
-    sub.textContent = t(snap.octaveOffset > 0 ? 'sub.octHigh' : 'sub.octLow');
-    return;
-  }
-  if (reading && S.mode !== 'auto' && Math.abs(snap.cents) > 250) {
-    const other = model.strings.find((s) => s.index !== current && Math.abs(12 * Math.log2(snap.freq / s.freq)) < 0.8);
-    if (other) {
-      sub.classList.add('warn');
-      const tg = model.strings[current];
-      sub.textContent = t('sub.wrongString', { other: noteName(other), on: other.number, target: noteName(tg), tn: tg.number });
-      return;
-    }
-  }
-  if (S.mode === 'guided') {
+  const live = running && (snap.state === State.VALID || snap.state === State.IN_TUNE);
+  const warning = live && warningFor(snap);
+  let status = '';
+  if (warning) {
+    const target = model.strings[snap.stringIndex];
+    status = t('sub.target', { note: target.latin + (target.octave + Number(S.harmonic)), hz: el.target.textContent });
+  } else if (running && snap.state === State.HOLD) status = t('sub.lastReading');
+  else if (S.mode === 'guided') {
     const n = done.filter(Boolean).length;
-    sub.textContent = n === 3 ? t('sub.guidedDone') : t('sub.guided', { k: Math.min(3, (done[current] ? n : n + 1)) });
-    return;
-  }
-  if (running && S.autoSens && tracker.noiseFloor > 0.012) { sub.textContent = t('sub.noisy'); return; }
-  sub.textContent = '';
+    status = n === 3 ? t('sub.guidedDone') : t('sub.guided', { k: Math.min(3, (done[current] ? n : n + 1)) });
+  } else if (live && S.harmonic) status = t('sub.harmonic');
+  else if (running && S.autoSens && tracker.noiseFloor > .012) status = t('sub.noisy');
+  if (status !== lastSub) { el.sub.textContent = lastSub = status; }
 }
 
 function announce(t) { el.sr.textContent = t; }
@@ -322,6 +343,8 @@ function onSnapshot(snap, now) {
   const st = snap.state;
   const live = st === State.VALID || st === State.IN_TUNE;
   const hasReading = live || st === State.UNSTABLE || st === State.HOLD;
+  const warning = hasReading ? warningFor(snap) : '';
+  const usableReading = live && !warning;
 
   if (st === State.UNSTABLE) { if (!unstableSince) unstableSince = now; } else unstableSince = 0;
 
@@ -333,8 +356,11 @@ function onSnapshot(snap, now) {
   if (S.mode === 'guided' && guidedNextAt && now >= guidedNextAt) { advanceGuided(); return; }
 
   // done marking (requires a sustained in-tune reading, never a single frame)
-  if (st === State.IN_TUNE && snap.inTuneMs >= DONE_MS[S.mode] && !done[snap.stringIndex]) markDone(snap.stringIndex);
-  if (st === State.VALID && done[snap.stringIndex] && Math.abs(snap.cents) > Math.max(6, S.tol * 2)) {
+  if (st === State.IN_TUNE && snap.inTuneMs >= TUNING_CONFIRM_MS && !done[snap.stringIndex]) {
+    markDone(snap.stringIndex);
+    announce(t('announce.string', { note: noteName(model.strings[snap.stringIndex]) }));
+  }
+  if (st === State.VALID && !warning && done[snap.stringIndex] && Math.abs(snap.cents) > Math.max(6, S.tol * 2)) {
     if (!outOfTuneSince) outOfTuneSince = now;
     else if (now - outOfTuneSince > 900) { done[snap.stringIndex] = false; completeShown = false; head.setDone(done); renderSub(); }
   } else outOfTuneSince = 0;
@@ -342,10 +368,11 @@ function onSnapshot(snap, now) {
   if (live || st === State.UNSTABLE) watchStandard(snap);
 
   // meter + strobe
-  if (live) {
-    gauge.set(snap.cents, 'live', st === State.IN_TUNE);
+  if (usableReading) {
+    const confirmed = st === State.IN_TUNE && done[snap.stringIndex];
+    gauge.set(snap.cents, 'live', confirmed);
     const f = snap.targetFreq * Math.pow(2, snap.octaveOffset);
-    strobe.set(f * (Math.pow(2, snap.cents / 1200) - 1), true, st === State.IN_TUNE);
+    strobe.set(f * (Math.pow(2, snap.cents / 1200) - 1), true, confirmed);
   } else if (hasReading) {
     gauge.set(null, 'dim', false);
     strobe.set(0, false, false);
@@ -360,12 +387,12 @@ function onSnapshot(snap, now) {
     const nm = model.name(model.freqToMidi(snap.freq));
     if (S.ui === 'simple') setNote(noteName(nm), '', t('string', { n: snap.stringIndex + 1 }));
     else setNote(nm.latin, String(nm.octave), lang() === 'ka' ? t('note.withString', { note: nm.ka, n: snap.stringIndex + 1 }) : t('string', { n: snap.stringIndex + 1 }));
-    meterEl.dataset.band = snap.band;
+    meterEl.dataset.band = warning ? 'out' : snap.band;
     if (now - lastNumWrite > 110) {
       lastNumWrite = now;
       el.hz.textContent = snap.freq.toFixed(2);
       const c = snap.cents, a = Math.abs(c);
-      el.cents.textContent = (c > 0.05 ? '+' : c < -0.05 ? '−' : '±') + (a < 10 ? a.toFixed(1) : a.toFixed(0));
+      el.cents.textContent = warning ? '—' : (c > 0.05 ? '+' : c < -0.05 ? '−' : '±') + (a < 10 ? a.toFixed(1) : a.toFixed(0));
     }
   } else if (!hasReading) {
     if (lastNoteKey && meterEl.dataset.band) showIdleNote();
@@ -373,7 +400,7 @@ function onSnapshot(snap, now) {
 
   // headstock
   // the arrow shows which way to turn this key; some instruments' keys turn the other way (settings)
-  head.setDirection(current, live && st !== State.IN_TUNE ? (snap.cents < 0 ? 1 : -1) * (S.pegFlip[current] ? -1 : 1) : 0);
+  head.setDirection(current, usableReading && st !== State.IN_TUNE ? (snap.cents < 0 ? 1 : -1) * (S.pegFlip[current] ? -1 : 1) : 0);
   const lvl = hasReading && st !== State.HOLD ? Math.min(1, Math.max(0, Math.log10(snap.rms / (snap.gate || 1e-4)) / 1.4)) : 0;
   head.setSignal(current, lvl);
   lastLevel = lvl;
@@ -382,12 +409,11 @@ function onSnapshot(snap, now) {
   const L = running ? Math.min(1, Math.max(0, (20 * Math.log10(snap.rms + 1e-9) + 62) / 50)) : 0;
   el.micLevel.forEach((b, i) => { b.style.height = `${12 + 88 * Math.min(1, Math.max(0, L * 1.35 - i * 0.16))}%`; });
 
-  trace.push(live ? snap.cents : null);
+  trace.push(usableReading ? snap.cents : null);
   if (!document.body.classList.contains('simple')) trace.draw();
 
-  updateInstruction(false);
-  if (st !== (onSnapshot.prev || '')) { renderSub(); onSnapshot.prev = st; if (st === State.IN_TUNE) announce(t('announce.string', { note: noteName(model.strings[current]) })); }
-  else if (live && (snap.octaveOffset || Math.abs(snap.cents) > 250)) renderSub();
+  updateInstruction(false, warning);
+  renderSub();
 
   diag.update(snap, lastDet, { mode: S.mode, autoSens: S.autoSens, sampleRate: running ? input.sampleRate : 0, target: model.strings[current].freq });
   if (concertOpen) { renderConcert(snap); concertCues(snap, now); }
@@ -424,9 +450,9 @@ function analysisTick() {
     const nf = tracker.noiseFloor;
     // A quiet first pluck can use the longer window too. Skip it in silence and when
     // the fast window is already stable.
-    if (S.autoSens && det.clarity < .91 && det.rms > Math.max(.00018, nf * 1.1)
-        && det.rms < nf * 6 && buf.length >= 16384) {
-      const big = det.rms < nf * 3;
+    if (S.autoSens && det.clarity < .91 && det.rms > Math.max(.00016, nf * 1.1)
+        && det.rms < nf * 6 && detector.W < 16384) {
+      const big = detector.W >= 8192 || det.rms < nf * 3;
       const longDet = big ? (detector16 || (detector16 = new PitchDetector(input.sampleRate, { windowSize: 16384 })))
                           : (detector8 || (detector8 = new PitchDetector(input.sampleRate, { windowSize: 8192 })));
       const d2 = longDet.analyze(buf, tracker.prior);
@@ -483,7 +509,12 @@ async function startMic(silent = false) {
     else toast(t('toast.micRetry'));
     return;
   }
-  if (!detector || detector.sr !== input.sampleRate) { detector = new PitchDetector(input.sampleRate, { windowSize: WINDOW }); detector8 = detector16 = null; }
+  if (!detector || detector.sr !== input.sampleRate) {
+    // Keep a similar number of periods in the window on high-rate audio interfaces.
+    const windowSize = input.sampleRate > 96000 ? 16384 : input.sampleRate > 54000 ? 8192 : WINDOW;
+    detector = new PitchDetector(input.sampleRate, { windowSize });
+    detector8 = detector16 = null;
+  }
   tracker.configure({ strings: model.strings, mode: S.mode, selected: S.selected, autoSens: S.autoSens, sens: S.sens, tol: S.tol, harmonic: S.harmonic, speed: S.needleSpeed });
   tracker.begin(performance.now());
   running = true; starting = false;
@@ -798,10 +829,10 @@ function bindSettings() {
       if (S[key] === v) return;
       S[key] = v; persist();
       if (key === 'octave') applyTuning(true);
-      if (key === 'tol') { tracker.configure({ tol: v }); gauge.setTolerance(v); trace.tol = v; trace.draw(); }
+      if (key === 'tol') { tracker.configure({ tol: v }); resetDone(); gauge.setTolerance(v); trace.tol = v; trace.draw(); }
       if (key === 'meter') setMeterView(v);
       if (key === 'ui') { applyAll(); updateInstruction(true); }
-      if (key === 'harmonic') { tracker.configure({ harmonic: v }); tracker.resetMeasurement(); updateInstruction(true); if (v) toast(t('toast.harmonic'), 6000); }
+      if (key === 'harmonic') { tracker.configure({ harmonic: v, awaitOnset: false }); resetDone(); renderTarget(); updateInstruction(true); if (v) toast(t('toast.harmonic'), 6000); }
       if (key === 'refMode' && reference.droning) stopReference();
       renderSettings();
     });
@@ -912,15 +943,17 @@ function renderConcert(snap) {
   const strIdx = live || hold ? snap.stringIndex : current;
   const str = model.strings[strIdx];
   if (live) {
-    const band = st === State.IN_TUNE ? 'excellent' : accuracyBand(Math.abs(snap.cents));
+    const warning = warningFor(snap);
+    const band = warning ? 'out' : st === State.IN_TUNE ? 'excellent' : accuracyBand(Math.abs(snap.cents));
     box.dataset.band = lastConcertBand = band;
     const nm = model.name(model.freqToMidi(snap.freq));
     $('#ccNote').textContent = S.ui === 'simple' ? noteName(nm) : nm.latin;
     const c = snap.cents, a = Math.abs(c);
-    $('#ccCents').textContent = (c > 0.05 ? '+' : c < -0.05 ? '−' : '±') + (a < 10 ? a.toFixed(1) : a.toFixed(0)) + '¢';
-    $('#ccNeedle').style.left = (50 + Math.max(-50, Math.min(50, c))) + '%';
+    $('#ccCents').textContent = warning ? '' : (c > 0.05 ? '+' : c < -0.05 ? '−' : '±') + (a < 10 ? a.toFixed(1) : a.toFixed(0)) + '¢';
+    $('#ccNeedle').hidden = !!warning;
+    if (!warning) $('#ccNeedle').style.left = (50 + Math.max(-50, Math.min(50, c))) + '%';
     const g = instruction(c, S.tol);
-    $('#ccIns').textContent = g.dir === 0 ? '✓ ' + t('ins.intune') : (g.dir > 0 ? '↑ ' : '↓ ') + t('ins.' + g.key);
+    $('#ccIns').textContent = warning || (g.dir === 0 ? '✓ ' + t('ins.intune') : (g.dir > 0 ? '↑ ' : '↓ ') + t('ins.' + g.key));
   } else if (!hold) {
     box.dataset.band = lastConcertBand = 'idle';
     $('#ccNote').textContent = S.ui === 'simple' ? noteName(str) : str.latin;
@@ -951,7 +984,7 @@ function concertCues(snap, now) {
     if (!concertInTune && snap.inTuneMs >= 250) { concertInTune = true; beep('ok'); cueQuietUntil = now + 480; haptic([14, 60, 14]); }
     return;
   }
-  if (st !== State.VALID) { if (st !== State.HOLD) concertInTune = false; return; }
+  if (st !== State.VALID || warningFor(snap)) { if (st !== State.HOLD) concertInTune = false; return; }
   concertInTune = false;
   const a = Math.abs(snap.cents);
   const period = 420 + Math.min(1, Math.max(0, (a - S.tol) / 40)) * 900; // 1.3 s far away → 0.42 s close

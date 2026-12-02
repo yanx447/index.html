@@ -8,31 +8,33 @@ for _mode in ('--write', '--check'):
         raise SystemExit('build stopped: the PANDURI logo does not match assets/brand/logo-lock.json')
 from io import BytesIO
 from PIL import Image
-ORDER = ['core','instrument','theory','geom','songdata','sounddata','pianodata','curriculum','lessons','audio','samples','media','music-community','detector','engine','coach','ui','motion','fx','cloud','devices','auth','billing','premium','paywallet','checkout','tv','rhythms','neck','lanes','trainers','three3d','practice','camera','community','guard','social','cmprofile','market','mixrack','vedit','stickers','chatkit','chatui','voicewave','messenger','tools','notesart','simple','notes','fig','tips','solfege','exam','notify','shapes','circle','genres','mtheory','advdata','advjazz','advtheory','pstcore','pstudio','book','install','simatheory','sima','simaplus','aiworker','aispl','aideck','aiscore','aipiano','airoll','aitab3d','aimus','ailesson','aistage','songbook','musiclib','lessoned','crdsp','creator','cprocore','cproaudio','cprovi','cproneck','cpromidi','cproui','cproproj','cproarr','cproed','cprowsmus','cprows','cprolesson','cprocmds','ai','s3core','studio-sync','studio3','samisimi','studio','authortools','onboard','intro','pwa','practice-streak','gamecore','gameaudio','gameplay','games','app','boot']
+ORDER = ['core','instrument','theory','geom','songdata','sounddata','pianodata','curriculum','lessons','audio','samples','media','music-community','detector','engine','coach','ui','motion','fx','cloud','devices','auth','billing','premium','paywallet','checkout','tv','rhythms','doli','neck','lanes','trainers','three3d','practice','camera','community','guard','social','cmprofile','market','mixrack','vedit','stickers','chatkit','chatui','voicewave','messenger','tools','notesart','simple','notes','fig','tips','solfege','exam','notify','shapes','circle','genres','mtheory','advdata','advjazz','advtheory','pstcore','pstudio','book','install','simatheory','sima','simaplus','aiworker','aispl','aideck','aiscore','aipiano','airoll','aitab3d','aimus','ailesson','aistage','songbook','musiclib','lessoned','crdsp','creator','cprocore','cproaudio','cprovi','cproneck','cpromidi','cproui','cproproj','cproarr','cproed','cprowsmus','cprows','cprolesson','cprocmds','ai','s3core','studio-sync','studio3','samisimi','studio','authortools','onboard','intro','pwa','practice-streak','gamecore','gameaudio','gameplay','games','app','boot']
 LAZY = {'three3d'}
 # in the installable app only, never in the single files: the marketplace needs the server and payments anyway, and the
 # single file must stay under 16 MiB (it is within a few KB of it). The app hides its entrances when PD.market is absent.
-APP_ONLY = {'paywallet', 'musiclib', 'lessoned', 'crdsp', 'creator', 'cprocore', 'cproaudio', 'cprovi', 'cproneck', 'cpromidi', 'cproui', 'cproproj', 'cproarr', 'cproed', 'cprowsmus', 'cprows', 'cprolesson', 'cprocmds', 'market', 'simatheory', 'simaplus', 'aistage', 'airoll', 'aitab3d', 'advdata', 'advjazz', 'advtheory', 'pstcore', 'pstudio', 's3core', 'studio-sync', 'studio3', 'gamecore', 'gameaudio', 'gameplay', 'games'}   # Sima's theory engine and player (70 KB): the single file is at its 16 MB limit; there she answers from the app's material
+APP_ONLY = {'doli', 'paywallet', 'musiclib', 'lessoned', 'crdsp', 'creator', 'cprocore', 'cproaudio', 'cprovi', 'cproneck', 'cpromidi', 'cproui', 'cproproj', 'cproarr', 'cproed', 'cprowsmus', 'cprows', 'cprolesson', 'cprocmds', 'market', 'simatheory', 'simaplus', 'aistage', 'airoll', 'aitab3d', 'advdata', 'advjazz', 'advtheory', 'pstcore', 'pstudio', 's3core', 'studio-sync', 'studio3', 'gamecore', 'gameaudio', 'gameplay', 'games'}   # Sima's theory engine and player (70 KB): the single file is at its 16 MB limit; there she answers from the app's material
 src = lambda n: open(f'src/{n}').read()
 # The stylesheet is two cascade layers: the earlier screens' rules (app.css) in `legacy`, and the design
 # system (design.css) after it. A later layer wins whatever the selector, so the design system never has to
 # out-shout an old rule; `ds-imp` holds the few !important answers to legacy !important rules (for important
 # declarations an earlier layer wins).
-css = '@layer ds-imp, legacy, ds;\n@layer legacy {\n' + src('app.css') + '\n}\n' + src('design.css') + '\n@layer ds {\n' + src('checkout.css') + '\n}\n' + src('v2.css') + '\n' + src('aiscore.css') + '\n' + src('circle.css') + '\n' + src('mtheory.css') + '\n' + src('cmprofile.css') + '\n' + src('messenger.css') + '\n' + src('finish.css') + '\n'
+css = '@layer ds-imp, legacy, ds;\n@layer legacy {\n' + src('app.css') + '\n}\n' + src('design.css') + '\n@layer ds {\n' + src('doli.css') + '\n' + src('checkout.css') + '\n}\n' + src('v2.css') + '\n' + src('aiscore.css') + '\n' + src('circle.css') + '\n' + src('mtheory.css') + '\n' + src('cmprofile.css') + '\n' + src('messenger.css') + '\n' + src('finish.css') + '\n'
 hero = 'data:image/jpeg;base64,' + base64.b64encode(open('assets/hero.jpg','rb').read()).decode() if os.path.exists('assets/hero.jpg') else ''
 # The standalone header is smaller to leave room for interactive features.
 inline_hero = hero
 if hero:
     with Image.open('assets/hero.jpg') as image:
-        image.thumbnail((600, 600))
+        image.thumbnail((420, 420))
         jpeg = BytesIO()
-        image.save(jpeg, 'JPEG', quality=74, optimize=True)
+        image.save(jpeg, 'JPEG', quality=64, optimize=True)
         inline_hero = 'data:image/jpeg;base64,' + base64.b64encode(jpeg.getvalue()).decode()
 # supplied recordings (songs): files in media/ — linked in the PWA, embedded as data: URIs in the single-file builds
 # the teacher's recordings: kept once in the repository, beside the built app, so the source tree
 # does not carry a second 32 MB copy of the same files
 # MEDIA_DIR is where the build READS the recordings from; the path written into the app is always
 # 'media/...', because that is where they sit next to index.html once the app is built
+DOLI_ASSET = 'assets/doli/acharuli-107.wav'
+DOLI_URL = 'media/doli/acharuli-107.wav?v=' + hashlib.sha1(open(DOLI_ASSET, 'rb').read()).hexdigest()[:10]
 MEDIA_DIR = 'media' if os.path.isdir('media') else ('../app/media' if os.path.isdir('../app/media') else None)
 MEDIA = sorted(os.path.relpath(os.path.join(r, f), MEDIA_DIR) for r, _, fs in os.walk(MEDIA_DIR) for f in fs if f.endswith('.mp3')) if MEDIA_DIR else []
 # the single-file builds carry only the original recordings; the ready-made slower versions (name-60.mp3 …) are for the installable app (the single file stretches in the browser instead)
@@ -91,7 +93,7 @@ def instrument_sticker_map(inline):
     return images
 
 def assets_js(inline):
-    return 'PD.CHORD_POSES = ' + json.dumps(CHORD_KEYS, separators=(',', ':')) + '; PD.CONFIG = ' + json.dumps(CONFIG) + '; PD.assets = { hero: "' + (inline_hero if inline else hero) + '", photos: ' + json.dumps(PHOTOS_INLINE if inline else PHOTOS) + ', media: ' + json.dumps(media_inline if inline else {m: 'media/' + m for m in MEDIA}) + ', fig: ' + json.dumps(fig_map(inline)) + ', stickerMotion: ' + json.dumps({} if inline else STICKER_MOTION) + ', stickerInstruments: ' + json.dumps(instrument_sticker_map(inline)) + ' };'
+    return 'PD.CHORD_POSES = ' + json.dumps(CHORD_KEYS, separators=(',', ':')) + '; PD.CONFIG = ' + json.dumps(CONFIG) + '; PD.assets = { hero: "' + (inline_hero if inline else hero) + '", photos: ' + json.dumps(PHOTOS_INLINE if inline else PHOTOS) + ', media: ' + json.dumps(media_inline if inline else {m: 'media/' + m for m in MEDIA}) + ', doli: ' + json.dumps(None if inline else DOLI_URL) + ', fig: ' + json.dumps(fig_map(inline)) + ', stickerMotion: ' + json.dumps({} if inline else STICKER_MOTION) + ', stickerInstruments: ' + json.dumps(instrument_sticker_map(inline)) + ' };'
 # Compact standalone CSS, preserving strings and the spaces required by selectors and calc().
 css_single = re.sub(
     r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|/\*[\s\S]*?\*/|;\s*(})|\s*([{},;])\s*|(:)\s+|[ \t\r\n]+""",
@@ -222,6 +224,8 @@ PD.CONFIG = Object.assign(PD.CONFIG || {}, Object.fromEntries(Object.entries({
 '''.replace('__SB_URL__', CONFIG.get('supabaseUrl', '')).replace('__SB_KEY__', CONFIG.get('supabaseKey', '')))
 os.makedirs(app + '/js/lang', exist_ok=True)
 for c, d in LANG_TR.items(): open(f'{app}/js/lang/{c}.js', 'w', encoding='utf8').write('(window.PD_LANG=window.PD_LANG||{})[' + json.dumps(c) + ']=' + json.dumps({'map': d, 'templates': LANG_TEMPLATES}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+os.makedirs(app + '/media/doli', exist_ok=True)
+shutil.copy(DOLI_ASSET, app + '/media/doli/acharuli-107.wav')
 for m in MEDIA: os.makedirs(os.path.dirname(app + '/media/' + m), exist_ok=True); shutil.copy(MEDIA_DIR + '/' + m, app + '/media/' + m)
 if FIG_NAMES: shutil.copytree('assets/fig', app + '/fig')
 if STICKER_FILES: shutil.copytree('assets/stickers', app + '/stickers')
@@ -277,7 +281,7 @@ open(app + '/index.html', 'w').write(index)
 shutil.copy('ARCHITECTURE.md', app + '/ARCHITECTURE.md')
 # the teacher's own tuner app „სამი სიმი“, served beside the app at tuner/; it speaks the app's language
 if os.path.exists('ext/sami-simi'): shutil.copytree('ext/sami-simi', app + '/tuner')
-shell = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + [f'js/{n}.js' for n in ORDER if n in LAZY]
+shell = [DOLI_URL, './', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + [f'js/{n}.js' for n in ORDER if n in LAZY]
 # The integrated tuner must work offline, and its engine changes must invalidate the app shell.
 tuner_files = sorted(str(p).replace('\\', '/') for p in __import__('pathlib').Path('ext/sami-simi').rglob('*') if p.is_file() and p.suffix in ('.js', '.css', '.html', '.woff', '.woff2'))
 shell += [p.replace('ext/sami-simi/', 'tuner/') for p in tuner_files]
