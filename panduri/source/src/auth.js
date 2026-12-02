@@ -19,6 +19,8 @@ PD.i18n.add({
   'au.verify': ['გამოგიგზავნეთ წერილი — დაადასტურე ელფოსტა და შემდეგ შედი.', 'We sent you an email — confirm your address, then sign in.'], 'au.resend': ['ხელახლა გაგზავნა', 'Resend'],
   'au.noBackend': ['სერვერი ჯერ არ არის დაკავშირებული — შესვლა და ანგარიშის შექმნა ჩაირთვება, როგორც კი სერვერი დაემატება. მანამდე შეგიძლია ანგარიშის გარეშე ისწავლო.', 'The server is not connected yet — sign-in and accounts switch on as soon as it is added. Until then you can learn without an account.'],
   'au.badEmail': ['შეამოწმე ელფოსტა', 'Check the email address'], 'au.shortPw': ['პაროლი — მინიმუმ 8 სიმბოლო', 'Password: at least 8 characters'], 'au.err': ['ვერ მოხერხდა: {e}', 'Could not complete: {e}'],
+  'au.mailLimit': ['ახლა დამადასტურებელი წერილის გაგზავნა ვერ ხერხდება — წერილების ლიმიტი ამოიწურა. სცადე ცოტა ხანში, ან გააგრძელე Google-ით.', 'The confirmation email cannot be sent right now — the email limit has been reached. Try again a little later, or continue with Google.'],
+  'au.mailWait': ['უსაფრთხოების მიზნით, წერილს ხელახლა {n} წამში მოითხოვ.', 'For security, you can ask for the email again in {n} seconds.'],
   'au.badLogin': ['ელფოსტა ან პაროლი არასწორია', 'Wrong email or password'], 'au.exists': ['ასეთი ანგარიში უკვე არსებობს — შედი', 'This account already exists — sign in'], 'au.offline': ['ინტერნეტი არ არის', 'No internet connection'],
   'au.phoneNo': ['ტელეფონის ნომერი', 'Phone number'], 'au.sendCode': ['კოდის გაგზავნა', 'Send code'], 'au.code': ['SMS კოდი', 'SMS code'], 'au.codeSent': ['კოდი გაიგზავნა {p}-ზე', 'Code sent to {p}'], 'au.verifyCode': ['დადასტურება', 'Confirm'], 'au.badPhone': ['შეამოწმე ნომერი', 'Check the number'],
   'au.signedIn': ['შესული ხარ: {e}', 'Signed in as {e}'], 'au.signout': ['გასვლა', 'Sign out'], 'au.sync': ['სინქრონიზაცია', 'Sync'], 'au.syncOff': ['მიუწვდომელია — სერვერი არ არის დაკავშირებული', 'Unavailable — no server connected'],
@@ -48,6 +50,8 @@ PD.auth = (() => {
     if (c === 'offline') return t('au.offline');
     if (/invalid_credentials|invalid_grant|Invalid login/i.test(c + ' ' + (e && e.message))) return t('au.badLogin');
     if (/user_already_exists|already registered/i.test(c + ' ' + (e && e.message))) return t('au.exists');
+    // the server's email limit (429): the same address again too soon, or the project's hourly limit — never its raw English text
+    if (/over_email_send_rate_limit|email_address_not_authorized/.test(c)) { const n = /after (\d+) seconds/.exec((e && e.message) || ''); return n ? t('au.mailWait', { n: n[1] }) : t('au.mailLimit'); }
     return t('au.err', { e: (e && e.message) || c || '?' });
   }
 

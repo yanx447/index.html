@@ -10,5 +10,5 @@ PD.CONFIG = Object.assign(PD.CONFIG || {}, Object.fromEntries(Object.entries({
   turn: null         // { urls: 'turn:turn.example.com:3478', username: '...', credential: '...' }
 }).filter(function (e) { return e[1]; })));
 
-PD.BUILD = "3bb7a82c5a";
+PD.BUILD = "073e8c26ff";
 PD.CPRO_BUILD = "efcbe790b5";
