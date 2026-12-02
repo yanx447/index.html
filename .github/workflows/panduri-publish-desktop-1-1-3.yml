@@ -1,0 +1,45 @@
+name: Publish PANDURI 1.1.3 desktop installers
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/panduri-publish-desktop-1-1-3.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency: panduri-desktop-v1.1.3
+jobs:
+  publish:
+    if: github.repository == 'yanx447/index.html'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46906905986'
+          name: panduri-desktop
+          path: packages
+      - name: Publish the Windows and Mac installers from the verified 1.1.3 build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=panduri-desktop-v1.1.3
+          build=7b24060a1baed9fddd0913cc791ee0f0e39f2eec
+          files=(
+            packages/Panduri-1.1.3-Windows-Setup.exe
+            packages/Panduri-1.1.3-macOS-arm64.dmg
+            packages/Panduri-1.1.3-macOS-x64.dmg
+          )
+          for installer in "${files[@]}"; do test -s "$installer"; done
+          if release=$(gh release view "$tag" --json isDraft,targetCommitish 2>/dev/null); then
+            if [[ $(jq -r .isDraft <<< "$release") == false ]]; then exit 0; fi
+            test "$(jq -r .targetCommitish <<< "$release")" = "$build"
+          else
+            gh release create "$tag" --target "$build" --draft --latest=false \
+              --title 'PANDURI 1.1.3 for Windows and macOS' \
+              --notes 'Windows x64 and macOS Apple Silicon and Intel installers from build 7b24060.'
+          fi
+          gh release upload "$tag" "${files[@]}" --clobber
+          gh release edit "$tag" --draft=false --latest=false
