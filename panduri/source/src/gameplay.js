@@ -53,6 +53,7 @@ PD.i18n.add({
   'gm.mm.remember': ['დაიმახსოვრე…', 'Remember it…'], 'gm.mm.hi': ['უფრო მაღალია', 'is higher'], 'gm.mm.lo': ['უფრო დაბალია', 'is lower'],
   'gm.mm.wrongD': ['გავიგე {p} — {i}-ე ნოტი {d}', 'Heard {p} — note {i} {d}'], 'gm.mm.is': ['{i}-ე ნოტი: {n} · {p}', 'Note {i} is {n} · {p}'],
   'gm.mm.roundN': ['მელოდია {a}', 'Melody {a}'], 'gm.mm.firstOf': ['{a} / {b} პირველივე ცდით', '{a} / {b} on the first try'],
+  'gm.mm.perRound': ['მელოდიები — ნოტები პირველივე ცდით', 'Melodies — notes on the first try'],
   'gm.fh.show': ['პოზიციის ჩვენება', 'Show the position'], 'gm.fh.hide': ['პოზიციის დამალვა', 'Hide the position'], 'gm.fh.hear': ['ნოტის მოსმენა', 'Hear the note'],
   'gm.fh.up1': ['იმავე სიმზე ერთი ლადით მაღლა', 'one fret higher on the same string'], 'gm.fh.down1': ['იმავე სიმზე ერთი ლადით დაბლა', 'one fret lower on the same string'],
   'gm.fh.upN': ['იმავე სიმზე {n} ლადით მაღლა', '{n} frets higher on the same string'], 'gm.fh.downN': ['იმავე სიმზე {n} ლადით დაბლა', '{n} frets lower on the same string']
@@ -167,6 +168,7 @@ PD.gameModes = (() => {
       let pi = 0;
       const res = chart.map(() => null), fx = sparks(S.fx);
       let g = null, geo = {}, bg = null, flash = 0, lastT = performance.now(), last = null, lastOff = null, nextBeat = -Math.floor(C.start / C.spb);
+      const laneFl = { 1: 0, 2: 0, 3: 0 };   // a lane lights up in its string's colour when its note is played right
       function layout(g0) {
         const W = g0.W, H = g0.H, lw = Math.min(150, (W - 16) / 3), x0 = (W - lw * 3) / 2, hitY = Math.round(H * .76);
         geo = { W, H, lw, x0, hitY, topY: -46, nw: Math.min(92, lw * .68), nh: clamp(H * .052, 30, 42) };
@@ -213,6 +215,12 @@ PD.gameModes = (() => {
         // the lane of the next note lights up a little
         const nx = chart.findIndex((n, i) => !res[i] && n.t > st - D.win);
         if (nx >= 0 && chart[nx].t - st < D.lead) { const x = geo.lx(chart[nx].s) - lw / 2; c.fillStyle = 'rgba(241,182,116,' + (.07 * (1 - (chart[nx].t - st) / D.lead)).toFixed(3) + ')'; c.fillRect(x + 3, 0, lw - 6, hitY); }
+        if (S.fx) order.forEach(s => {
+          if (!(laneFl[s] > 0)) return; laneFl[s] = Math.max(0, laneFl[s] - dt * 3.2);
+          const x = geo.lx(s) - lw / 2, gr = c.createLinearGradient(0, 0, 0, hitY);
+          gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, TH.color(s));
+          c.globalAlpha = .26 * laneFl[s]; c.fillStyle = gr; c.fillRect(x + 3, 0, lw - 6, hitY); c.globalAlpha = 1;
+        });
         // the line: brighter for a moment whenever a stroke is heard
         flash = Math.max(0, flash - dt * 4);
         c.fillStyle = 'rgba(241,182,116,' + (.75 + .25 * flash).toFixed(3) + ')'; c.fillRect(x0, hitY - 1.5 - flash * 1.5, lw * 3, 3 + flash * 3);
@@ -257,7 +265,7 @@ PD.gameModes = (() => {
         },
         pause() { const at = S.clock.at(S.now()); nextBeat = Math.ceil((at - C.start) / C.spb); pi = chart.findIndex(n => n.t >= at - 1e-6); if (pi < 0) pi = chart.length; },
         frame(st, state) {
-          if (state === 'playing' && listen) chart.forEach((n, i) => { if (!res[i] && n.t <= st) { res[i] = 'demo'; hitFx(n, 'great'); } });
+          if (state === 'playing' && listen) chart.forEach((n, i) => { if (!res[i] && n.t <= st) { res[i] = 'demo'; hitFx(n, 'great'); laneFl[n.s] = .8; } });
           else if (state === 'playing') {
             M.advance(st).forEach(r => { const n = chart[r.i]; res[r.i] = r.unsure ? 'unsure' : 'miss'; S.pop(r.unsure ? 'unsure' : 'miss', t(r.unsure ? 'gm.j.unsure' : 'gm.j.miss'), geo.lx(n.s), geo.hitY - 52); S.hud.combo(S.sc.s.combo); });
             S.hud.progress(st / C.len);
@@ -272,7 +280,7 @@ PD.gameModes = (() => {
           if (r.extra || r.unsure) return;
           const n = chart[r.i], x = geo.lx(n.s);
           if (r.grade) {
-            res[r.i] = r.grade; lastOff = r.off; hitFx(n, r.grade);
+            res[r.i] = r.grade; lastOff = r.off; hitFx(n, r.grade); laneFl[n.s] = r.grade === 'good' ? .6 : 1;
             S.pop(r.grade, t('gm.j.' + r.grade) + offSide(r.off), x, geo.hitY - 52); S.hud.score(S.sc.s.score); S.hud.combo(S.sc.s.combo);
             if (Math.abs(r.cents) > D.cents * .6) S.say(r.cents > 0 ? 'gm.k.sharp' : 'gm.k.flat', null, 'cu', 1100);
           } else if (r.miss) {
@@ -548,7 +556,9 @@ PD.gameModes = (() => {
           const acc = total ? weighted / total : 0, r = rhy.length ? rhy.reduce((a, b) => a + b, 0) / rhy.length : null;
           const rows = [[t('gm.mm.first'), firstTry + ' / ' + total], [t('gm.mistakes'), String(S.sc.s.wrong)], [t('gm.mm.replays'), String(replays)]];
           if (r != null) rows.push([t('gm.mm.rhythm', { p: Math.round(r * 100) + '%' }), '']);
-          per.forEach((x, k) => rows.push([t('gm.mm.roundN', { a: k + 1 }) + ' · ' + x.names, t('gm.mm.firstOf', { a: x.first, b: x.n }) + (x.clean ? ' ✓' : '')]));
+          // one heading, then each melody with its notes and a short count (the long label once, not in every row)
+          if (per.length) rows.push([t('gm.mm.perRound'), '']);
+          per.forEach((x, k) => rows.push([t('gm.mm.roundN', { a: k + 1 }) + ' · ' + x.names, x.first + ' / ' + x.n + (x.clean ? ' ✓' : '')]));
           return { total, acc, stars: acc >= .9 ? 3 : acc >= .75 ? 2 : acc >= .5 ? 1 : 0, grid: false, lowHeard: false, hits: S.sc.s.perfect + S.sc.s.good, rows, save: { clean6, firstTry } };
         },
         dbg() { return { exp: mel[idx] ? TH.name(mel[idx].midi) : '—', level: Math.round(GA.db(S.level || 0)) + ' dBFS' }; },

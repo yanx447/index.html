@@ -65,7 +65,8 @@ PD.fx = (() => {
   let busy = false;
   function celebrate(opts) {
     opts = opts || {};
-    feedback('celebrate'); if (!motion() || busy) return; busy = true;
+    if (opts.quiet) haptic('celebrate'); else feedback('celebrate');   // quiet: the caller plays its own chime
+    if (!motion() || busy) return; busy = true;
     const cv = document.createElement('canvas'), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
     cv.className = 'fx-confetti'; cv.width = W * dpr; cv.height = H * dpr; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
     const x = cv.getContext('2d'); x.scale(dpr, dpr);

@@ -104,6 +104,10 @@ PD.i18n.add({
   'gm.tip.octave': ['ბგერა სწორი იყო, ოქტავა — არა: იგივე ნოტი სხვა სიმზე ან ლადზე სცადე.', 'The note was right but in the wrong octave: try the same note on another string or fret.'],
   'gm.tip.missed': ['{n} ნოტი გამოგრჩა — სირთულე „მარტივზე" სცადე ან დონე გაიმეორე.', '{n} notes were missed — try the Easy difficulty or repeat the level.'],
   'gm.tip.great': ['ძალიან კარგი — დრო და ბგერა სწორია. სცადე უფრო რთული სირთულე.', 'Very good — timing and pitch are right. Try a harder difficulty.'],
+  'gm.tip.greatR': ['ძალიან კარგი — დრო და აქცენტები სწორია. სცადე უფრო სწრაფი ტემპი.', 'Very good — timing and accents are right. Try a faster tempo.'],
+  'gm.tip.greatP': ['ძალიან კარგი — ბგერები სწორია. სცადე უფრო რთული სირთულე.', 'Very good — the notes are right. Try a harder difficulty.'],
+  'gm.mile': ['{n} ზედიზედ!', '{n} in a row!'], 'gm.recTo': ['რეკორდი {s}', 'Best {s}'],
+  'gm.heard': ['აპმა გაიგო', 'The app heard'], 'gm.nextStar': ['შემდეგი ★-ისთვის საჭიროა სიზუსტე {p} — ახლა იყო {a}.', 'The next ★ needs {p} accuracy — this time it was {a}.'],
   'gm.ar.codeT': ['გამოწვევის კოდი', 'Challenge code'], 'gm.ar.yourRes': ['შენი შედეგი', 'Your result'], 'gm.ar.result': ['შედარება', 'Comparison'],
   'gm.ar.old': ['ეს კოდი თამაშის ძველი ვერსიითაა შექმნილი: ნოტები ახლა სხვაა, ამიტომ შედეგები ვერ შედარდება. სთხოვე მეგობარს ახალი კოდი.', 'This code was made by an older version of the game: the notes are different now, so the results cannot be compared. Ask your friend for a new code.'],
   'gm.ar.pbYou': ['შენი რეკორდი ამ დონეზე: {s}', 'Your best on this level: {s}'], 'gm.ar.pbNone': ['ამ დონეზე ჯერ არ გითამაშია.', 'You have not played this level yet.'],
@@ -333,8 +337,32 @@ html.gm-on .sm-fab{display:none!important}
 .gm-side-l{left:max(12px,calc(50% - 516px))}.gm-side-r{right:max(12px,calc(50% - 516px))}
 @media (min-width:1000px) and (min-height:560px){.gm-side{display:grid}}
 @media (max-width:640px){.gm-row2{grid-template-columns:minmax(0,1fr)}.gm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.gm-hero{grid-template-columns:minmax(0,1fr)}.gm-hero-b{padding:0 16px 16px}.gm-hero .gm-art{min-height:0;aspect-ratio:16/8}.gm-head h1{font-size:var(--t-title1)}.gm-sc b{font-size:19px}}
-@media (prefers-reduced-motion:reduce){.gm-stage,.gm-panel,.gm-pop,.gm-cd,.gm-rstars .gm-star.on,.gm-combo.bump b{animation:none!important}.gm-xpbar i{transition:none}}
-:root.rm .gm-stage,:root.rm .gm-panel,:root.rm .gm-pop,:root.rm .gm-cd,:root.rm .gm-rstars .gm-star.on{animation:none!important}
+/* the HUD: the record to beat, and the note the app just heard */
+.gm-sc .gm-rec{display:block;margin-top:3px;font-size:var(--t-caption);font-weight:600;color:var(--gm-tx2);white-space:nowrap}.gm-sc .gm-rec.beat{color:#F1B674;font-weight:800}
+.gm-heard{position:absolute;top:10px;right:12px;z-index:3;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:999px;background:rgba(20,16,13,.8);border:1px solid var(--gm-line);font:800 15px/1 var(--f-ui);color:var(--gm-tx);opacity:0;transform:translateY(-4px);transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
+.gm-heard.on{opacity:1;transform:none}.gm-heard i{width:7px;height:7px;border-radius:4px;background:#7ee8b0;box-shadow:0 0 8px #7ee8b0}.gm-heard small{font:600 11px/1 var(--f-ui);color:var(--gm-tx2)}
+/* a combo milestone (×2 at 10, ×3 at 25, ×4 at 50, then 100): the counter itself flares up, where it already is */
+.gm-combo.mile{opacity:1}.gm-combo.mile b{color:#F1B674;animation:gm-mileb 1.4s var(--ease-out)}.gm-combo.mile span{white-space:nowrap;color:#F1B674;font-size:16px;text-shadow:0 0 16px rgba(241,182,116,.6)}
+.gm-combo::after{content:'';position:absolute;left:50%;top:17px;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #F1B674;opacity:0;pointer-events:none}
+.gm-combo.mile::after{animation:gm-ring .9s var(--ease-out)}
+@keyframes gm-mileb{0%{transform:scale(1)}14%{transform:scale(1.75);text-shadow:0 0 40px rgba(241,182,116,.9)}35%{transform:scale(1.3)}100%{transform:none}}
+@keyframes gm-ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(3.2)}}
+.gm-sc.recpop b{animation:gm-recpop 1s var(--ease-out)}@keyframes gm-recpop{0%{transform:none}20%{transform:scale(1.35);color:#F1B674;text-shadow:0 0 22px rgba(241,182,116,.8)}100%{transform:none}}
+/* the field warms up with the points multiplier */
+.gm-fieldw::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:20px;transition:box-shadow .6s var(--ease-out)}
+.gm-stage[data-heat="2"] .gm-fieldw::after{box-shadow:inset 0 0 54px -10px rgba(241,182,116,.18)}
+.gm-stage[data-heat="3"] .gm-fieldw::after{box-shadow:inset 0 0 74px -8px rgba(241,182,116,.28)}
+.gm-stage[data-heat="4"] .gm-fieldw::after{box-shadow:inset 0 0 96px -6px rgba(255,190,110,.38)}
+.gm-stage[data-heat="4"] .gm-sc b{color:#F1B674;text-shadow:0 0 18px rgba(241,182,116,.45)}
+/* the results: how far the next star is */
+.gm-ns{display:grid;gap:7px;text-align:left}.gm-ns p{font-size:var(--t-foot)}
+.gm-nsbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.07)}.gm-nsbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#A9683A,#F1B674);width:0;transition:width .9s var(--ease-out) .5s}
+.gm-nsbar u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--gm-tx);text-decoration:none}
+.gm-rrows div{align-items:baseline}.gm-rrows span{flex:1 1 auto;min-width:0}.gm-rrows b{flex:0 0 auto;text-align:end}
+/* the start page: the floating Start button never sits on top of text */
+.gm-go::before{content:'';position:absolute;left:-16px;right:-16px;top:-30px;bottom:-16px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg,#000) 60%)}
+@media (prefers-reduced-motion:reduce){.gm-stage,.gm-panel,.gm-pop,.gm-cd,.gm-rstars .gm-star.on,.gm-combo.bump b,.gm-combo.mile b,.gm-combo.mile::after,.gm-sc.recpop b{animation:none!important}.gm-xpbar i,.gm-nsbar i,.gm-fieldw::after{transition:none}}
+:root.rm .gm-stage,:root.rm .gm-panel,:root.rm .gm-pop,:root.rm .gm-cd,:root.rm .gm-rstars .gm-star.on,:root.rm .gm-combo.mile b,:root.rm .gm-combo.mile::after,:root.rm .gm-sc.recpop b{animation:none!important}
 `;
 
   /* ---------- names ---------- */
@@ -586,14 +614,16 @@ html.gm-on .sm-fab{display:none!important}
     const root = h('div', { class: 'gm gm-stage', role: 'dialog', 'aria-modal': 'true', 'aria-label': gName(gid) });
     const pause = h('button', { class: 'gm-ib', type: 'button', 'aria-label': t('gm.pause'), html: PAUSE });
     const title = h('div', { class: 'gm-hud-t' }, [h('b', { text: gName(gid) }), h('small', { text: (o.lname || lvName(gid, o.l)) + (o.d ? ' · ' + dName(gid, o.d) : '') })]);
-    const scB = h('b', { class: 'gm-n', text: '0' }), scS = h('small'), sc = h('div', { class: 'gm-sc' }, [scB, scS]);
+    const scB = h('b', { class: 'gm-n', text: '0' }), scS = h('small'), recEl = h('small', { class: 'gm-rec', hidden: true }), sc = h('div', { class: 'gm-sc' }, [scB, scS, recEl]);
     const mic = h('span', { class: 'gm-micmini', title: t('gm.mic'), html: MIC });
     const hud = h('div', { class: 'gm-hud' }, [pause, title, sc, mic]);
     const prog = h('div', { class: 'gm-prog' }, [h('i')]);
     const field = h('div', { class: 'gm-field' }), combo = h('div', { class: 'gm-combo', 'aria-hidden': 'true' }, [h('b'), h('span', { 'data-t': 'gm.combo' })]);
     const fb = h('div', { class: 'gm-fb', 'aria-live': 'polite' }), foot = h('div', { class: 'gm-foot' }, [fb]);
     const over = h('div', { class: 'gm-over', hidden: true }), dbg = h('div', { class: 'gm-dbg', hidden: !debugOn() });
-    field.append(combo, dbg);
+    // the note the microphone just heard, for the games that judge pitch: a miss then shows what was played instead
+    const heard = h('div', { class: 'gm-heard', 'aria-hidden': 'true', title: t('gm.heard') }, [h('i'), h('b')]);
+    field.append(combo, dbg, heard);
     root.append(hud, h('div', { class: 'gm-fieldw' }, [prog, field]), foot, over);
     document.body.append(root); document.documentElement.classList.add('gm-on');
     PD.i18n.apply(root);
@@ -607,13 +637,36 @@ html.gm-on .sm-fab{display:none!important}
     S.after = (ms, fn) => { const id = setTimeout(() => { S.timers.delete(id); if (S.alive) fn(); }, ms); S.timers.add(id); return id; };
     S.every = (ms, fn) => { const id = setInterval(() => { if (S.alive) fn(); }, ms); S.ivs.add(id); return id; };
     S.clear = () => { S.timers.forEach(clearTimeout); S.timers.clear(); S.ivs.forEach(clearInterval); S.ivs.clear(); };
-    let lastScore = 0, fbT = 0;
+    let lastScore = 0, fbT = 0, lastCombo = 0, recBest = 0, recBeat = false, heardT = 0, mileT = 0;
+    /** a moment on an element that already has its own free place (the combo counter, the score): it flares up,
+        nothing new is laid over the notes or the task */
+    const flare = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+    const mile = (v, mx) => {
+      combo.lastChild.textContent = t('gm.mile', { n: v }) + (v < 100 ? ' · ×' + mx : '');
+      flare(combo, 'mile', 1500); clearTimeout(mileT); mileT = setTimeout(() => { combo.lastChild.textContent = t('gm.combo'); }, 1500);
+    };
+    const MILES = [10, 25, 50, 100];   // ×2, ×3, ×4 (gameCore.mult), and a hundred in a row
     S.hud = {
-      score(n) { if (n === lastScore) return; lastScore = n; scB.textContent = String(n); },
+      score(n) {
+        if (n === lastScore) return; lastScore = n; scB.textContent = String(n);
+        // the record of this level and difficulty, beaten during the round (practice and test rounds are never records)
+        if (recBest && !recBeat && n > recBest && !(S.mode && S.mode.practice)) { recBeat = true; recEl.className = 'gm-rec beat'; recEl.textContent = '🏆 ' + t('gm.record'); flare(sc, 'recpop', 1000); }
+      },
       combo(n) {
         const mx = G.mult(n); scS.innerHTML = n ? PD.esc(t('gm.combo') + ' ' + n) + (mx > 1 ? '<small class="mx">×' + mx + '</small>' : '') : '';
         combo.classList.toggle('on', n >= 5); combo.classList.toggle('big', n >= 25); combo.firstChild.textContent = String(n);
         if (n >= 5 && motionOK()) { combo.classList.remove('bump'); void combo.offsetWidth; combo.classList.add('bump'); }
+        if (S.fx) root.dataset.heat = String(mx); else delete root.dataset.heat;
+        const v = MILES.find(x => n >= x && lastCombo < x);
+        if (v && n > lastCombo && m.state === 'playing') mile(v, G.mult(v));
+        else if (!n) { clearTimeout(mileT); combo.lastChild.textContent = t('gm.combo'); combo.classList.remove('mile'); }
+        lastCombo = n;
+      },
+      /** the record to beat, read when a round starts */
+      rec() {
+        const R0 = S.dev || S.opts.listen || (S.mode && S.mode.practice) ? null : P.rec(S.g, S.l, S.d);
+        recBest = R0 && R0.best > 0 ? R0.best : 0; recBeat = false;
+        recEl.className = 'gm-rec'; recEl.hidden = !recBest; recEl.textContent = recBest ? t('gm.recTo', { s: recBest }) : '';
       },
       progress(p) { prog.firstChild.style.width = (Math.max(0, Math.min(1, p)) * 100).toFixed(1) + '%'; },
       say(text, cls, ms) { fb.textContent = text || ''; fb.className = 'gm-fb' + (cls ? ' ' + cls : ''); clearTimeout(fbT); if (ms) fbT = setTimeout(() => { fb.textContent = ''; fb.className = 'gm-fb'; }, ms); },
@@ -636,11 +689,19 @@ html.gm-on .sm-fab{display:none!important}
     // the microphone indicator follows the input level
     let lv = 0;
     const micDraw = () => { const on = PD.detector.active; mic.className = 'gm-micmini' + (on ? ' on' : S.dev ? '' : ' off'); };
+    /* only a note the detector is sure of, only in the games that wait for one note at a time (in the scrolling games the
+       corner is where notes arrive, and Note Rush already names a wrong note under the field) */
+    const PITCH = ['memory', 'hunt', 'chord'];
+    function showHeard(e) {
+      if (!PITCH.includes(gid) || S.opts.listen || e.unsure || !(e.conf >= .55) || !isFinite(e.midi)) return;
+      heard.lastChild.textContent = TH.name(Math.round(e.midi)); heard.classList.add('on');
+      clearTimeout(heardT); heardT = setTimeout(() => heard.classList.remove('on'), 1500);
+    }
     S.offs.push(GA.listen({
       level: e => { S.level = e.rms; lv = Math.max(lv * .72, e.rms); mic.style.setProperty('--lv', (1 + Math.min(.4, lv * 7)).toFixed(3)); },
       state: st2 => { micDraw(); if (!st2.on && !S.dev && (m.state === 'playing' || m.state === 'countdown')) doPause('gm.micLost'); },
       input: e => { if (m.state === 'playing') S.say(e.kind === 'clip' ? 'h.clip' : 'h.quiet', null, 'cu', 2200); },
-      note: e => { if (m.state === 'playing' && S.mode && S.mode.onNote) S.mode.onNote(e); if (S.mode && S.mode.dbgNote) S.mode.dbgNote(e); },
+      note: e => { if (m.state === 'playing' && S.mode && S.mode.onNote) S.mode.onNote(e); if (S.mode && S.mode.dbgNote) S.mode.dbgNote(e); if (m.state === 'playing') showHeard(e); },
       onset: e => { if (m.state === 'playing' && S.mode && S.mode.onOnset) S.mode.onOnset(e); },
       chord: e => { if (m.state === 'playing' && S.mode && S.mode.onChord) S.mode.onChord(e); }
     }));
@@ -672,7 +733,7 @@ html.gm-on .sm-fab{display:none!important}
       S.showPrep();
       S.sc = G.scorer(); S.clock = G.clock(); S.playMs = 0;
       if (S.mode && S.mode.destroy) try { S.mode.destroy(); } catch (e) { console.error(e); }
-      field.querySelectorAll('canvas, .gm-mode').forEach(x => x.remove());
+      field.querySelectorAll('canvas, .gm-mode').forEach(x => x.remove()); heard.classList.remove('on');
       S.hud.score(0); S.hud.combo(0); S.hud.progress(0); S.hud.say('');
       const needMic = M.mic !== false && !S.opts.listen;   // Song Quest's Listen only plays
       if (needMic && !PD.detector.active) {
@@ -687,6 +748,7 @@ html.gm-on .sm-fab{display:none!important}
       S.mode = M.create(S);
       if (S.mode.mount) S.mode.mount();
       if (S.mode.prepare) { const ok = await S.mode.prepare(); if (!S.alive) return; if (ok === false) return; }
+      S.hud.rec();   // after the game's own check: Band Jam may have turned the round into practice
       countdown(0);
     }
     function askCal() {
@@ -790,8 +852,25 @@ html.gm-on .sm-fab{display:none!important}
       if (r.accentAcc != null && r.accentN >= 6 && r.accentAcc < .7) return t('gm.tip.accents', { p: Math.round(r.accentAcc * 100) + '%' });
       if (sd != null && sd > .045 && (S.g === 'rhythm' || S.g === 'band')) return t('gm.tip.unsteady', { ms: Math.round(sd * 1000) });
       if (r.miss >= 3 && judged && r.miss / judged > .25) return t('gm.tip.missed', { n: r.miss });
-      if (r.acc != null && r.acc >= .9 && G.DIFFS.indexOf(S.d) >= 0 && S.d !== 'expert') return t('gm.tip.great');
+      // what "right" meant in this game: strokes are judged by time and accent, Melody Memory, Fret Hunter and Chord Master by pitch
+      if (r.acc != null && r.acc >= .9 && G.DIFFS.indexOf(S.d) >= 0 && S.d !== 'expert') return t(S.g === 'rhythm' || S.g === 'band' ? 'gm.tip.greatR' : S.g === 'memory' || S.g === 'hunt' || S.g === 'chord' ? 'gm.tip.greatP' : 'gm.tip.great');
       return null;
+    }
+    /** the earned stars ring out as the fanduri's three open strings, A · C♯ · E (and the octave A on top for three),
+        in time with the stars appearing; the app's own interface-sound setting decides */
+    function starChime(n) {
+      if (!n || !PD.store.get('uiSounds', true) || PD.store.get('soundPalette', 'wood') === 'silent' || !PD.audio || !PD.audio.ctx) return false;
+      const t0 = PD.audio.now() + .3, notes = [[1, 0], [2, 0], [3, 0]].slice(0, n);
+      if (n >= 3) notes.push([3, 5]);
+      notes.forEach(([s, f], i) => PD.audio.note(s, f, { when: t0 + i * .18, vel: i === 3 ? .8 : .62, dur: 1.4 }));
+      return true;
+    }
+    /** how far the next star is: the same accuracy limits every game uses (50 · 75 · 90 %) */
+    function nextStar(r) {
+      const need = [.5, .75, .9][r.stars || 0], fill = h('i');
+      const bar = h('div', { class: 'gm-nsbar', role: 'img', 'aria-label': t('gm.nextStar', { p: pct(need), a: pct(r.acc) }) }, [fill, h('u', { style: 'left:' + Math.round(need * 100) + '%' })]);
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = Math.round(Math.max(0, Math.min(1, r.acc)) * 100) + '%'; }));
+      return h('div', { class: 'gm-ns' }, [h('p', { text: t('gm.nextStar', { p: pct(need), a: pct(r.acc) }) }), bar]);
     }
     function results(r, sv, prev) {
       const lowT = r.lowHeard;
@@ -812,6 +891,7 @@ html.gm-on .sm-fab{display:none!important}
       }
       (r.rows || []).forEach(x => rows.push(x));
       kids.push(h('div', { class: 'gm-rrows' }, rows.map(([a, b]) => h('div', {}, [h('span', { text: a }), h('b', { class: 'gm-n', text: b })]))));
+      if (!S.dev && !S.mode.practice && !lowT && r.acc != null && (r.stars || 0) < 3) kids.push(nextStar(r));
       const notes = [];
       if (r.unsure) notes.push(t('gm.unsureN', { n: r.unsure }));
       if (r.extra && (S.g === 'rhythm' || S.g === 'band')) notes.push(t('gm.extraN', { n: r.extra }));
@@ -834,7 +914,8 @@ html.gm-on .sm-fab{display:none!important}
       kids.push(h('div', { class: 'gm-btns' }, btns));
       showPanel(kids);
       PD.ui.countUp(score, 900);
-      if (r.passed && !lowT && !S.mode.practice && PD.fx) PD.fx.celebrate({ n: r.stars >= 3 ? 70 : 40 });
+      const rang = r.passed && !lowT && !S.mode.practice && !S.dev && starChime(r.stars);
+      if (r.passed && !lowT && !S.mode.practice && PD.fx) PD.fx.celebrate({ n: r.stars >= 3 ? 70 : 40, quiet: rang });   // the strings are the chime
       else if (PD.fx) PD.fx.feedback(r.passed ? 'success' : 'error');
     }
     function showOver(node, keep) { over.hidden = false; over.innerHTML = ''; over.append(node); if (!keep) PD.i18n.apply(over); }
