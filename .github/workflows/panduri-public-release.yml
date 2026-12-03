@@ -210,18 +210,25 @@ jobs:
           for installer in "${installers[@]}"; do test -s "$installer"; done
           if existing=$(gh release view "$tag" --json isDraft,targetCommitish); then
             if [[ $(jq -r '.isDraft' <<< "$existing") != true ]]; then exit 0; fi
-            if [[ $(jq -r '.targetCommitish' <<< "$existing") != "$GITHUB_SHA" ]]; then
-              echo 'This draft belongs to another commit. Bump the app version or retry that commit.' >&2
-              exit 1
+            draft_commit=$(jq -r '.targetCommitish' <<< "$existing")
+            if [[ "$draft_commit" != "$GITHUB_SHA" ]]; then
+              draft_tree=$(gh api "repos/$GH_REPO/git/trees/$draft_commit" --jq '.tree[] | select(.path == "panduri") | .sha')
+              build_tree=$(gh api "repos/$GH_REPO/git/trees/$GITHUB_SHA" --jq '.tree[] | select(.path == "panduri") | .sha')
+              if [[ -z "$draft_tree" || "$draft_tree" != "$build_tree" ]]; then
+                echo 'This draft has different Panduri sources. Bump the app version or retry its source commit.' >&2
+                exit 1
+              fi
             fi
           else
             gh release create "$tag" --target "$GITHUB_SHA" --draft \
               --title "PANDURI $VERSION" --notes 'Download PANDURI for Android, Windows and macOS.'
           fi
           gh release upload "$tag" "${installers[@]}" --clobber
-          gh api "repos/$GH_REPO/releases/tags/$tag" \
-            | jq --arg published "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-              '{tag_name, draft: false, prerelease: false, published_at: $published, assets: [.assets[] | select(.name != "Panduri-downloads.json") | {name, browser_download_url, size, state, digest, download_count}]}' \
+          release_id=$(gh release view "$tag" --json databaseId --jq '.databaseId')
+          gh api "repos/$GH_REPO/releases/$release_id" \
+            | jq --arg tag "$tag" --arg published "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+                --arg download "$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag" \
+              '{tag_name: $tag, draft: false, prerelease: false, published_at: $published, assets: [.assets[] | select(.name != "Panduri-downloads.json") | {name, browser_download_url: ($download + "/" + .name), size, state, digest, download_count}]}' \
             > packages/Panduri-downloads.json
           jq -e --arg tag "$tag" '.tag_name == $tag and ([.assets[] | select(.state == "uploaded" and .size > 0)] | length == 4)' packages/Panduri-downloads.json >/dev/null
           gh release upload "$tag" packages/Panduri-downloads.json --clobber
