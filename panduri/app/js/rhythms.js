@@ -158,7 +158,7 @@ PD.rhythmsUI = (() => {
   function detail(w, id) {
     const r = C.anyRhythm ? C.anyRhythm(id) : C.rhythms().find(x => x.id === id); if (!r) return list(w); const gen = r.source === 'general';
     const L = LS.fromRhythm(r);
-    const hasReference = !!referenceTake(r.id);
+    const reference = referenceTake(r.id), hasReference = !!reference;
     w.append(h('div', { class: 'row' }, [h('button', { class: 'btn small backbtn', html: PD.ic.back + '<span class="sr" data-t="back"></span>', onclick: () => PD.app.back('rhythms') })]),
       h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, [h('span', { class: 'kicker', text: t('nav.rhythms') + ' · ' + t('rh.strokes', { n: r.strokes.length }) }), h('h1', { text: PD.i18n.pick(r.name) }),
         h('div', { class: 'row' }, [(gen ? null : h('span', { class: 'tag' + (r.source === 'draft' ? ' warn' : ''), text: t(r.source === 'draft' ? 'rh.draft' : 'rh.teacher') })), h('span', { class: 'muted', text: t('rh.usage', { u: PD.i18n.pick(r.usage).join(' · ') }) })])]));
@@ -206,7 +206,7 @@ PD.rhythmsUI = (() => {
     const sourceKey = hasReference ? 'rh.src.' + r.id : 'rh.src';
     let recMode = RECS.length > 0 && PD.store.get(sourceKey, 'rec') === 'rec';
     const savedRec = RECS.find(x => x.id === PD.store.get('rh.rec.' + r.id, ''));
-    let recCur = savedRec || (hasReference && RECS.find(x => x.id === 'mtiuluri-2-normal-loop')) || RECS[0];
+    let recCur = savedRec || (reference && RECS.find(x => x.file === reference.file)) || RECS[0];
     let recBpm = recCur ? Math.min(bpmLim[1], Math.max(bpmLim[0], (savedRec && PD.store.get('rh.recBpm.' + r.id, 0)) || native(recCur))) : 0;
     /** the recording for a tempo: the current one while the stretch stays gentle, otherwise the nearest */
     const recFor = bpm => { const q = bpm / native(recCur); if (q > .72 && q < 1.4) return recCur; return RECS.reduce((b0, x) => Math.abs(Math.log(bpm / native(x))) < Math.abs(Math.log(bpm / native(b0))) ? x : b0, RECS[0]); };

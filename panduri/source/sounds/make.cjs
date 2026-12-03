@@ -53,10 +53,6 @@ const RH_SPANS = [
   ['khorumi-take-2', 'ხორუმის რითმი მეორედ.wav', 'khorumi', 'მეორე ჩანაწერი', 'Take 2', 7, 0, 21],
   ['khorumi-fast', 'ხორუმის ჩქარი რითმი.wav', 'khorumi', 'ჩქარი', 'Fast', 7, 0, 21],
   ['khorumi-2-slow', 'ხორუმის რიტმი ნელი.wav', 'khorumi-2', 'ნელი', 'Slow', 8, 8, 32],
-  // The slow takes start by demonstrating parts of the pattern. Use the complete phrases further in.
-  ['mtiuluri-2-very-slow-loop', 'მთიულური2 ძალიან ნელი.wav', 'mtiuluri-2', 'ძალიან ნელი', 'Very slow', 5, 13, 18],
-  ['mtiuluri-2-slow-loop', 'მთიულური2 ნელი.wav', 'mtiuluri-2', 'ნელი', 'Slow', 5, 12, 17],
-  ['mtiuluri-2-normal-loop', 'მთიულური 2 ნორმალური ტემპი.wav', 'mtiuluri-2', 'ნორმალური ტემპი', 'Normal tempo', 5, 21, 26],
   ['tushuri-basic', 'თუშური რითმი.wav', 'tushuri', 'თუშური', 'Tushuri', 4, 4, 16]
 ];
 
@@ -67,9 +63,14 @@ const RH_TAKES = {
     ['khorumi-slow-2', 'ხორუმის რითი ნელი 2.wav', 'ნელი ჩანაწერი 2', 'Slow take 2']
   ],
   'mtiuluri-2': [
-    ['mtiuluri-2-normal', 'მთიულური 2 ნორმალური ტემპი.wav', 'ნორმალური ტემპი', 'Normal tempo'],
-    ['mtiuluri-2-slow-full', 'მთიულური2 ნელი.wav', 'ნელი', 'Slow'],
-    ['mtiuluri-2-very-slow-full', 'მთიულური2 ძალიან ნელი.wav', 'ძალიან ნელი', 'Very slow'],
+    // Two consecutive five-stroke cycles and the quiet loop boundaries in each take.
+    // Cues are in WAV time. Loop boundaries were measured after MP3 decoding.
+    ['mtiuluri-2-normal', 'მთიულური 2 ნორმალური ტემპი.wav', 'ნორმალური ტემპი', 'Normal tempo',
+      [[.974, 1.187, 1.373, 1.546, 1.718], [1.891, 2.038, 2.202, 2.384, 2.502], [.967042, 2.666771]]],
+    ['mtiuluri-2-slow-full', 'მთიულური2 ნელი.wav', 'ნელი', 'Slow',
+      [[4.979, 5.294, 5.589, 5.818, 6.127], [6.355, 6.673, 6.974, 7.246, 7.472], [4.969479, 7.742583]]],
+    ['mtiuluri-2-very-slow-full', 'მთიულური2 ძალიან ნელი.wav', 'ძალიან ნელი', 'Very slow',
+      [[9.769, 10.291, 10.781, 11.298, 11.841], [12.311, 12.788, 13.237, 13.712, 14.112], [9.762521, 14.500583]]],
     ['mtiuluri-2-extra', 'მთიულური2  რითმი.wav', 'მეორე შესრულება', 'Alternate take']
   ],
   tushuri: [['tushuri-accented', 'თუშური რითმი აქცენტით.wav', 'თუშური აქცენტით', 'Accented Tushuri']]
@@ -260,22 +261,36 @@ for (const [id, input, rhythm, ka, en, count, first, last] of RH_SPANS) {
   (SOUNDS.rhythms[rhythm] ||= []).push({ id, name: { ka, en }, period, ...bake(id, start, end, cycles, sr, x) });
   report.push(`${id} · ${cycles.length} cycles · ${period} s per cycle`);
 }
+function fullTake(inputDir, outputDir, [id, input, ka, en, span], rhythm) {
+  const { x, sr } = W.readWav(path.join(ROOT, inputDir, input));
+  const file = `${outputDir}/${id}.mp3`, name = { ka, en };
+  total += write(path.join(MEDIA, file), mp3(x, sr, 96));
+  const original = { file, name };
+  if (span) addOriginalLoop(rhythm, id, original, span);
+  return original;
+}
+
+// Loop within the same file as the original player, so the original attacks and decay stay intact.
+function addOriginalLoop(rhythm, id, original, [first, second, loop]) {
+  const cycles = [first, second].map(c => c.map(t => +(t + DELAY).toFixed(4)));
+  const period = +((loop[1] - loop[0]) / cycles.length).toFixed(4);
+  if (cycles.flat().some((t, i, all) => t <= (all[i - 1] ?? loop[0]) || t >= loop[1]))
+    throw new Error(`Invalid original loop cues: ${id}`);
+  (SOUNDS.rhythms[rhythm] ||= []).push({ ...original, id, period, loop, cycles });
+  report.push(`${id} · ${cycles.length} cycles from the original take · ${period} s per cycle`);
+}
+SOUNDS.rhythmTakes = Object.fromEntries(Object.entries(RH_TAKES).map(([id, takes]) =>
+  [id, takes.map(take => fullTake('რითმები', 'rhythms', take, id))]));
 for (const takes of Object.values(SOUNDS.rhythms)) takes.sort((a, b) => b.period - a.period);
-const normal = SOUNDS.rhythms['mtiuluri-2'].find(take => take.id === 'mtiuluri-2-normal-loop');
-const phrase = normal.cycles[0], ends = phrase.slice(1).concat(phrase[0] + normal.period);
+const normal = SOUNDS.rhythms['mtiuluri-2'].find(take => take.file === SOUNDS.rhythmTakes['mtiuluri-2'][0].file);
+const firstStroke = j => normal.cycles[j]?.[0] ?? normal.cycles[0][0] + normal.loop[1] - normal.loop[0];
 SOUNDS.rhythmTiming = { 'mtiuluri-2': {
   src: 'recording',
   bpm: Math.round(60 / normal.period),
-  durations: ends.map((end, i) => (end - phrase[i]) / normal.period)
+  durations: normal.cycles[0].map((_, i) => normal.cycles.reduce((d, c, j) =>
+    d + ((c[i + 1] ?? firstStroke(j + 1)) - c[i]) / normal.period, 0) / normal.cycles.length)
 } };
 
-function fullTake(inputDir, outputDir, [id, input, ka, en]) {
-  const { x, sr } = W.readWav(path.join(ROOT, inputDir, input));
-  const file = `${outputDir}/${id}.mp3`;
-  total += write(path.join(MEDIA, file), mp3(x, sr, 96));
-  return { file, name: { ka, en } };
-}
-SOUNDS.rhythmTakes = Object.fromEntries(Object.entries(RH_TAKES).map(([id, takes]) => [id, takes.map(take => fullTake('რითმები', 'rhythms', take))]));
 SOUNDS.performances = PERFORMANCES.map(({ takes, ...piece }) => ({ ...piece, takes: takes.map(take => fullTake('MUSIC', 'performances', take)) }));
 /* ---------- 4. Bani-Acharuli: 16 rhythms on the recording = 4 × (Dm Dm B♭ C), read from each rhythm's bass and chroma.
    The very first stroke comes a little early, so the loop is the last three chord cycles: rhythms 5–16. ---------- */

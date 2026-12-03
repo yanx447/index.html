@@ -57,15 +57,22 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
       const ab = await (await fetch(PD.assets.media[x.file])).arrayBuffer(), oc = new OfflineAudioContext(1, 1, 48000), buf = await oc.decodeAudioData(ab), d = buf.getChannelData(0), sr = buf.sampleRate;
       const hp = new Float32Array(d.length); for (let i = 1; i < d.length; i++) hp[i] = d[i] - .97 * d[i - 1];   // attacks are bright: compare high-passed energy
       const en = (a, b) => { let e = 0; for (let i = Math.max(0, Math.round(a * sr)); i < Math.min(d.length, Math.round(b * sr)); i++) e += hp[i] * hp[i]; return e / Math.max(1, (b - a) * sr); };
-      const rs = [].concat(...x.cycles).map(t => en(t - .004, t + .026) / (en(t - .05, t - .012) + 1e-9));
+      const originalPractice = PD.SOUNDS.rhythmTakes['mtiuluri-2'].some(take => take.file === x.file);
+      const rs = x.cycles.flat().map(t => {
+        const rise = en(t - .004, t + .026) / (en(t - .05, t - .012) + 1e-9);
+        if (!originalPractice) return rise;
+        // Brief softer strokes can sit under the ringing strings of the previous stroke.
+        const instant = en(t - .004, t + .007) / (en(t - .015, t - .004) + 1e-9);
+        return Math.max(rise, instant);
+      });
       rs.sort((a, z) => a - z);
       const seam = Math.max(...Array.from(d.subarray(Math.round(x.loop[1] * sr) - 8, Math.round(x.loop[1] * sr) + 8)).map(Math.abs));
-      out.push({ id: x.id, n: rs.length, med: +rs[rs.length >> 1].toFixed(1), low: +rs[0].toFixed(2), hit: rs.filter(r => r > 1.5).length, seam: +seam.toFixed(4), dur: +buf.duration.toFixed(2), loop: x.loop });
+      out.push({ id: x.id, originalPractice, n: rs.length, med: +rs[rs.length >> 1].toFixed(1), low: +rs[0].toFixed(2), hit: rs.filter(r => r > 1.5).length, seam: +seam.toFixed(4), dur: +buf.duration.toFixed(2), loop: x.loop });
     }
     return out;
   });
   // In the faster Mtiuluri takes a quieter thumb stroke can sit under the previous stroke's ringing strings.
-  strokes.forEach(r => ok(r.hit >= r.n * (/^mtiuluri-(?:[3-7]$|2-normal-loop$)/.test(r.id) ? .75 : .9) && r.seam < .03, `${r.id.padEnd(14)} ${r.n} strokes: ${r.hit} on an attack (×1.5 energy), median ×${r.med}, lowest ×${r.low} · loop ${r.loop[0]}–${r.loop[1]} s of ${r.dur} s, seam level ${r.seam}`));
+  strokes.forEach(r => ok(r.hit >= r.n * (r.originalPractice ? 1 : /^mtiuluri-[3-7]$/.test(r.id) ? .75 : .9) && r.seam < .03, `${r.id.padEnd(14)} ${r.n} strokes: ${r.hit} on an attack (×1.5 energy), median ×${r.med}, lowest ×${r.low} · loop ${r.loop[0]}–${r.loop[1]} s of ${r.dur} s, seam level ${r.seam}`));
 
   console.log('rhythm page');
   const rhythmCounts = { acharuli: [4, 3], mtiuluri: [7, 5], kazbeguri: [4, 6], khorumi: [4, 7], 'khorumi-2': [1, 8], 'mtiuluri-2': [3, 5], tushuri: [1, 4] };
@@ -78,7 +85,33 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
       chosen: document.querySelector('.rh-speeds button[aria-pressed="true"]')?.textContent
     }));
     ok(info.src === 2 && info.speeds.length === speedCount, `${id}: ${info.speeds.length} recordings — ${info.speeds.join(' · ')}`);
-    if (id === 'mtiuluri-2') ok(info.chosen?.includes('ნორმალური ტემპი'), 'Mtiuluri 2 starts with the normal recording even after the app sound was selected elsewhere');
+    if (id === 'mtiuluri-2') {
+      ok(info.chosen?.includes('ნორმალური ტემპი'), 'Mtiuluri 2 starts with the normal recording even after the app sound was selected elsewhere');
+      const checks = await p.evaluate(async () => {
+        const originals = [...document.querySelectorAll('.rh-original audio')];
+        const speeds = [...document.querySelectorAll('.rh-speeds button')];
+        const play = document.querySelector('.rh-live button.btn.primary');
+        const originalLoop = PD.audio.loopRec;
+        const used = [];
+        try {
+          PD.audio.loopRec = async (url, start, end, rate, ...rest) => {
+            used.push({ url: new URL(url, location.href).href, start, end, rate });
+            return originalLoop(url, start, end, rate, ...rest);
+          };
+          speeds.forEach((speed) => { speed.click(); play.click(); play.click(); });
+        } finally {
+          PD.audio.loopRec = originalLoop;
+        }
+        return used.map((take, i) => {
+          const rec = PD.SOUNDS.rhythms['mtiuluri-2'][i];
+          return take.url === originals[2 - i].src && take.rate === 1 && take.start > 0 &&
+            take.end - take.start > rec.period * 1.9 &&
+            rec.cycles.length === 2 && rec.cycles.every(c => c.length === 5) &&
+            rec.cycles.flat().every(t => t > take.start && t < take.end);
+        });
+      });
+      ok(checks.length === 3 && checks.every(Boolean), 'Mtiuluri 2: each practice speed plays two complete cycles from the exact matching original recording at native speed');
+    }
     await p.evaluate(() => [...document.querySelectorAll('.rh-speeds button')].at(-1).click());
     await p.locator('.rh-live button.btn.primary').click();
     const seen = new Set(); for (let k = 0; k < 40; k++) { await p.waitForTimeout(100); const c = await p.evaluate(() => { const e = document.querySelector('.rh-row.big .rh-card.cur'); return e ? e.dataset.i : null; }); if (c != null) seen.add(c); }
@@ -115,8 +148,19 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
   await p.evaluate(() => [...document.querySelectorAll('button.btn.primary')].find(b => /მოსმენა/.test(b.textContent)).click());
   let started = false; for (let k = 0; k < 60 && !started; k++) { await p.waitForTimeout(150); started = await p.evaluate(() => /გაჩერება/.test([...document.querySelectorAll('button.btn.primary')].map(b => b.textContent).join())); }
   ok(started, 'mtiuluri at 50 BPM: the stretched recording plays');
-  const seen2 = new Set(); for (let k = 0; k < 40; k++) { await p.waitForTimeout(100); const c = await p.evaluate(() => { const e = document.querySelector('.rh-row.big .rh-card.cur'); return e ? e.dataset.i : null; }); if (c != null) seen2.add(c); }
-  ok(seen2.size === 5, `mtiuluri at 50 BPM: the arrows went through strokes ${[...seen2].sort().join(', ')}`);
+  const seen2 = await p.evaluate(() => new Promise(resolve => {
+    const row = document.querySelector('.rh-row.big');
+    const seen = new Set();
+    const read = () => {
+      const card = row.querySelector('.rh-card.cur');
+      if (card) seen.add(card.dataset.i);
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(row, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    setTimeout(() => { observer.disconnect(); resolve([...seen].sort()); }, 4000);
+  }));
+  ok(seen2.length === 5, `mtiuluri at 50 BPM: the arrows went through strokes ${seen2.join(', ')}`);
   const prac = await p.evaluate(async () => {
     const r = PD.curriculum.rhythms().find(x => x.id === 'mtiuluri'), rec = PD.SOUNDS.rhythms.mtiuluri[2], L = PD.lessons.fromRecording(r, rec, 16);
     PD.audio.ref.loadStems(L.stems); const okR = await PD.audio.ref.whenReady(.8);
