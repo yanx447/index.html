@@ -1,12 +1,18 @@
 #!/usr/bin/env node
 /* Builds the app, then the installers, and puts them in საინსტალაციო/macos and საინსტალაციო/windows.
-   Usage: node scripts/build-installers.js [--mac] [--win] [--skip-web]        (no flag = both)
+   Usage: node scripts/build-installers.js [--mac] [--win] [--skip-web] [--release | --sign-only]   (no platform flag = both)
+   --release    macOS for the public: Developer ID signature, Apple notarization ("Accepted"), stapled ticket and
+                verification of both DMGs, or the build fails (scripts/mac-release.js lists the credentials it reads).
+                Writes out/Panduri-<version>-macOS-verified.json with each DMG's final SHA-256.
+   --sign-only  Developer ID signature without notarization, to test signing; never for distribution.
+   Neither (and no APPLE_SIGNING_IDENTITY): ad-hoc macOS build for this Mac only.
    The Windows setup.exe needs NSIS: `makensis` on the PATH, or MAKENSIS=/path/to/makensis. */
 'use strict';
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { buildMac, sha256, ReleaseError } = require('./mac-release');
 
 const DESKTOP = path.join(__dirname, '..');
 const SOURCE = path.join(DESKTOP, '..', 'source');
@@ -65,6 +71,7 @@ function place(from, platform) {
   const to = path.join(dir, path.basename(from));
   fs.copyFileSync(from, to);
   console.log(`→ ${path.relative(path.join(INSTALLERS, '..'), to)}  ${(fs.statSync(to).size / 1048576).toFixed(1)} MB`);
+  return to;
 }
 
 function findMakensis() {
@@ -83,12 +90,20 @@ if (!flags.has('--skip-web')) run('python3', ['build.py'], SOURCE);
 const builder = path.join(DESKTOP, 'node_modules', '.bin', 'electron-builder');
 
 if (wantMac) {
-  // with an Apple "Developer ID Application" certificate in the Keychain, the app is signed and notarized: no Gatekeeper warning.
-  // notarization reads APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID from the environment. Without it: ad-hoc, for testing.
-  const identity = (process.env.APPLE_SIGNING_IDENTITY || '').replace(/^Developer ID Application: /, '');
-  const signed = identity ? [`-c.mac.identity=${identity}`, '-c.mac.hardenedRuntime=true', '-c.mac.notarize=true', '-c.mac.entitlements=build/entitlements.mac.plist', '-c.mac.entitlementsInherit=build/entitlements.mac.plist'] : [];
-  run(builder, ['--mac', 'dmg', '--arm64', '--x64', `-c.directories.output=${OUT}`, ...signed], DESKTOP);
-  for (const arch of ['arm64', 'x64']) place(path.join(OUT, `Panduri-${version}-macOS-${arch}.dmg`), 'macos');
+  if (flags.has('--release') && flags.has('--sign-only')) { console.error('--release and --sign-only exclude each other'); process.exit(64); }
+  const mode = flags.has('--release') || process.env.APPLE_SIGNING_IDENTITY ? 'release' : flags.has('--sign-only') ? 'sign-only' : 'adhoc';
+  try {
+    const { dmgs, manifest } = buildMac({ builder, desktop: DESKTOP, out: OUT, version, mode });
+    for (const dmg of dmgs) {
+      const placed = place(dmg, 'macos');
+      const want = manifest && manifest.assets.find(a => a.name === path.basename(dmg));
+      if (want && sha256(placed) !== want.sha256) throw new ReleaseError(`${placed} differs from the verified DMG`);
+    }
+  } catch (e) {
+    if (!(e instanceof ReleaseError)) throw e;
+    console.error(`\n✖ macOS ${mode} stopped: ${e.message}`);
+    process.exit(1);
+  }
 }
 
 if (wantWin) {

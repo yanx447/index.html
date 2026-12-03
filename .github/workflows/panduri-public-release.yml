@@ -32,6 +32,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       android_code: ${{ steps.version.outputs.android_code }}
       build: ${{ steps.release.outputs.build }}
+      mode: ${{ steps.release.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,21 +47,32 @@ jobs:
           console.log(`version=${version}`);
           console.log(`android_code=${1_000_000 + major * 1_000_000 + minor * 1_000 + patch}`);
           JS
-      - name: Skip already published versions
+      # full: a new version, every platform. macos: the version is public but its two DMGs were never verified as
+      # notarized, so only they are rebuilt and replaced. none: nothing to do.
+      - name: Decide what this version still needs
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          if gh release view "panduri-v$VERSION" --json isDraft --jq '.isDraft == false' | grep -qx true; then
-            echo 'build=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'build=true' >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          tag="panduri-v$VERSION"
+          mode=full
+          if gh release view "$tag" --json isDraft --jq '.isDraft == false' 2>/dev/null | grep -qx true; then
+            mode=macos
+            if gh release download "$tag" --pattern Panduri-downloads.json --output - 2>/dev/null \
+              | jq -e '[.assets[] | select(.name | endswith(".dmg")) | select(.notarization == "Accepted" and .stapled == true)] | length == 2' >/dev/null; then
+              mode=none
+            fi
           fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [[ $mode == none ]]; then echo 'build=false' >> "$GITHUB_OUTPUT"; else echo 'build=true' >> "$GITHUB_OUTPUT"; fi
+          echo "$tag: $mode"
 
   android:
     needs: version
-    if: needs.version.outputs.build == 'true'
+    if: needs.version.outputs.mode == 'full'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -147,34 +159,110 @@ jobs:
           python-version: '3.12'
       - name: Install desktop build tools
         working-directory: panduri/desktop
+        env:
+          MODE: ${{ needs.version.outputs.mode }}
         run: |
           python -m pip install Pillow
-          brew install makensis
+          if [[ $MODE == full ]]; then brew install makensis; fi
           npm ci --no-audit --no-fund
-      - name: Package both Mac installers
-        working-directory: panduri/desktop
+      # A public Mac installer is Developer ID signed and notarized, or it is not published at all.
+      - name: Require the Mac signing and notarization credentials
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: |
-          # An unset GitHub secret is an empty string. Electron Builder treats an empty CSC_LINK as a local path.
-          if [[ -z "$CSC_LINK" ]]; then unset CSC_LINK; fi
-          npm run installers:mac
+          missing=()
+          [[ -n "$CSC_LINK" ]] || missing+=(CSC_LINK)
+          [[ -n "$CSC_KEY_PASSWORD" ]] || missing+=(CSC_KEY_PASSWORD)
+          if [[ -n "$APPLE_API_KEY_P8$APPLE_API_KEY_ID$APPLE_API_ISSUER" ]]; then
+            for v in APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER; do [[ -n "${!v}" ]] || missing+=("$v"); done
+          elif [[ -n "$APPLE_ID$APPLE_APP_SPECIFIC_PASSWORD" ]]; then
+            for v in APPLE_ID APPLE_APP_SPECIFIC_PASSWORD; do [[ -n "${!v}" ]] || missing+=("$v"); done
+          else
+            missing+=('APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD (or APPLE_API_KEY_P8 + APPLE_API_KEY_ID + APPLE_API_ISSUER)')
+          fi
+          if (( ${#missing[@]} )); then
+            printf '::error::Mac release stopped: GitHub Actions secret missing: %s\n' "${missing[@]}"
+            exit 1
+          fi
+      - name: Load the Developer ID certificate and notary profile into a temporary keychain
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID || '63LGA5CZBM' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keychain="$RUNNER_TEMP/panduri-signing.keychain-db"
+          keychain_password=$(openssl rand -hex 32)
+          echo "::add-mask::$keychain_password"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          trap 'rm -f "$RUNNER_TEMP/panduri-cert.p12" "$RUNNER_TEMP/panduri-notary.p8"' EXIT
+          printf '%s' "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/panduri-cert.p12"
+          security import "$RUNNER_TEMP/panduri-cert.p12" -k "$keychain" -f pkcs12 -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security >/dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$keychain" | grep -q "Developer ID Application: .*($TEAM_ID)" \
+            || { echo "::error::CSC_LINK holds no Developer ID Application identity for team $TEAM_ID"; exit 1; }
+          if [[ -n "$APPLE_API_KEY_P8" ]]; then
+            printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/panduri-notary.p8"
+            xcrun notarytool store-credentials panduri-notary --keychain "$keychain" \
+              --key "$RUNNER_TEMP/panduri-notary.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" >/dev/null
+          else
+            xcrun notarytool store-credentials panduri-notary --keychain "$keychain" \
+              --apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" >/dev/null
+          fi
+          {
+            echo "PANDURI_KEYCHAIN=$keychain"
+            echo "APPLE_KEYCHAIN=$keychain"
+            echo 'APPLE_KEYCHAIN_PROFILE=panduri-notary'
+            echo "PANDURI_APPLE_TEAM_ID=$TEAM_ID"
+          } >> "$GITHUB_ENV"
+      - name: Package, sign, notarize, staple and verify both Mac installers
+        working-directory: panduri/desktop
+        run: npm run installers:mac -- --release
       - name: Package the Windows installer
+        if: needs.version.outputs.mode == 'full'
         working-directory: panduri/desktop
         run: npm run installers:win -- --skip-web
-      - name: Collect the three desktop installers
+      - name: Collect the verified installers
         env:
           VERSION: ${{ needs.version.outputs.version }}
+          MODE: ${{ needs.version.outputs.mode }}
         run: |
-          mkdir -p "$RUNNER_TEMP/panduri-desktop"
-          cp "საინსტალაციო/macos/Panduri-$VERSION-macOS-arm64.dmg" \
-            "საინსტალაციო/macos/Panduri-$VERSION-macOS-x64.dmg" \
-            "საინსტალაციო/windows/Panduri-$VERSION-Windows-Setup.exe" "$RUNNER_TEMP/panduri-desktop/"
+          set -euo pipefail
+          dest="$RUNNER_TEMP/panduri-desktop"
+          mkdir -p "$dest"
+          manifest="panduri/desktop/out/Panduri-$VERSION-macOS-verified.json"
+          jq -e --arg v "$VERSION" '.version == $v and .mode == "release" and (.assets | length == 2)
+            and all(.assets[]; .notarization == "Accepted" and .stapled == true and .gatekeeper == "Notarized Developer ID"
+              and .appGatekeeper == "Notarized Developer ID" and (.sha256 | test("^[0-9a-f]{64}$")))' "$manifest" >/dev/null
+          cp "$manifest" "$dest/"
+          for arch in arm64 x64; do
+            name="Panduri-$VERSION-macOS-$arch.dmg"
+            cp "საინსტალაციო/macos/$name" "$dest/"
+            want=$(jq -r --arg n "$name" '.assets[] | select(.name == $n) | .sha256' "$manifest")
+            got=$(shasum -a 256 "$dest/$name" | cut -d' ' -f1)
+            [[ "$got" == "$want" ]] || { echo "::error::$name changed after verification"; exit 1; }
+            echo "$name  $got"
+          done
+          if [[ $MODE == full ]]; then cp "საინსტალაციო/windows/Panduri-$VERSION-Windows-Setup.exe" "$dest/"; fi
+      - name: Remove the temporary keychain
+        if: always()
+        run: |
+          if [[ -n "${PANDURI_KEYCHAIN:-}" ]]; then security delete-keychain "$PANDURI_KEYCHAIN" || true; fi
       - uses: actions/upload-artifact@v4
         with:
           name: panduri-desktop
@@ -184,6 +272,9 @@ jobs:
 
   publish:
     needs: [version, android, desktop]
+    if: >-
+      always() && needs.desktop.result == 'success' &&
+      (needs.android.result == 'success' || (needs.version.outputs.mode == 'macos' && needs.android.result == 'skipped'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -193,18 +284,74 @@ jobs:
           pattern: panduri-*
           path: packages
           merge-multiple: true
-      - name: Publish a complete GitHub Release
+      - name: Check the installers against the verified Mac manifest
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          manifest="packages/Panduri-$VERSION-macOS-verified.json"
+          for arch in arm64 x64; do
+            name="Panduri-$VERSION-macOS-$arch.dmg"
+            want=$(jq -r --arg n "$name" '.assets[] | select(.name == $n and .notarization == "Accepted" and .stapled == true) | .sha256' "$manifest")
+            got=$(sha256sum "packages/$name" | cut -d' ' -f1)
+            [[ -n "$want" && "$got" == "$want" ]] || { echo "::error::$name does not match the notarized, verified DMG"; exit 1; }
+          done
+      - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.version.outputs.version }}
+          MODE: ${{ needs.version.outputs.mode }}
         run: |
           set -euo pipefail
           tag="panduri-v$VERSION"
+          manifest="packages/Panduri-$VERSION-macOS-verified.json"
+          macs=("packages/Panduri-$VERSION-macOS-arm64.dmg" "packages/Panduri-$VERSION-macOS-x64.dmg")
+          # the release's own asset list, with each Mac DMG marked notarized only when GitHub's digest is the verified SHA-256
+          describe() {
+            local release_id
+            release_id=$(gh release view "$tag" --json databaseId --jq '.databaseId')
+            gh api "repos/$GH_REPO/releases/$release_id" \
+              | jq --arg tag "$tag" --arg published "$1" --arg download "$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag" \
+                  --slurpfile verified "$manifest" \
+                '($verified[0].assets | map({key: .name, value: .sha256}) | from_entries) as $mac
+                | {tag_name: $tag, draft: false, prerelease: false, published_at: $published,
+                   assets: [.assets[] | select(.name != "Panduri-downloads.json")
+                     | {name, browser_download_url: ($download + "/" + .name), size, state, digest, download_count}
+                     + (if $mac[.name] != null and .digest == ("sha256:" + $mac[.name]) then {notarization: "Accepted", stapled: true} else {} end)]}'
+          }
+          check_macs() {
+            jq -e --slurpfile verified "$manifest" '. as $doc | ($verified[0].assets | length == 2) and
+              all($verified[0].assets[]; . as $v | any($doc.assets[]; .name == $v.name and .state == "uploaded"
+                and .digest == ("sha256:" + $v.sha256) and .size == $v.size and .notarization == "Accepted" and .stapled == true))' "$1" >/dev/null
+          }
+          # GitHub fills in an asset's digest after the upload; wait for it rather than publish a manifest without it
+          describe_verified() {
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              describe "$1" > packages/Panduri-downloads.json
+              if check_macs packages/Panduri-downloads.json; then return 0; fi
+              sleep 6
+            done
+            echo "::error::The release's Mac DMGs do not carry the verified SHA-256"
+            return 1
+          }
+
+          if [[ $MODE == macos ]]; then
+            # the version is already public: replace only its two Mac DMGs; every other asset must stay byte-identical
+            gh release download "$tag" --pattern Panduri-downloads.json --output packages/previous.json
+            gh release upload "$tag" "${macs[@]}" --clobber
+            describe_verified "$(jq -r '.published_at' packages/previous.json)"
+            jq -e --slurpfile old packages/previous.json '
+              def others: [.assets[] | select(.name | endswith(".dmg") | not) | {name, browser_download_url, size, digest}] | sort_by(.name);
+              (others == ($old[0] | others)) and (.assets | length) == ($old[0].assets | length)' packages/Panduri-downloads.json >/dev/null \
+              || { echo "::error::A non-Mac asset changed while replacing the Mac DMGs"; exit 1; }
+            gh release upload "$tag" packages/Panduri-downloads.json --clobber
+            exit 0
+          fi
+
           installers=(
             "packages/Panduri-$VERSION-Android.apk"
-            "packages/Panduri-$VERSION-macOS-arm64.dmg"
-            "packages/Panduri-$VERSION-macOS-x64.dmg"
+            "${macs[@]}"
             "packages/Panduri-$VERSION-Windows-Setup.exe"
           )
           for installer in "${installers[@]}"; do test -s "$installer"; done
@@ -224,12 +371,7 @@ jobs:
               --title "PANDURI $VERSION" --notes 'Download PANDURI for Android, Windows and macOS.'
           fi
           gh release upload "$tag" "${installers[@]}" --clobber
-          release_id=$(gh release view "$tag" --json databaseId --jq '.databaseId')
-          gh api "repos/$GH_REPO/releases/$release_id" \
-            | jq --arg tag "$tag" --arg published "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-                --arg download "$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag" \
-              '{tag_name: $tag, draft: false, prerelease: false, published_at: $published, assets: [.assets[] | select(.name != "Panduri-downloads.json") | {name, browser_download_url: ($download + "/" + .name), size, state, digest, download_count}]}' \
-            > packages/Panduri-downloads.json
+          describe_verified "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           jq -e --arg tag "$tag" '.tag_name == $tag and ([.assets[] | select(.state == "uploaded" and .size > 0)] | length == 4)' packages/Panduri-downloads.json >/dev/null
           gh release upload "$tag" packages/Panduri-downloads.json --clobber
           gh release edit "$tag" --draft=false --latest
