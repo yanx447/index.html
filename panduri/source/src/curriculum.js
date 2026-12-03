@@ -253,7 +253,9 @@ PD.curriculum = (() => {
       strokes: [S('down', false, 'thumb'), S('up', false, 'index'), S('down', false, 'thumb'), S('up', false, 'thumb'), S('up', false, 'index')], source: 'teacher' },
     { id: 'tushuri', name: { ka: 'თუშური', en: 'Tushuri' }, usage: { ka: ['თუშური სიმღერები და მელოდიები'], en: ['Tushetian songs and melodies'] },
       strokes: [S('down', false), S('up', false), S('down', false), S('up', false)], source: 'teacher' }
-  ].map(r => Object.assign({ timing: { bpm: 60, durations: r.strokes.map(() => 1), src: 'default' } }, r));
+  ].map(r => Object.assign({
+    timing: PD.SOUNDS?.rhythmTiming?.[r.id] || { bpm: 60, durations: r.strokes.map(() => 1), src: 'default' }
+  }, r));
   /* ---- Tushuri with a pause: the owner's earlier description (25 Nov 2026) — ↓ ↑ and a short pause.
      Where the strokes fall is measured from the two Tushetian recordings in MUSIC/ (sounds/lessons/analyze.py): ↑ at
      0.38–0.40 of the beat after ↓, the pause from 2/3 of the beat to the next ↓ — a third of the beat, so its length in

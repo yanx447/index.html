@@ -50,7 +50,8 @@ def _inline_src(m):
 # the recorded panduri notes and rhythms (strings/, rhythms/ — 2.4 MB, from sounds/make.cjs) are for the installable app only:
 # the single file is within 1 MB of its limit, so there the physical model plays the notes and the rhythm recordings are not offered
 NOT_INLINE = ('strings/', 'rhythms/', 'piano/')   # piano/: 88 recorded keys, 1.9 MB (sounds/piano.cjs)
-media_inline = {m: 'data:audio/mpeg;base64,' + base64.b64encode(open(_inline_src(m), 'rb').read()).decode() for m in MEDIA if not _re.search(r'-\d\d\.mp3$', m) and not m.startswith(NOT_INLINE)}   # the ready-made slow versions stay out of the single file: it stretches in the browser instead, and the page must fit in 16 MB
+MTIULURI_REFERENCE = {'rhythms/mtiuluri-2-' + name + '.mp3' for name in ('normal', 'slow-full', 'very-slow-full', 'extra')}
+media_inline = {m: 'data:audio/mpeg;base64,' + base64.b64encode(open(_inline_src(m), 'rb').read()).decode() for m in MEDIA if m in MTIULURI_REFERENCE or (not _re.search(r'-\d\d\.mp3$', m) and not m.startswith(NOT_INLINE))}
 CONFIG = json.load(open('config.json')) if os.path.exists('config.json') else {}
 PHOTOS = {k: 'data:image/jpeg;base64,' + base64.b64encode(open('assets/pan-' + k + '.jpg','rb').read()).decode() for k in ['front','head','body','splashP','splashL'] if os.path.exists('assets/pan-' + k + '.jpg')}
 # Standalone splash photos keep their dimensions with lighter encoding.

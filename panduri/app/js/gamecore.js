@@ -319,6 +319,10 @@ PD.gameCore = (() => {
       steps — which nobody has confirmed, so such a rhythm is practice only (no stars, records or XP) */
   function rhythmTiming(r) {
     if (r.timing && r.timing.src === 'teacher' && r.timing.durations && r.timing.durations.length === r.strokes.length) return { durations: r.timing.durations.slice(), src: 'teacher', official: true };
+    if (r.timing?.src === 'recording' && r.timing.durations?.length === r.strokes.length) {
+      const durations = r.timing.durations, total = durations.reduce((sum, duration) => sum + duration, 0);
+      return { durations: durations.map(duration => duration * durations.length / total), src: 'recording', official: true };
+    }
     const m = measuredTiming(r.id); if (m && m.durations.length === r.strokes.length) return Object.assign(m, { official: true });
     return { durations: r.strokes.map(() => 1), src: 'default', official: false };
   }

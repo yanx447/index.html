@@ -64,23 +64,47 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
     }
     return out;
   });
-  // the fastest Mtiuluri takes blur their strokes into one another: there, three in four on a clear attack is the bar
-  strokes.forEach(r => ok(r.hit >= r.n * (/^mtiuluri-[3-7]/.test(r.id) ? .75 : .9) && r.seam < .03, `${r.id.padEnd(14)} ${r.n} strokes: ${r.hit} on an attack (×1.5 energy), median ×${r.med}, lowest ×${r.low} · loop ${r.loop[0]}–${r.loop[1]} s of ${r.dur} s, seam level ${r.seam}`));
+  // In the faster Mtiuluri takes a quieter thumb stroke can sit under the previous stroke's ringing strings.
+  strokes.forEach(r => ok(r.hit >= r.n * (/^mtiuluri-(?:[3-7]$|2-normal-loop$)/.test(r.id) ? .75 : .9) && r.seam < .03, `${r.id.padEnd(14)} ${r.n} strokes: ${r.hit} on an attack (×1.5 energy), median ×${r.med}, lowest ×${r.low} · loop ${r.loop[0]}–${r.loop[1]} s of ${r.dur} s, seam level ${r.seam}`));
 
   console.log('rhythm page');
-  const rhythmCounts = { acharuli: [4, 3], mtiuluri: [7, 5], kazbeguri: [4, 6], khorumi: [4, 7], 'khorumi-2': [1, 8], 'mtiuluri-2': [2, 5], tushuri: [1, 4] };
+  const rhythmCounts = { acharuli: [4, 3], mtiuluri: [7, 5], kazbeguri: [4, 6], khorumi: [4, 7], 'khorumi-2': [1, 8], 'mtiuluri-2': [3, 5], tushuri: [1, 4] };
   for (const [id, [speedCount, strokeCount]] of Object.entries(rhythmCounts)) {
+    if (id === 'mtiuluri-2') await p.evaluate(() => PD.store.set('rh.src', 'syn'));
     await p.evaluate(id => PD.app.go('rhythm', id), id); await p.waitForTimeout(600);
-    const info = await p.evaluate(() => ({ speeds: [...document.querySelectorAll('.rh-speeds button')].map(b => b.textContent), src: document.querySelectorAll('.rh-rec .snd-opt').length }));
+    const info = await p.evaluate(() => ({
+      speeds: [...document.querySelectorAll('.rh-speeds button')].map(b => b.textContent),
+      src: document.querySelectorAll('.rh-rec .snd-opt').length,
+      chosen: document.querySelector('.rh-speeds button[aria-pressed="true"]')?.textContent
+    }));
     ok(info.src === 2 && info.speeds.length === speedCount, `${id}: ${info.speeds.length} recordings — ${info.speeds.join(' · ')}`);
+    if (id === 'mtiuluri-2') ok(info.chosen?.includes('ნორმალური ტემპი'), 'Mtiuluri 2 starts with the normal recording even after the app sound was selected elsewhere');
     await p.evaluate(() => [...document.querySelectorAll('.rh-speeds button')].at(-1).click());
-    await p.evaluate(() => [...document.querySelectorAll('button.btn.primary')].find(b => /მოსმენა/.test(b.textContent)).click());
+    await p.locator('.rh-live button.btn.primary').click();
     const seen = new Set(); for (let k = 0; k < 40; k++) { await p.waitForTimeout(100); const c = await p.evaluate(() => { const e = document.querySelector('.rh-row.big .rh-card.cur'); return e ? e.dataset.i : null; }); if (c != null) seen.add(c); }
     ok(seen.size === strokeCount, `${id}: the arrows followed the recording through strokes ${[...seen].sort().join(', ')}`);
     await p.screenshot({ path: path.join(OUT, `sounds-rhythm-${id}.png`), fullPage: false });
     await p.evaluate(() => document.querySelector('.rh-rec').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
     await p.screenshot({ path: path.join(OUT, `sounds-rhythm-${id}-speeds.png`), fullPage: false });
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(over <= 0, `${id}: no sideways scroll at 390 px (${over})`);
+    if (id === 'mtiuluri-2') {
+      const takes = await p.evaluate(async () => {
+        const players = [...document.querySelectorAll('.rh-original audio')];
+        const decoder = new OfflineAudioContext(1, 1, 48000);
+        const result = [];
+        for (const audio of players) {
+          await audio.play();
+          const buffer = await decoder.decodeAudioData(await (await fetch(audio.src)).arrayBuffer());
+          result.push([buffer.duration, audio.playbackRate, audio.loop]);
+        }
+        players.forEach(audio => audio.pause());
+        PD.store.set('rh.src', 'rec');
+        return result;
+      });
+      const duration = [9.50, 8.75, 15.50, 7.50];
+      ok(takes.length === 4 && takes.every(([d, rate, loop], i) => Math.abs(d - duration[i]) < .12 && rate === 1 && !loop),
+        'Mtiuluri 2: all four full takes play at their own speed ' + JSON.stringify(takes));
+    }
     await p.evaluate(() => PD.app.go('home'));
   }
 

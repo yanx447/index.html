@@ -18,6 +18,9 @@ PD.i18n.add({
   'rh.finger.index': ['საჩვენებელი თითი', 'Index finger'], 'rh.finger.thumb': ['ცერა თითი (T)', 'Thumb (T)'],
   'rh.fingerGuide': ['^ — საჩვენებელი თითით ამოკვრა. დანარჩენი დარტყმები ცერა თითით (T).', '^ marks an upstroke with the index finger. Use the thumb (T) for the other strokes.'],
   'rh.takes': ['დამატებითი ჩანაწერები', 'Additional recordings'],
+  'rh.originalTakes': ['ორიგინალი შესრულებები', 'Original takes'],
+  'rh.loopListen': ['▶ სავარჯიშო წრის დაკვრა', '▶ Play the practice loop'],
+  'rh.referenceError': ['ჩანაწერი ვერ ჩაიტვირთა. სცადე თავიდან.', 'The recording could not be loaded. Try again.'],
   'rh.listen': ['▶ მოსმენა', '▶ Listen'], 'rh.stop': ['■ გაჩერება', '■ Stop'], 'rh.tempo': ['ტემპი', 'Tempo'], 'rh.hold': ['როგორც ხელში გიჭირავს: A ზემოთ, E ქვემოთ', 'As you hold it: A on top, E below'],
   'rh.timingDefault': ['აპის ხმაზე დარტყმები თანაბარია. საწყისი ტემპი 60 BPM-ია.', 'The app plays evenly spaced strokes at a starting tempo of 60 BPM.'],
   'rh.meter': ['თვლა (მუსიკალური ზომა)', 'The count (time signature)'],
@@ -101,6 +104,8 @@ PD.rhythmsUI = (() => {
   }
   /* ---- ▶ a rhythm on a real panduri, anywhere in the app: the recording and tempo last chosen on its page ---- */
   let PV = null;
+  const takesOf = rid => PD.SOUNDS?.rhythmTakes?.[rid] || [];
+  const referenceTake = rid => rid === 'mtiuluri-2' ? takesOf(rid).find(take => PD.assets?.media?.[take.file]) : null;
   function recsOf(rid) {
     const count = C.anyRhythm(rid)?.strokes.length;
     return (PD.SOUNDS?.rhythms?.[rid] || []).filter(x => x.cycles[0]?.length === count && PD.assets?.media?.[x.file]);
@@ -109,7 +114,7 @@ PD.rhythmsUI = (() => {
   PD.bus.on('route', pvStop);
   /** a play / stop button for rhythm rid (null when there is no recording of it); opts.label: a wide button with its name */
   function preview(rid, opts) {
-    opts = opts || {}; const R = recsOf(rid); if (!R.length) return null;
+    opts = opts || {}; const R = recsOf(rid), reference = referenceTake(rid); if (!reference && !R.length) return null;
     const r = C.anyRhythm ? C.anyRhythm(rid) : C.rhythms().find(x => x.id === rid), nm = r ? PD.i18n.pick(r.name) : rid;
     const btn = h('button', { class: 'btn ' + (opts.label ? 'rh-pvl' : 'small rh-pv'), 'aria-pressed': 'false', title: t('rh.pv', { n: nm }), 'aria-label': t('rh.pv', { n: nm }) });
     const paint = on => { btn.setAttribute('aria-pressed', String(on)); btn.textContent = opts.label ? (on ? '■ ' + t('rh.pvStop') : t('rh.pvLabel', { n: nm })) : on ? '■' : '▶'; };
@@ -117,9 +122,18 @@ PD.rhythmsUI = (() => {
     btn.onclick = e => {
       e.stopPropagation(); e.preventDefault();
       if (PV && PV.btn === btn) return pvStop();
-      pvStop(); if (!PD.audio.ensure()) return;
-      const rec = R.find(x => x.id === PD.store.get('rh.rec.' + rid, '')) || R[0], bpm = PD.store.get('rh.recBpm.' + rid, 0) || 60 / rec.period;
+      pvStop(); if (!reference && !PD.audio.ensure()) return;
       const me = PV = { btn, paint, lp: null }; btn.textContent = '…';
+      if (reference) {
+        const audio = new Audio(PD.assets.media[reference.file]);
+        me.lp = { stop: () => audio.pause() };
+        audio.addEventListener('ended', () => { if (PV === me) pvStop(); }, { once: true });
+        audio.play().then(() => { if (PV === me) paint(true); else audio.pause(); }, () => {
+          if (PV === me) { pvStop(); PD.ui.toast(t('rh.referenceError')); }
+        });
+        return;
+      }
+      const rec = R.find(x => x.id === PD.store.get('rh.rec.' + rid, '')) || R[0], bpm = PD.store.get('rh.recBpm.' + rid, 0) || 60 / rec.period;
       PD.audio.loopRec(PD.assets.media[rec.file], rec.loop[0], rec.loop[1], bpm * rec.period / 60).then(lp => { if (PV !== me) { if (lp) lp.stop(); return; } me.lp = lp; paint(true); }, () => { if (PV === me) { PV = null; paint(false); PD.ui.toast(t('rh.recErr')); } });
     };
     return btn;
@@ -144,6 +158,7 @@ PD.rhythmsUI = (() => {
   function detail(w, id) {
     const r = C.anyRhythm ? C.anyRhythm(id) : C.rhythms().find(x => x.id === id); if (!r) return list(w); const gen = r.source === 'general';
     const L = LS.fromRhythm(r);
+    const hasReference = !!referenceTake(r.id);
     w.append(h('div', { class: 'row' }, [h('button', { class: 'btn small backbtn', html: PD.ic.back + '<span class="sr" data-t="back"></span>', onclick: () => PD.app.back('rhythms') })]),
       h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, [h('span', { class: 'kicker', text: t('nav.rhythms') + ' · ' + t('rh.strokes', { n: r.strokes.length }) }), h('h1', { text: PD.i18n.pick(r.name) }),
         h('div', { class: 'row' }, [(gen ? null : h('span', { class: 'tag' + (r.source === 'draft' ? ' warn' : ''), text: t(r.source === 'draft' ? 'rh.draft' : 'rh.teacher') })), h('span', { class: 'muted', text: t('rh.usage', { u: PD.i18n.pick(r.usage).join(' · ') }) })])]));
@@ -180,16 +195,19 @@ PD.rhythmsUI = (() => {
     const cv = h('div', { class: 'rh-guide', 'aria-hidden': 'true' });
     const tempo = h('input', { type: 'range', min: '30', max: '160', step: '1', value: String(r.timing.bpm), 'aria-label': t('rh.tempo'), style: 'max-width:240px' });
     const bpmOut = h('span', { class: 'mono', text: r.timing.bpm + ' BPM' });
-    const play = h('button', { class: 'btn primary', text: t('rh.listen') });
+    const listenLabel = () => t(recMode && hasReference ? 'rh.loopListen' : 'rh.listen');
+    const play = h('button', { class: 'btn primary' });
     const metro = h('input', { type: 'checkbox' }); metro.checked = true;
     /* the recordings of this rhythm on a real panduri (installable app; the single file has none).
        Tempo: 1 BPM = one whole cycle of the rhythm per minute (as in a song, where one beat = one ↓ ↓ ↑). The recording
        nearest in tempo is stretched to it, pitch kept. */
     const RECS = recsOf(r.id);
     const native = x => 60 / x.period, bpmLim = RECS.length ? [Math.max(10, Math.floor(Math.min(...RECS.map(native)) * .6)), Math.ceil(Math.max(...RECS.map(native)) * 1.5)] : [0, 0];
-    let recMode = RECS.length > 0 && PD.store.get('rh.src', 'rec') === 'rec';
-    let recCur = RECS.find(x => x.id === PD.store.get('rh.rec.' + r.id, '')) || RECS[0];
-    let recBpm = RECS.length ? Math.min(bpmLim[1], Math.max(bpmLim[0], PD.store.get('rh.recBpm.' + r.id, 0) || Math.round(native(recCur)))) : 0;
+    const sourceKey = hasReference ? 'rh.src.' + r.id : 'rh.src';
+    let recMode = RECS.length > 0 && PD.store.get(sourceKey, 'rec') === 'rec';
+    const savedRec = RECS.find(x => x.id === PD.store.get('rh.rec.' + r.id, ''));
+    let recCur = savedRec || (hasReference && RECS.find(x => x.id === 'mtiuluri-2-normal-loop')) || RECS[0];
+    let recBpm = recCur ? Math.min(bpmLim[1], Math.max(bpmLim[0], (savedRec && PD.store.get('rh.recBpm.' + r.id, 0)) || native(recCur))) : 0;
     /** the recording for a tempo: the current one while the stretch stays gentle, otherwise the nearest */
     const recFor = bpm => { const q = bpm / native(recCur); if (q > .72 && q < 1.4) return recCur; return RECS.reduce((b0, x) => Math.abs(Math.log(bpm / native(x))) < Math.abs(Math.log(bpm / native(b0))) ? x : b0, RECS[0]); };
     const recRate = () => recBpm / native(recCur);
@@ -197,19 +215,21 @@ PD.rhythmsUI = (() => {
     const metroBox = h('label', { class: 'row', style: 'gap:6px' }, [metro, h('span', { 'data-t': 'ws.metro' })]);
     const recBox = h('div', { class: 'rh-rec' });
     let recT = 0;
+    let run = null, raf = 0;
     /** play on from the same place after a tempo or recording change */
     function restartRec() { if (!run || !run.rec) return; const same = run.lp && run.rec === recCur ? run.lp.pos(PD.audio.now()) : null; stop(); start(same); }
     function drawRec() {
+      if (!run) play.textContent = listenLabel();
       recBox.innerHTML = ''; if (!RECS.length) return;
       const opt = (on, k, d, fn) => h('button', { class: 'snd-opt', 'aria-pressed': String(on), onclick: fn }, [h('b', { 'data-t': k }), h('small', { 'data-t': d })]);
-      const setSrc = m => { const was = !!run; stop(); recMode = m; PD.store.set('rh.src', m ? 'rec' : 'syn'); drawRec(); syncMic(); if (was) start(); };
+      const setSrc = m => { const was = !!run; stop(); recMode = m; PD.store.set(sourceKey, m ? 'rec' : 'syn'); drawRec(); syncMic(); if (was) start(); };
       recBox.append(h('div', { class: 'snd-src', role: 'group', 'aria-label': t('rh.src') }, [opt(recMode, 'rh.srcRec', 'rh.srcRecD', () => setSrc(true)), opt(!recMode, 'rh.srcSyn', 'rh.srcSynD', () => setSrc(false))]));
       if (recMode) {
-        const out = h('span', { class: 'mono', text: recBpm + ' BPM' });
+        const out = h('span', { class: 'mono', text: Math.round(recBpm) + ' BPM' });
         const sl = h('input', { type: 'range', min: String(bpmLim[0]), max: String(bpmLim[1]), step: '1', value: String(recBpm), 'aria-label': t('rh.tempo'), class: 'rh-bpm' });
         const chips = h('div', { class: 'seg rh-speeds', role: 'group', 'aria-label': t('rh.recSpeed') });
         const paintChips = () => chips.querySelectorAll('button').forEach((bt, i) => bt.setAttribute('aria-pressed', String(RECS[i] === recCur && Math.abs(recBpm - native(recCur)) < .6)));
-        RECS.forEach(x => chips.append(h('button', { onclick: () => { recCur = x; recBpm = Math.round(native(x)); sl.value = String(recBpm); out.textContent = recBpm + ' BPM'; save(); paintChips(); syncMic(); restartRec(); } }, [h('span', { text: PD.i18n.pick(x.name) }), h('small', { class: 'mono', text: ' ' + Math.round(native(x)) })])));
+        RECS.forEach(x => chips.append(h('button', { onclick: () => { recCur = x; recBpm = native(x); sl.value = String(recBpm); out.textContent = Math.round(recBpm) + ' BPM'; save(); paintChips(); syncMic(); restartRec(); } }, [h('span', { text: PD.i18n.pick(x.name) }), h('small', { class: 'mono', text: ' ' + Math.round(native(x)) })])));
         const save = () => { PD.store.set('rh.rec.' + r.id, recCur.id); PD.store.set('rh.recBpm.' + r.id, recBpm); };
         sl.oninput = () => { recBpm = +sl.value; out.textContent = recBpm + ' BPM'; recCur = recFor(recBpm); save(); paintChips(); syncMic(); clearTimeout(recT); recT = setTimeout(restartRec, 260); };
         paintChips();
@@ -220,10 +240,11 @@ PD.rhythmsUI = (() => {
       tempoBox.hidden = metroBox.hidden = recMode;
       PD.i18n.apply(recBox);
     }
+    const extra = PD.ui.recordingPlayers(takesOf(r.id), stop);
+    if (hasReference && extra) w.append(h('section', { class: 'card rh-original' }, [h('h2', { 'data-t': 'rh.originalTakes' }), extra.el]));
     w.append(h('section', { class: 'card', style: 'padding:16px;display:flex;flex-direction:column;gap:14px' }, [row,
       h('div', { class: 'rh-live' }, [h('div', { style: 'display:flex;flex-direction:column;gap:10px;min-width:0' }, [now, h('div', { class: 'row' }, [play, tempoBox, metroBox])]), cv]), recBox]));
-    const extra = PD.ui.recordingPlayers(PD.SOUNDS?.rhythmTakes?.[r.id] || [], stop);
-    if (extra) w.append(h('section', { class: 'card' }, [h('h2', { 'data-t': 'rh.takes' }), extra.el]));
+    if (!hasReference && extra) w.append(h('section', { class: 'card' }, [h('h2', { 'data-t': 'rh.takes' }), extra.el]));
     /* practice with the microphone: speed, custom BPM, loop length; count-in and metronome come from the practice screen.
        With the recording chosen above, the practice plays along with it at the tempo chosen there. */
     const pr = PD.store.get('rh.prefs', { pct: 70, bars: 2 });
@@ -237,14 +258,14 @@ PD.rhythmsUI = (() => {
     /** the lesson to practise: along with the recording (one beat = one cycle) or the app's own strokes */
     const recLesson = () => recMode && recCur ? LS.fromRecording(r, recCur, 16) : null;
     const goMic = () => {
-      stop(); const RL = recLesson();
+      extra?.pause(); stop(); const RL = recLesson();
       if (RL) return PD.practice.open(RL, { wait: false, tempo: recRate(), mode: 'practice', metro: false, loop: { a: 0, b: pr.bars, on: true } }, RL.id, 'loop');
       const tempo = pr.bpm ? pr.bpm / L.bpm : pr.pct / 100; PD.practice.open(L, { wait: false, tempo, mode: 'practice', metro: true, loop: { a: 0, b: Math.min(endB, pr.bars * bpb), on: true } }, L.id, 'loop');
     };
     updT();
     const speedRow = h('div', { class: 'rh-opts' }, [h('small', { 'data-t': 'ws.speed' }), h('div', { class: 'row', style: 'gap:8px' }, [speed, custom])]);
     const recTxt = h('small', { class: 'muted' });
-    function syncMic() { const on = !!(recMode && recCur); speedRow.hidden = on; recTxt.hidden = !on; bpmTxt.hidden = on; recTxt.textContent = on ? t('rh.micRec', { b: recBpm }) : ''; }
+    function syncMic() { const on = !!(recMode && recCur); speedRow.hidden = on; recTxt.hidden = !on; bpmTxt.hidden = on; recTxt.textContent = on ? t('rh.micRec', { b: Math.round(recBpm) }) : ''; }
     w.append(h('section', { class: 'card rh-mic' }, [h('div', { class: 'row', style: 'justify-content:space-between' }, [h('b', { 'data-t': 'rh.micT' }), bpmTxt]),
       h('p', { class: 'muted', style: 'font-size:12.5px', 'data-t': 'rh.micD' }), recTxt, speedRow,
       h('div', { class: 'rh-opts' }, [h('small', { 'data-t': 'rh.loopBars' }), bars]),
@@ -289,7 +310,7 @@ PD.rhythmsUI = (() => {
     L.stages.forEach((s, i) => {
       const pct = p.stages && p.stages[s];
       list.append(h('div', { class: 'step' }, [h('span', { class: 'num' + (pct >= 80 ? ' done' : ''), text: pct >= 80 ? '✓' : String(i + 1) }), h('div', { class: 'body' }, [h('b', { 'data-t': 'st.' + s }), h('p', { 'data-t': 'std.' + s })]),
-        h('button', { class: 'btn small', 'data-t': 'home.start', onclick: () => { stop(); PD.app.startStage(recLesson() || L, s); } })]));
+        h('button', { class: 'btn small', 'data-t': 'home.start', onclick: () => { extra?.pause(); stop(); PD.app.startStage(recLesson() || L, s); } })]));
     });
     w.append(h('h2', { 'data-t': 'rh.practice' }), h('p', { class: 'muted', style: 'font-size:13px', 'data-t': 'rh.noPitch' }), list);
     /* author: timing only (order and accents are locked teacher data) */
@@ -302,7 +323,6 @@ PD.rhythmsUI = (() => {
     }
 
     /* ---- preview engine: look-ahead scheduler on the audio clock; visuals only read the clock ---- */
-    let run = null, raf = 0;
     const per = r.timing.durations.reduce((a, b) => a + b, 0);
     const starts = []; r.timing.durations.reduce((a, d, i) => { starts[i] = a; return a + d; }, 0);
     function stroke(i, when) { const s = r.strokes[i]; PD.audio.strum([0, 0, 0], s.direction, { when, vel: s.accent ? 1 : .55, gap: s.accent ? .011 : .02 }); }
@@ -314,7 +334,12 @@ PD.rhythmsUI = (() => {
       PD.audio.loopRec(PD.assets.media[x.file], x.loop[0], x.loop[1], rate, from).then(lp => {
         if (run !== token || !lp) { if (lp) lp.stop(); return; }
         token.lp = lp; token.loading = false; play.textContent = t('rh.stop'); loop();
-      }, () => { if (run !== token) return; run = null; play.textContent = t('rh.listen'); PD.ui.toast(t('rh.recErr')); recMode = false; drawRec(); start(); });
+      }, () => {
+        if (run !== token) return;
+        run = null;
+        if (hasReference) { play.textContent = listenLabel(); PD.ui.toast(t('rh.referenceError')); return; }
+        PD.ui.toast(t('rh.recErr')); recMode = false; drawRec(); syncMic(); start();
+      });
     }
     function start(from) {
       extra?.pause();
@@ -328,7 +353,7 @@ PD.rhythmsUI = (() => {
       }, 25);
       play.textContent = t('rh.stop'); loop();
     }
-    function stop() { meterStops.forEach(f => f()); stopMusic(); if (muBox._sync) setTimeout(muBox._sync, 0); if (!run) return; clearInterval(run.iv); if (run.lp) run.lp.stop(); run = null; row._i = -1; cancelAnimationFrame(raf); play.textContent = t('rh.listen'); draw(-1); mark(-1); }
+    function stop() { meterStops.forEach(f => f()); stopMusic(); if (muBox._sync) setTimeout(muBox._sync, 0); if (!run) return; clearInterval(run.iv); if (run.lp) run.lp.stop(); run = null; row._i = -1; cancelAnimationFrame(raf); play.textContent = listenLabel(); draw(-1); mark(-1); }
     play.onclick = () => run ? stop() : start();
     tempo.oninput = () => { bpmOut.textContent = tempo.value + ' BPM'; if (run && !run.rec) { stop(); start(); } };
     function mark(i, resting) {
@@ -465,5 +490,5 @@ PD.rhythmsUI = (() => {
     requestAnimationFrame(() => { draw(-1); mark(-1); });
     const un = PD.bus.on('route', () => { stop(); doliPlayer?.stop(); un(); });
   }
-  return { list, detail, patternRow, arrowSVG, strokeMark, strokeAt, preview, hasRecording: rid => recsOf(rid).length > 0 };
+  return { list, detail, patternRow, arrowSVG, strokeMark, strokeAt, preview, hasRecording: rid => !!referenceTake(rid) || recsOf(rid).length > 0 };
 })();
