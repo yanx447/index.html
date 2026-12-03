@@ -219,4 +219,10 @@ jobs:
               --title "PANDURI $VERSION" --notes 'Download PANDURI for Android, Windows and macOS.'
           fi
           gh release upload "$tag" "${installers[@]}" --clobber
+          gh api "repos/$GH_REPO/releases/tags/$tag" \
+            | jq --arg published "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              '{tag_name, draft: false, prerelease: false, published_at: $published, assets: [.assets[] | select(.name != "Panduri-downloads.json") | {name, browser_download_url, size, state, digest, download_count}]}' \
+            > packages/Panduri-downloads.json
+          jq -e --arg tag "$tag" '.tag_name == $tag and ([.assets[] | select(.state == "uploaded" and .size > 0)] | length == 4)' packages/Panduri-downloads.json >/dev/null
+          gh release upload "$tag" packages/Panduri-downloads.json --clobber
           gh release edit "$tag" --draft=false --latest
