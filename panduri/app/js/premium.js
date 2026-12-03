@@ -12,6 +12,7 @@ PD.i18n.add({
   'fx.goalDone': ['დღევანდელი მიზანი შესრულდა!', "Today's goal is done!"],
   'lv.level': ['ლეველი {n}', 'Level {n}'], 'lv.xp': ['{a} / {b} XP', '{a} / {b} XP'], 'lv.toNext': ['{n} XP შემდეგ ლეველამდე', '{n} XP to the next level'],
   'lv.t0': ['დამწყები', 'Beginner'], 'lv.t1': ['მოსწავლე', 'Student'], 'lv.t2': ['მუსიკოსი', 'Musician'], 'lv.t3': ['ოსტატი', 'Master'], 'lv.t4': ['ლეგენდა', 'Legend'],
+  'lv.t5': ['მოყვარული', 'Enthusiast'], 'lv.t6': ['დამკვრელი', 'Player'], 'lv.t7': ['ვირტუოზი', 'Virtuoso'], 'lv.t8': ['ფანდურის მაესტრო', 'Fanduri Maestro'],
   'lv.up': ['ახალი ლეველი!', 'Level up!'], 'lv.upD': ['ლეველი {n} · {t}', 'Level {n} · {t}'], 'lv.program': ['ლეველის პროგრამა', 'Level program'], 'lv.programD': ['შენი ლეველისთვის: {p}', 'For your level: {p}'],
   'lv.open': ['პროგრამის გახსნა', 'Open the program'], 'lv.great': ['მშვენიერია', 'Great'], 'lv.how': ['XP მოდის ნამდვილი დაკვრიდან (სწორი ნოტები და დარტყმები, ვარჯიშის წუთები, დასრულებული ნაბიჯები, დღის მიზანი) და სწავლიდან: წაკითხული თეორიის თავი +10, გავლილი სოლფეჯიოს დონე +20.', 'XP comes from real playing (correct notes and strokes, minutes practised, completed steps, the daily goal) and from learning: a theory chapter read +10, a solfège level passed +20.'],
   'pm.title': ['პრემიუმი', 'Premium'], 'pm.lead': ['მთელი სასწავლო პროგრამა და VIP შესაძლებლობები.', 'The whole programme and VIP features.'],
@@ -65,32 +66,42 @@ PD.levels = (() => {
   const need = L => 100 + 40 * L;
   const at = L => 100 * L + 20 * L * (L - 1);
   const levelOf = xp => { let L = 0; while (at(L + 1) <= xp) L++; return L; };
-  const TIERS = [[0, 't0'], [5, 't1'], [10, 't2'], [20, 't3'], [35, 't4']];
+  // nine titles; the five older ones keep their levels (5 · 10 · 20 · 35), so nobody's title goes down
+  const TIERS = [[0, 't0'], [5, 't1'], [6, 't5'], [8, 't6'], [10, 't2'], [15, 't7'], [20, 't3'], [28, 't8'], [35, 't4']];
   const tier = L => { let k = 't0'; TIERS.forEach(([a, n]) => { if (L >= a) k = n; }); return 'lv.' + k; };
   /** level program: which part of the learning path fits this level */
   const PROGRAM = [[0, 'foundation'], [3, 'beginner'], [7, 'intermediate'], [13, 'advanced']];
   const programOf = L => { let p = 'foundation'; PROGRAM.forEach(([a, id]) => { if (L >= a) p = id; }); return p; };
-  function add(n, why) {
+  /** XP: the device's own count (a guest's, and the backup) and, signed in, the server's (records.js): shown at once, corrected by the server.
+      ref names what earned it, so the server counts each thing once */
+  function add(n, why, ref) {
     n = Math.max(0, Math.round(n || 0)); if (!n) return;
-    const before = api.level, xp = PD.store.get('xp', 0) + n; PD.store.set('xp', xp);
-    PD.bus.emit('xp', { n, why, xp });
-    const after = levelOf(xp);
-    if (after > before) { PD.bus.emit('levelup', after); celebrate(after); }
+    PD.store.set('xp', PD.store.get('xp', 0) + n);
+    if (PD.records) PD.records.bump(n);
+    PD.bus.emit('xp', { n, why, xp: api.xp });
+    seen();
+    if (PD.records) PD.records.claim(why, ref, n);
+  }
+  /** a new level is celebrated once, however it arrived (here, or from the server, or another device) */
+  function seen() {
+    const k = 'lv.seen.' + ((PD.cloud && PD.cloud.uid) || 'g'), L = api.level, was = PD.store.get(k, null);
+    if (was == null || L < was) { PD.store.set(k, L); return; }
+    if (L > was) { PD.store.set(k, L); PD.bus.emit('levelup', L); celebrate(L); }
   }
   // theory counts too: a theory chapter read for the first time, a solfège level passed (each only once)
-  PD.bus.on('theory', d => { const seen = PD.store.get('xp.theory', {}); Object.keys(d || {}).forEach(id => { if (!seen[id]) { seen[id] = 1; PD.store.set('xp.theory', seen); add(10, 'theory'); } }); });
-  PD.bus.on('solfege', b => { const seen = PD.store.get('xp.solfege', {}); Object.keys(b || {}).forEach(k => { if (b[k] >= .8 && !seen[k]) { seen[k] = 1; PD.store.set('xp.solfege', seen); add(20, 'solfege'); } }); });
+  PD.bus.on('theory', d => { const seen = PD.store.get('xp.theory', {}); Object.keys(d || {}).forEach(id => { if (!seen[id]) { seen[id] = 1; PD.store.set('xp.theory', seen); add(10, 'theory', id); } }); });
+  PD.bus.on('solfege', b => { const seen = PD.store.get('xp.solfege', {}); Object.keys(b || {}).forEach(k => { if (b[k] >= .8 && !seen[k]) { seen[k] = 1; PD.store.set('xp.solfege', seen); add(20, 'solfege', k); } }); });
   // XP from real practice
   PD.bus.on('session', s => {
     if (!s || s.input === 'touch') return;   // the developer touch test never earns XP
     const correct = s.correct != null ? s.correct : Math.round((s.firstTry || 0) * (s.notes || 0));
-    add(correct + Math.round((s.dur || 0) / 60 * 5), 'practice');
+    add(correct + Math.round((s.dur || 0) / 60 * 5), s.type === 'game' ? 'game' : 'practice', s.date + ':' + (s.id || ''));   // a game round's XP the server counts from the round itself
     const day = new Date().toDateString(), goal = PD.store.get('goalMin', 15);
     const mins = PD.lessons.progress.sessions().filter(x => new Date(x.date).toDateString() === day).reduce((a, x) => a + (x.dur || 0), 0) / 60;
-    if (mins >= goal && PD.store.get('xp.goalDay', '') !== day) { PD.store.set('xp.goalDay', day); add(25, 'goal'); if (PD.fx) setTimeout(() => { PD.fx.celebrate(); PD.ui.toast(t('fx.goalDone'), 3200); }, 900); }
+    if (mins >= goal && PD.store.get('xp.goalDay', '') !== day) { PD.store.set('xp.goalDay', day); add(25, 'goal', day); if (PD.fx) setTimeout(() => { PD.fx.celebrate(); PD.ui.toast(t('fx.goalDone'), 3200); }, 900); }
   });
-  PD.bus.on('stageDone', () => add(30, 'stage'));
-  PD.bus.on('mastered', () => add(100, 'mastered'));
+  PD.bus.on('stageDone', d => add(30, 'stage', d && d.id ? d.id + ':' + d.stage : null));
+  PD.bus.on('mastered', id => add(100, 'mastered', id));
   function celebrate(L) {
     const h = PD.h, back = h('div', { class: 'lvup', role: 'dialog', 'aria-label': t('lv.up') });
     const burst = h('div', { class: 'lvup-burst', 'aria-hidden': 'true' }, Array.from({ length: 18 }, (_, i) => h('i', { style: '--a:' + (i * 20) + 'deg;--d:' + (i % 3) * 60 + 'ms' })));
@@ -105,11 +116,11 @@ PD.levels = (() => {
   }
   const LS = () => PD.lessons;
   const api = {
-    get xp() { return PD.store.get('xp', 0); },
+    get xp() { const s = PD.records && PD.records.serverXP(); return s != null ? s : PD.store.get('xp', 0); },
     get level() { return levelOf(api.xp); },
     get progress() { const L = api.level, a = at(L); return { level: L, into: api.xp - a, need: need(L), pct: (api.xp - a) / need(L) }; },
     get program() { const f = PD.app && PD.app.theoryProgram && PD.app.theoryProgram(); return f || programOf(api.level); },   // the theory part first, while any of it is still open
-    tierName: L => t(tier(L == null ? api.level : L)), need, at, levelOf, programOf, add,
+    tierName: L => t(tier(L == null ? api.level : L)), need, at, levelOf, programOf, add, seen, TIERS,
     /** a small level badge: ring + number */
     badge(size) {
       const p = api.progress, r = 15, c = 2 * Math.PI * r, s = size || 44;

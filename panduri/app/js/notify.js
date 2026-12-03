@@ -38,6 +38,19 @@ PD.i18n.add({
   'nt.k.feed': ['მეგობრების პოსტები და რეაქციები', 'Friends’ posts and reactions'],
   'nt.k.feedD': ['მეგობრის ახალი ფოტო, ვიდეო ან მუსიკა; რეაქცია და კომენტარი შენს პოსტზე', 'A friend’s new photo, video or music; reactions and comments on your posts'],
   'nt.k.records': ['რეკორდები', 'Records'],
+  'nt.k.lb_passed': ['მეგობარმა შენი რეკორდი გადაასწრო', 'A friend beat your record'], 'nt.k.lb_passedD': ['როცა მეგობარი იმავე თამაშში შენზე მეტ ქულას მიიღებს', 'When a friend scores higher than you in the same game'],
+  'nt.k.lb_rank': ['ახალი ადგილი რეიტინგში', 'A new place in the ranking'], 'nt.k.lb_rankD': ['დღეში ერთხელ მაქსიმუმ, როცა საერთო რეიტინგში წინ წახვალ', 'At most once a day, when you move up in the overall ranking'],
+  'nt.k.lb_level': ['ახალი დონე', 'A new level'], 'nt.k.lb_levelD': ['როცა შემდეგ დონეზე გადახვალ', 'When you reach the next level'],
+  'nt.k.lb_ach': ['ახალი მედალი', 'A new medal'], 'nt.k.lb_achD': ['როცა მედალს მოიპოვებ', 'When you earn a medal'],
+  'nt.k.lb_challenge': ['გამოწვევები', 'Challenges'], 'nt.k.lb_challengeD': ['მეგობრის გამოწვევა და მისი შედეგი', 'A friend’s challenge and its result'],
+  'nt.k.lb_champion': ['ჩემპიონი', 'Champion'], 'nt.k.lb_championD': ['როცა კვირის ან თვის საუკეთესო მოთამაშე გახდები', 'When you become the player of the week or the month'],
+  'sn.lb_level.t': ['სიმა · ახალი დონე', 'Sima · New level'], 'sn.lb_level': ['მიაღწიე {n} დონეს. ასე გააგრძელე!', 'You reached level {n}. Keep playing!'],
+  'sn.lb_ach.t': ['სიმა · ახალი მედალი', 'Sima · New medal'], 'sn.lb_ach': ['ახალი მედალი მოიპოვე. ნახე შენს რეკორდებში.', 'You earned a new medal. Open your records to see it.'],
+  'sn.lb_passed.t': ['სიმა · შენი რეკორდი გაუმჯობესდა', 'Sima · Your record was beaten'], 'sn.lb_passed': ['{n}-მ შენი შედეგი გადაასწრო ({s}). დაიბრუნე!', '{n} beat your score ({s}). Win it back!'],
+  'sn.lb_challenge.t': ['სიმა · გამოწვევა', 'Sima · A challenge'], 'sn.lb_challenge': ['{n} თამაშში გიწვევს.', '{n} challenges you to a game.'],
+  'sn.lb_challenge_done.t': ['სიმა · გამოწვევის შედეგი', 'Sima · Challenge result'], 'sn.lb_challenge_done': ['{n}-თან გამოწვევის შედეგი მზადაა.', 'The result of your challenge with {n} is ready.'],
+  'sn.lb_champion.t': ['სიმა · ჩემპიონი', 'Sima · Champion'], 'sn.lb_championW': ['კვირის საუკეთესო მოთამაშე გახდი!', 'You were the best player of the week!'], 'sn.lb_championM': ['თვის საუკეთესო მოთამაშე გახდი!', 'You were the best player of the month!'],
+  'sn.lb_rank.t': ['სიმა · ახალი ადგილი', 'Sima · New place'], 'sn.lb_rank': ['საერთო რეიტინგში ახლა #{n} ხარ.', 'You are #{n} in the overall ranking now.'],
   'nt.k.recordsD': ['როცა შენი პოსტი რეკორდს ხსნის ან დღის საუკეთესოა', 'When your post sets a record or is the day’s best'],
   'nt.k.news': ['ახალი აპში', 'What is new in the app'],
   'nt.k.newsD': ['ახალი ვერსია და სიახლეები', 'A new version, and what is new'],
@@ -123,7 +136,7 @@ PD.i18n.add({
 
 PD.notify = (() => {
   const h = PD.h, t = PD.i18n.t, ic = PD.ic;
-  const KINDS = ['sima', 'practice', 'idle', 'exam', 'premium', 'social', 'feed', 'records', 'news', 'market'];
+  const KINDS = ['sima', 'practice', 'idle', 'exam', 'premium', 'social', 'feed', 'records', 'news', 'market', 'lb_passed', 'lb_rank', 'lb_level', 'lb_ach', 'lb_challenge', 'lb_champion'];
   const K = 'notify', LOG = 'notify.log';
   const prefs = () => Object.assign({ on: false, hour: 19, quiet: true, kinds: {} }, PD.store.get(K, {}));
   const save = p => { PD.store.set(K, p); PD.bus.emit('notify', p); };
@@ -230,6 +243,7 @@ PD.notify = (() => {
   // which switch each server kind belongs to (the push function uses the same map)
   const CAT = { message: 'social', chat_reaction: 'social', friend_request: 'social', friend_accept: 'social', friend_post: 'feed', post_reaction: 'feed', comment: 'feed',
     follow: 'feed', repost: 'feed', record: 'records', record_app: 'records', record_top: 'records', reminder: 'practice', streak: 'practice', weekly: 'practice', idle: 'idle', update: 'news', test: 'news',
+    lb_passed: 'lb_passed', lb_rank: 'lb_rank', lb_level: 'lb_level', lb_ach: 'lb_ach', lb_challenge: 'lb_challenge', lb_challenge_done: 'lb_challenge', lb_champion: 'lb_champion',
     market_active: 'market', market_extended: 'market', market_expiring: 'market', market_expired: 'market', market_pending: 'market', market_rejected: 'market', market_removed: 'market', market_message: 'market' };
   const srv = { ok: false, push: false, tried: false, busy: false };
   let readyRes; const ready = new Promise(r => { readyRes = r; }); setTimeout(() => readyRes(), 9000);
@@ -261,6 +275,11 @@ PD.notify = (() => {
       case 'test': body = t('sn.test'); break;
       case 'report': body = t('sn.report', { w: t('md.k.' + (['feed', 'comment', 'message', 'user', 'reply'].includes(p.k) ? p.k : 'post')), r: t('md.' + (['abuse', 'sexual', 'spam', 'danger'].includes(p.r) ? p.r : 'other')) }); break;   // to the owner only
       case 'follow': case 'repost': body = p.s || r.body || ''; break;
+      case 'lb_level': case 'lb_rank': body = t('sn.' + k, { n: p.n }); break;
+      case 'lb_ach': body = t('sn.lb_ach'); break;
+      case 'lb_passed': body = t('sn.lb_passed', { n, s: p.s }); break;
+      case 'lb_challenge': case 'lb_challenge_done': body = t('sn.' + k, { n }); break;
+      case 'lb_champion': body = t(p.k === 'month' ? 'sn.lb_championM' : 'sn.lb_championW'); break;
       default: return { title: r.title, body: r.body };
     }
     return { title: t('sn.' + k + '.t', { num: p.n }), body };

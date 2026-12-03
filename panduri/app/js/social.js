@@ -302,6 +302,7 @@ PD.social = (() => {
     function free(s) { if (!s.card) return; s.card.classList.remove('live', 'buf', 'paused', 'playing'); s.card._slot = null; s.card = null; try { s.v.pause(); } catch (_) {} s.v.remove(); }
     function give(card, keep) {
       if (card._slot) return card._slot;
+      if (card.classList.contains('fd-ach')) return null;   // a shared medal or record: a card, nothing to play
       const audio = card.classList.contains('fd-audio');
       let s = slots.find(x => !x.card && x.audio === audio);
       if (!s) {
@@ -555,17 +556,18 @@ PD.social = (() => {
   /** one video, one screen. The player comes from the feed's small pool when the card is on screen or next in line. */
   function card(p, P, onGone) {
     const mine = p.author === C.uid, meta0 = p.media_meta || {};
-    const audio = p.kind === 'audio';
-    const tall = !meta0.w || !meta0.h || meta0.h / meta0.w >= 1.2;   // a video held upright fills the screen; one held sideways is shown whole, on its own blurred picture
-    const el = h('article', { class: 'fd-card' + (tall ? ' fd-tall' : ' fd-flat') + (meta0.mirror ? ' flipx' : '') + (audio ? ' fd-audio' : ''), 'data-id': p.id, 'data-mine': mine ? '1' : '0' });
+    const audio = p.kind === 'audio', ach = p.kind === 'achievement';
+    const tall = ach || !meta0.w || !meta0.h || meta0.h / meta0.w >= 1.2;   // a video held upright fills the screen; one held sideways is shown whole, on its own blurred picture
+    const el = h('article', { class: 'fd-card' + (tall ? ' fd-tall' : ' fd-flat') + (meta0.mirror ? ' flipx' : '') + (audio ? ' fd-audio' : '') + (ach ? ' fd-ach' : ''), 'data-id': p.id, 'data-mine': mine ? '1' : '0' });
     const still = p.thumb_path && C.storage.url(p.thumb_path);
     const kids = [];
     if (still && !tall) { const bg = h('div', { class: 'fd-bg' }); bg.style.backgroundImage = 'url("' + still.replace(/"/g, '%22') + '")'; kids.push(bg); }
     if (still) kids.push(h('img', { class: 'fd-poster', alt: '', src: still, decoding: 'async' }));
+    if (ach) kids.push(PD.records ? PD.records.feedCard(p) : h('p', { class: 'fd-achtxt', text: p.caption || '' }));
     if (audio) kids.push(h('button', { class: 'fd-audio-play', type: 'button', html: ic.play, 'aria-label': t('ve.play'), onclick: e => { e.stopPropagation(); P.tap(el); } }));
     const stage = h('div', { class: 'fd-media' }, kids);
     const bar = h('i', { class: 'fd-prog' }), time = h('small', { class: 'fd-time mono' });
-    el._stage = stage; el._bar = bar; el._time = time; el._src = C.storage.url(p.media_path); el._slot = null;
+    el._stage = stage; el._bar = bar; el._time = time; el._src = ach ? null : C.storage.url(p.media_path); el._slot = null;
     el.appendChild(stage);
     // one tap: pause or play. Two quick taps: the panduri, where the finger was.
     let lastTap = 0, tapT = 0;

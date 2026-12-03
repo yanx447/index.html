@@ -182,7 +182,7 @@ PD.cmp = (() => {
   setInterval(() => { if (nav && !nav.hidden && !document.hidden) badge(); }, 30000);
 
   /* ===================================================================== the profile */
-  const TABS = [['user', 'cp.tVideos', IC.grid, false], ['reposts', 'cp.tReposts', IC.repost, false], ['saved', 'cp.tSaved', IC.save, true], ['liked', 'cp.tLiked', IC.heart, true], ['history', 'cp.tHistory', IC.clock, true]];
+  const TABS = [['user', 'cp.tVideos', IC.grid, false], ['records', 'rk.tab', '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20.5h7"/></svg>', false], ['reposts', 'cp.tReposts', IC.repost, false], ['saved', 'cp.tSaved', IC.save, true], ['liked', 'cp.tLiked', IC.heart, true], ['history', 'cp.tHistory', IC.clock, true]];
   const profLink = card => location.origin + location.pathname + '?go=' + encodeURIComponent('community:' + (card.nickname ? '@' + card.nickname : 'u:' + card.id));
   /** who: 'me' · 'u:<id>' · '@nick' */
   async function profile(w, who, own) {
@@ -241,7 +241,7 @@ PD.cmp = (() => {
     if (self && PD.chatkit) PD.chatkit.gifsAvailable();   // the photo / banner chooser then knows at once whether GIPHY is on
     const av = h('div', { class: 'cp-avw' }, [h('div', { class: 'cp-ring' }, [avatar(card.avatar_url, nameOf(card), 'cp-av')]),
       self ? h('button', { class: 'cp-avcam', 'aria-label': t('cp.photoChange'), html: IC.cam, onclick: () => pickPhoto(url => { card.avatar_url = url; refresh(); }) }) : null].filter(Boolean));
-    const chips = h('div', { class: 'cp-chips' }, [card.level ? h('span', { class: 'cp-chip lv', text: '🪕 ' + t('cp.lv', { n: card.level }) }) : null, card.vip ? h('span', { class: 'cp-chip vip', text: 'VIP' }) : null,
+    const chips = h('div', { class: 'cp-chips' }, [card.level ? h(self && PD.records ? 'button' : 'span', { class: 'cp-chip lv', text: '🪕 ' + t('cp.lv', { n: card.level }), onclick: self && PD.records ? () => PD.records.levelSheet() : null }) : null, card.vip ? h('span', { class: 'cp-chip vip', text: 'VIP' }) : null,
       !self && card.follows_me ? h('span', { class: 'cp-chip', 'data-t': 'cp.followsYou' }) : null, card.relation === 'friend' ? h('span', { class: 'cp-chip fr', html: IC.check + '<span data-t="cp.friend"></span>' }) : null].filter(Boolean));
     const stat = (n, key, fn) => h('button', { class: 'cp-stat', disabled: n == null || !fn, onclick: fn }, [h('b', { text: n == null ? '—' : nf(n) }), h('small', { 'data-t': key })]);
     const stats = h('div', { class: 'cp-stats' }, [
@@ -270,7 +270,7 @@ PD.cmp = (() => {
     const info = h('div', { class: 'cp-hinfo' }, [h('div', { class: 'cp-nrow' }, [h('h1', { class: 'cp-name', text: nameOf(card) }), chips]), card.nickname ? h('small', { class: 'cp-nick', text: '@' + card.nickname }) : null, stats, bio, acts].filter(Boolean));
     head.append(...[bn, h('div', { class: 'cp-hrow' }, [av, info])].filter(Boolean));
     // the tabs: videos and reposts for everyone; saved, liked and history are mine alone
-    const tabs = TABS.filter(x => self || !x[3]);
+    const tabs = TABS.filter(x => (self || !x[3]) && (x[0] !== 'records' || PD.records));
     let cur = self ? PD.store.get('cp.tab', 'user') : 'user'; if (!tabs.some(x => x[0] === cur)) cur = 'user';   // someone else's page always opens on their videos
     const bar = h('div', { class: 'cp-tabs', role: 'tablist' }), ind = h('i', { class: 'cp-tabind', 'aria-hidden': 'true' });
     const body = h('div', { class: 'cp-body' });
@@ -288,6 +288,7 @@ PD.cmp = (() => {
       body.innerHTML = '';
       const tb = tabs.find(x => x[0] === cur);
       if (tb[3]) body.append(h('p', { class: 'cp-priv', html: IC.lock + '<span data-t="cp.private"></span>' }));
+      if (cur === 'records') { PD.records.profileTab(body, card, self); PD.i18n.apply(body); return; }
       if (legacy && cur !== 'user' && !(cur === 'saved' && self)) { body.append(h('div', { class: 'cp-empty' }, [h('p', { 'data-t': 'cp.needServer' })])); PD.i18n.apply(body); return; }
       grid(body, cur, card, self, own, legacy);
       PD.i18n.apply(body);
@@ -297,7 +298,8 @@ PD.cmp = (() => {
     // my profile is the app's one profile: what I learn sits under the header (app.js profileExtras)
     // what I learn: one slim line (the rest of the app's menu is behind ☰)
     const mine = self && PD.app.profileExtras ? PD.app.profileExtras(true) : null;
-    wrap.append(...[topBar(card, self), head, mine && mine.strip, mine && mine.favs, bar, body].filter(Boolean));
+    const rk = PD.records && !legacy ? PD.records.profileBlock(card, self) : null;   // XP, place, streak, combo, stars, games and medals
+    wrap.append(...[topBar(card, self), head, rk, mine && mine.strip, mine && mine.favs, bar, body].filter(Boolean));
     PD.i18n.apply(wrap);
     requestAnimationFrame(() => placeInd(true));
     show(0);

@@ -52,6 +52,8 @@ function same(a: string, b: string) { if (!a || !b || a.length !== b.length) ret
 const CAT: Record<string, string> = { message: 'social', chat_reaction: 'social', friend_request: 'social', friend_accept: 'social',
   friend_post: 'feed', post_reaction: 'feed', comment: 'feed', share: 'feed', repost: 'feed', follow: 'feed', record: 'records', record_app: 'records', record_top: 'records',
   reminder: 'practice', streak: 'practice', weekly: 'practice', idle: 'idle', update: 'news', test: '',
+  // the games: each kind is its own switch (lb_notify already skips a kind switched off; this keeps 'news' from muting them)
+  lb_passed: 'lb_passed', lb_rank: 'lb_rank', lb_level: 'lb_level', lb_ach: 'lb_ach', lb_challenge: 'lb_challenge', lb_challenge_done: 'lb_challenge', lb_champion: 'lb_champion',
   market_active: 'market', market_extended: 'market', market_expiring: 'market', market_expired: 'market', market_pending: 'market', market_rejected: 'market', market_removed: 'market', market_message: 'market' };
 const URGENT = new Set(['message', 'chat_reaction', 'friend_request', 'friend_accept', 'test']);
 function quiet(tz: string) {
