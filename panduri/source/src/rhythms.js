@@ -16,7 +16,7 @@ PD.i18n.add({
   'rh.teacher': ['მასწავლებლის მონაცემი', "Teacher's data"], 'rh.usage': ['გამოიყენება: {u}', 'Used in: {u}'], 'rh.strokes': ['{n} დარტყმა', '{n} strokes'],
   'rh.accent': ['აქცენტი', 'Accent'], 'rh.stroke': ['დარტყმა {a} / {b}', 'Stroke {a} / {b}'], 'rh.normal': ['ჩვეულებრივი', 'Normal'], 'rh.now': ['ახლა', 'Now'], 'rh.next': ['შემდეგი', 'Next'],
   'rh.finger.index': ['საჩვენებელი თითი', 'Index finger'], 'rh.finger.thumb': ['ცერა თითი (T)', 'Thumb (T)'],
-  'rh.fingerGuide': ['^ — საჩვენებელი თითით ამოკვრა. დანარჩენი დარტყმები ცერა თითით (T).', '^ marks an upstroke with the index finger. Use the thumb (T) for the other strokes.'],
+  'rh.fingerMarks': ['^ საჩვენებელი თითი · T ცერა თითი', '^ index finger · T thumb'],
   'rh.takes': ['დამატებითი ჩანაწერები', 'Additional recordings'],
   'rh.originalTakes': ['ორიგინალი შესრულებები', 'Original takes'],
   'rh.loopListen': ['▶ სავარჯიშო წრის დაკვრა', '▶ Play the practice loop'],
@@ -65,8 +65,8 @@ PD.rhythmsUI = (() => {
   const RED = '#e2574c', BLUE = '#5b9bd5';
   function strokeMark(s) {
     const arrow = s.direction === 'down' ? '↓' : '↑';
-    if (s.rightFinger === 'index') return '(^' + arrow + ')';
-    return s.accent ? '(' + arrow + ')' : arrow;
+    const finger = s.rightFinger === 'index' ? '^' : s.rightFinger === 'thumb' ? 'T' : '';
+    return s.accent ? '(' + finger + arrow + ')' : finger + arrow;
   }
   const strokeHint = s => [s.accent ? t('rh.accent') : null, s.rightFinger ? t('rh.finger.' + s.rightFinger) : null].filter(Boolean).join(' · ');
   const strokeLabel = s => strokeMark(s) + ' ' + t(s.direction === 'down' ? 'w.down' : 'w.up');
@@ -188,7 +188,7 @@ PD.rhythmsUI = (() => {
       w = fanduri;
     }
     if (r.timing.src === 'default') w.append(h('p', { class: 'tag warn', style: 'display:block;padding:10px 12px;line-height:1.5', text: t('rh.timingDefault') }));
-    if (r.strokes.some(s => s.rightFinger === 'index')) w.append(h('p', { class: 'muted', 'data-t': 'rh.fingerGuide' }));
+    if (r.strokes.some(s => s.rightFinger === 'index')) w.append(h('p', { class: 'muted', 'data-t': 'rh.fingerMarks' }));
     /* live preview: pattern + current/next + right-hand animation */
     const row = patternRow(r, true);
     const now = h('div', { class: 'rh-now' }, [h('div', {}, [h('small', { 'data-t': 'rh.now' }), h('b', { class: 'rn' })]), h('div', {}, [h('small', { 'data-t': 'rh.next' }), h('b', { class: 'rx' })])]);
@@ -202,7 +202,7 @@ PD.rhythmsUI = (() => {
        Tempo: 1 BPM = one whole cycle of the rhythm per minute (as in a song, where one beat = one ↓ ↓ ↑). The recording
        nearest in tempo is stretched to it, pitch kept. */
     const RECS = recsOf(r.id);
-    const native = x => 60 / x.period, bpmLim = RECS.length ? [Math.max(10, Math.floor(Math.min(...RECS.map(native)) * .6)), Math.ceil(Math.max(...RECS.map(native)) * 1.5)] : [0, 0];
+    const native = x => 60 / x.period, bpmLim = RECS.length ? [Math.max(hasReference ? 1 : 10, Math.floor(Math.min(...RECS.map(native)) * .6)), Math.ceil(Math.max(...RECS.map(native)) * 1.5)] : [0, 0];
     const sourceKey = hasReference ? 'rh.src.' + r.id : 'rh.src';
     let recMode = RECS.length > 0 && PD.store.get(sourceKey, 'rec') === 'rec';
     const savedRec = RECS.find(x => x.id === PD.store.get('rh.rec.' + r.id, ''));

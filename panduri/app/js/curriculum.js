@@ -250,7 +250,12 @@ PD.curriculum = (() => {
       strokes: [S('down', true), S('down', false), S('up', false), S('down', false), S('up', false), S('down', true), S('down', false), S('up', false)], source: 'teacher',
       meter: { beats: 5, unit: 8, groups: [3, 2], src: 'teacher' } },
     { id: 'mtiuluri-2', name: { ka: 'მთიულური 2', en: 'Mtiuluri 2' }, usage: { ka: ['მელოდიები', 'სიმღერები'], en: ['Melodies', 'Songs'] },
-      strokes: [S('down', false, 'thumb'), S('up', false, 'index'), S('down', false, 'thumb'), S('up', false, 'thumb'), S('up', false, 'index')], source: 'teacher' },
+      strokes: [
+        S('down', false, 'index'), S('up', false, 'index'),
+        S('down', false, 'index'), S('up', false, 'thumb'), S('up', false, 'index'),
+        S('down', false, 'index'), S('up', false, 'thumb'), S('up', false, 'index'),
+        S('down', false, 'index'), S('up', false, 'thumb'), S('up', false, 'index')
+      ], source: 'teacher' },
     { id: 'tushuri', name: { ka: 'თუშური', en: 'Tushuri' }, usage: { ka: ['თუშური სიმღერები და მელოდიები'], en: ['Tushetian songs and melodies'] },
       strokes: [S('down', false), S('up', false), S('down', false), S('up', false)], source: 'teacher' }
   ].map(r => Object.assign({

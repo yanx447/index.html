@@ -75,7 +75,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
   strokes.forEach(r => ok(r.hit >= r.n * (r.originalPractice ? 1 : /^mtiuluri-[3-7]$/.test(r.id) ? .75 : .9) && r.seam < .03, `${r.id.padEnd(14)} ${r.n} strokes: ${r.hit} on an attack (×1.5 energy), median ×${r.med}, lowest ×${r.low} · loop ${r.loop[0]}–${r.loop[1]} s of ${r.dur} s, seam level ${r.seam}`));
 
   console.log('rhythm page');
-  const rhythmCounts = { acharuli: [4, 3], mtiuluri: [7, 5], kazbeguri: [4, 6], khorumi: [4, 7], 'khorumi-2': [1, 8], 'mtiuluri-2': [3, 5], tushuri: [1, 4] };
+  const rhythmCounts = { acharuli: [4, 3], mtiuluri: [7, 5], kazbeguri: [4, 6], khorumi: [4, 7], 'khorumi-2': [1, 8], 'mtiuluri-2': [3, 11], tushuri: [1, 4] };
   for (const [id, [speedCount, strokeCount]] of Object.entries(rhythmCounts)) {
     if (id === 'mtiuluri-2') await p.evaluate(() => PD.store.set('rh.src', 'syn'));
     await p.evaluate(id => PD.app.go('rhythm', id), id); await p.waitForTimeout(600);
@@ -105,12 +105,15 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
         return used.map((take, i) => {
           const rec = PD.SOUNDS.rhythms['mtiuluri-2'][i];
           return take.url === originals[2 - i].src && take.rate === 1 && take.start > 0 &&
-            take.end - take.start > rec.period * 1.9 &&
-            rec.cycles.length === 2 && rec.cycles.every(c => c.length === 5) &&
+            Math.abs(take.end - take.start - rec.period) < .001 &&
+            rec.cycles.length === 1 && rec.cycles[0].length === 11 &&
             rec.cycles.flat().every(t => t > take.start && t < take.end);
         });
       });
-      ok(checks.length === 3 && checks.every(Boolean), 'Mtiuluri 2: each practice speed plays two complete cycles from the exact matching original recording at native speed');
+      ok(checks.length === 3 && checks.every(Boolean), 'Mtiuluri 2: each practice speed loops the full eleven-stroke phrase from its original recording at native speed');
+      const marks = await p.locator('.rh-row.big .rh-card b').allTextContents();
+      ok(marks.map(label => label.split(' ')[0]).join(' ') === '^↓ ^↑ ^↓ T↑ ^↑ ^↓ T↑ ^↑ ^↓ T↑ ^↑',
+        'Mtiuluri 2: all eleven arrows and finger marks match the teacher’s correction');
     }
     await p.evaluate(() => [...document.querySelectorAll('.rh-speeds button')].at(-1).click());
     await p.locator('.rh-live button.btn.primary').click();

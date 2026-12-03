@@ -205,7 +205,7 @@ ok('every level: playable positions inside its frets, rising times, eighths pair
 });
 ok('Rhythm Battle keeps the teacher\'s order and accents exactly; count-in 4 beats', () => {
   const R = PD.curriculum.rhythms(); same(R.map(r => r.id), ['kazbeguri', 'mtiuluri', 'khorumi', 'acharuli', 'khorumi-2', 'mtiuluri-2', 'tushuri']);
-  const want = { kazbeguri: 'D> U D D> U D', mtiuluri: 'D> D U> D U', khorumi: 'D> D U D D> D U', acharuli: 'D D> U>', 'khorumi-2': 'D> D U D U D> D U', 'mtiuluri-2': 'D U D U U', tushuri: 'D U D U' };
+  const want = { kazbeguri: 'D> U D D> U D', mtiuluri: 'D> D U> D U', khorumi: 'D> D U D D> D U', acharuli: 'D D> U>', 'khorumi-2': 'D> D U D U D> D U', 'mtiuluri-2': 'D U D U U D U U D U U', tushuri: 'D U D U' };
   R.forEach(r => {
     const c = G.rhythmChart(r, 85), per = r.strokes.length;
     assert.equal(c.chart[0].t, +(4 * 60 / 85).toFixed(4));
@@ -214,7 +214,7 @@ ok('Rhythm Battle keeps the teacher\'s order and accents exactly; count-in 4 bea
     c.chart.forEach((x, i) => { const s = r.strokes[i % per]; assert.equal(x.dir, s.direction); assert.equal(x.acc, !!s.accent); });
   });
   const mti = R.find(r => r.id === 'mtiuluri-2');
-  const fingers = ['thumb', 'index', 'thumb', 'thumb', 'index'];
+  const fingers = ['index', 'index', 'index', 'thumb', 'index', 'index', 'thumb', 'index', 'index', 'thumb', 'index'];
   same(PD.lessons.steps(PD.lessons.fromRhythm(mti, 1)).map(s => s.rightFinger), fingers);
   same(PD.lessons.steps(PD.lessons.fromRecording(mti, PD.SOUNDS.rhythms[mti.id][0], 1)).map(s => s.rightFinger), fingers);
 });

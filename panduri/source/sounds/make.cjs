@@ -63,14 +63,14 @@ const RH_TAKES = {
     ['khorumi-slow-2', 'ხორუმის რითი ნელი 2.wav', 'ნელი ჩანაწერი 2', 'Slow take 2']
   ],
   'mtiuluri-2': [
-    // Two consecutive five-stroke cycles and the quiet loop boundaries in each take.
-    // Cues are in WAV time. Loop boundaries were measured after MP3 decoding.
+    // The first complete eleven-stroke phrase in each original. Cues are in WAV time;
+    // the quiet loop boundaries were measured after MP3 decoding.
     ['mtiuluri-2-normal', 'მთიულური 2 ნორმალური ტემპი.wav', 'ნორმალური ტემპი', 'Normal tempo',
-      [[.974, 1.187, 1.373, 1.546, 1.718], [1.891, 2.038, 2.202, 2.384, 2.502], [.967042, 2.666771]]],
+      [[.974, 1.187, 1.373, 1.546, 1.718, 1.891, 2.038, 2.202, 2.384, 2.502, 2.671], [.967042, 3.002063]]],
     ['mtiuluri-2-slow-full', 'მთიულური2 ნელი.wav', 'ნელი', 'Slow',
-      [[4.979, 5.294, 5.589, 5.818, 6.127], [6.355, 6.673, 6.974, 7.246, 7.472], [4.969479, 7.742583]]],
+      [[.779, 1.395, 1.695, 1.976, 2.255, 2.576, 2.893, 3.153, 3.503, 3.791, 4.068], [.777708, 4.381083]]],
     ['mtiuluri-2-very-slow-full', 'მთიულური2 ძალიან ნელი.wav', 'ძალიან ნელი', 'Very slow',
-      [[9.769, 10.291, 10.781, 11.298, 11.841], [12.311, 12.788, 13.237, 13.712, 14.112], [9.762521, 14.500583]]],
+      [[1.231, 2.087, 2.851, 3.524, 4.171, 4.848, 5.560, 6.197, 6.880, 7.567, 8.190], [1.208292, 8.802917]]],
     ['mtiuluri-2-extra', 'მთიულური2  რითმი.wav', 'მეორე შესრულება', 'Alternate take']
   ],
   tushuri: [['tushuri-accented', 'თუშური რითმი აქცენტით.wav', 'თუშური აქცენტით', 'Accented Tushuri']]
@@ -271,24 +271,22 @@ function fullTake(inputDir, outputDir, [id, input, ka, en, span], rhythm) {
 }
 
 // Loop within the same file as the original player, so the original attacks and decay stay intact.
-function addOriginalLoop(rhythm, id, original, [first, second, loop]) {
-  const cycles = [first, second].map(c => c.map(t => +(t + DELAY).toFixed(4)));
-  const period = +((loop[1] - loop[0]) / cycles.length).toFixed(4);
-  if (cycles.flat().some((t, i, all) => t <= (all[i - 1] ?? loop[0]) || t >= loop[1]))
+function addOriginalLoop(rhythm, id, original, [cues, loop]) {
+  const phrase = cues.map(t => +(t + DELAY).toFixed(4)), period = +(loop[1] - loop[0]).toFixed(4);
+  if (phrase.some((t, i) => t <= (phrase[i - 1] ?? loop[0]) || t >= loop[1]))
     throw new Error(`Invalid original loop cues: ${id}`);
-  (SOUNDS.rhythms[rhythm] ||= []).push({ ...original, id, period, loop, cycles });
-  report.push(`${id} · ${cycles.length} cycles from the original take · ${period} s per cycle`);
+  (SOUNDS.rhythms[rhythm] ||= []).push({ ...original, id: id + '-phrase', period, loop, cycles: [phrase] });
+  report.push(`${id} · ${phrase.length} original strokes · ${period} s per cycle`);
 }
 SOUNDS.rhythmTakes = Object.fromEntries(Object.entries(RH_TAKES).map(([id, takes]) =>
   [id, takes.map(take => fullTake('რითმები', 'rhythms', take, id))]));
 for (const takes of Object.values(SOUNDS.rhythms)) takes.sort((a, b) => b.period - a.period);
 const normal = SOUNDS.rhythms['mtiuluri-2'].find(take => take.file === SOUNDS.rhythmTakes['mtiuluri-2'][0].file);
-const firstStroke = j => normal.cycles[j]?.[0] ?? normal.cycles[0][0] + normal.loop[1] - normal.loop[0];
+const phrase = normal.cycles[0], ends = phrase.slice(1).concat(phrase[0] + normal.period);
 SOUNDS.rhythmTiming = { 'mtiuluri-2': {
   src: 'recording',
   bpm: Math.round(60 / normal.period),
-  durations: normal.cycles[0].map((_, i) => normal.cycles.reduce((d, c, j) =>
-    d + ((c[i + 1] ?? firstStroke(j + 1)) - c[i]) / normal.period, 0) / normal.cycles.length)
+  durations: ends.map((end, i) => (end - phrase[i]) / normal.period)
 } };
 
 SOUNDS.performances = PERFORMANCES.map(({ takes, ...piece }) => ({ ...piece, takes: takes.map(take => fullTake('MUSIC', 'performances', take)) }));
