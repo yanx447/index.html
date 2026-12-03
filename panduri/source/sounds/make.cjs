@@ -3,17 +3,19 @@
      node sounds/make.cjs            (from panduri/source; reads the WAVs from the repository root)
 
    In   ფანდურის თითოელი სიმი/ბანი სიმი · მეორე სიმი · პირველი სიმი.wav  every fret, 0 → 17, of strings 1 (A), 2 (C♯), 3 (E)
-        რითმები/*.wav                                               Acharuli and Mtiuluri, from very slow to the fastest
+        რითმები/*.wav                                               Teacher rhythm takes
+        MUSIC/{დიაცო,ხორუმი}/*.wav                                   Solo and melody takes
         MUSIC/ბანი - აჭარული/ბანის-აჭარული.wav                      Bani-Acharuli, a short version that loops
    Out  ../app/media/strings/s<string>-<fret>.mp3                  one note each, for PD.samples
         ../app/media/rhythms/<id>.mp3                              each rhythm recording, trimmed to whole cycles
+        ../app/media/performances/<id>.mp3                         complete solo and melody takes
         ext/sami-simi/audio/panduri-{a3,cs4,e4}.mp3                the tuner's reference plucks, tuned to A4 = 440 Hz exactly
         src/sounddata.js                                            PD.SOUNDS: pitch of every note, loop points, stroke times
 
    Nothing is guessed silently: every note's pitch is measured (the frames of its first 0.6 s must agree) and must
    lie nearer its own fret than the next one, and every rhythm's cycles are tracked from the recording itself (see cycles.cjs). */
 const fs = require('fs'), path = require('path');
-const W = require('./wav.cjs'), C = require('./cycles.cjs'), lamejs = require('./lame.cjs');
+const W = require('./wav.cjs'), C = require('./cycles.cjs'), { strokes } = require('./strokes.cjs'), lamejs = require('./lame.cjs');
 const ROOT = path.resolve(__dirname, '../../..'), SRC = path.resolve(__dirname, '..'), MEDIA = path.resolve(SRC, '../app/media');
 const STRINGS = { 1: 'ფანდურის თითოელი სიმი/ბანი სიმი.wav', 2: 'ფანდურის თითოელი სიმი/მეორე სიმი.wav', 3: 'ფანდურის თითოელი სიმი/პირველი სიმი.wav' };
 const OPEN = { 1: 57, 2: 61, 3: 64 }, FRETS = 17;
@@ -39,6 +41,45 @@ const RH = [
   ['mtiuluri-7', 'მთიულური ყველაზე სწრაფი.wav', 'mtiuluri', 'ყველაზე სწრაფი', 'Fastest', { P: .53 }]
 ];
 const BANI = 'MUSIC/ბანი - აჭარული/ბანის-აჭარული.wav', SAMIVE = 'ფანდურის თითოელი სიმი/სამივე სიმი.wav';
+
+// Reviewed spans in the onset list. The last onset starts the next cycle and sets the loop boundary.
+const RH_SPANS = [
+  ['kazbeguri-very-slow', 'ყაზბეგურის რითმი ძალიან ნელა.wav', 'kazbeguri', 'ძალიან ნელა', 'Very slowly', 6, 4, 10],
+  ['kazbeguri-very-slow-2', 'ყაზბეგურის რითმი ისევ ძალიან ნელა.wav', 'kazbeguri', 'ძალიან ნელა 2', 'Very slowly 2', 6, 0, 12],
+  ['kazbeguri-slow', 'ყაზბეგურის რითმი ნელი.wav', 'kazbeguri', 'ნელი', 'Slow', 6, 0, 18],
+  ['kazbeguri-c-sharp', 'ყაზბეგრურის რითმი c#.wav', 'kazbeguri', 'C♯', 'C♯', 6, 5, 23],
+  ['khorumi-normal', 'ხორუმის ნორმალური რითმი.wav', 'khorumi', 'ნორმალური', 'Normal', 7, 0, 14],
+  ['khorumi-slow', 'ხორუმის რითმი ნელა მეორედ.wav', 'khorumi', 'ნელა', 'Slow', 7, 0, 21],
+  ['khorumi-take-2', 'ხორუმის რითმი მეორედ.wav', 'khorumi', 'მეორე ჩანაწერი', 'Take 2', 7, 0, 21],
+  ['khorumi-fast', 'ხორუმის ჩქარი რითმი.wav', 'khorumi', 'ჩქარი', 'Fast', 7, 0, 21],
+  ['khorumi-2-slow', 'ხორუმის რიტმი ნელი.wav', 'khorumi-2', 'ნელი', 'Slow', 8, 8, 32],
+  ['mtiuluri-2-very-slow', 'მთიულური2 ძალიან ნელი.wav', 'mtiuluri-2', 'ძალიან ნელი', 'Very slow', 5, 2, 12],
+  ['mtiuluri-2-slow', 'მთიულური2 ნელი.wav', 'mtiuluri-2', 'ნელი', 'Slow', 5, 12, 22],
+  ['tushuri-basic', 'თუშური რითმი.wav', 'tushuri', 'თუშური', 'Tushuri', 4, 4, 16]
+];
+
+// Complete takes for listening where the stroke pattern varies or no synchronized span was marked.
+const RH_TAKES = {
+  khorumi: [
+    ['khorumi-extra', 'ხორუმის რითმი კიდე.wav', 'დამატებითი ჩანაწერი', 'Additional take'],
+    ['khorumi-slow-2', 'ხორუმის რითი ნელი 2.wav', 'ნელი ჩანაწერი 2', 'Slow take 2']
+  ],
+  'mtiuluri-2': [
+    ['mtiuluri-2-normal', 'მთიულური 2 ნორმალური ტემპი.wav', 'ნორმალური ტემპი', 'Normal tempo'],
+    ['mtiuluri-2-extra', 'მთიულური2  რითმი.wav', 'დამატებითი ჩანაწერი', 'Additional take']
+  ],
+  tushuri: [['tushuri-accented', 'თუშური რითმი აქცენტით.wav', 'თუშური აქცენტით', 'Accented Tushuri']]
+};
+const PERFORMANCES = [
+  { id: 'diaco-solo', type: 'solo', title: { ka: 'დიაცო სოლო', en: 'Diaco Solo' }, takes: [
+    ['diaco-solo', 'დიაცო/დიაცო .wav', 'დიაცო', 'Diaco'],
+    ['diaco-tushuri', 'დიაცო/დიაცო თუშური რითმით აქცენტით.wav', 'თუშური რითმით და აქცენტით', 'With an accented Tushuri rhythm']
+  ] },
+  { id: 'khorumi-melody', type: 'melody', title: { ka: 'ხორუმის მელოდია', en: 'Khorumi Melody' }, takes: [
+    ['khorumi-melody', 'ხორუმი/ხორუმის მელოდია ნელა დაკრული.wav', 'ნელა დაკრული', 'Played slowly'],
+    ['khorumi-melody-2', 'ხორუმი/ხორუმის მელოდია ნელა დაკრული 2.wav', 'ნელა დაკრული 2', 'Played slowly 2']
+  ] }
+];
 
 function mp3(x, sr, kbps) {
   const enc = new lamejs.Mp3Encoder(1, sr, kbps || 96), n = x.length, pcm = new Int16Array(n), out = [];
@@ -159,7 +200,7 @@ for (const s of [1, 2, 3]) {
   report.push(`tuner ${TUNER[s]}  ${(z.length / tn.sr).toFixed(2)} s, rebuilt on ${hz(OPEN[s]).toFixed(2)} Hz`);
 }
 /* ---------- 3. the rhythms: whole cycles, looped seamlessly; the time of every stroke ---------- */
-function bake(id, file, a, b, cycles, sr, x) {
+function bake(id, a, b, cycles, sr, x) {
   // the loop runs from a to b (12 ms before stroke 1 of the first cycle and of the cycle after the last);
   // outside it the file is silent, with a 4 ms fade in and an 8 ms fade out at the seams
   const pad = .03, s0 = Math.round((a - pad) * sr), s1 = Math.round((b + pad) * sr), y = x.slice(Math.max(0, s0), s1), A = Math.round(pad * sr), B = y.length - Math.round(pad * sr);
@@ -174,6 +215,22 @@ function strokeTimes(r, j) {
   const c = r.starts[j], P = j + 1 < r.starts.length ? r.starts[j + 1] - c : r.P;
   return r.fracs.map((fk, k) => { const sn = r.cycles[j][k]; return sn && sn.v >= .25 ? sn.t : c + fk * P; });
 }
+/** Refine the spectral-flux estimate against the rise of the bright attack in the waveform. */
+function alignAttacks(x, sr, onsets) {
+  const energy = new Float64Array(x.length + 1);
+  for (let i = 1; i < x.length; i++) energy[i + 1] = energy[i] + (x[i] - .97 * x[i - 1]) ** 2;
+  const window = Math.round(.020 * sr);
+  return onsets.map(({ t }) => {
+    let peak = -Infinity, attack = t;
+    for (let ms = -18; ms <= 18; ms += 2) {
+      const sample = Math.round((t + ms / 1000) * sr);
+      if (sample < window || sample + window > x.length) continue;
+      const rise = energy[sample + window] - 2 * energy[sample] + energy[sample - window];
+      if (rise > peak) { peak = rise; attack = sample / sr; }
+    }
+    return attack;
+  });
+}
 for (const [id, f, rhythm, ka, en, opt] of RH) {
   const o = opt || {}, K = rhythm === 'mtiuluri' ? 5 : 3, file = path.join(ROOT, 'რითმები', f);
   const r = C.track(file, K, rhythm === 'mtiuluri' ? 'longest-after' : 'short', K === 5 ? MT : AC, K === 5, o.P, o.first);
@@ -183,11 +240,32 @@ for (const [id, f, rhythm, ka, en, opt] of RH) {
   // the loop: every cycle but the last; its first stroke is where the loop turns round
   const a = times[0][0] - .012, b = times[times.length - 1][0] - .012;
   const { x, sr } = W.readWav(file);
-  const out = bake(id, f, a, b, times.slice(0, -1), sr, x);
+  const out = bake(id, a, b, times.slice(0, -1), sr, x);
   const per = (b - a) / (times.length - 1);
   (SOUNDS.rhythms[rhythm] = SOUNDS.rhythms[rhythm] || []).push(Object.assign({ id, name: { ka, en }, period: +per.toFixed(4) }, out));
   report.push(`${id.padEnd(14)} ${String(times.length - 1).padStart(2)} cycles · ${per.toFixed(3)} s per cycle · loop ${(b - a).toFixed(2)} s`);
 }
+for (const [id, input, rhythm, ka, en, count, first, last] of RH_SPANS) {
+  const { x, sr } = W.readWav(path.join(ROOT, 'რითმები', input));
+  const onsets = alignAttacks(x, sr, strokes(x, sr));
+  if (last >= onsets.length || last <= first || (last - first) % count) throw new Error(`Invalid loop span: ${input}`);
+  const cycles = [];
+  for (let i = first; i < last; i += count) cycles.push(onsets.slice(i, i + count));
+  const start = onsets[first] - .012, end = onsets[last] - .012;
+  const period = +((end - start) / cycles.length).toFixed(4);
+  (SOUNDS.rhythms[rhythm] ||= []).push({ id, name: { ka, en }, period, ...bake(id, start, end, cycles, sr, x) });
+  report.push(`${id} · ${cycles.length} cycles · ${period} s per cycle`);
+}
+for (const takes of Object.values(SOUNDS.rhythms)) takes.sort((a, b) => b.period - a.period);
+
+function fullTake(inputDir, outputDir, [id, input, ka, en]) {
+  const { x, sr } = W.readWav(path.join(ROOT, inputDir, input));
+  const file = `${outputDir}/${id}.mp3`;
+  total += write(path.join(MEDIA, file), mp3(x, sr, 96));
+  return { file, name: { ka, en } };
+}
+SOUNDS.rhythmTakes = Object.fromEntries(Object.entries(RH_TAKES).map(([id, takes]) => [id, takes.map(take => fullTake('რითმები', 'rhythms', take))]));
+SOUNDS.performances = PERFORMANCES.map(({ takes, ...piece }) => ({ ...piece, takes: takes.map(take => fullTake('MUSIC', 'performances', take)) }));
 /* ---------- 4. Bani-Acharuli: 16 rhythms on the recording = 4 × (Dm Dm B♭ C), read from each rhythm's bass and chroma.
    The very first stroke comes a little early, so the loop is the last three chord cycles: rhythms 5–16. ---------- */
 {
@@ -196,7 +274,7 @@ for (const [id, f, rhythm, ka, en, opt] of RH) {
   const times = []; for (let j = FROM; j < FROM + N; j++) times.push(strokeTimes(r, j));
   const P = (times[N - 1][0] - times[0][0]) / (N - 1), a = times[0][0] - .012, b = times[N - 1][0] + P - .012;
   const { x, sr } = W.readWav(file);
-  SOUNDS.bani = Object.assign({ id: 'bani-acharuli', song: 'bani-acharuli', cycle: ['Dm', 'Dm', 'B♭', 'C'], period: +P.toFixed(4) }, bake('bani-acharuli', BANI, a, b, times, sr, x));
+  SOUNDS.bani = Object.assign({ id: 'bani-acharuli', song: 'bani-acharuli', cycle: ['Dm', 'Dm', 'B♭', 'C'], period: +P.toFixed(4) }, bake('bani-acharuli', a, b, times, sr, x));
   report.push(`bani-acharuli  ${N} rhythms · ${P.toFixed(3)} s per rhythm · loop ${(b - a).toFixed(2)} s`);
 }
 /* ---------- 5. სამივე სიმი: the open strings together. Four strokes, every one a down stroke (the low A sounds first in
@@ -232,6 +310,7 @@ const js = `/* Generated by sounds/make.cjs from the supplied recordings — do 
    strings[s][f]: one recorded note per fret (hz = the pitch as recorded; the app plays it at the fret's exact pitch).
    rhythms[id]: recordings of the rhythm, slow to fast; loop = [start, end] in seconds of the decoded file,
    cycles = the time of every stroke of every cycle inside the loop (stroke order = the rhythm's own order).
+   rhythmTakes and performances: complete recordings for listening.
    bani: the Bani-Acharuli loop; cycles = one entry per rhythm of the chord cycle Dm Dm B♭ C.
    chords: recorded whole-chord strokes (shape, direction; hz = each string's pitch as recorded). */
 PD.SOUNDS = ${JSON.stringify(SOUNDS)};

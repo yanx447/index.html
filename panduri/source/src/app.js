@@ -509,7 +509,7 @@ PD.app = (() => {
   function songRow(l) {
     const p = LS.progress.lesson(l.id), m = Math.round((p.mastery || 0) * 100), art = h('span', { class: 'srow-art', html: coverSVG(l) }), open = () => { if (l.rhythm) return go('rhythm', l.rhythm); PD.motion.share(art); go('lesson', l.id); };
     return h('button', { class: 'srow', onclick: open }, [art,
-      h('span', { class: 'grow' }, [h('b', { text: PD.i18n.pick(l.title) }), h('small', { text: t('lvl.' + (l.level || 1)) + (l.demo ? ' · ' + t('demo.badge') : '') + (l.artist ? ' · ' + PD.i18n.pick(l.artist) : '') + (m ? ' · ' + m + '%' : '') })]),
+      h('span', { class: 'grow' }, [h('b', { text: PD.i18n.pick(l.title) }), h('small', { text: l.recordingTakes ? t('rh.teacher') : t('lvl.' + (l.level || 1)) + (l.demo ? ' · ' + t('demo.badge') : '') + (l.artist ? ' · ' + PD.i18n.pick(l.artist) : '') + (m ? ' · ' + m + '%' : '') })]),
       h('span', { class: 'srow-t', text: l.events.length ? PD.fmtTime(durSec(l)) : '' }), h('span', { class: 'srow-play', html: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>' })]);
   }
   function card(l, wide) {
@@ -604,7 +604,7 @@ PD.app = (() => {
     { const RR = (PD.curriculum.rhythms() || []).filter(r => PD.rhythmsUI.hasRecording(r.id));
       if (RR.length) w.append(h('section', { class: 'hm-rh' }, [h('div', { class: 'hm-sh' }, [h('h2', { 'data-t': 'hx.rhReal' }), h('button', { class: 'linkbtn', 'data-t': 'hx.all', onclick: () => go('rhythms') })]),
         h('div', { class: 'hm-rh-row' }, RR.map(r => h('div', { class: 'hm-rh-c' }, [
-          h('button', { class: 'hm-rh-open', onclick: () => go('rhythm', r.id) }, [h('b', { text: PD.i18n.pick(r.name) }), h('span', { class: 'hm-rh-st', 'aria-hidden': 'true' }, r.strokes.map(k => h('i', { class: k.accent ? 'acc' : '', text: k.direction === 'down' ? '↓' : '↑' })))]),
+          h('button', { class: 'hm-rh-open', onclick: () => go('rhythm', r.id) }, [h('b', { text: PD.i18n.pick(r.name) }), h('span', { class: 'hm-rh-st', 'aria-hidden': 'true' }, r.strokes.map(k => h('i', { class: k.accent ? 'acc' : '', text: PD.rhythmsUI.strokeMark(k) })))]),
           PD.rhythmsUI.preview(r.id)])))])); }
     // the library on three shelves
     [['song', 'cat.song'], ['melody', 'cat.melody'], ['solo', 'cat.solo']].forEach(([cat, k]) => {
@@ -714,7 +714,7 @@ PD.app = (() => {
     const p = LS.progress.lesson(l.id), m = Math.round((p.mastery || 0) * 100);
     const art = h('span', { class: 'hm-card-art', html: coverSVG(l) + (l.demo ? '<span class="art-tag">' + PD.esc(t('demo.badge')) + '</span>' : '') + (m >= 90 ? '<span class="art-done" aria-hidden="true">✓</span>' : '') + (p.plays && m < 90 ? '<span class="hm-card-p"><i style="width:' + m + '%"></i></span>' : '') });
     return h('button', { class: 'hm-card', role: 'listitem', onclick: () => { if (l.rhythm) return go('rhythm', l.rhythm); PD.motion.share(art); go('lesson', l.id); } }, [art,
-      h('b', { text: PD.i18n.pick(l.title) }), h('small', { text: t('lvl.' + (l.level || 1)) + (l.events.length ? ' · ' + PD.fmtTime(durSec(l)) : '') + (m && m < 90 ? ' · ' + m + '%' : '') })]);
+      h('b', { text: PD.i18n.pick(l.title) }), h('small', { text: l.recordingTakes ? t('rh.teacher') : t('lvl.' + (l.level || 1)) + (l.events.length ? ' · ' + PD.fmtTime(durSec(l)) : '') + (m && m < 90 ? ' · ' + m + '%' : '') })]);
   }
   /** the note road: notes come toward the play line — the picture of playing along */
   function roadSVG() {
@@ -738,7 +738,7 @@ PD.app = (() => {
       box.innerHTML = '';
       const q = st.q.trim().toLowerCase();
       let ls = LS.all.filter(visible).filter(l => q ? (l.title.ka + ' ' + l.title.en).toLowerCase().includes(q) : inCat(l, st.cat));
-      if (st.level) ls = ls.filter(l => (l.level || 1) === st.level);
+      if (st.level) ls = ls.filter(l => !l.recordingTakes && (l.level || 1) === st.level);
       ls.sort((a, b) => (a.level || 1) - (b.level || 1));
       ls.forEach(l => box.appendChild(songRow(l)));
       if (!ls.length) box.appendChild(h('div', { class: 'empty', text: !q && st.cat === 'solo' ? t('lib.noSolos') : t('lib.none') }));
@@ -872,10 +872,15 @@ PD.app = (() => {
     w.append(h('div', { class: 'lx-hero' }, [h('div', { class: 'lx-art', 'data-share-to': '', html: coverSVG(l) }),
       h('div', { class: 'lx-bar' }, [h('button', { class: 'pz-ic lx-ic', 'aria-label': t('back'), html: ic.back, onclick: () => back('songs') }), h('span', { class: 'spacer' }), favBtn(l, LS.progress.favorites().includes(l.id))])]));
     w.append(h('div', { class: 'lx-head' }, [h('h1', { text: PD.i18n.pick(l.title) }),
-      h('div', { class: 'lx-meta' }, [h('span', { class: 'lx-lv lv' + (l.level || 1), text: t('lvl.' + (l.level || 1)) }), h('span', { text: t('type.' + l.type) }), has ? h('span', { text: PD.fmtTime(durSec(l)) }) : null, h('span', { text: Math.round(l.bpm) + ' BPM' }), l.demo ? h('span', { class: 'tag demo', title: t('demo.badgeD'), text: t('demo.badge') }) : null]),
+      h('div', { class: 'lx-meta' }, [l.recordingTakes ? null : h('span', { class: 'lx-lv lv' + (l.level || 1), text: t('lvl.' + (l.level || 1)) }), h('span', { text: t('type.' + l.type) }), has ? h('span', { text: PD.fmtTime(durSec(l)) }) : null, l.bpm ? h('span', { text: Math.round(l.bpm) + ' BPM' }) : null, l.demo ? h('span', { class: 'tag demo', title: t('demo.badgeD'), text: t('demo.badge') }) : null]),
       l.desc ? h('p', { class: 'fg2', text: PD.i18n.pick(l.desc) }) : null,
       sk.length ? h('div', { class: 'lx-skills' }, sk.map(k => h('span', { text: t('sk.' + k) }))) : null,
       p.plays ? h('div', { class: 'lx-prog' }, [h('div', { class: 'hx-bar' }, [h('i', { style: 'width:' + m + '%' })]), h('span', { text: m + '%' })]) : null]));
+    if (l.recordingTakes) {
+      const recordings = PD.ui.recordingPlayers(l.recordingTakes);
+      if (recordings) w.append(h('section', { class: 'sx-block' }, [h('span', { class: 'tag', text: PD.ui.srcLabel('rh.teacher') }), recordings.el]));
+      return;
+    }
     // a songbook song (chords from the web, draft): what the source says, the rhythm choice, the shapes, the links
     if (l.songbook && PD.songbook) { const sb = PD.songbook.block(l); if (sb) w.append(sb); }
     const chips = h('div', { class: 'row' });

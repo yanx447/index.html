@@ -119,8 +119,10 @@ PD.s3core = (() => {
     const presets = (() => { try { return C ? C.presets() : []; } catch (_) { return []; } })();
     const rhythms = p.tracks.filter(t => t.kind === 'rhythm').map(t => {
       const R = t.rhythm || {}, S = R.steps || [], pr = R.preset ? presets.find(x => x.id === R.preset) : null;
-      const sameStrokes = !!pr && pr.steps.length === S.length && pr.steps.every((s, i) => s.dir === S[i].dir && !!s.acc === !!S[i].acc);
-      const sameDurs = !!pr && pr.steps.length === S.length && pr.steps.every((s, i) => Math.abs(s.dur - S[i].dur) < 1e-6);
+      // Older projects store one of the two identical Kazbeguri halves.
+      const steps = R.preset === 'kazbeguri' && pr?.steps.length === 6 && S.length === 3 ? pr.steps.slice(0, 3) : pr?.steps;
+      const sameStrokes = steps && steps.length === S.length && steps.every((s, i) => s.dir === S[i].dir && !!s.acc === !!S[i].acc);
+      const sameDurs = steps && steps.length === S.length && steps.every((s, i) => Math.abs(s.dur - S[i].dur) < 1e-6);
       const from = pr ? pr.src : R.src === 'general' ? 'general' : 'manual';
       return { track: t.id, name: R.name, preset: R.preset || null, bars: R.bars,
         steps: S.map(s => ({ dir: s.dir, acc: !!s.acc, dur: s.dur })),

@@ -1,7 +1,6 @@
-// Arc tuning meter (SVG). Non-linear scale: extra resolution around 0 ¢.
-// The pointer is spring-driven toward the tracker's smoothed value — it never moves on its own.
+// Arc tuning meter (SVG). The scale gives extra resolution near 0 ¢.
 
-const CX = 180, CY = 196, R = 150, SPAN = 60, K = 5;
+const CX = 180, CY = 196, R = 150, SPAN = 60, K = 3;
 
 export function centsToAngle(c) {
   const a = Math.min(50, Math.abs(c));
@@ -18,7 +17,8 @@ const arc = (d0, d1, r) => {
 export class Meter {
   constructor(svg) {
     this.svg = svg;
-    this.angle = 0; this.vel = 0; this.target = 0; this.k = 170;
+    this.angle = 0; this.target = 0;
+    this.setSpeed(5);
     this.build();
     this.needle = svg.querySelector('#mNeedle');
     this.lockZone = svg.querySelector('#mLock');
@@ -82,16 +82,13 @@ export class Meter {
   }
 
   /** needle speed 1 (calm, heavy) … 10 (quick); 5 is the default feel */
-  setSpeed(v) { const f = Math.pow(2, ((v ?? 5) - 5) / 3.5); this.k = 170 * f * f; }
+  setSpeed(v) { this.response = 10 * Math.pow(2, ((v ?? 5) - 5) / 3.5); }
 
   step(dt) {
-    // Exact critically damped spring: stable even at 20 fps and maximum needle speed.
-    const omega = Math.sqrt(this.k), delta = this.angle - this.target;
-    const v = this.vel + omega * delta, decay = Math.exp(-omega * dt);
-    this.angle = this.target + (delta + v * dt) * decay;
-    this.vel = (this.vel - omega * v * dt) * decay;
-    const moving = Math.abs(this.vel) > 0.01 || Math.abs(this.target - this.angle) > 0.01;
-    if (!moving) { this.angle = this.target; this.vel = 0; }
+    // Ease toward the reading without carrying momentum past it when the pitch changes direction.
+    this.angle += (this.target - this.angle) * -Math.expm1(-this.response * dt);
+    const moving = Math.abs(this.target - this.angle) > 0.01;
+    if (!moving) this.angle = this.target;
     this.needle.style.transform = `rotate(${this.angle.toFixed(3)}deg)`;
     return moving;
   }

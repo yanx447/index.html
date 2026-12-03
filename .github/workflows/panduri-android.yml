@@ -1,14 +1,6 @@
-name: Panduri Learning — Android
+name: Panduri Learning — Android preview
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'panduri/**'
-      - '!panduri/**.md'
-      - '!panduri/ai/**'
-      - '!panduri/ai-build/**'
-      - '.github/workflows/panduri-android.yml'
   workflow_dispatch:
 
 permissions:

@@ -33,7 +33,9 @@ PD.lessons = (() => {
   function reloadCurriculum() { all.length = 0; PD.curriculum.lessons().forEach(l => all.push(normalize(l))); PATHS = PD.curriculum.paths(); mergeUser(); PD.bus.emit('lessons'); }
   PD.bus.on('curriculum', reloadCurriculum);
   /* lessons built by other modules from their own stored data (the AI studio's songs): rebuilt on every merge, never saved here */
-  const providers = [];
+  const providers = [() => (PD.SOUNDS?.performances || [])
+    .filter(piece => piece.takes.some(take => PD.assets?.media?.[take.file]))
+    .map(piece => ({ id: piece.id, type: piece.type, title: piece.title, source: 'teacher', recordingTakes: piece.takes }))];
   function mergeUser() {
     providers.forEach(fn => { let ls = []; try { ls = fn() || []; } catch (_) {} ls.forEach(l => { const n = normalize(l), i = all.findIndex(x => x.id === n.id); if (i >= 0) all[i] = n; else all.push(n); }); });
     const saved = PD.store.get(KEY, []);
@@ -97,7 +99,7 @@ PD.lessons = (() => {
     groups.forEach(evs => {
       evs.sort((a, b) => a.s - b.s);
       const e0 = evs[0], kind = evs.length > 1 ? (e0.technique === 'strum' && evs.every(e => e.f === 0) && (!e0.chord || e0.chord === 'A') && evs.length === 3 ? 'strum' : 'chord') : 'note';
-      out.push({ t: e0.t, d: Math.max(...evs.map(e => e.d)), kind, notes: evs, name: e0.chord || '', st: e0.st, acc: evs.some(e => e.acc), hint: e0.hint, chordId: e0.chordId, wait: e0.wait, tol: e0.tol });
+      out.push({ t: e0.t, d: Math.max(...evs.map(e => e.d)), kind, notes: evs, name: e0.chord || '', st: e0.st, acc: evs.some(e => e.acc), rightFinger: e0.rightFinger, hint: e0.hint, chordId: e0.chordId, wait: e0.wait, tol: e0.tol });
     });
     out.sort((a, b) => a.t - b.t);
     out.forEach((s, i) => { s.i = i; s.frets = [1, 2, 3].map(k => { const n = s.notes.find(x => x.s === k); return n ? n.f : null; }); s.fingers = [1, 2, 3].map(k => { const n = s.notes.find(x => x.s === k); return n ? n.fi : 0; }); });
@@ -146,12 +148,17 @@ PD.lessons = (() => {
   }
   /** lesson generated from a teacher rhythm: the stroke pattern repeated as cycles.
       Strokes are played on the open strings (the sound only); judging checks direction and time, never pitch. */
+  function rhythmStroke(t, s, duration) {
+    const notes = strum(t, s.direction, duration, s.accent);
+    if (s.rightFinger) notes.forEach(note => { note.rightFinger = s.rightFinger; });
+    return notes;
+  }
   function fromRhythm(r, cycles) {
     cycles = cycles || 4;
     const d = r.timing.durations, per = d.reduce((a, b) => a + b, 0), ev = [], secs = [];
     for (let c = 0; c < cycles; c++) {
       let tt = c * per;
-      r.strokes.forEach((s, i) => { ev.push(...strum(tt, s.direction, r.rest && r.rest.after === i ? d[i] * (1 - r.rest.frac) : d[i], s.accent)); tt += d[i]; });   // a rhythm's pause is the end of a stroke's time without sound
+      r.strokes.forEach((s, i) => { ev.push(...rhythmStroke(tt, s, r.rest && r.rest.after === i ? d[i] * (1 - r.rest.frac) : d[i])); tt += d[i]; });   // a rhythm's pause is the end of a stroke's time without sound
       secs.push(sec('ციკლი ' + (c + 1), 'Cycle ' + (c + 1), c * per, (c + 1) * per));
     }
     const per4 = Math.max(1, Math.round(per * 1000) / 1000);
@@ -171,7 +178,7 @@ PD.lessons = (() => {
     const ev = [], secs = [], map = [];
     for (let c = 0; c <= cycles; c++) map.push(+startOf(c).toFixed(4));
     for (let c = 0; c < cycles; c++) {
-      r.strokes.forEach((st, i) => ev.push(...strum(c + fr[i], st.direction, (i + 1 < K ? fr[i + 1] : 1) - fr[i], st.accent)));
+      r.strokes.forEach((st, i) => ev.push(...rhythmStroke(c + fr[i], st, (i + 1 < K ? fr[i + 1] : 1) - fr[i])));
       secs.push(sec('ციკლი ' + (c + 1), 'Cycle ' + (c + 1), c, c + 1));
     }
     return normalize({ id: 'rhythm-' + r.id, type: 'exercise', rhythm: r.id, recording: rec.id, demo: false, source: r.source || 'teacher', title: r.name, level: r.level || 1,

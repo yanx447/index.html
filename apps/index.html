@@ -264,8 +264,23 @@ setLang(initial);
 
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-// live version, size and date of each APK from the GitHub release
-const RELEASES = { panduri: ['panduri-android-latest', 'Panduri.apk'] };
+// The hosted download page and this card both use complete stable releases.
+const releases = 'https://api.github.com/repos/yanx447/index.html/releases';
+const downloads = 'https://github.com/yanx447/index.html/releases/download/';
+async function panduriApk() {
+  const response = await fetch(releases + '?per_page=30');
+  if (!response.ok) return;
+  for (const release of await response.json()) {
+    const version = /^panduri-v(\d{1,5}\.\d{1,5}\.\d{1,5})$/.exec(release.tag_name)?.[1];
+    if (!version || release.draft || release.prerelease || !Array.isArray(release.assets)) continue;
+    const files = ['Android.apk', 'Windows-Setup.exe', 'macOS-arm64.dmg', 'macOS-x64.dmg'].map(suffix => {
+      const name = `Panduri-${version}-${suffix}`;
+      const url = `${downloads}${release.tag_name}/${name}`;
+      return release.assets.find(file => file.name === name && file.browser_download_url === url && file.state === 'uploaded' && Number.isSafeInteger(file.size) && file.size > 0);
+    });
+    if (files.every(Boolean)) return { version, file: files[0], date: release.published_at };
+  }
+}
 function renderMeta(m, info) {
   const ka = root.lang === 'ka';
   const d = new Date(info.date);
@@ -278,20 +293,15 @@ function renderMeta(m, info) {
     `<span>Android 6+</span>`,
   ].filter(Boolean).join('');
 }
-for (const card of document.querySelectorAll('[data-app]')) {
-  const [tag, file] = RELEASES[card.dataset.app];
-  fetch(`https://api.github.com/repos/yanx447/index.html/releases/tags/${tag}`)
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((rel) => {
-      const a = rel.assets.find((x) => x.name === file);
-      if (!a) return;
-      if (!IOS) card.querySelector('[data-apk]').href = a.browser_download_url;
-      const v = /v(\d+\.\d+\.\d+)/.exec(rel.body || '');
-      const info = { version: v && v[1], size: a.size, date: a.updated_at || rel.published_at };
-      const m = card.querySelector('[data-meta]'); m.dataset.info = JSON.stringify(info); renderMeta(m, info);
-    })
-    .catch(() => { /* offline or rate-limited: the static link still works */ });
-}
+const panduriCard = document.querySelector('[data-app="panduri"]');
+if (panduriCard) panduriApk().then(result => {
+  if (!result) return;
+  if (!IOS) panduriCard.querySelector('[data-apk]').href = result.file.browser_download_url;
+  const info = { version: result.version, size: result.file.size, date: result.date };
+  const meta = panduriCard.querySelector('[data-meta]');
+  meta.dataset.info = JSON.stringify(info);
+  renderMeta(meta, info);
+}).catch(() => { /* the preview link works until a complete stable release is available */ });
 
 // QR for visitors on a computer: scan with the phone to download there
 document.querySelectorAll('[data-qr]').forEach((b) => b.addEventListener('click', () => {

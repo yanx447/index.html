@@ -338,12 +338,12 @@ PD.gameModes = (() => {
       };
       R.forEach(r => {
         const tm = G.rhythmTiming(r);
-        const b = h('button', { type: 'button', role: 'listitem', class: 'gm-song', 'aria-pressed': String(r.id === st.l) }, [h('span', {}, [h('b', { text: PD.i18n.pick(r.name) }), h('small', { text: r.strokes.map(s2 => (s2.direction === 'down' ? '↓' : '↑') + (s2.accent ? '>' : '')).join(' ') + ' · ' + t('gm.rb.cycles', { n: G.RB_CYCLES[r.id] || 6, s: (G.RB_CYCLES[r.id] || 6) * r.strokes.length }) }), h('small', { style: 'color:' + (tm.official ? 'var(--gm-tx2)' : '#e0b072'), text: srcLine(tm) })]),
+        const b = h('button', { type: 'button', role: 'listitem', class: 'gm-song', 'aria-pressed': String(r.id === st.l) }, [h('span', {}, [h('b', { text: PD.i18n.pick(r.name) }), h('small', { text: r.strokes.map(PD.rhythmsUI.strokeMark).join(' ') + ' · ' + t('gm.rb.cycles', { n: G.RB_CYCLES[r.id] || 6, s: (G.RB_CYCLES[r.id] || 6) * r.strokes.length }) }), h('small', { style: 'color:' + (tm.official ? 'var(--gm-tx2)' : '#e0b072'), text: srcLine(tm) })]),
           h('span', { class: 'gm-st', style: 'display:flex;gap:2px', html: starsHTML(Math.max(0, ...G.DIFFS.map(d => (c.P.rec('rhythm', r.id, d) || {}).stars || 0))) })]);
         b.onclick = () => { st.l = r.id; list.querySelectorAll('.gm-song').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (st.d !== 'practice' && !c.P.tempoOpen(st.l, st.d)) st.d = 'easy'; drawT(); drawN(); best.upd(); };
         list.append(b);
       });
-      const drawN = () => { const tm = timingOf(st.l); note.textContent = (tm.official ? (tm.src === 'recording' ? t('gm.rb.measured') : '') : t('gm.n.timing') + ' ' + t('gm.rb.draftNote')) + (st.l === 'khorumi' ? ' ' + t('gm.n.khorumi') : ''); };
+      const drawN = () => { const tm = timingOf(st.l); note.textContent = (tm.official ? (tm.src === 'recording' ? t('gm.rb.measured') : '') : t('gm.n.timing') + ' ' + t('gm.rb.draftNote')) + (['khorumi', 'khorumi-2'].includes(st.l) ? ' ' + t('gm.n.khorumi') : ''); };
       // hear it first: the app strums two cycles at the chosen tempo, with the lengths the game will use
       const listen = h('button', { class: 'btn small', type: 'button', html: PD.ic.play + '<span>' + PD.esc(t('gm.rb.listen')) + '</span>', onclick: () => {
         const r = R.find(x => x.id === st.l), tm = timingOf(st.l), bpm = st.d === 'practice' ? st.opts.bpm : G.RB_BPM[st.d], spb = 60 / bpm; PD.audio.ensure(); let at = PD.audio.now() + .15;

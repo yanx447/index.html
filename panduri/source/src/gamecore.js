@@ -299,7 +299,7 @@ PD.gameCore = (() => {
 
   /* ---------- Rhythm Battle ---------- */
   const RB_BPM = { easy: 60, normal: 85, hard: 110, expert: 130 };
-  const RB_CYCLES = { kazbeguri: 8, mtiuluri: 6, khorumi: 4, acharuli: 8 };
+  const RB_CYCLES = { kazbeguri: 4, mtiuluri: 6, khorumi: 4, acharuli: 8 };
   /* How long each stroke lasts. PD.SOUNDS.rhythms holds the time of every stroke of every cycle in the teacher's own
      recordings (the rhythm page plays along them). His two slowest takes are the steadiest; each stroke's share of a cycle
      is the median over all their cycles. Acharuli comes out near 2 : 1 : 2.3 and mtiuluri near 1.8 : 1 : 0.95 : 0.8 : 1 —

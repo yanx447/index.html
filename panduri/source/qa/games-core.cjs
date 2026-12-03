@@ -204,8 +204,8 @@ ok('every level: playable positions inside its frets, rising times, eighths pair
   notSame(G.rushChart(3, 'normal', 7).chart, G.rushChart(3, 'normal', 8).chart, 'another seed, another chart (arena / daily)');
 });
 ok('Rhythm Battle keeps the teacher\'s order and accents exactly; count-in 4 beats', () => {
-  const R = PD.curriculum.rhythms(); same(R.map(r => r.id), ['kazbeguri', 'mtiuluri', 'khorumi', 'acharuli']);
-  const want = { kazbeguri: 'D> U D', mtiuluri: 'D> D U> D U', khorumi: 'D> D U D D> D U', acharuli: 'D D> U>' };
+  const R = PD.curriculum.rhythms(); same(R.map(r => r.id), ['kazbeguri', 'mtiuluri', 'khorumi', 'acharuli', 'khorumi-2', 'mtiuluri-2', 'tushuri']);
+  const want = { kazbeguri: 'D> U D D> U D', mtiuluri: 'D> D U> D U', khorumi: 'D> D U D D> D U', acharuli: 'D D> U>', 'khorumi-2': 'D> D U D U D> D U', 'mtiuluri-2': 'D U D U U', tushuri: 'D U D U' };
   R.forEach(r => {
     const c = G.rhythmChart(r, 85), per = r.strokes.length;
     assert.equal(c.chart[0].t, +(4 * 60 / 85).toFixed(4));
@@ -213,6 +213,10 @@ ok('Rhythm Battle keeps the teacher\'s order and accents exactly; count-in 4 bea
     assert.equal(cyc, want[r.id], r.id);
     c.chart.forEach((x, i) => { const s = r.strokes[i % per]; assert.equal(x.dir, s.direction); assert.equal(x.acc, !!s.accent); });
   });
+  const mti = R.find(r => r.id === 'mtiuluri-2');
+  const fingers = ['thumb', 'index', 'thumb', 'thumb', 'index'];
+  same(PD.lessons.steps(PD.lessons.fromRhythm(mti, 1)).map(s => s.rightFinger), fingers);
+  same(PD.lessons.steps(PD.lessons.fromRecording(mti, PD.SOUNDS.rhythms[mti.id][0], 1)).map(s => s.rightFinger), fingers);
 });
 ok('Note Rush lines are phrases: each one rests, held, on A · C♯ · E; the line ends on A; mostly steps, not leaps', () => {
   const pc = x => ((x.midi % 12) + 12) % 12;
@@ -247,11 +251,11 @@ ok('rhythm timing: measured from the teacher\'s recordings where they exist; equ
   assert.ok(a.durations[0] > a.durations[1] * 1.6 && a.durations[2] > a.durations[1] * 1.6, 'acharuli: long · short · long ' + a.durations);
   assert.equal(m.official, true); assert.equal(m.durations.length, 5); assert.ok(m.durations[0] > m.durations[1] * 1.5, 'mtiuluri: the accented first stroke is long ' + m.durations);
   [a, m].forEach(t => assert.ok(near(t.durations.reduce((x, y) => x + y, 0), t.durations.length, .01), 'a cycle as long as equal steps would make it'));
-  assert.equal(k.official, false); assert.equal(k.src, 'default'); same(k.durations, [1, 1, 1]);
-  assert.equal(h.official, false, 'khorumi (5/8 = 3/8 + 2/8) has no measured timing yet');
+  for (const [timing, count] of [[k, 6], [h, 7]]) { assert.equal(timing.official, true); assert.equal(timing.src, 'recording'); assert.equal(timing.durations.length, count); }
   const c = G.rhythmChart(by('acharuli'), 60, 2, a.durations); assert.ok(near(c.chart[1].t - c.chart[0].t, a.durations[0], .001)); assert.ok(near(c.len, (4 + 2 * 3) * 1, .02), 'two cycles after the count-in');
-  const t = G.rhythmTiming(Object.assign({}, by('kazbeguri'), { timing: { src: 'teacher', durations: [2, 1, 1] } })); assert.equal(t.official, true); same(t.durations, [2, 1, 1], 'the teacher\'s own timing from the Studio wins');
-  assert.equal(G.rhythmTiming(Object.assign({}, by('kazbeguri'), { timing: { src: 'teacher', durations: [2, 1] } })).official, false, 'a timing that does not fit the strokes is ignored');
+  assert.equal(G.rhythmTiming(Object.assign({}, by('kazbeguri'), { timing: { src: 'teacher', durations: [2, 1] } })).src, 'recording', 'a timing that does not fit the strokes is ignored');
+  PD.curriculum.setRhythmTiming('kazbeguri', { bpm: 60, durations: [2, 1, 1] });
+  same(G.rhythmTiming(PD.curriculum.anyRhythm('kazbeguri')).durations, [2, 1, 1, 2, 1, 1], 'saved timing for the three-stroke version repeats across the six-stroke phrase');
 });
 ok('Fret Hunter: targets inside the level\'s frets, never the same note twice in a row', () => {
   for (const L of G.HUNT) { const T = G.huntTargets(L.id); assert.equal(T.length, L.n); T.forEach((x, i) => { assert.ok(TH.positions(x.midi).some(p => p.f >= L.frets[0] && p.f <= L.frets[1])); if (i) assert.notEqual(x.midi, T[i - 1].midi); }); }

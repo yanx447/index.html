@@ -33,8 +33,12 @@ if hero:
 # does not carry a second 32 MB copy of the same files
 # MEDIA_DIR is where the build READS the recordings from; the path written into the app is always
 # 'media/...', because that is where they sit next to index.html once the app is built
-DOLI_ASSET = 'assets/doli/acharuli-107.wav'
-DOLI_URL = 'media/doli/acharuli-107.wav?v=' + hashlib.sha1(open(DOLI_ASSET, 'rb').read()).hexdigest()[:10]
+DOLI_FILES = {'acharuli': 'acharuli-107.wav', 'acharuli-2': 'acharuli-2-107.wav'}
+DOLI_URLS = {}
+for name, file in DOLI_FILES.items():
+    with open(f'assets/doli/{file}', 'rb') as recording:
+        revision = hashlib.sha1(recording.read()).hexdigest()[:10]
+    DOLI_URLS[name] = f'media/doli/{file}?v={revision}'
 MEDIA_DIR = 'media' if os.path.isdir('media') else ('../app/media' if os.path.isdir('../app/media') else None)
 MEDIA = sorted(os.path.relpath(os.path.join(r, f), MEDIA_DIR) for r, _, fs in os.walk(MEDIA_DIR) for f in fs if f.endswith('.mp3')) if MEDIA_DIR else []
 # the single-file builds carry only the original recordings; the ready-made slower versions (name-60.mp3 …) are for the installable app (the single file stretches in the browser instead)
@@ -93,7 +97,7 @@ def instrument_sticker_map(inline):
     return images
 
 def assets_js(inline):
-    return 'PD.CHORD_POSES = ' + json.dumps(CHORD_KEYS, separators=(',', ':')) + '; PD.CONFIG = ' + json.dumps(CONFIG) + '; PD.assets = { hero: "' + (inline_hero if inline else hero) + '", photos: ' + json.dumps(PHOTOS_INLINE if inline else PHOTOS) + ', media: ' + json.dumps(media_inline if inline else {m: 'media/' + m for m in MEDIA}) + ', doli: ' + json.dumps(None if inline else DOLI_URL) + ', fig: ' + json.dumps(fig_map(inline)) + ', stickerMotion: ' + json.dumps({} if inline else STICKER_MOTION) + ', stickerInstruments: ' + json.dumps(instrument_sticker_map(inline)) + ' };'
+    return 'PD.CHORD_POSES = ' + json.dumps(CHORD_KEYS, separators=(',', ':')) + '; PD.CONFIG = ' + json.dumps(CONFIG) + '; PD.assets = { hero: "' + (inline_hero if inline else hero) + '", photos: ' + json.dumps(PHOTOS_INLINE if inline else PHOTOS) + ', media: ' + json.dumps(media_inline if inline else {m: 'media/' + m for m in MEDIA}) + ', doli: ' + json.dumps(None if inline else DOLI_URLS) + ', fig: ' + json.dumps(fig_map(inline)) + ', stickerMotion: ' + json.dumps({} if inline else STICKER_MOTION) + ', stickerInstruments: ' + json.dumps(instrument_sticker_map(inline)) + ' };'
 # Compact standalone CSS, preserving strings and the spaces required by selectors and calc().
 css_single = re.sub(
     r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|/\*[\s\S]*?\*/|;\s*(})|\s*([{},;])\s*|(:)\s+|[ \t\r\n]+""",
@@ -202,7 +206,7 @@ open(app + '/app.css', 'w').write(css)
 # Every script and the stylesheet carry the build's revision in their address. index.html is fetched from the network
 # first, so a new build's page always asks for new addresses: a browser still run by the previous service worker cannot
 # answer them from its old cache (with only four files versioned, the rest of an update stayed old until a second reload).
-ASSET_REV = hashlib.sha1((STICKER_DIGEST + CHAT_FONT_DIGEST + css + ''.join(src(n + '.js') for n in ORDER)).encode()).hexdigest()[:10]
+ASSET_REV = hashlib.sha1((STICKER_DIGEST + CHAT_FONT_DIGEST + json.dumps(DOLI_URLS) + css + ''.join(src(n + '.js') for n in ORDER)).encode()).hexdigest()[:10]
 VERSIONED = set(ORDER)
 tags = []
 for n in ORDER:
@@ -225,7 +229,7 @@ PD.CONFIG = Object.assign(PD.CONFIG || {}, Object.fromEntries(Object.entries({
 os.makedirs(app + '/js/lang', exist_ok=True)
 for c, d in LANG_TR.items(): open(f'{app}/js/lang/{c}.js', 'w', encoding='utf8').write('(window.PD_LANG=window.PD_LANG||{})[' + json.dumps(c) + ']=' + json.dumps({'map': d, 'templates': LANG_TEMPLATES}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 os.makedirs(app + '/media/doli', exist_ok=True)
-shutil.copy(DOLI_ASSET, app + '/media/doli/acharuli-107.wav')
+for file in DOLI_FILES.values(): shutil.copy(f'assets/doli/{file}', app + '/media/doli/')
 for m in MEDIA: os.makedirs(os.path.dirname(app + '/media/' + m), exist_ok=True); shutil.copy(MEDIA_DIR + '/' + m, app + '/media/' + m)
 if FIG_NAMES: shutil.copytree('assets/fig', app + '/fig')
 if STICKER_FILES: shutil.copytree('assets/stickers', app + '/stickers')
@@ -281,7 +285,7 @@ open(app + '/index.html', 'w').write(index)
 shutil.copy('ARCHITECTURE.md', app + '/ARCHITECTURE.md')
 # the teacher's own tuner app „სამი სიმი“, served beside the app at tuner/; it speaks the app's language
 if os.path.exists('ext/sami-simi'): shutil.copytree('ext/sami-simi', app + '/tuner')
-shell = [DOLI_URL, './', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + [f'js/{n}.js' for n in ORDER if n in LAZY]
+shell = [*DOLI_URLS.values(), './', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + [f'js/{n}.js' for n in ORDER if n in LAZY]
 # The integrated tuner must work offline, and its engine changes must invalidate the app shell.
 tuner_files = sorted(str(p).replace('\\', '/') for p in __import__('pathlib').Path('ext/sami-simi').rglob('*') if p.is_file() and p.suffix in ('.js', '.css', '.html', '.woff', '.woff2'))
 shell += [p.replace('ext/sami-simi/', 'tuner/') for p in tuner_files]

@@ -158,7 +158,7 @@ async function runGame(b, url, g, l, d, opt) {
   const RUNS = [
     ['rush', 1, 'easy', { bot: { skip: [6], wrong: { 11: 1 } }, next: 2, maxMs: 60000 }],
     ['rhythm', 'mtiuluri', 'easy', { bot: { skip: [7] }, maxMs: 60000, noUnlock: 'tempos open with a ★', expectPractice: false }],
-    ['rhythm', 'kazbeguri', 'easy', { bot: { skip: [3] }, maxMs: 20000, finishFromPause: true, expectPractice: true, why: 'kazbeguri has no confirmed stroke lengths: practice only', tag: 'rhythm·draft', noUnlock: 'practice', minCombo: 3 }],
+    ['rhythm', 'kazbeguri', 'easy', { bot: { skip: [3] }, maxMs: 60000, expectPractice: false, minCombo: 3 }],
     ['memory', 1, 'normal', { bot: { mistake: true }, next: 2, maxMs: 120000, playMs: 6000, minCombo: 3 }],
     ['hunt', 1, 'challenge', { bot: { octaveFirst: true }, next: 2, maxMs: 90000, playMs: 5000, minCombo: 3 }],
     ['chord', 1, 'notes', { next: 2, maxMs: 90000, playMs: 5000, minCombo: 3 }],

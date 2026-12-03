@@ -7,7 +7,7 @@
    node qa/sounds.cjs     (needs dist/app: python3 build.py) */
 const path = require('path'), fs = require('fs'), http = require('http');
 const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'));
-const APP = path.join(__dirname, '..', 'dist', 'app'), OUT = path.join(__dirname, 'out');
+const APP = path.join(__dirname, '..', 'dist', 'app'), OUT = process.env.PANDURI_SOUNDS_QA_OUT || path.join(__dirname, 'out');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(APP, u.endsWith('/') ? u + 'index.html' : u);
@@ -16,7 +16,8 @@ const srv = http.createServer((q, r) => {
 });
 let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fail++; };
 (async () => {
-  await new Promise(r => srv.listen(0, r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
+  fs.mkdirSync(OUT, { recursive: true });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['microphone'] }), p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -67,15 +68,15 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
   strokes.forEach(r => ok(r.hit >= r.n * (/^mtiuluri-[3-7]/.test(r.id) ? .75 : .9) && r.seam < .03, `${r.id.padEnd(14)} ${r.n} strokes: ${r.hit} on an attack (×1.5 energy), median ×${r.med}, lowest ×${r.low} · loop ${r.loop[0]}–${r.loop[1]} s of ${r.dur} s, seam level ${r.seam}`));
 
   console.log('rhythm page');
-  for (const id of ['acharuli', 'mtiuluri', 'kazbeguri']) {
+  const rhythmCounts = { acharuli: [4, 3], mtiuluri: [7, 5], kazbeguri: [4, 6], khorumi: [4, 7], 'khorumi-2': [1, 8], 'mtiuluri-2': [2, 5], tushuri: [1, 4] };
+  for (const [id, [speedCount, strokeCount]] of Object.entries(rhythmCounts)) {
     await p.evaluate(id => PD.app.go('rhythm', id), id); await p.waitForTimeout(600);
     const info = await p.evaluate(() => ({ speeds: [...document.querySelectorAll('.rh-speeds button')].map(b => b.textContent), src: document.querySelectorAll('.rh-rec .snd-opt').length }));
-    if (id === 'kazbeguri') { ok(info.src === 0, 'kazbeguri: no recording, no sound switch'); continue; }
-    ok(info.speeds.length === (id === 'acharuli' ? 4 : 7), `${id}: ${info.speeds.length} recordings — ${info.speeds.join(' · ')}`);
-    await p.evaluate(() => [...document.querySelectorAll('.rh-speeds button')][1].click());
+    ok(info.src === 2 && info.speeds.length === speedCount, `${id}: ${info.speeds.length} recordings — ${info.speeds.join(' · ')}`);
+    await p.evaluate(() => [...document.querySelectorAll('.rh-speeds button')].at(-1).click());
     await p.evaluate(() => [...document.querySelectorAll('button.btn.primary')].find(b => /მოსმენა/.test(b.textContent)).click());
     const seen = new Set(); for (let k = 0; k < 40; k++) { await p.waitForTimeout(100); const c = await p.evaluate(() => { const e = document.querySelector('.rh-row.big .rh-card.cur'); return e ? e.dataset.i : null; }); if (c != null) seen.add(c); }
-    ok(seen.size === (id === 'acharuli' ? 3 : 5), `${id}: the arrows followed the recording through strokes ${[...seen].sort().join(', ')}`);
+    ok(seen.size === strokeCount, `${id}: the arrows followed the recording through strokes ${[...seen].sort().join(', ')}`);
     await p.screenshot({ path: path.join(OUT, `sounds-rhythm-${id}.png`), fullPage: false });
     await p.evaluate(() => document.querySelector('.rh-rec').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
     await p.screenshot({ path: path.join(OUT, `sounds-rhythm-${id}-speeds.png`), fullPage: false });
@@ -103,9 +104,9 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
   const ch = await p.evaluate(async () => { for (let i = 0; i < 50 && !PD.samples.pickChord([0, 0, 0], 'down', .7); i++) await new Promise(r => setTimeout(r, 100)); const c = PD.samples.pickChord([0, 0, 0], 'down', .7); return c ? { rate: +c.rate.toFixed(4), dur: +c.buf.duration.toFixed(2), up: !!PD.samples.pickChord([0, 0, 0], 'up', .7) } : null; });
   ok(ch && Math.abs(ch.rate - 1) < .01 && !ch.up, `open chord ↓: the recorded stroke (${ch && ch.dur} s, rate ${ch && ch.rate}); ↑ from the single notes`);
   await p.evaluate(() => PD.app.go('rhythms')); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.querySelectorAll('.rh-item .rh-pv').length === 2), 'rhythm list: ▶ on Acharuli and Mtiuluri');
+  ok(await p.evaluate(() => document.querySelectorAll('.rh-item .rh-pv').length === 7), 'rhythm list: seven teacher rhythms with playback');
   await p.evaluate(() => PD.app.go('home')); await p.waitForTimeout(600);
-  ok(await p.evaluate(() => document.querySelectorAll('.hm-rh .rh-pv').length === 2), 'home: “rhythms on a real panduri” with ▶');
+  ok(await p.evaluate(() => document.querySelectorAll('.hm-rh .rh-pv').length === 7), 'home: seven real panduri rhythms with playback');
   await p.evaluate(() => document.querySelector('.hm-rh').scrollIntoView({ block: 'center' })); await p.screenshot({ path: path.join(OUT, 'sounds-home.png') });
   // a lesson built on a rhythm opens that rhythm's page, which carries the recordings
   await p.evaluate(() => PD.app.go('lesson', 'bass-move')); await p.waitForTimeout(600);
@@ -120,9 +121,23 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m
   let pr2 = null; for (let k = 0; k < 80; k++) { await p.waitForTimeout(150); pr2 = await p.evaluate(() => { const S = PD.engine.S; return S.lesson ? { stems: S.lesson.stems && S.lesson.stems.full, playing: S.playing, now: +S.now.toFixed(2), rf: +PD.engine.rf().toFixed(3), refPlaying: PD.audio.ref.playing, state: PD.audio.ref.state } : null; }); if (pr2 && pr2.playing && pr2.now > 1.2 && pr2.refPlaying) break; }
   ok(pr2 && pr2.stems && pr2.playing && pr2.refPlaying && pr2.now > 1, 'mic practice along with the recording: ' + JSON.stringify(pr2));
   await p.screenshot({ path: path.join(OUT, 'sounds-practice-rec.png') });
-  await p.evaluate(() => { PD.engine.stop(); PD.app.go('home'); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { PD.practice.close(true); PD.app.go('home'); }); await p.waitForTimeout(400);
 
   console.log('song page');
+  for (const [id, cat] of [['diaco-solo', 'solo'], ['khorumi-melody', 'melody']]) {
+    const { name, category } = await p.evaluate(({ id, cat }) => {
+      PD.app.go('songs');
+      return { name: PD.i18n.pick(PD.lessons.get(id).title), category: PD.i18n.t('cat.' + cat) };
+    }, { id, cat });
+    await p.getByRole('tab', { name: category, exact: true }).click({ timeout: 5000 });
+    await p.locator('.srow').filter({ hasText: name }).click({ timeout: 5000 });
+    const audio = p.locator('.recording-take audio');
+    await audio.first().evaluate(a => a.play());
+    const first = await audio.first().evaluate(a => !a.paused && a.duration > 0);
+    await audio.last().evaluate(a => a.play());
+    const switched = await audio.first().evaluate(a => a.paused);
+    ok(await audio.count() === 2 && first && switched, `${id}: both takes load and switching pauses the previous one`);
+  }
   await p.evaluate(() => PD.app.go('lesson', 'bani-acharuli')); await p.waitForTimeout(800);
   const has = await p.evaluate(() => !!document.querySelector('.cy-hear button'));
   ok(has, 'Bani-Acharuli: “hear it on the panduri” is on the page');

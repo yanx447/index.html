@@ -4,7 +4,16 @@ on:
   push:
     branches: [main]
     paths:
+      - 'panduri/source/**'
+      - '!panduri/source/qa/**'
+      - '!panduri/source/**.md'
+      - 'panduri/app/**'
+      - 'panduri/assets/**'
+      - 'panduri/desktop/**'
+      - 'panduri/scripts/**'
+      - 'panduri/capacitor.config.json'
       - 'panduri/package.json'
+      - 'panduri/package-lock.json'
       - '.github/workflows/panduri-public-release.yml'
   workflow_dispatch:
 
@@ -79,7 +88,7 @@ jobs:
       - run: bash scripts/native-setup.sh android
         env:
           BUILD_NUMBER: ${{ needs.version.outputs.android_code }}
-      - name: Sign and verify the APK
+      - name: Sign the Android APK and Google Play bundle
         env:
           VERSION: ${{ needs.version.outputs.version }}
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -97,7 +106,7 @@ jobs:
           printf '%s' "$KS_B64" | base64 -d > "$store"
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon \
+          ./gradlew assembleRelease bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$store" \
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
@@ -106,10 +115,19 @@ jobs:
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
           "$apksigner" verify "$apk"
           cp "$apk" "$RUNNER_TEMP/Panduri-$VERSION-Android.apk"
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$bundle"
+          cp "$bundle" "$RUNNER_TEMP/Panduri-$VERSION-GooglePlay.aab"
       - uses: actions/upload-artifact@v4
         with:
           name: panduri-android
           path: ${{ runner.temp }}/Panduri-${{ needs.version.outputs.version }}-Android.apk
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: google-play-bundle
+          path: ${{ runner.temp }}/Panduri-${{ needs.version.outputs.version }}-GooglePlay.aab
           if-no-files-found: error
           compression-level: 0
 

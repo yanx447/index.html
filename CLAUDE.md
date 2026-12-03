@@ -5,6 +5,10 @@ listens through the microphone, waits for the learner, and shows the teacher's
 own material. This file holds the rules that hold for every piece of work in
 this repository. The agents in `.claude/agents/` all inherit them.
 
+Codex and Claude share `main` and the app version in `panduri/package.json`.
+Before editing or opening a worktree, read [TEAM.md](TEAM.md) and agree on the
+same starting commit, version, and division of work when both agents are involved.
+
 ## Where things are
 
 | Path | What it is |
@@ -24,8 +28,13 @@ rebuilds them in the background (`panduri/desktop/hooks/post-commit`, turned on 
 with `git config core.hooksPath panduri/desktop/hooks`). `setup.exe` needs `makensis` on
 the `PATH` or in `MAKENSIS`; without it only the macOS installers are updated.
 
-Build, then deploy, is: `cd panduri/source && python3 build.py` → copy `dist/app/.`
-over `panduri/app/` → commit → push. **Agents do not do the last two steps.**
+Build from the shared `main`, run checks, copy `dist/app/.` over `panduri/app/`,
+and push the verified integration commit. The owner authorized this publication
+workflow for subsequent Panduri updates on 2026-12-03. GitHub Pages serves the
+PWA. GitHub Actions publishes complete versioned Android, Windows, and macOS
+downloads, which StudioPlus.ge reads automatically. Advance the app version
+in `panduri/package.json` for a new installer release once that version has
+already shipped. Keep Android and desktop manifests and lockfiles in sync.
 
 ## The instrument — never change these without asking
 

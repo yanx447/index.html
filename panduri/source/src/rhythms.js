@@ -15,8 +15,11 @@ PD.i18n.add({
   'rh.gen': ['ზოგადი · გიტარიდან ცნობილი', 'General · known from guitar'], 'rh.genNote': ['ეს არ არის მასწავლებლის რითმი — ზოგადი, ცნობილი ნიმუშია. ისრის ზემოთ წერია, სად ეცემა დარტყმა თვლაში. სადაც თვლა გამოტოვებულია, ხელი მაინც მოძრაობს ჰაერში, სიმს არ ეხება.', 'This is not the teacher\'s rhythm — it is a general, well-known pattern. Above each arrow is where the stroke falls in the count. Where a count is skipped the hand still moves in the air without touching the strings.'],
   'rh.teacher': ['მასწავლებლის მონაცემი', "Teacher's data"], 'rh.usage': ['გამოიყენება: {u}', 'Used in: {u}'], 'rh.strokes': ['{n} დარტყმა', '{n} strokes'],
   'rh.accent': ['აქცენტი', 'Accent'], 'rh.stroke': ['დარტყმა {a} / {b}', 'Stroke {a} / {b}'], 'rh.normal': ['ჩვეულებრივი', 'Normal'], 'rh.now': ['ახლა', 'Now'], 'rh.next': ['შემდეგი', 'Next'],
+  'rh.finger.index': ['საჩვენებელი თითი', 'Index finger'], 'rh.finger.thumb': ['ცერა თითი (T)', 'Thumb (T)'],
+  'rh.fingerGuide': ['^ — საჩვენებელი თითით ამოკვრა. დანარჩენი დარტყმები ცერა თითით (T).', '^ marks an upstroke with the index finger. Use the thumb (T) for the other strokes.'],
+  'rh.takes': ['დამატებითი ჩანაწერები', 'Additional recordings'],
   'rh.listen': ['▶ მოსმენა', '▶ Listen'], 'rh.stop': ['■ გაჩერება', '■ Stop'], 'rh.tempo': ['ტემპი', 'Tempo'], 'rh.hold': ['როგორც ხელში გიჭირავს: A ზემოთ, E ქვემოთ', 'As you hold it: A on top, E below'],
-  'rh.timingDefault': ['დარტყმების ხანგრძლივობა მასწავლებელს ჯერ არ მიუთითებია — ახლა ყველა დარტყმა თანაბარია (60 BPM). მასწავლებელი ამას სტუდიაში შეცვლის.', 'Stroke durations have not been given by the teacher yet — all strokes are equal for now (60 BPM). The teacher can set them in the Studio.'],
+  'rh.timingDefault': ['აპის ხმაზე დარტყმები თანაბარია. საწყისი ტემპი 60 BPM-ია.', 'The app plays evenly spaced strokes at a starting tempo of 60 BPM.'],
   'rh.meter': ['თვლა (მუსიკალური ზომა)', 'The count (time signature)'],
   'rh.meterD': ['{b}/{u} — ითვლება {g} დაჯგუფებით: {c}. შებრუნებითაც ითვლება: {c2}.', '{b}/{u} — counted in groups of {g}: {c}. It is also counted the other way round: {c2}.'],
   'rh.meterPlay': ['მოუსმინე თვლას', 'Hear the count'],
@@ -57,6 +60,13 @@ PD.i18n.add({
 PD.rhythmsUI = (() => {
   const h = PD.h, C = PD.curriculum, LS = PD.lessons;
   const RED = '#e2574c', BLUE = '#5b9bd5';
+  function strokeMark(s) {
+    const arrow = s.direction === 'down' ? '↓' : '↑';
+    if (s.rightFinger === 'index') return '(^' + arrow + ')';
+    return s.accent ? '(' + arrow + ')' : arrow;
+  }
+  const strokeHint = s => [s.accent ? t('rh.accent') : null, s.rightFinger ? t('rh.finger.' + s.rightFinger) : null].filter(Boolean).join(' · ');
+  const strokeLabel = s => strokeMark(s) + ' ' + t(s.direction === 'down' ? 'w.down' : 'w.up');
   /** one stroke card: colour + size + thickness + label (never colour alone) */
   function arrowSVG(dir, acc, size) {
     const s = size || 56, w = acc ? 7 : 3.2, col = acc ? RED : BLUE, L = acc ? s * .42 : s * .3, cx = s / 2, cy = s / 2, d = dir === 'down' ? 1 : -1;
@@ -72,9 +82,9 @@ PD.rhythmsUI = (() => {
   }
   function patternRow(r, big) {
     const cn = counts(r);
-    const row = h('div', { class: 'rh-row' + (big ? ' big' : '') + (cn ? ' counted' : ''), role: 'list' }, r.strokes.map((s, i) => h('div', { class: 'rh-card' + (s.accent ? ' acc' : '') + (cn && cn[i] && /\d/.test(cn[i]) ? ' onbeat' : ''), role: 'listitem', 'data-i': String(i), 'aria-label': (i + 1) + ': ' + t(s.direction === 'down' ? 'w.down' : 'w.up') + ' · ' + t(s.accent ? 'rh.accent' : 'rh.normal') }, [
+    const row = h('div', { class: 'rh-row' + (big ? ' big' : '') + (cn ? ' counted' : ''), role: 'list' }, r.strokes.map((s, i) => h('div', { class: 'rh-card' + (s.accent ? ' acc' : '') + (cn && cn[i] && /\d/.test(cn[i]) ? ' onbeat' : ''), role: 'listitem', 'data-i': String(i), 'aria-label': (i + 1) + ' · ' + strokeLabel(s) + ' · ' + (strokeHint(s) || t('rh.normal')) }, [
       h('span', { class: 'mono rh-n', text: cn ? cn[i] : String(i + 1) }), h('span', { class: 'rh-ar', html: arrowSVG(s.direction, s.accent, big ? 64 : 40) }),
-      h('b', { text: (s.direction === 'down' ? '↓ ' : '↑ ') + t(s.direction === 'down' ? 'w.down' : 'w.up') }), h('small', { text: t(s.accent ? 'rh.accent' : 'rh.normal') })])));
+      h('b', { text: strokeLabel(s) }), h('small', { text: strokeHint(s) || t('rh.normal') })])));
     // a rhythm with a pause (Tushuri ↓ ↑ ·): the pause is a card of its own, after the stroke it follows
     if (r.rest) { const at = row.children[r.rest.after]; if (at) at.after(h('div', { class: 'rh-card rh-rest', role: 'listitem', 'data-rest': '1', 'aria-label': t('rh.pauseD') }, [h('span', { class: 'mono rh-n', text: '·' }), h('span', { class: 'rh-ar', style: 'display:flex;align-items:center;justify-content:center;font-size:' + (big ? 44 : 30) + 'px;opacity:.7', text: '·' }), h('b', { text: '· ' + t('rh.pause') }), h('small', { text: t('rh.pauseD') })])); }
     return row;
@@ -91,7 +101,10 @@ PD.rhythmsUI = (() => {
   }
   /* ---- ▶ a rhythm on a real panduri, anywhere in the app: the recording and tempo last chosen on its page ---- */
   let PV = null;
-  const recsOf = rid => ((PD.SOUNDS && PD.SOUNDS.rhythms && PD.SOUNDS.rhythms[rid]) || []).filter(x => PD.assets && PD.assets.media && PD.assets.media[x.file]);
+  function recsOf(rid) {
+    const count = C.anyRhythm(rid)?.strokes.length;
+    return (PD.SOUNDS?.rhythms?.[rid] || []).filter(x => x.cycles[0]?.length === count && PD.assets?.media?.[x.file]);
+  }
   function pvStop() { if (!PV) return; const p = PV; PV = null; if (p.lp) p.lp.stop(); p.paint(false); }
   PD.bus.on('route', pvStop);
   /** a play / stop button for rhythm rid (null when there is no recording of it); opts.label: a wide button with its name */
@@ -141,7 +154,7 @@ PD.rhythmsUI = (() => {
       const drum = h('section', { class: 'card doli-card' }, [
         h('small', { class: 'tag', 'data-t': 'doli.original' }),
         patternRow(r, true), doliPlayer.el,
-        h('button', { class: 'btn', 'data-t': 'doli.drills', onclick: () => PD.app.go('doli') })
+        h('button', { class: 'btn', 'data-t': 'doli.drills', onclick: () => PD.app.go('doli', doliPlayer.firstLessonId) })
       ]);
       const fanduriButton = h('button', { 'data-t': 'doli.fanduri', onclick: () => select(false) });
       const doliButton = h('button', { 'data-t': 'doli.name', onclick: () => select(true) });
@@ -160,6 +173,7 @@ PD.rhythmsUI = (() => {
       w = fanduri;
     }
     if (r.timing.src === 'default') w.append(h('p', { class: 'tag warn', style: 'display:block;padding:10px 12px;line-height:1.5', text: t('rh.timingDefault') }));
+    if (r.strokes.some(s => s.rightFinger === 'index')) w.append(h('p', { class: 'muted', 'data-t': 'rh.fingerGuide' }));
     /* live preview: pattern + current/next + right-hand animation */
     const row = patternRow(r, true);
     const now = h('div', { class: 'rh-now' }, [h('div', {}, [h('small', { 'data-t': 'rh.now' }), h('b', { class: 'rn' })]), h('div', {}, [h('small', { 'data-t': 'rh.next' }), h('b', { class: 'rx' })])]);
@@ -171,7 +185,7 @@ PD.rhythmsUI = (() => {
     /* the recordings of this rhythm on a real panduri (installable app; the single file has none).
        Tempo: 1 BPM = one whole cycle of the rhythm per minute (as in a song, where one beat = one ↓ ↓ ↑). The recording
        nearest in tempo is stretched to it, pitch kept. */
-    const RECS = ((PD.SOUNDS && PD.SOUNDS.rhythms && PD.SOUNDS.rhythms[r.id]) || []).filter(x => PD.assets && PD.assets.media && PD.assets.media[x.file]);
+    const RECS = recsOf(r.id);
     const native = x => 60 / x.period, bpmLim = RECS.length ? [Math.max(10, Math.floor(Math.min(...RECS.map(native)) * .6)), Math.ceil(Math.max(...RECS.map(native)) * 1.5)] : [0, 0];
     let recMode = RECS.length > 0 && PD.store.get('rh.src', 'rec') === 'rec';
     let recCur = RECS.find(x => x.id === PD.store.get('rh.rec.' + r.id, '')) || RECS[0];
@@ -208,6 +222,8 @@ PD.rhythmsUI = (() => {
     }
     w.append(h('section', { class: 'card', style: 'padding:16px;display:flex;flex-direction:column;gap:14px' }, [row,
       h('div', { class: 'rh-live' }, [h('div', { style: 'display:flex;flex-direction:column;gap:10px;min-width:0' }, [now, h('div', { class: 'row' }, [play, tempoBox, metroBox])]), cv]), recBox]));
+    const extra = PD.ui.recordingPlayers(PD.SOUNDS?.rhythmTakes?.[r.id] || [], stop);
+    if (extra) w.append(h('section', { class: 'card' }, [h('h2', { 'data-t': 'rh.takes' }), extra.el]));
     /* practice with the microphone: speed, custom BPM, loop length; count-in and metronome come from the practice screen.
        With the recording chosen above, the practice plays along with it at the tempo chosen there. */
     const pr = PD.store.get('rh.prefs', { pct: 70, bars: 2 });
@@ -301,6 +317,7 @@ PD.rhythmsUI = (() => {
       }, () => { if (run !== token) return; run = null; play.textContent = t('rh.listen'); PD.ui.toast(t('rh.recErr')); recMode = false; drawRec(); start(); });
     }
     function start(from) {
+      extra?.pause();
       if (recMode && recCur) return startRec(typeof from === 'number' ? from : null);
       if (!PD.audio.ensure()) return; const bps = +tempo.value / 60, t0 = PD.audio.now() + .15;
       run = { t0, bps, n: 0, b: 0 };
@@ -311,13 +328,13 @@ PD.rhythmsUI = (() => {
       }, 25);
       play.textContent = t('rh.stop'); loop();
     }
-    function stop() { meterStops.forEach(f => f()); stopMusic(); if (muBox._sync) setTimeout(muBox._sync, 0); if (!run) return; clearInterval(run.iv); if (run.lp) run.lp.stop(); run = null; cancelAnimationFrame(raf); play.textContent = t('rh.listen'); draw(-1); mark(-1); }
+    function stop() { meterStops.forEach(f => f()); stopMusic(); if (muBox._sync) setTimeout(muBox._sync, 0); if (!run) return; clearInterval(run.iv); if (run.lp) run.lp.stop(); run = null; row._i = -1; cancelAnimationFrame(raf); play.textContent = t('rh.listen'); draw(-1); mark(-1); }
     play.onclick = () => run ? stop() : start();
     tempo.oninput = () => { bpmOut.textContent = tempo.value + ' BPM'; if (run && !run.rec) { stop(); start(); } };
     function mark(i, resting) {
       row.querySelectorAll('.rh-card:not(.rh-rest)').forEach((c, k) => { c.classList.toggle('cur', k === i && !resting); c.classList.toggle('nx', i >= 0 && k === (i + 1) % r.strokes.length); });
       const rc = row.querySelector('.rh-rest'); if (rc) rc.classList.toggle('cur', !!resting);
-      const lab = k => k < 0 ? '—' : (r.strokes[k].direction === 'down' ? '↓ ' : '↑ ') + t(r.strokes[k].direction === 'down' ? 'w.down' : 'w.up') + (r.strokes[k].accent ? ' · ' + t('rh.accent') : '');
+      const lab = k => k < 0 ? '—' : [strokeLabel(r.strokes[k]), strokeHint(r.strokes[k])].filter(Boolean).join(' · ');
       now.querySelector('.rn').textContent = lab(i); now.querySelector('.rn').style.color = i < 0 ? '' : r.strokes[i].accent ? RED : BLUE;
       now.querySelector('.rx').textContent = i < 0 ? lab(0) : lab((i + 1) % r.strokes.length);
     }
@@ -326,7 +343,7 @@ PD.rhythmsUI = (() => {
       if (i < 0) { cv.className = 'rh-guide'; cv.innerHTML = ''; return; }
       const s = r.strokes[i], up = s.direction === 'up';
       cv.className = 'rh-guide pz-stroke ' + (up ? 'up' : 'down') + (s.accent ? ' acc' : '');
-      cv.innerHTML = PD.practice.strokeSVG(up) + '<span class="pz-sa">' + (up ? '↑' : '↓') + '</span>';
+      cv.innerHTML = PD.practice.strokeSVG(up) + '<span class="pz-sa">' + strokeMark(s) + '</span>';
     }
     function loop() {
       if (!run || !cv.isConnected) { if (run && !cv.isConnected) stop(); return; }
@@ -416,6 +433,7 @@ PD.rhythmsUI = (() => {
       function playMusic() {
         if (!MU || !PD.audio.ensure()) return;
         stop();
+        extra?.pause();
         const ctx = PD.audio.ctx, T = ctx.currentTime + .3, bps = MU.bpm / 60;
         const src = ctx.createBufferSource(); src.buffer = MU.buf;
         const g = ctx.createGain(); g.gain.value = only.checked ? 0 : MU.vol;
@@ -447,5 +465,5 @@ PD.rhythmsUI = (() => {
     requestAnimationFrame(() => { draw(-1); mark(-1); });
     const un = PD.bus.on('route', () => { stop(); doliPlayer?.stop(); un(); });
   }
-  return { list, detail, patternRow, arrowSVG, strokeAt, preview, hasRecording: rid => recsOf(rid).length > 0 };
+  return { list, detail, patternRow, arrowSVG, strokeMark, strokeAt, preview, hasRecording: rid => recsOf(rid).length > 0 };
 })();

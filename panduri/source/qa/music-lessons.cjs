@@ -85,11 +85,11 @@ const AI_TEXT = /AI-ის შეფასება|AI-მ ამოიცნო
   const rl = await p.evaluate(() => { const r = document.querySelector('#page') || document.body; return { sec: r.innerText.includes('ქართული რითმები'), tush: r.innerText.includes('თუშური'), rest: r.querySelectorAll('.rh-rest').length }; });
   ok(rl.sec && rl.tush && rl.rest >= 1, 'rhythm catalogue: Georgian rhythms section with Tushuri and its pause card', rl);
   const teacher = await p.evaluate(() => PD.curriculum.rhythms().map(r => r.id).join(','));
-  ok(teacher === 'kazbeguri,mtiuluri,khorumi,acharuli', 'the teacher\'s four rhythms unchanged, same order', teacher);
-  await p.evaluate(() => PD.app.go('rhythm', 'tushuri')); await p.waitForTimeout(500);
-  const rd = await p.evaluate(() => { const r = document.querySelector('#page') || document.body; return { cards: r.querySelectorAll('.rh-row.big .rh-card').length, rest: r.querySelectorAll('.rh-row.big .rh-rest').length, draft: r.innerText.includes('ჯერ დაუდასტურებელი'), teacherTag: [...r.querySelectorAll('.tag')].some(x => x.textContent.includes('მასწავლებლის')) }; });
+  ok(teacher === 'kazbeguri,mtiuluri,khorumi,acharuli,khorumi-2,mtiuluri-2,tushuri', 'seven teacher rhythms in the catalogue', teacher);
+  await p.evaluate(() => PD.app.go('rhythm', 'tushuri-pause')); await p.waitForTimeout(500);
+  const rd = await p.evaluate(() => { const r = document.querySelector('#page') || document.body; return { cards: r.querySelectorAll('.rh-row.big .rh-card').length, rest: r.querySelectorAll('.rh-row.big .rh-rest').length, draft: r.innerText.includes('ჯერ დაუდასტურებელი'), teacherTag: [...r.querySelectorAll('.tag')].some(x => x.textContent === PD.i18n.t('rh.teacher')) }; });
   ok(rd.cards === 3 && rd.rest === 1 && rd.draft && !rd.teacherTag, 'Tushuri page: ↓ ↑ · , marked not yet confirmed, not as the teacher\'s', rd);
-  const tl = await p.evaluate(() => { const L = PD.lessons.rhythmLessons().find(l => l.rhythm === 'tushuri'); const s = PD.lessons.steps(L); return { n: s.length, d: s.slice(0, 2).map(x => +x.d.toFixed(3)), t: s.slice(0, 3).map(x => +x.t.toFixed(3)) }; });
+  const tl = await p.evaluate(() => { const L = PD.lessons.rhythmLessons().find(l => l.rhythm === 'tushuri-pause'); const s = PD.lessons.steps(L); return { n: s.length, d: s.slice(0, 2).map(x => +x.d.toFixed(3)), t: s.slice(0, 3).map(x => +x.t.toFixed(3)) }; });
   ok(tl.n === 8 && tl.t[1] === .386 && tl.t[2] === 1 && tl.d[1] < .3, 'microphone practice lesson: ↓ at 0, ↑ at .386, silence until the next beat', tl);
   const pat = await p.evaluate(() => ['ml-shenam-vin-gkitkhavs-diatso', 'sb-shen-alazano'].map(id => { const D = PD.musicLib.data(id), P = PD.musicLib.pattern(D.rhythm[0]); return { s: PD.musicLib.patText(P), rest: P.strokes.find(x => x.dir === 'rest').pos, ms: Math.round((1 - P.strokes.find(x => x.dir === 'rest').pos) * 60000 / D.bpm) }; }));
   ok(pat.every(x => x.s === '↓ ↑ ·') && pat[0].ms !== pat[1].ms, 'each Tushetian song keeps its own pause, from its own tempo', pat);

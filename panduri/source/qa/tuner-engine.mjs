@@ -439,10 +439,17 @@ console.log('\nPerformance');
 
 {
  const { Meter } = await import('../ext/sami-simi/js/view/meter.js');
- const m = Object.create(Meter.prototype);Object.assign(m,{angle:0,vel:0,target:50,needle:{style:{}}});m.setSpeed(10);
+ const m = Object.create(Meter.prototype);Object.assign(m,{angle:0,target:50,needle:{style:{}}});m.setSpeed(10);
  let stable=true,previous=0;
  for(let i=0;i<120;i++){m.step(.05);stable &&= Number.isFinite(m.angle) && m.angle>=previous && m.angle<=50;previous=m.angle;}
  ok(stable && Math.abs(m.angle-50)<.01,'maximum-speed needle at 20 fps stays smooth without overshoot');
+ m.angle = m.target = 0;
+ m.target = 50;
+ m.step(.05);
+ const turningPoint = m.angle;
+ m.target = -50;
+ m.step(.05);
+ ok(m.angle < turningPoint && m.angle >= -50, 'needle reverses immediately toward a new reading');
 }
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

@@ -339,7 +339,25 @@ PD.ui = (() => {
   }
   /** a source badge, marked when the words on it are an unchecked translation */
   const srcLabel = key => t(key) + (PD.i18n.translated ? ' · ' + t('lg.aiShort') : '');
+  function recordingPlayers(takes, beforePlay) {
+    const h = PD.h;
+    const players = [];
+    const rows = takes.filter(take => PD.assets?.media?.[take.file]).map(take => {
+      const name = PD.i18n.pick(take.name);
+      const audio = h('audio', { controls: '', preload: 'none', src: PD.assets.media[take.file], 'aria-label': name });
+      audio.addEventListener('play', () => {
+        players.forEach(other => { if (other !== audio) other.pause(); });
+        beforePlay?.();
+      });
+      players.push(audio);
+      return h('div', { class: 'recording-take' }, [h('b', { text: name }), audio]);
+    });
+    if (!rows.length) return null;
+    const pause = () => players.forEach(audio => audio.pause());
+    const off = PD.bus.on('route', () => { pause(); off(); });
+    return { el: h('div', { class: 'recording-takes' }, rows), pause };
+  }
   /** the note shown wherever a translated language is chosen or in use */
   const aiNote = () => PD.i18n.translated ? PD.h('p', { class: 'muted lang-note', text: t('lg.ai') }) : null;
-  return { toast, sheet, confirm, daysAgo, download, pickFile, micError, micBlocked, countUp, motion, langSelect, langMenu, srcLabel, aiNote };
+  return { toast, sheet, confirm, daysAgo, download, pickFile, micError, micBlocked, countUp, motion, langSelect, langMenu, srcLabel, aiNote, recordingPlayers };
 })();

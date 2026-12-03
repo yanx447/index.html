@@ -24,7 +24,7 @@ assert.throws(() => C.parse('{"format":"x"}'), /not-panduri/); assert.throws(() 
 // 3. rhythm: the teacher's strokes and accents, played as real strokes
 const pr = C.presets(); console.log('presets:', pr.map(x => x.id + '(' + x.steps.map(s => (s.dir === 'down' ? '↓' : '↑') + (s.acc ? '!' : '')).join('') + ')').join(' '));
 const kaz = pr.find(x => x.id === 'kazbeguri');
-if (kaz) assert.deepEqual(kaz.steps.map(s => [s.dir, s.acc]), [['down', true], ['up', false], ['down', false]]);
+if (kaz) assert.deepEqual(kaz.steps.map(s => [s.dir, s.acc]), [['down', true], ['up', false], ['down', false], ['down', true], ['up', false], ['down', false]]);
 const mti = pr.find(x => x.id === 'mtiuluri');
 if (mti) assert.deepEqual(mti.steps.map(s => [s.dir, s.acc]), [['down', true], ['down', false], ['up', true], ['down', false], ['up', false]]);
 const r = p.tracks[0]; r.rhythm.steps = C.steps([{ direction: 'down', accent: true }, { direction: 'up', accent: false }], [1, 1]); r.rhythm.bars = 2;

@@ -22,6 +22,8 @@ export const TUNING_CONFIRM_MS = 200;
 const HOLD_MS = 2400;            // the panduri fades fast: keep the last reading a little longer
 const MIN_CLARITY = 0.8;
 const HIST = 7;
+const PITCH_JUMP_CENTS = 18;
+const PITCH_AGREEMENT_CENTS = 8;
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -66,14 +68,12 @@ export class PitchTracker {
   resetMeasurement() {
     this.hist = [];            // recent raw cents (relative to locked string/octave)
     this.smoothed = null;
-    this.outliers = [];
+    this.pendingPitch = null;
     this.lockedIdx = null;
     this.lockedOct = 0;
     this.lastValid = null;
     this.lastValidAt = 0;
     this.inTuneSince = 0;
-    this.autoCand = -1;
-    this.autoCandN = 0;
     this.pluckPeak = 0;
   }
 
@@ -124,7 +124,7 @@ export class PitchTracker {
     return Math.max(0.03, g(s.freq));
   }
 
-  pickAuto(freq, now) {
+  pickAuto(freq) {
     const strs = this.cfg.strings;
     const d = strs.map((s) => 12 * Math.log2(freq / s.freq) - (this.cfg.harmonic ? 12 : 0));
     let best = 0;
@@ -135,14 +135,7 @@ export class PitchTracker {
       best = 0;
       for (let i = 1; i < dist.length; i++) if (dist[i] < dist[best]) best = i;
     }
-    if (this.autoIdx == null) { this.autoIdx = best; return best; }
-    if (best === this.autoIdx) { this.autoCand = -1; this.autoCandN = 0; return best; }
-    if (dist[best] + 0.35 < dist[this.autoIdx]) {           // hysteresis margin
-      if (this.autoCand === best) this.autoCandN++; else { this.autoCand = best; this.autoCandN = 1; }
-      const need = now - this.onsetAt < 600 ? 3 : 7;          // faster right after a new pluck
-      if (this.autoCandN >= need) { this.autoIdx = best; this.autoCand = -1; this.autoCandN = 0; }
-    } else { this.autoCand = -1; this.autoCandN = 0; }
-    return this.autoIdx;
+    return this.autoIdx == null || dist[best] + 0.35 < dist[this.autoIdx] ? best : this.autoIdx;
   }
 
   /**
@@ -152,7 +145,10 @@ export class PitchTracker {
   update(det, now) {
     const snap = this.snap;
     if (this.state === State.OFF) return snap;
-    if (now - this.lastFrameAt > 100) this.inTuneSince = 0;
+    if (now - this.lastFrameAt > 100) {
+      this.inTuneSince = 0;
+      this.pendingPitch = null;
+    }
     this.lastFrameAt = now;
 
     if (!det) { // muted — keep noise floor untouched, drop to listening
@@ -196,7 +192,7 @@ export class PitchTracker {
       this.onsetAt = now;
       this.pluckPeak = rms;
       snap.onset = true;
-      this.hist = []; this.outliers = []; this.smoothed = null; this.inTuneSince = 0;
+      this.hist = []; this.pendingPitch = null; this.smoothed = null; this.inTuneSince = 0;
     }
     this.pluckPeak = Math.max(this.pluckPeak || 0, rms);
     this.slowRms = this.slowRms ? this.slowRms * 0.8 + rms * 0.2 : rms;
@@ -227,6 +223,7 @@ export class PitchTracker {
 
     if (!valid) {
       this.inTuneSince = 0; // silence/attack cannot count toward a sustained in-tune reading
+      this.pendingPitch = null;
       if (this.lastValid && now - this.lastValidAt < HOLD_MS) return this.hold(now, snap);
       if (this.lastValid) this.resetMeasurement();
       this.state = signal ? State.ANALYZING : State.LISTENING;
@@ -236,7 +233,8 @@ export class PitchTracker {
 
     // --- string selection ---------------------------------------------------------------
     const strs = this.cfg.strings;
-    const idx = this.cfg.mode === 'auto' ? this.pickAuto(det.freq, now) : Math.min(this.cfg.selected, strs.length - 1);
+    const auto = this.cfg.mode === 'auto';
+    const idx = auto ? this.pickAuto(det.freq) : Math.min(this.cfg.selected, strs.length - 1);
     const target = strs[idx];
     const semis = 12 * Math.log2(det.freq / target.freq);
     // fold octaves only when the pitch really sits near an octave of the target;
@@ -246,31 +244,32 @@ export class PitchTracker {
     const rawCents = (semis - 12 * oct) * 100;
     const octaveMismatch = oct !== (this.cfg.harmonic ? 1 : 0);
 
-    if (this.lockedIdx !== idx || this.lockedOct !== oct) {
-      this.hist = []; this.smoothed = null; this.outliers = []; this.inTuneSince = 0;
-      this.lockedIdx = idx; this.lockedOct = oct;
-    }
-
-    // --- outlier rejection (no plain averaging) -----------------------------------------
-    if (this.hist.length >= 3) {
-      const med = median(this.hist, 5);
-      if (Math.abs(rawCents - med) > 30) {
-        this.outliers.push(rawCents);
-        if (this.outliers.length < 3) { // ignore isolated jumps
-          return this.hold(now, snap);
-        }
-        // three consistent jumps → the pitch really moved (re-tuned or re-plucked)
-        const o = this.outliers;
-        const om = median(o, 3);
-        if (o.slice(-3).every(v => Math.abs(v - om) < 12)) { this.hist = o.slice(-3); this.smoothed = null; }
-        else { this.outliers = o.slice(-2); return this.hold(now, snap); }
-        this.outliers = [];
-      } else {
-        this.outliers = [];
+    // Keep the last reading until consecutive estimates agree on a new pitch.
+    const newPitch = !this.hist.length || this.lockedIdx !== idx || this.lockedOct !== oct ||
+      Math.abs(rawCents - median(this.hist, 5)) > PITCH_JUMP_CENTS;
+    if (newPitch) {
+      let pending = this.pendingPitch;
+      if (!pending || pending.idx !== idx || pending.oct !== oct ||
+          Math.abs(rawCents - median(pending.cents, 5)) > PITCH_AGREEMENT_CENTS) {
+        this.pendingPitch = pending = { idx, oct, cents: [] };
       }
+      pending.cents.push(rawCents);
+      // Give a new string more time during a sustain, and guard against a spurious octave of a fresh reading.
+      const midPluckSwitch = auto && this.autoIdx != null && idx !== this.autoIdx && now - this.onsetAt >= 600;
+      const unexpectedOctave = octaveMismatch && this.lastValid?.stringIndex === idx &&
+        !this.lastValid.octaveMismatch && now - this.lastValidAt < HOLD_MS;
+      const need = midPluckSwitch || unexpectedOctave ? 7 : 3;
+      if (pending.cents.length < need) return this.hold(now, snap);
+      this.hist = pending.cents;
+      this.smoothed = null;
+      this.lockedIdx = idx;
+      this.lockedOct = oct;
+      if (auto) this.autoIdx = idx;
+    } else {
+      this.hist.push(rawCents);
+      if (this.hist.length > HIST) this.hist.shift();
     }
-    this.hist.push(rawCents);
-    if (this.hist.length > HIST) this.hist.shift();
+    this.pendingPitch = null;
 
     const robust = median(this.hist, 3);
     const med5 = median(this.hist, 5);
@@ -292,15 +291,14 @@ export class PitchTracker {
     const cClar = clamp01((det.periodicity - 0.75) / 0.2);
     const cSnr = clamp01(Math.log10(rms / gate) / 0.7);
     const cStab = clamp01(1 - spread / 12);
-    let conf = 0.4 * cClar + 0.2 * cSnr + 0.4 * cStab;
-    if (this.hist.length < 3) conf *= this.hist.length / 3;
+    const conf = 0.4 * cClar + 0.2 * cSnr + 0.4 * cStab;
 
     const tol = this.cfg.tol;
     let state;
     if (conf < 0.45 || spread > 9) state = State.UNSTABLE;
     else state = !octaveMismatch && Math.abs(cents) <= tol ? State.IN_TUNE : State.VALID;
 
-    if (state === State.IN_TUNE) { if (!this.inTuneSince) this.inTuneSince = now; }
+    if (state === State.IN_TUNE && Math.abs(robust) <= tol) { if (!this.inTuneSince) this.inTuneSince = now; }
     else this.inTuneSince = 0;
 
     this.state = state;
@@ -327,7 +325,8 @@ export class PitchTracker {
       this.state = snap.state = State.HOLD;
       snap.holdProgress = elapsed / HOLD_MS;
     } else {
-      this.state = snap.state = State.UNSTABLE;
+      this.state = snap.state = State.ANALYZING;
+      snap.confidence = 0;
       snap.holdProgress = 0;
     }
     snap.inTuneMs = 0;

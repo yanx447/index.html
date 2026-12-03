@@ -385,8 +385,9 @@ PD.practice = (() => {
         pBig.textContent = t('p.chord', { n: st.name || '' });
         st.notes.forEach(n => pSub.append(chipEl(n.f > 0 && n.fi ? 'fing' : '', (n.f > 0 && n.fi ? '<i style="background:' + PD.fingers.color(n.fi) + '"></i>' : '') + PD.esc(TH.stringName(n.s) + ' · ' + (n.f > 0 ? n.f : 0)))));
       } else {
-        pBig.textContent = (st.st === 'up' ? '↑ ' : '↓ ') + t(st.st === 'up' ? 'w.up' : 'w.down');
+        pBig.textContent = PD.rhythmsUI.strokeMark({ direction: st.st, accent: st.acc, rightFinger: st.rightFinger }) + ' ' + t(st.st === 'up' ? 'w.up' : 'w.down');
         const ac = chipEl('acc', PD.esc(t('p.accent'))); if (!st.acc) ac.style.visibility = 'hidden'; pSub.append(ac);   // keeps its place, so nothing moves
+        if (st.rightFinger) pSub.append(chipEl('', PD.esc(t('rh.finger.' + st.rightFinger))));
         if (st.notes.some(n => n.f > 0)) st.notes.forEach(n => pSub.append(chipEl('', PD.esc(TH.stringName(n.s) + ' · ' + n.f))));
       }
       prompt.classList.toggle('acc', !!st.acc && !(lesson.song && st.kind === 'chord'));

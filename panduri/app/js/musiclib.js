@@ -196,11 +196,14 @@ PD.musicLib = (() => {
   function pattern(R) {
     if (!R) return { span: 1, strokes: [{ dir: 'down', pos: 0, acc: false }] };
     if (R.strokes && R.strokes.length) return { span: R.span || 1, strokes: R.strokes.map(s => ({ dir: s.dir || 'down', pos: +s.pos || 0, acc: !!s.acc, str: s.str || null })) };
-    const r = PD.curriculum.anyRhythm(R.id);
+    // Existing transcriptions place two Tushuri strokes and a pause in one beat.
+    const rid = R.id === 'tushuri' && (R.pos?.length === 2 || R.restPos != null) ? 'tushuri-pause' : R.id;
+    const r = PD.curriculum.anyRhythm(rid);
     if (!r) return { span: R.span || 1, strokes: [{ dir: 'down', pos: 0, acc: false }] };
-    const span = R.span || 1, dur = (r.timing && r.timing.durations && r.timing.durations.length === r.strokes.length) ? r.timing.durations : r.strokes.map(() => 1), tot = dur.reduce((a, b) => a + b, 0);
-    const pos = R.pos && R.pos.length === r.strokes.length ? R.pos : null;   // where the strokes fall, measured from this song
-    let at = 0; const out = r.strokes.map((s, i) => { const p = pos ? pos[i] * span : at / tot * span; at += dur[i]; return { dir: s.direction, pos: p, acc: !!s.accent }; });
+    const strokes = rid === 'kazbeguri' && R.pos?.length === 3 ? r.strokes.slice(0, 3) : r.strokes;
+    const span = R.span || 1, dur = r.timing?.durations?.length === r.strokes.length ? r.timing.durations.slice(0, strokes.length) : strokes.map(() => 1), tot = dur.reduce((a, b) => a + b, 0);
+    const pos = R.pos?.length === strokes.length ? R.pos : null;   // where the strokes fall, measured from this song
+    let at = 0; const out = strokes.map((s, i) => { const p = pos ? pos[i] * span : at / tot * span; at += dur[i]; return { dir: s.direction, pos: p, acc: !!s.accent }; });
     if (r.rest) out.push({ dir: 'rest', pos: pos && R.restPos != null ? R.restPos * span : (dur.slice(0, r.rest.after + 1).reduce((a, b) => a + b, 0) - dur[r.rest.after] * r.rest.frac) / tot * span, acc: false });
     return { span, strokes: out.sort((a, b) => a.pos - b.pos) };
   }

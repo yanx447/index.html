@@ -11,8 +11,10 @@
 .doli-player > progress { height: 6px; accent-color: var(--accent); }
 .doli-transport { gap: 10px; }
 .doli-status { flex: 1 1 150px; }
-.doli-tempos { flex-wrap: wrap; }
-.doli-tempos button { min-height: 38px; }
-.doli-lessons > .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 8px; }
+.doli-tempos, .doli-recordings { flex-wrap: wrap; }
+.doli-tempos button, .doli-recordings button { min-height: 38px; }
+.doli-lesson-group { display: grid; gap: 8px; }
+.doli-lesson-group > h3 { margin: 0; }
+.doli-lesson-group > .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 8px; }
 .doli-lessons .lib-card { width: 100%; min-width: 0; text-align: start; }
 .doli-lessons .lib-art svg { width: 24px; height: 24px; }

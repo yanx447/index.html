@@ -120,3 +120,56 @@ test('an octave error never confirms an open string and the harmonic mode accept
     assert.equal(tr.snap.inTuneMs >= TUNING_CONFIRM_MS, expected === State.IN_TUNE);
   }
 });
+
+test('a stray harmonic or string holds the reading; a consistent change takes over', () => {
+  const tr = tracker();
+  const strings = new TuningModel().strings;
+  tr.configure({ strings, mode: 'auto' });
+  for (let t = 1525; t <= 1850; t += 25) tr.update(tone, t);
+  assert.equal(tr.snap.state, State.IN_TUNE);
+
+  for (const [i, freq] of [strings[2].freq, 440, strings[2].freq, 440].entries()) {
+    const snap = tr.update({ ...tone, freq }, 1875 + 25 * i);
+    assert.equal(snap.state, State.HOLD);
+    assert.equal(snap.stringIndex, 0);
+    assert.equal(snap.octaveOffset, 0);
+    assert.equal(snap.inTuneMs, 0);
+  }
+
+  const sharpE = strings[2].freq * 2 ** (12 / 1200);
+  for (let t = 1975; t <= 2100; t += 25) {
+    assert.equal(tr.update({ ...tone, freq: sharpE }, t).state, State.HOLD);
+  }
+  const snap = tr.update({ ...tone, freq: sharpE }, 2125);
+  assert.equal(snap.state, State.VALID);
+  assert.equal(snap.stringIndex, 2);
+  assert.ok(Math.abs(snap.cents - 12) < .01);
+});
+
+test('an interruption discards pending changes and consistent detuning releases the hold', () => {
+  const tr = tracker();
+  const sharp = { ...tone, freq: 220 * 2 ** (24 / 1200) };
+  assert.equal(tr.update(sharp, 1525).state, State.HOLD);
+  assert.equal(tr.update(sharp, 1550).state, State.HOLD);
+  assert.equal(tr.update({ ...quiet, rms: tone.rms }, 1575).state, State.HOLD);
+  assert.equal(tr.update(sharp, 1600).state, State.HOLD);
+  assert.equal(tr.update(sharp, 1625).state, State.HOLD);
+  const snap = tr.update(sharp, 1650);
+  assert.equal(snap.state, State.VALID);
+  assert.ok(Math.abs(snap.cents - 24) < .01);
+});
+
+test('a recent bass reading survives a brief half-frequency estimate', () => {
+  const tr = tracker();
+  const lowerOctave = { ...tone, freq: 110 };
+  for (let t = 1525; t <= 1650; t += 25) {
+    const snap = tr.update(lowerOctave, t);
+    assert.equal(snap.state, State.HOLD);
+    assert.equal(snap.freq, 220);
+  }
+  assert.equal(tr.update(tone, 1675).state, State.IN_TUNE);
+  for (let t = 1700; t <= 1850; t += 25) tr.update(lowerOctave, t);
+  assert.equal(tr.snap.state, State.VALID);
+  assert.equal(tr.snap.octaveOffset, -1);
+  assert.equal(tr.snap.inTuneMs, 0);
+});

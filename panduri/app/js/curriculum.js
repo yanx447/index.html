@@ -233,10 +233,10 @@ PD.curriculum = (() => {
      Stroke order and accents are exactly as given: ↓ = ჩაკვრა, ↑ = ამოკვრა, accent = მძიმე (red).
      Timing was not supplied: every stroke defaults to an equal step (d = 1 beat) and the tempo to 60 BPM.
      Both are marked timing.src = 'default' and are editable in the Studio until the teacher gives them. ---- */
-  const S = (direction, accent) => ({ direction, accent });
+  const S = (direction, accent, rightFinger) => rightFinger ? { direction, accent, rightFinger } : { direction, accent };
   const TEACHER_RHYTHMS = [
     { id: 'kazbeguri', name: { ka: 'ყაზბეგური', en: 'Kazbeguri' }, usage: { ka: ['მელოდიები', 'ტეხილები', 'თუშური მელოდიები'], en: ['Melodies', 'Tekhili', 'Tushetian melodies'] },
-      strokes: [S('down', true), S('up', false), S('down', false)], source: 'teacher' },
+      strokes: [S('down', true), S('up', false), S('down', false), S('down', true), S('up', false), S('down', false)], source: 'teacher' },
     { id: 'mtiuluri', name: { ka: 'მთიულური', en: 'Mtiuluri' }, usage: { ka: ['მელოდიები', 'სიმღერები'], en: ['Melodies', 'Songs'] },
       strokes: [S('down', true), S('down', false), S('up', true), S('down', false), S('up', false)], source: 'teacher' },
     { id: 'khorumi', name: { ka: 'ხორუმი', en: 'Khorumi' }, usage: { ka: ['მელოდიები'], en: ['Melodies'] },
@@ -245,15 +245,21 @@ PD.curriculum = (() => {
          how the seven strokes sit inside this count he has not said, so nothing here guesses it. */
       meter: { beats: 5, unit: 8, groups: [3, 2], src: 'teacher' } },
     { id: 'acharuli', name: { ka: 'აჭარული', en: 'Acharuli' }, usage: { ka: ['მელოდიები', 'სიმღერები'], en: ['Melodies', 'Songs'] },
-      strokes: [S('down', false), S('down', true), S('up', true)], source: 'teacher' }
+      strokes: [S('down', false), S('down', true), S('up', true)], source: 'teacher' },
+    { id: 'khorumi-2', name: { ka: 'ხორუმი 2', en: 'Khorumi 2' }, usage: { ka: ['მელოდიები'], en: ['Melodies'] },
+      strokes: [S('down', true), S('down', false), S('up', false), S('down', false), S('up', false), S('down', true), S('down', false), S('up', false)], source: 'teacher',
+      meter: { beats: 5, unit: 8, groups: [3, 2], src: 'teacher' } },
+    { id: 'mtiuluri-2', name: { ka: 'მთიულური 2', en: 'Mtiuluri 2' }, usage: { ka: ['მელოდიები', 'სიმღერები'], en: ['Melodies', 'Songs'] },
+      strokes: [S('down', false, 'thumb'), S('up', false, 'index'), S('down', false, 'thumb'), S('up', false, 'thumb'), S('up', false, 'index')], source: 'teacher' },
+    { id: 'tushuri', name: { ka: 'თუშური', en: 'Tushuri' }, usage: { ka: ['თუშური სიმღერები და მელოდიები'], en: ['Tushetian songs and melodies'] },
+      strokes: [S('down', false), S('up', false), S('down', false), S('up', false)], source: 'teacher' }
   ].map(r => Object.assign({ timing: { bpm: 60, durations: r.strokes.map(() => 1), src: 'default' } }, r));
-  /* ---- Tushuri: the owner's description (25 Nov 2026) — ↓ ↑ and a short pause, again and again. It is not one of the
-     teacher's rhythms (his own list names Kazbeguri for Tushetian melodies), so it is marked draft until he confirms it.
+  /* ---- Tushuri with a pause: the owner's earlier description (25 Nov 2026) — ↓ ↑ and a short pause.
      Where the strokes fall is measured from the two Tushetian recordings in MUSIC/ (sounds/lessons/analyze.py): ↑ at
      0.38–0.40 of the beat after ↓, the pause from 2/3 of the beat to the next ↓ — a third of the beat, so its length in
      milliseconds follows each song's tempo. No accent was described, so none is shown. ---- */
   const REGIONAL_RHYTHMS = [
-    { id: 'tushuri', name: { ka: 'თუშური', en: 'Tushuri' }, usage: { ka: ['თუშური სიმღერები და მელოდიები'], en: ['Tushetian songs and melodies'] },
+    { id: 'tushuri-pause', name: { ka: 'თუშური პაუზით', en: 'Tushuri with a pause' }, usage: { ka: ['თუშური სიმღერები და მელოდიები'], en: ['Tushetian songs and melodies'] },
       strokes: [S('down', false), S('up', false)], source: 'draft', origin: 'owner', level: 1,
       timing: { bpm: 100, durations: [.386, .614], src: 'recording' }, rest: { after: 1, frac: .543 } }
   ];
@@ -276,7 +282,7 @@ PD.curriculum = (() => {
   })();
   /* ---- FAMOUS RHYTHMS: general strumming patterns known from the guitar and popular music (NOT the teacher's data).
      Here the timing IS part of the pattern (durations in beats, 1 = a quarter note), so a stroke can be followed by a gap.
-     Shown in their own section, marked "general". The teacher's four rhythms above are untouched. ---- */
+     Shown in their own section, marked "general". ---- */
   const G = (id, ka, en, uka, uen, level, bpm, pat) => ({ id, name: { ka, en }, usage: { ka: uka, en: uen }, level, source: 'general',
     strokes: pat.map(([d, , a]) => S(d === 'D' ? 'down' : 'up', !!a)), timing: { bpm, durations: pat.map(p => p[1]), src: 'general' } });
   const RLV = { 'g-down4': 1, 'g-du8': 1, 'g-waltz': 1, 'g-folk': 2, 'g-pop': 2, 'g-backbeat': 2, 'g-68': 3, 'g-shuffle': 3, 'g-gallop': 3, 'g-16': 4 };
@@ -303,7 +309,16 @@ PD.curriculum = (() => {
       [['D', .25, 1], ['U', .25], ['D', .25], ['U', .25], ['D', .25, 1], ['U', .25], ['D', .25], ['U', .25], ['D', .25, 1], ['U', .25], ['D', .25], ['U', .25], ['D', .25, 1], ['U', .25], ['D', .25], ['U', .25]])
   ].map(r => Object.assign(r, { level: RLV[r.id] || r.level }, r.id === 'g-68' ? { eighths: true } : {}));
   const RH_KEY = 'rhythms.timing';   // teacher-edited timing overrides (stroke order/accents are never changed here)
-  function rhythmsWithTiming(list) { const ov = PD.store.get(RH_KEY, {}); return list.map(r => ov[r.id] && ov[r.id].durations && ov[r.id].durations.length === r.strokes.length ? Object.assign({}, r, { timing: ov[r.id] }) : r); }
+  function rhythmsWithTiming(list) {
+    const overrides = PD.store.get(RH_KEY, {});
+    return list.map(r => {
+      let timing = overrides[r.id] || (r.id === 'tushuri-pause' ? overrides.tushuri : null);
+      if (r.id === 'kazbeguri' && r.strokes.length === 6 && timing?.durations?.length === 3) {
+        timing = Object.assign({}, timing, { durations: timing.durations.concat(timing.durations) });
+      }
+      return timing?.durations?.length === r.strokes.length ? Object.assign({}, r, { timing }) : r;
+    });
+  }
 
   /* ---- SONGS with supplied recordings: chords from the teacher, chart timed to the recording (PD.SONGS) ---- */
   function songLesson(id, title, desc) {
@@ -347,11 +362,11 @@ PD.curriculum = (() => {
     get meta() { return active().meta; },
     lessons() { const own = active().lessons, ids = new Set(own.map(l => l.id)); return CORE.filter(l => !ids.has(l.id)).concat(own).map(l => Object.assign({}, l)); },
     paths() { return active().paths || []; },
-    /** teacher rhythms (a package may carry its own list; the teacher-supplied four are the default) */
+    /** Teacher rhythms (a package may carry its own list). */
     rhythms() { const a = active(); return rhythmsWithTiming(a.rhythms && a.rhythms.length ? a.rhythms : TEACHER_RHYTHMS); },
     commonRhythms: () => COMMON_RHYTHMS,
     anyRhythm(id) { return PD.curriculum.rhythms().find(r => r.id === id) || PD.curriculum.regionalRhythms().find(r => r.id === id) || COMMON_RHYTHMS.find(r => r.id === id); },
-    /** Georgian rhythms that are not the teacher's (Tushuri): their own list, so his four stay his */
+    /** Earlier Georgian rhythm variants with draft notation. */
     regionalRhythms: () => rhythmsWithTiming(REGIONAL_RHYTHMS),
     setRhythmTiming(id, timing) { const ov = PD.store.get(RH_KEY, {}); ov[id] = Object.assign({}, timing, { src: 'teacher' }); PD.store.set(RH_KEY, ov); PD.bus.emit('rhythms'); },
     /** the teacher's own fingers for a position he gave by hand, or null */
