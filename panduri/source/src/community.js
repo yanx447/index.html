@@ -135,10 +135,12 @@ PD.community = (() => {
       const body = h('div', { class: 'cm-body fr' });
       w.append(h('div', { class: 'cm-top' }, [h('span', { class: 'cm-spacer', 'aria-hidden': 'true' }), h('h1', { class: 'cm-h1', 'data-t': 'cm.friends' }), h('button', { class: 'pz-ic', 'aria-label': t('cn.search'), html: ic.search, onclick: () => PD.app.go('community', 's') })]), body);
       PD.social.friends(body);
+      const rk = PD.records && PD.records.communityBlock(); if (rk) body.after(rk);   // the week's best, champions, new records, friends' medals
       // the owner's reports first, with how many are open
       const rep = C.isOwner ? h('button', { class: 'cm-link', html: FLAG + '<span data-t="cm.reports"></span>' + CHEV, onclick: () => PD.app.go('community', 'reports') }) : null;
       if (rep) C.moderation.reports().then(rows => { const n = (rows || []).length; if (n) rep.insertBefore(h('i', { class: 'cm-dot', text: n > 99 ? '99+' : String(n) }), rep.lastElementChild); }).catch(() => {});
       w.append(h('div', { class: 'cm-links' }, [rep,
+        PD.records ? h('button', { class: 'cm-link', html: PD.records.ICON.trophy + '<span data-t="rk.title"></span>' + CHEV, onclick: () => PD.records.go('board') }) : null,
         h('button', { class: 'cm-link', html: ic.video + '<span data-t="fd.friendsV"></span>' + CHEV, onclick: () => PD.app.go('community', 'ff') }),
         h('button', { class: 'cm-link', html: PD.social.IC.save + '<span data-t="fd.saved"></span>' + CHEV, onclick: () => PD.app.go('community', 'saved') }),
         PD.market ? h('button', { class: 'cm-link', html: PD.market.IC.tag + '<span data-t="mk.title"></span>' + CHEV, onclick: () => PD.app.go('market') }) : null,

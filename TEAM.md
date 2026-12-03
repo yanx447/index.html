@@ -23,6 +23,15 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - The local `main` working tree combines that baseline with the doli, folk rhythms, performance recordings, and tuner changes. The integrated PWA and desktop installer build is `89199ae9b8` (1.1.4).
 - The integration owner publishes from shared `main` once checks pass. Wait for the current integration to finish before pushing overlapping changes. Record the starting commit and app version before the next joint task.
 
+## Handoff — leaderboards, records, medals (Claude, 2026-12-04)
+- Task: global leaderboards, server-counted XP/levels/streaks, medals, friend challenges, sharing a medal or record to the Community (owner's request of 2026-12-03).
+- Agent / branch: Claude Code · `claude/leaderboards`, one commit on `origin/main` `66d688a` (made from a temporary index; the shared working tree was not touched). App version not changed on the branch; it ships as 1.1.7 (v1.1.6 is tagged) once the migration is live.
+- Owned / changed paths: `backend/supabase/migrations/202612030001_leaderboards.sql` (new), `backend/leaderboards-sql.test.mjs` (new), `backend/package.json` (test list), `backend/supabase/functions/push/index.ts` (category map); `source/src/records.js` (new, APP_ONLY), hooks in `games.js`, `premium.js`, `practice.js`, `cmprofile.js`, `community.js`, `notify.js`, `social.js`; `source/build.py` (ORDER + APP_ONLY: `records`); `source/i18n/*.json` (+206 strings each); `source/qa/records-shots.cjs` (new).
+- Not touched: app.js, app.css, motion.js, fx.js, detector/audio/engine, the logo, tuning, curriculum.
+- Checks: backend `npm test` 82/82 (PGlite, incl. the new leaderboards test: XP, records, ties, streaks, period close, cheating, duplicate submit, isolation, challenges, sharing, 5000+ members ≈ 100 ms); `qa/games-core.cjs` 38/38; `qa/logo-lock.cjs` 4/4; `qa/tuner-engine.mjs` 117/117; `qa/records-shots.cjs` in ka/en/de/ru at phone/tablet/desktop: no console errors, no raw keys, no overflow. `dist/artifact.html` 16.18 MB (under 16 MiB).
+- Integration order: (1) merge `claude/leaderboards` into the release source, build, copy `dist/app` → `panduri/app`; (2) the owner runs the migration in the SQL Editor at release time (it is safe to run twice; it brings everyone's XP, records, practice days over once and adds a capped top-up for XP the old app earned in between); (3) deploy the `push` function when convenient (without it game notifications still arrive, filed under "news").
+- Unresolved: nothing played on a real fanduri; Apple/Google push of the new kinds unverified on devices; a modified client can still invent a plausible round (the microphone is analysed on the device by design) — the server bounds it by its own clock, the chart size and the score range.
+
 ## Historical chord-presence handoff
 - Status: preparing isolated workspaces; Claude has not been connected or started by Codex.
 - Existing checkout has uncommitted work; do not assume HEAD is the current application.

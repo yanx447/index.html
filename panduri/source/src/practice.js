@@ -503,7 +503,7 @@ PD.practice = (() => {
         if (w.watch) { const b = h('div', { class: 'pz-over' }, [h('div', { class: 'pz-card' }, [h('h2', { 'data-t': 'ws.listenDone' }), h('button', { class: 'btn primary big', 'data-t': 'p.yourTurn', onclick: () => { b.remove(); yourTurn(); } }), h('button', { class: 'btn quiet', 'data-t': 'p.exit', onclick: () => close() })])]); stage0.appendChild(b); PD.i18n.apply(b); }
         return;
       }
-      if (stage) { p.stages = p.stages || {}; const was = p.stages[stage] || 0; p.stages[stage] = Math.max(was, Math.round(r.firstTry * 100)); if (was < 80 && p.stages[stage] >= 80 && r.input === 'mic') PD.bus.emit('stageDone', stage); }
+      if (stage) { p.stages = p.stages || {}; const was = p.stages[stage] || 0; p.stages[stage] = Math.max(was, Math.round(r.firstTry * 100)); if (was < 80 && p.stages[stage] >= 80 && r.input === 'mic') PD.bus.emit('stageDone', { stage, id }); }
       p.lastResult = { firstTry: r.firstTry, pitchAcc: r.input === 'mic' ? r.pitchAcc : null, timing: r.timing, tempoPct: r.tempoPct, waited: r.waited, date: Date.now() };
       LS.progress.saveLesson(id, p);
       results(r);

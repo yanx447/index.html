@@ -387,10 +387,11 @@ html.gm-on .sm-fab{display:none!important}
       h('button', { class: 'gm-ib', type: 'button', 'aria-label': t('gm.settings'), title: t('gm.settings'), html: GEAR, onclick: () => settings() })]));
     // the player
     const bar = h('i'), card = h('section', { class: 'gm-card gm-player', 'aria-label': t('gm.lvl', { n: lp.level }) }, [
-      h('div', { class: 'gm-badge', html: PD.levels ? PD.levels.badge(64) : '' }),
+      h('div', { class: 'gm-badge', html: PD.levels ? PD.levels.badge(64) : '', role: PD.records ? 'button' : null, tabindex: PD.records ? '0' : null, 'aria-label': PD.records ? t('rk.lvl.title') : null, style: PD.records ? 'cursor:pointer' : null, onclick: PD.records ? () => PD.records.levelSheet() : null }),
       h('div', {}, [h('b', { text: t('gm.lvl', { n: lp.level }) + (PD.levels ? ' · ' + PD.levels.tierName(lp.level) : '') }), h('div', { class: 'gm-xpbar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(lp.pct * 100)) }, [bar]), h('small', { text: t('gm.xpOf', { a: lp.into, b: lp.need }) + ' · ' + t('gm.xpNote') })]),
       h('div', { class: 'gm-stats' }, [['gm.stStars', st.stars], ['gm.stPlays', st.plays], ['gm.stTime', Math.round(st.time / 60)], ['gm.stCombo', st.maxCombo]].map(([k, v]) => h('div', { class: 'gm-stat' }, [h('b', { class: 'gm-n', text: String(v) }), h('small', { 'data-t': k })])))]);
     w.append(card);
+    if (PD.records) w.append(PD.records.hubCard());
     requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = Math.round(Math.max(0, Math.min(1, lp.pct)) * 100) + '%'; }));
     card.querySelectorAll('.gm-stat b').forEach(b => PD.ui.countUp(b, 800));
     // a challenge waiting from a link
@@ -783,6 +784,7 @@ html.gm-on .sm-fab{display:none!important}
     function startRun(from) {
       S.clock.run(from, S.now()); S.runAt = performance.now();
       m.go('playing');
+      if (from === 0 && PD.records) PD.records.start(S);   // the server opens the round on its own clock
       if (from === 0 && S.mode.start) S.mode.start(); else if (S.mode.resume) S.mode.resume();
       if (!S.raf) S.raf = requestAnimationFrame(frame);
       if (!S.sched && S.mode.schedule) S.sched = S.every(25, () => { if (m.state === 'playing') S.mode.schedule(S.now() + .14); });
@@ -839,7 +841,9 @@ html.gm-on .sm-fab{display:none!important}
       if (S.mode.pause) S.mode.pause();
       const prev = P.rec(S.g, S.l, S.d);   // before this round was saved
       const saved = S.dev || S.mode.practice ? null : save(S, r);
-      results(r, saved, prev);
+      const rk = PD.records ? PD.records.slot() : null;
+      results(r, saved, prev, rk);
+      if (rk) PD.records.finish(S, r, saved, rk);   // the server checks the round and answers with the record, the place and the XP
     }
     /** one sentence of advice from what this round measured (never made up: each rule reads a number) */
     function advice(r) {
@@ -872,7 +876,7 @@ html.gm-on .sm-fab{display:none!important}
       requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = Math.round(Math.max(0, Math.min(1, r.acc)) * 100) + '%'; }));
       return h('div', { class: 'gm-ns' }, [h('p', { text: t('gm.nextStar', { p: pct(need), a: pct(r.acc) }) }), bar]);
     }
-    function results(r, sv, prev) {
+    function results(r, sv, prev, rk) {
       const lowT = r.lowHeard;
       const head = S.mode.practice ? t('gm.res.end') : lowT ? t('gm.res.end') : r.passed ? t('gm.res.done') : t('gm.res.fail');
       const score = h('div', { class: 'gm-rscore gm-n', text: String(r.score || 0) });
@@ -900,8 +904,9 @@ html.gm-on .sm-fab{display:none!important}
       else if (S.mode.practice) kids.push(h('p', { class: 'gm-rnote', text: t('gm.practiceNo') }));
       if (!S.dev && !S.mode.practice && prev && prev.best) kids.push(h('p', { class: 'gm-rnote', text: sv && sv.record ? t('gm.pbNew', { s: prev.best }) : t('gm.pb', { s: prev.best }) }));
       const tip = lowT ? null : advice(r); if (tip) kids.push(h('p', { class: 'gm-rnote', style: 'color:var(--gm-tx);border-left:3px solid var(--gm-cu);padding-left:10px', text: tip }));
+      if (rk) kids.push(rk);
       if (sv) {
-        kids.push(h('div', { class: 'gm-chips' }, [h('span', { class: 'gm-tag', title: t('gm.xpD', { a: sv.xpParts[0], b: sv.xpParts[1], c: sv.xpParts[2] }), text: t('gm.xp', { n: sv.xp }) }),
+        kids.push(h('div', { class: 'gm-chips' }, [PD.records && PD.records.ready ? null : h('span', { class: 'gm-tag', title: t('gm.xpD', { a: sv.xpParts[0], b: sv.xpParts[1], c: sv.xpParts[2] }), text: t('gm.xp', { n: sv.xp }) }),
           sv.daily ? h('span', { class: 'gm-tag', text: '✓ ' + t('gm.dailyMet') }) : null, ...sv.ach.map(a => h('span', { class: 'gm-tag', text: '★ ' + t('gm.a.' + a) }))]));
       }
       const nextL = M.nextOf ? M.nextOf(S, r) : null, btns = [];
@@ -984,6 +989,7 @@ html.gm-on .sm-fab{display:none!important}
   /* ---------- app hooks ---------- */
   /** route 'games', param: null (hub) · '<game>' · '<game>:<level>:<difficulty>' · 'arena:<code>' */
   function route(r, w, param) {
+    if (r === 'records' && PD.records) return PD.records.route(r, w, param);
     if (r !== 'games') return false;
     style(); document.documentElement.dataset.col = 'wide';
     const p = param == null ? '' : String(param), [g, ...rest] = p.split(':');
@@ -1036,7 +1042,7 @@ html.gm-on .sm-fab{display:none!important}
   return {
     route, hub, play, homeCard, intro, sessionName, settings, tuneCheck, offsetSheet, P, ART, style,
     nav: NI => ['games', 'gm.title', NI(NAV_O, NAV_F), 'wide'],
-    top: { games: 'games' }, dock: { games: 'home' },
+    top: { games: 'games', records: 'games' }, dock: { games: 'home', records: 'home' }, lvName, dName,
     hubItem: ['games', ICON, 'gm.title', 'gm.hubD'],
     get current() { return cur; }
   };
