@@ -57,6 +57,56 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
   ok(near(tr.seek, 3.25, 1e-9), 'seek to 3.250 s exactly'); ok(tr.playing && tr.inLoop >= .95 && tr.inLoop <= 2.05, 'the loop 1–2 s keeps playing inside it (2.6 s later at ' + tr.inLoop.toFixed(3) + ')', tr);
   ok(near(tr.stop, 4, 1e-6) && tr.stop2 === 0, 'Stop returns to where playing started; Stop again → the start', tr);
 
+  console.log('\n# Right-hand guides use the exact playhead time and stay silent');
+  await p.evaluate(() => {
+    const C = PD.cpro;
+    C.store.P.prefs.snap = '1/4';
+    C.eng.seek(6.125);
+    window.__guideAuditions = 0;
+    window.__restoreAudition = C.ed.audition;
+    C.ed.audition = () => window.__guideAuditions++;
+  });
+  await p.getByRole('button', { name: '↓ ჩაკვრა', exact: true }).click();
+  await p.evaluate(() => PD.cpro.eng.seek(6.512));
+  await p.getByRole('button', { name: '↑ ამოკვრა', exact: true }).click();
+  const guides = await p.evaluate(async () => {
+    const C = PD.cpro, S = C.store, p = S.P, a = p.assets[0];
+    C.ed.audition = window.__restoreAudition;
+    S.tx('Tempo change', () => S.tempo(tm => tm.reset(111)));
+    const chart = C.compile(p, { public: true }), restored = C.fromLegacy(chart);
+    const rt = p.tracks.find(t => t.kind === 'rhythm');
+    const reference = await PD.blobs.get(C.eng.blobKey(p.id, a.id));
+    const right = p.meta.rights, download = C.ui.download;
+    let bundle;
+    p.meta.rights = true;
+    try {
+      C.ui.download = file => { bundle = file; };
+      await C.lesson.exportBundle();
+    } finally {
+      C.ui.download = download;
+      p.meta.rights = right;
+    }
+    const files = bundle ? await C.unzip(await bundle.arrayBuffer()) : [];
+    const lesson = files.find(f => f.name === 'lesson.json');
+    const audio = files.find(f => f.name === 'reference.wav');
+    const audioBytes = await C.eng.render({ from: 6, to: 7, sr: 22050, only: new Set([rt.id]), click: false });
+    const silence = audioBytes.getChannelData(0).every(v => v === 0);
+    S.undo(); S.undo(); S.undo();
+    return {
+      marks: chart.strokeGuides,
+      restored: restored.events.filter(e => e.guide).map(e => e.s),
+      sounding: chart.strokes.length,
+      auditions: window.__guideAuditions,
+      silence,
+      bundled: lesson && JSON.parse(new TextDecoder().decode(lesson.data)).strokeGuides,
+      audioMatches: !!audio && audio.data.length === reference.size
+    };
+  });
+  const expectedGuides = JSON.stringify([{ t: 6.125, k: 'd' }, { t: 6.512, k: 'u' }]);
+  ok(JSON.stringify(guides.marks) === expectedGuides && guides.restored.join() === '6.125,6.512', 'down/up stay at the entered millisecond after tempo changes and lesson round-trip', guides);
+  ok(guides.auditions === 0 && guides.sounding === 0 && guides.silence, 'placing guides and playing their rhythm track leave the audio silent', guides);
+  ok(JSON.stringify(guides.bundled) === expectedGuides && guides.audioMatches, 'offline export includes the authored markers and the original reference recording', guides);
+
   console.log('\n# 6. timeline precision: a chord at 00:06.125, moved 1 ms with the mouse, zoom keeps it');
   await p.evaluate(() => { const C = PD.cpro; C.store.P.prefs.snap = 'off'; C.ui.emit('snap'); C.cmd.run('chord.add', { name: 'Em', s: 6.125 }); });
   await p.waitForTimeout(200);

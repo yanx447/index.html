@@ -238,7 +238,10 @@ if FIG_NAMES: shutil.copytree('assets/fig', app + '/fig')
 if STICKER_FILES: shutil.copytree('assets/stickers', app + '/stickers')
 if os.path.isdir('assets/chat-fonts'): shutil.copytree('assets/chat-fonts', app + '/chat-fonts')
 # the song lessons from the MUSIC library (sounds/lessons/build-data.py): songs.json for everyone, review.json for the owner's editor
-if os.path.isdir('lessons'): shutil.copytree('lessons', app + '/lessons')
+if os.path.isdir('lessons'):
+    shutil.copytree('lessons', app + '/lessons', ignore=shutil.ignore_patterns('bundled'))
+    from bundle_lesson import include_bundled_lessons
+    include_bundled_lessons(app + '/lessons')
 # The 3D renderer's code is fetched at start (fetch goes through the service worker, so it comes from the cache
 # offline — a synchronous XHR does not, and offline it used to stop the whole app at the welcome screen) and parsed
 # only when 3D is first used. Code that runs before the fetch is back waits for PD.R3Dready.
@@ -296,8 +299,9 @@ shell += ['stickers/'+f for f in STICKER_FILES]
 if os.path.isdir('assets/chat-fonts'): shell += ['chat-fonts/'+f for f in sorted(os.listdir('assets/chat-fonts'))]
 if os.path.exists('lessons/songs.json'): shell += ['lessons/songs.json']   # offline, and refreshed with every build
 tuner_digest = hashlib.sha1(b''.join(open(p, 'rb').read() for p in tuner_files)).hexdigest()
+bundled_index = os.path.join(app, 'lessons', 'songs.json')
 shell += [f'js/{n}.js?v={ASSET_REV}' for n in ORDER if n not in LAZY] + [f'js/assets.js?v={ASSET_REV}', f'js/config.js?v={ASSET_REV}', f'app.css?v={ASSET_REV}']
-version = hashlib.sha1((app_version + tuner_digest + (open('lessons/songs.json').read() if os.path.exists('lessons/songs.json') else '') + css + ''.join(src(n + '.js') for n in ORDER) + open('pwa/sw.js').read() + open(app + '/js/config.js').read() + ''.join(LANG_JSON.values()) + index + json.dumps(shell)).encode()).hexdigest()[:10]
+version = hashlib.sha1((app_version + tuner_digest + (open(bundled_index).read() if os.path.exists(bundled_index) else '') + css + ''.join(src(n + '.js') for n in ORDER) + open('pwa/sw.js').read() + open(app + '/js/config.js').read() + ''.join(LANG_JSON.values()) + index + json.dumps(shell)).encode()).hexdigest()[:10]
 sound_digest = hashlib.sha1(b''.join(open(p, 'rb').read() for p in ['src/sounddata.js', 'src/pianodata.js'] + sorted(str(q) for q in __import__('pathlib').Path('ext/sami-simi/audio').glob('*.mp3')) if os.path.exists(p))).hexdigest()[:10]
 open(app + '/sw.js', 'w').write(open('pwa/sw.js').read().replace('__VERSION__', version).replace('__SHELL__', json.dumps(shell)).replace('__SOUND__', sound_digest))
 # the running build's version, so Settings can show it and ask for an update

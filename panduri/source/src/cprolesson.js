@@ -48,6 +48,9 @@ PD.i18n.add({
   'cpro.ls.f.genre': ['ჟანრი', 'Genre'], 'cpro.ls.f.level': ['სირთულე', 'Level'], 'cpro.ls.f.tuning': ['ფანდურის წყობა', 'Panduri tuning'], 'cpro.ls.f.key': ['ტონალობა', 'Key'], 'cpro.ls.f.tempo': ['Tempo Map', 'Tempo map'], 'cpro.ls.f.meter': ['ზომა', 'Meter'], 'cpro.ls.f.cover': ['გარეკანი', 'Cover photo'], 'cpro.ls.f.goals': ['სწავლების მიზნები', 'Learning goals'], 'cpro.ls.f.type': ['ტიპი', 'Type'],
   'cpro.ls.addSec': ['ნაწილი Loop-იდან', 'Section from the loop'], 'cpro.ls.addHard': ['რთული მონაკვეთი სავარჯიშოდ', 'A hard passage as an exercise'], 'cpro.ls.stages': ['გაკვეთილის ეტაპები', 'Lesson stages'], 'cpro.ls.genEx': ['სავარჯიშოების შექმნა', 'Generate the exercises'],
   'cpro.ls.lyrImport': ['ტექსტის იმპორტი (სტრიქონები)', 'Import text (lines)'], 'cpro.ls.lyrSpread': ['Loop-ზე თანაბრად', 'Spread over the loop'], 'cpro.ls.karaoke': ['Karaoke', 'Karaoke'], 'cpro.ls.withChords': ['ტექსტი აკორდებით', 'Lyrics with chords'],
+  'cpro.ls.bundle': ['ოფლაინ პაკეტის ექსპორტი', 'Export offline lesson'],
+  'cpro.ls.bundleWork': ['ოფლაინ პაკეტი მზადდება…', 'Preparing the offline lesson…'],
+  'cpro.ls.bundleDone': ['ოფლაინ პაკეტი მზადაა აპში ჩასაშენებლად', 'Offline lesson ready to bundle with the app'],
   'cpro.ls.v.title': ['სახელი (ქართ. და ინგლ.)', 'Title (Georgian and English)'], 'cpro.ls.v.cat': ['კატეგორია', 'Category'], 'cpro.ls.v.content': ['მუსიკალური შინაარსი (აკორდები / რითმი / ნოტები)', 'Musical content (chords / rhythm / notes)'], 'cpro.ls.v.audio': ['აუდიო ფაილები ადგილზეა', 'Audio files present'], 'cpro.ls.v.bounds': ['მოვლენები ჩანაწერის საზღვრებშია', 'Events within the recording'],
   'cpro.ls.v.tempo': ['Tempo Map სწორია', 'Tempo map is valid'], 'cpro.ls.v.chords': ['ყველა აკორდი ფანდურზე იკვრება', 'Every chord is playable on the panduri'], 'cpro.ls.v.tab': ['ტაბულატურა სწორია', 'Tablature is valid'], 'cpro.ls.v.secs': ['გაკვეთილის ნაწილები', 'Lesson sections'], 'cpro.ls.v.rights': ['ჩანაწერის გამოქვეყნების უფლება', 'Right to publish the recording'], 'cpro.ls.v.ai': ['AI შემოთავაზებები განხილულია', 'AI suggestions reviewed'], 'cpro.ls.v.unconf': ['დაუდასტურებელი რითმის დრო', 'Unconfirmed rhythm timing'],
   'cpro.ls.rights': ['ვადასტურებ, რომ ამ ჩანაწერის გავრცელების უფლება მაქვს (ჩანაწერიც გამოქვეყნდება)', 'I confirm I have the right to distribute this recording (the recording is published too)'], 'cpro.ls.ackWarn': ['გაფრთხილებები გადავამოწმე', 'I reviewed the warnings'], 'cpro.ls.blocked': ['კრიტიკული შეცდომაა — გამოქვეყნება დაბლოკილია.', 'There is a critical error — publishing is blocked.'],
@@ -268,8 +271,15 @@ PD.cpro = PD.cpro || {};
   /** an event in the editor it belongs to: selected, the playhead on it, that workspace in front */
   L.openEvent = e => { const ws = { chord: 'chords', rhythm: 'rhythm', note: 'piano', lyric: 'arrange', section: 'arrange', marker: 'arrange' }[e.type] || 'arrange'; E().seek(C.ev.s(e)); C.sel.set([e.id]); U().go(ws); if (C.arr && C.arr.scrollTo) C.arr.scrollTo(C.ev.s(e)); };
   /** the learner's real lesson page with this draft; Creator Pro waits behind it */
-  L.preview = () => {
-    const p = P(); if (!p || !PD.musicLib) return; const D = C.compile(p, { public: true }); D.creator.preview = true; PD.musicLib.setPreview(p.id, D); PD.store.set('ml.student', p.id); PD.lessons.reload();
+  L.preview = async () => {
+    const p = P(); if (!p || !PD.musicLib) return;
+    const D = C.compile(p, { public: true }), audio = p.assets.find(a => a.main && a.kind === 'audio');
+    const key = audio && C.eng.blobKey(p.id, audio.id);
+    const blob = key && await PD.blobs.get(key).catch(() => null);
+    if (P() !== p || document.getElementById('cpro-back')) return;
+    D.creator.preview = true;
+    PD.store.set('ml.student', p.id);
+    PD.musicLib.setPreview(p.id, D, blob ? key : null);
     const keepPos = E().position(), keepWs = C.ws.active, keepSel = [...C.sel.ids]; E().pause(); C.ui.hide(); PD.app.go('lesson', p.id);
     const at = h('input', { type: 'text', value: C.fmt(keepPos), class: 'mono', style: 'width:96px;background:#1C1C20;color:#fff;border:1px solid #444;border-radius:5px;padding:3px 6px' }), ws = U().sel([['chords', t('cpro.ws.chords')], ['rhythm', t('cpro.ws.rhythm')], ['piano', t('cpro.ws.piano')], ['arrange', t('cpro.ws.arrange')], ['lesson', t('cpro.ws.lesson')]], keepWs === 'lesson' ? 'chords' : keepWs || 'arrange');
     const bar = h('div', { id: 'cpro-back', style: 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;background:#18181B;border:1px solid #D7A574;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#F5F5F7;font:12px system-ui;max-width:94vw;flex-wrap:wrap' }, [h('b', { text: 'PANDURI Creator Pro' }), h('span', { style: 'color:#9A9AA3;max-width:360px', text: t('cpro.ls.previewNote') }), h('span', { text: t('cpro.ls.backAt') }), at, ws, h('button', { style: 'background:#D7A574;color:#18110C;border:0;border-radius:6px;padding:5px 10px;font-weight:650;cursor:pointer', text: t('cpro.ls.back'), onclick: () => { bar.remove(); PD.musicLib.setPreview(p.id, null); PD.store.del('ml.student'); PD.lessons.reload(); C.ui.show(); const s = C.parseTime(at.value); if (s != null) { E().seek(s); if (at.value === C.fmt(keepPos) && keepSel.length) C.sel.set(keepSel.filter(id => S().ev(id))); else { const c = P().events.find(e => e.type === 'chord' && C.ev.s(e) <= s + .001 && C.ev.e(e) > s); if (c) C.sel.set([c.id]); } } U().go(ws.value); } })]);
@@ -286,6 +296,59 @@ PD.cpro = PD.cpro || {};
     if (!b || !b.size) return { ok: false, a, why: t('cpro.ls.aud.missing', { f: a.name }) };
     if (b.size > 50 * 1024 * 1024) return { ok: false, a, why: t('cpro.ls.aud.big', { f: a.name, m: (b.size / 1048576).toFixed(1) }) };
     return { ok: true, a, b, ext };
+  }
+  let bundling = null;
+  L.exportBundle = () => bundling || (bundling = exportBundle().finally(() => { bundling = null; }));
+  async function exportBundle() {
+    const p = P();
+    if (!p || L.validate().some(x => x.lvl === 'err')) {
+      U().toast(t('cpro.ls.blocked'));
+      return false;
+    }
+    const a = p.assets.find(x => x.main && x.kind === 'audio');
+    if (a && !p.meta.rights) {
+      U().toast(t('cpro.ls.aud.rights'));
+      return false;
+    }
+    const d = C.compile(p, { public: true });
+    d.assets = [];
+    delete d.creator.preview;
+    const encoder = new TextEncoder(), files = [];
+    try {
+      if (a) {
+        U().toast(t('cpro.ls.bundleWork'));
+        const regions = p.events.filter(e => e.asset === a.id && e.type === 'audio' && !e.muted);
+        const region = regions[0], track = region && S().track(region.trackId);
+        const original = regions.length === 1 && !track?.mute && Math.abs(C.ev.s(region)) < .0005 &&
+          !(region.off || region.gain || region.fin || region.fout) && Math.abs(C.ev.d(region) - a.dur) < .001;
+        let blob, ext;
+        if (original && AUD_OK.includes(a.ext)) {
+          ext = a.ext;
+          const key = C.eng.blobKey(p.id, a.id);
+          blob = await PD.blobs.get(key).catch(() => null);
+          if (!blob && (a.path || a.playPath) && PD.cloud?.storage) {
+            blob = await PD.cloud.storage.read(a.path || a.playPath, 'creator-audio').catch(() => null);
+          }
+        } else if (regions.length && P() === p) {
+          const only = new Set(regions.map(e => e.trackId));
+          const buffer = await E().render({ from: 0, to: d.duration, sr: 44100, only, click: false });
+          blob = new Blob([E().wav(buffer, { bits: 16 })], { type: 'audio/wav' });
+          ext = 'wav';
+        }
+        if (!blob?.size) {
+          U().toast(t('cpro.ls.aud.missing', { f: a.name }));
+          return false;
+        }
+        files.push(await C.zipFile('reference.' + ext, blob));
+      }
+      files.unshift({ name: 'lesson.json', data: encoder.encode(JSON.stringify(d)) });
+      C.ui.download(C.zip(files), p.id + '.panduri-lesson.zip');
+      U().toast(t('cpro.ls.bundleDone'));
+      return true;
+    } catch (e) {
+      U().toast(t('cpro.err', { e: e.message || e }));
+      return false;
+    }
   }
   /** Publish: one at a time (a double click or a retry while it runs joins the same run) */
   let publishing = null, lastSnap = null;
@@ -364,7 +427,7 @@ PD.cpro = PD.cpro || {};
       const rights = h('input', { type: 'checkbox' }); rights.checked = !!P().meta.rights; rights.onchange = () => { setM('rights', rights.checked); S().setPath('lesson.publishAudio', rights.checked, 'meta'); };
       const ack = h('input', { type: 'checkbox' }), pub = h('button', { class: 'pri', text: P().lesson.status === 'published' ? (ka() ? 'ახალი ვერსიის გამოქვეყნება' : 'Publish a new version') : t('cpro.ls.publish') }); pub.disabled = !!errs.length || (warns.length && !ack.checked); ack.onchange = () => { pub.disabled = !!errs.length || (warns.length && !ack.checked); };
       pub.onclick = async () => { if (L.isPublishing()) return; pub.disabled = true; pub.textContent = t('cpro.ls.publishing'); await L.publish(); paintVal(); };
-      valBox.append(...[h('label', { class: 'row' }, [rights, h('span', { text: t('cpro.ls.rights') })]), warns.length ? h('label', { class: 'row' }, [ack, h('span', { text: t('cpro.ls.ackWarn') })]) : null, errs.length ? h('div', { class: 'cpr-note warn', text: t('cpro.ls.blocked') }) : null, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { text: t('cpro.ls.preview'), onclick: L.preview }), pub, P().lesson.status === 'published' ? h('button', { class: 'danger', text: t('cpro.ls.unpublish'), onclick: L.unpublish }) : null]), P().lesson.publishedRev ? h('div', { class: 'mut', text: (ka() ? 'გამოქვეყნებული ვერსია: ' : 'Published revision: ') + P().lesson.publishedRev + (P().lesson.publishedAt ? ' · ' + new Date(P().lesson.publishedAt).toLocaleString() : '') }) : null].filter(Boolean)); };
+      valBox.append(...[h('label', { class: 'row' }, [rights, h('span', { text: t('cpro.ls.rights') })]), warns.length ? h('label', { class: 'row' }, [ack, h('span', { text: t('cpro.ls.ackWarn') })]) : null, errs.length ? h('div', { class: 'cpr-note warn', text: t('cpro.ls.blocked') }) : null, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { text: t('cpro.ls.preview'), onclick: L.preview }), h('button', { text: t('cpro.ls.bundle'), disabled: !!errs.length, onclick: L.exportBundle }), pub, P().lesson.status === 'published' ? h('button', { class: 'danger', text: t('cpro.ls.unpublish'), onclick: L.unpublish }) : null]), P().lesson.publishedRev ? h('div', { class: 'mut', text: (ka() ? 'გამოქვეყნებული ვერსია: ' : 'Published revision: ') + P().lesson.publishedRev + (P().lesson.publishedAt ? ' · ' + new Date(P().lesson.publishedAt).toLocaleString() : '') }) : null].filter(Boolean)); };
     const status = U().sel(['draft', 'analyzing', 'editing', 'review', 'published', 'unpublished', 'archived'].map(s => [s, t('cpro.ls.s.' + s)]), p.lesson.status || 'draft', v => S().setPath('lesson.status', v, 'meta'));
     /* one part of the lesson at a time: details · sections and practice · lyrics · check and publish */
     if (!document.getElementById('cpr-ls-css')) document.head.append(h('style', { id: 'cpr-ls-css', text: '.ls-body{position:absolute;inset:0;overflow:auto;padding:16px 20px 40px}.ls-body>.ls-in{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.ls-body .cpr-panel{background:transparent;border:0;border-radius:0}.ls-body .cpr-panel>.hd{background:transparent;border-bottom:1px solid var(--line);padding:6px 0}.ls-body .cpr-panel>.bd{padding:12px 0;overflow:visible}' }));

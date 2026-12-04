@@ -92,6 +92,11 @@ PD.cpro = PD.cpro || {};
         return b;
       }), more),
       group(action('undo', 'edit.undo'), action('redo', 'edit.redo')),
+      h('div', { class: 'ar-tool-group', role: 'group', 'aria-label': t('cpro.guide.title') },
+        ['down', 'up'].map(dir => ui().btn({
+          text: t('cpro.guide.' + dir), aria: t('cpro.guide.' + dir), cmd: 'rhythm.' + dir,
+          tip: t('cpro.guide.at')
+        }))),
       h('span', { class: 'sp' }),
       group(action('wave', 'audio.import', t('cpro.b.import')), globals),
       group(action('minus', 'view.zoomOut'), action('plus', 'view.zoomIn'), action(null, 'view.fit', PD.i18n.lang === 'ka' ? 'მორგება' : 'Fit')),
@@ -307,7 +312,7 @@ PD.cpro = PD.cpro || {};
         g.fillStyle = '#F2EDE6'; g.font = '600 12px system-ui'; g.fillText((e.lock ? '🔒' : '') + (e.name || 'N.C.'), x + 6, mid + 4);
         if (hh > 40 && w > 60) { const v = e.voicing || (C.voicingsOf(e.name)[0] || {}).frets; g.fillStyle = '#9A9AA3'; g.font = '10px ui-monospace,monospace'; g.fillText(v ? v.join('-') : '—', x + 6, mid + 17); if (e.simplified) { g.fillStyle = '#F0C98A'; g.fillText('≈ ' + e.simplified, x + 50, mid + 17); } }
       } else if (e.type === 'rhythm') {
-        const K = C.STROKES[e.k] || C.STROKES.d, c2 = (K.acc || e.acc) ? '#FF6B61' : KC[e.k] || '#8BC7A9', bw = Math.max(9, Math.min(18, w));
+        const K = C.STROKES[e.k] || C.STROKES.d, c2 = (K.acc || e.acc) ? '#FF6B61' : e.guide ? '#F3C89E' : KC[e.k] || '#8BC7A9', bw = Math.max(9, Math.min(18, w));
         rr(x - .5, y + 4, bw, hh - 8, 3); g.fillStyle = c2 + (sl ? 'FF' : '44'); g.fill(); g.strokeStyle = c2; g.stroke();
         if (e.vel != null && hh > 30) { const vh = (hh - 10) * e.vel / 127; g.fillStyle = c2 + '66'; g.fillRect(x + 1, y + hh - 5 - vh, 2, vh); }
         g.fillStyle = sl ? '#111' : '#F5F5F7'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText(K.sym, x + bw / 2, mid + 4); g.textAlign = 'left';
@@ -490,7 +495,13 @@ PD.cpro = PD.cpro || {};
     if (row.g === 'key') { const k = await ui().prompt(t('cpro.a.keyQ'), P().meta.key || 'Am'); if (k) S().tx('Key', () => S().add({ type: 'key', trackId: '_keys', tb: 'abs', s, d: 4, name: k })); return; }
     const tr = row.t; if (!tr || tr.lock) return; const tb = tr.tb || 'mus', B = tm().barAt(tm().secondsToTicks(s));
     const mk = (o, d) => Object.assign(tb === 'mus' ? { tb: 'mus', tk: tm().secondsToTicks(s), dk: tm().secondsToTicks(s + d) - tm().secondsToTicks(s) } : { tb: 'abs', s, d }, o, { trackId: tr.id, src: 'manual' });
-    if (tr.kind === 'rhythm') { const grid = C.GRIDS[A.snapVal()] || C.PPQ / 4, d = tm().ticksToSeconds(tm().secondsToTicks(s) + (typeof grid === 'number' ? grid : C.PPQ / 4)) - s; const ev = S().tx('Add stroke', () => S().add(mk({ type: 'rhythm', k: A.pencilK, vel: /[DU]/.test(A.pencilK) ? 112 : 90 }, d))); C.sel.set([ev.id]); C.ed && C.ed.audition && C.ed.audition(ev); return; }
+    if (tr.kind === 'rhythm') {
+      if (C.guideKinds.includes(A.pencilK)) {
+        const guide = C.putGuide(tr, s, A.pencilK);
+        if (guide) C.sel.set([guide.id]);
+        return;
+      }
+      const grid = C.GRIDS[A.snapVal()] || C.PPQ / 4, d = tm().ticksToSeconds(tm().secondsToTicks(s) + (typeof grid === 'number' ? grid : C.PPQ / 4)) - s; const ev = S().tx('Add stroke', () => S().add(mk({ type: 'rhythm', k: A.pencilK, vel: /[DU]/.test(A.pencilK) ? 112 : 90 }, d))); C.sel.set([ev.id]); C.ed && C.ed.audition && C.ed.audition(ev); return; }
     if (tr.kind === 'chords') { const last = S().of(tr.id).filter(z => C.ev.s(z) < s).pop(), n = await ui().prompt(t('cpro.a.chordQ'), last ? last.name : 'Em'); if (!n) return; const p = C.parseChord(n); if (!p) return ui().toast(t('cpro.a.badChord', { n })); const next = S().of(tr.id).find(z => C.ev.s(z) > s + .01), end = next ? C.ev.s(next) : tm().ticksToSeconds(B.tk + B.len); const ev = S().tx('Add chord', () => S().add(mk({ type: 'chord', name: n, root: p.root, q: p.q }, Math.max(.1, end - s)))); C.sel.set([ev.id]); return; }
     if (tr.kind === 'melody' || tr.kind === 'solo' || tr.kind === 'midi') { const notes = S().of(tr.id).filter(z => z.type === 'note'), lo = notes.length ? Math.min(...notes.map(z => z.m)) - 1 : 55, hi = notes.length ? Math.max(...notes.map(z => z.m)) + 1 : 80, m = Math.round(hi - (yIn - 4) / (row.h - 10) * (hi - lo)), grid = C.GRIDS[A.snapVal()] || C.PPQ / 2, d = tm().ticksToSeconds(tm().secondsToTicks(s) + (typeof grid === 'number' ? grid : C.PPQ / 2)) - s; const ev = S().tx('Add note', () => S().add(mk(Object.assign({ type: 'note', m: C.clamp(m, 30, 100), vel: 90 }, C.ed && C.ed.tabFor ? C.ed.tabFor(m) : {}), d))); C.sel.set([ev.id]); C.vi.note(E().ctx, E().dest(tr.id), { m: ev.m, vel: .7, dur: .4 }); return; }
     if (tr.kind === 'lyrics') { const n = await ui().prompt(t('cpro.a.lyricQ'), ''); if (n) S().tx('Add lyrics', () => S().add(mk({ type: 'lyric', text: n, kind: n.includes(' ') ? 'line' : 'word' }, Math.max(.4, n.length * .18)))); return; }
@@ -542,7 +553,7 @@ PD.cpro = PD.cpro || {};
     const common = [{ cmd: 'edit.cut' }, { cmd: 'edit.copy' }, { cmd: 'edit.duplicate' }, { cmd: 'edit.delete' }, '-', { label: t('cpro.ctx.lock'), check: !!ev.lock, run: () => C.cmd.run('edit.lock') }, { label: t('cpro.ctx.tb') + ' (' + (ev.tb === 'mus' ? 'musical' : 'absolute') + ')', run: () => C.cmd.run('edit.timeBase') }, { label: t('cpro.ctx.loopHere'), run: () => E().setLoop(C.ev.s(ev), C.ev.e(ev), true) }, { label: t('cpro.ctx.inspector'), run: () => { ui().layout.showRight = true; } }];
     if (ev.type === 'audio') ui().menu(x, y, [{ label: t('cpro.ctx.split'), run: () => A.split([ev], E().position()) }, { cmd: 'edit.fadeIn' }, { cmd: 'edit.fadeOut' }, { cmd: 'edit.crossfade' }, { label: t('cpro.ctx.fadeReset'), run: () => S().tx('Fades', () => S().set(ev.id, { fin: 0, fout: 0 })) }, { label: t('cpro.ctx.gain'), run: async () => { const v = await ui().prompt('Gain (dB)', ev.gain || 0); if (v != null && isFinite(+v)) S().tx('Gain', () => S().set(ev.id, { gain: C.clamp(+v, -60, 24) })); } }, { label: t('cpro.ctx.analyze'), run: () => { C.sel.range = { a: C.ev.s(ev), b: C.ev.e(ev) }; C.cmd.run('ai.region'); } }, '-'].concat(common));
     else if (ev.type === 'chord') ui().menu(x, y, [{ label: t('cpro.ctx.change'), run: () => C.ed && C.ed.edit(ev) }, ...(ev.alts && ev.alts.length ? [{ head: t('cpro.ctx.alts') }].concat(ev.alts.map(n => ({ label: n, run: () => { const p = C.parseChord(n) || {}; S().tx('Chord', () => S().set(ev.id, { name: n, root: p.root, q: p.q, voicing: null, edited: true, src: ev.src === 'ai' ? 'ai' : ev.src })); } }))) : []), '-', { cmd: 'edit.quantize' }].concat(common));
-    else if (ev.type === 'rhythm') ui().menu(x, y, Object.keys(C.STROKES).map(k => ({ label: C.STROKES[k].sym + '  ' + PD.i18n.pick({ ka: C.STROKES[k].ka, en: C.STROKES[k].en }), check: ev.k === k, run: () => C.sel.events().forEach(() => 0) || S().tx('Stroke', () => C.sel.events().forEach(z => z.type === 'rhythm' && S().set(z.id, { k, edited: true, sug: false }))) })).concat(['-', { cmd: 'edit.quantize' }, { cmd: 'edit.unquantize' }], common));
+    else if (ev.type === 'rhythm') ui().menu(x, y, (ev.guide ? C.guideKinds : Object.keys(C.STROKES)).map(k => ({ label: C.STROKES[k].sym + '  ' + PD.i18n.pick({ ka: C.STROKES[k].ka, en: C.STROKES[k].en }), check: ev.k === k, run: () => C.sel.events().forEach(() => 0) || S().tx('Stroke', () => C.sel.events().forEach(z => z.type === 'rhythm' && S().set(z.id, { k, edited: true, sug: false }))) })).concat(['-', { cmd: 'edit.quantize' }, { cmd: 'edit.unquantize' }], common));
     else if (ev.type === 'note') ui().menu(x, y, [{ label: '+1 ' + (PD.i18n.lang === 'ka' ? 'ნახევარტონი' : 'semitone'), run: () => C.cmd.run('note.transpose', 1) }, { label: '−1', run: () => C.cmd.run('note.transpose', -1) }, { label: '+12', run: () => C.cmd.run('note.transpose', 12) }, { label: '−12', run: () => C.cmd.run('note.transpose', -12) }, '-', { cmd: 'edit.quantize' }, { cmd: 'edit.unquantize' }].concat(common));
     else ui().menu(x, y, [{ label: t('cpro.ctx.change'), run: () => C.ed && C.ed.edit(ev) }].concat(common));
   }

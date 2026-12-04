@@ -98,14 +98,30 @@ PD.musicLib = (() => {
   const previews = () => (PD.cloud && PD.cloud.isOwner && PD.store.get(PREV, {})) || {};
   function data(id) {
     const pv = previews()[id]; if (pv) return Object.assign({}, pv, { _from: 'preview' });
+    if (SHIPPED[id] && SHIPPED[id].bundled) return Object.assign({}, SHIPPED[id], { _from: 'shipped' });
     const p = published()[id]; if (p && p.data && p.data.beats) return Object.assign({}, p.data, { _from: 'published', _verified: !!p.verified });
     return SHIPPED[id] ? Object.assign({}, SHIPPED[id], { _from: 'shipped' }) : null;
   }
   const ids = () => { const pub = published(), pv = previews(); return ORDER.concat(Object.keys(pub).filter(id => !ORDER.includes(id) && pub[id].data && pub[id].data.beats), Object.keys(pv).filter(id => !ORDER.includes(id) && !(pub[id] && pub[id].data && pub[id].data.beats) && pv[id] && pv[id].beats)); };
   const audioUrl = path => { const c = PD.cloud && PD.cloud.config && PD.cloud.config(); return c && c.url && path ? c.url.replace(/\/$/, '') + '/storage/v1/object/public/lesson-audio/' + path.split('/').map(encodeURIComponent).join('/') : null; };
+  const previewAudio = new Map();
+  function bundledAudio(id) {
+    const d = SHIPPED[id], path = d && d.bundledAudio;
+    if (!path) return null;
+    PD.assets.media[path] = path;
+    return path;
+  }
   /** the recording of song id: { key (for the lesson engine), url (for the player) } or null */
   async function audioOf(id) {
-    const p = published()[id], path = p && p.audio;
+    const key = previewAudio.get(id);
+    if (previews()[id] && key) {
+      const blob = await PD.blobs.get(key).catch(() => null);
+      if (blob) return { key: 'blob:' + key, url: URL.createObjectURL(blob), kind: 'preview' };
+    }
+    const current = data(id);
+    const bundled = current && current._from === 'shipped' && bundledAudio(id);
+    if (bundled) return { key: bundled, url: bundled, kind: 'bundled' };
+    const p = current && current._from === 'published' ? published()[id] : null, path = p && p.audio;
     if (path) { const u = audioUrl(path); if (u) { PD.assets.media['lesson-audio/' + path] = u; return { key: 'lesson-audio/' + path, url: u, kind: 'published' }; } }
     const b = await PD.blobs.get(OWN + id).catch(() => null);
     if (b) return { key: 'blob:' + OWN + id, url: URL.createObjectURL(b), kind: 'own' };
@@ -113,6 +129,8 @@ PD.musicLib = (() => {
   }
   const hasOwn = id => !!PD.store.get('ml.hasOwn', {})[id];
   function stemKey(id) {
+    if (previews()[id] && previewAudio.has(id)) return 'blob:' + previewAudio.get(id);
+    if (SHIPPED[id]?.bundled) return bundledAudio(id) || (hasOwn(id) ? 'blob:' + OWN + id : null);
     const p = published()[id];
     if (p && p.audio && audioUrl(p.audio)) { PD.assets.media['lesson-audio/' + p.audio] = audioUrl(p.audio); return 'lesson-audio/' + p.audio; }
     return hasOwn(id) ? 'blob:' + OWN + id : null;
@@ -218,6 +236,15 @@ PD.musicLib = (() => {
     if (c.v && c.v.length === 3) { const mine = PD.curriculum.teacherShapeFingers && PD.curriculum.teacherShapeFingers(c.v), tf = mine ? null : PD.theory.teacherFingers(c.v); return { name: nm, frets: c.v, fingers: mine || (tf ? tf.fingers : [0, 0, 0]), own: true }; }
     return shape(nm);
   }
+  function strokeIndex(strokes, seconds) {
+    let left = 0, right = strokes.length;
+    while (left < right) {
+      const mid = (left + right) >>> 1;
+      if (strokes[mid].t <= seconds) left = mid + 1;
+      else right = mid;
+    }
+    return left - 1;
+  }
   const KD = { d: ['down', 0], D: ['down', 1], u: ['up', 0], U: ['up', 1], m: ['mute', 0], s: ['down', 0], c: ['down', 0] };
   function chordEvents(D) {
     const { chord, N } = PD.build, n = D.beats.length - 1, ev = [], shapes = {};
@@ -289,7 +316,7 @@ PD.musicLib = (() => {
       desc: C && C.desc && (C.desc.ka || C.desc.en) ? C.desc : { ka: facts, en: facts },
       bpm: D.bpm, meter: [D.meter && D.meter.beatsPerBar || 4, D.meter && D.meter.sub === 3 ? 8 : 4], meterLabel: D.meter && D.meter.label,
       song: D.id || id, stems: key ? { full: key } : null, refOffset: 0, beatMap: D.beats, countIn: 4, cycle: null,
-      songRhythm: R0 ? R0.id : null, beatStrokes: r0 ? r0.strokes : null, shapes, events: ev, sections: secs,
+      songRhythm: R0 ? R0.id : null, beatStrokes: r0 ? r0.strokes : null, strokeGuides: D.strokeGuides || null, shapes, events: ev, sections: secs,
       stages, stageNames: C ? STAGE_NAME : null, stageDesc: C ? STAGE_DESC : null,
       technique: { kind: 'rhythm' }, skills: melodic ? ['notes', 'melody'] : ['chords', 'strumming', 'rhythm']
     };
@@ -506,7 +533,13 @@ PD.musicLib = (() => {
         .map(([k, key]) => h('button', { class: 'btn small' + (k === 'verify' ? ' primary' : ''), 'data-t': key, onclick: () => go(k) })),
       previews()[id] ? h('button', { class: 'btn small ghost', 'data-t': 'ml.previewOff', onclick: () => { setPreview(id, null); PD.app.render(); } }) : null]);
   }
-  function setPreview(id, d) { const m = PD.store.get(PREV, {}) || {}; if (d) m[id] = d; else delete m[id]; PD.store.set(PREV, m); PD.lessons.reload(); }
+  function setPreview(id, d, blobKey) {
+    if (d && blobKey) previewAudio.set(id, blobKey); else previewAudio.delete(id);
+    const m = PD.store.get(PREV, {}) || {};
+    if (d) m[id] = d; else delete m[id];
+    PD.store.set(PREV, m);
+    PD.lessons.reload();
+  }
 
   /* the player: the recording itself (pitch kept when slowed), everything else follows its clock */
   function player(pl, body, id, D) {
@@ -563,11 +596,21 @@ PD.musicLib = (() => {
       } else if (D.chords[k + 1]) { const s = nxt.querySelectorAll('small')[1]; if (s) s.textContent = Math.max(0, D.chords[k + 1].t - x).toFixed(1) + ' s'; }
       // the stroke of the rhythm now
       const b = beatAt(D, x);
-      if (D.strokes && D.strokes.length) {
-        let j = -1; D.strokes.forEach((s, i) => { if (s.t <= x + .02) j = i; });
+      const guides = D.strokeGuides && D.strokeGuides.length ? D.strokeGuides : null;
+      const strokes = guides || D.strokes;
+      if (strokes && strokes.length) {
+        const j = strokeIndex(strokes, x + (guides ? 0 : .02));
+        const active = j >= 0 && (!guides || x - strokes[j].t <= .25) ? j : -1;
         const a0 = Math.max(0, j - 3), key = 'S' + a0;
-        if (strk._k !== key) { strk._k = key; strk.innerHTML = ''; D.strokes.slice(a0, a0 + 9).forEach(s => strk.append(h('span', { class: /[DU]/.test(s.k) || s.a ? 'acc' : '', text: { d: '↓', D: '↓', u: '↑', U: '↑', r: '·', m: '×', s: String(s.s || 1), c: '•' }[s.k] || '↓' }))); }
-        if (j !== lastS || force) { lastS = j; strk.querySelectorAll('span').forEach((e, i) => e.classList.toggle('on', a0 + i === j && !audio.paused)); }
+        if (strk._k !== key) {
+          strk._k = key;
+          strk.innerHTML = '';
+          strokes.slice(a0, a0 + 9).forEach(s => {
+            const symbol = { d: '↓', D: '↓', u: '↑', U: '↑', r: '·', m: '×', s: String(s.s || 1), c: '•' }[s.k] || '↓';
+            strk.append(h('span', { class: /[DU]/.test(s.k) || s.a ? 'acc' : '', title: guides ? PD.fmtTime(s.t) : '', text: symbol }));
+          });
+        }
+        if (active !== lastS || force) { lastS = active; strk.querySelectorAll('span').forEach((e, i) => e.classList.toggle('on', a0 + i === active && (guides || !audio.paused))); }
         if (lyr) lyr.at(x); if (grid) grid.at(x, b); if (tabv) tabv.at(x); return;
       }
       const R = rhythmAt(D, b), P = pattern(R), span = P.span, inP = (((b - (R ? R.from : 0)) % span) + span) % span;
@@ -674,7 +717,7 @@ PD.musicLib = (() => {
 
   return {
     boot, data, ids, shipped: id => SHIPPED[id] || null, published, previews, setPreview, reviewData, loadPublished,
-    lessonOf, stage, chordShape, metronome, barOf, meters, builderStages, STAGE, sheet, route, shape, chordSVG, loadOwn, dropOwn, parse, pattern, patText, tab, octaveFor, syllables, beatAt, timeAt, chordIdx, chordAt, audioOf, audioUrl,
+    lessonOf, stage, strokeIndex, chordShape, metronome, barOf, meters, builderStages, STAGE, sheet, route, shape, chordSVG, loadOwn, dropOwn, parse, pattern, patText, tab, octaveFor, syllables, beatAt, timeAt, chordIdx, chordAt, audioOf, audioUrl,
     get loaded() { return loaded; }
   };
 })();
