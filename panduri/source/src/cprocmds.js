@@ -3,6 +3,12 @@
    Learn and the buttons all run these), and the entrance from the app.
    ===================================================================== */
 PD.i18n.add({
+  'cpro.c.note.addAt': ['ნოტის დამატება', 'Add note'],
+  'cpro.c.section.addAt': ['მონაკვეთის მონიშვნა', 'Mark section'],
+  'cpro.c.view.focusTime': ['Playhead-თან მიახლოება', 'Zoom around playhead'],
+  'cpro.desk.noteLength': ['ხანგრძლივობა', 'Duration'],
+  'cpro.desk.sectionTitle': ['მონაკვეთის სახელი', 'Section name'],
+  'cpro.desk.selection': ['{a}–{b}', '{a}–{b}'],
   'cpro.c.file.new': ['ახალი პროექტი', 'New project'], 'cpro.c.file.open': ['პროექტის გახსნა…', 'Open project…'], 'cpro.c.file.browser': ['პროექტები', 'Project browser'], 'cpro.c.file.save': ['შენახვა', 'Save project'], 'cpro.c.file.saveAs': ['შენახვა როგორც…', 'Save as…'], 'cpro.c.file.versions': ['ვერსიების ისტორია', 'Version history'],
   'cpro.c.file.importPackage': ['.panduri-ის გახსნა', 'Open a .panduri package'], 'cpro.c.file.exportPackage': ['.panduri-ის ექსპორტი', 'Export a .panduri package'], 'cpro.c.file.close': ['Creator Pro-დან გასვლა', 'Close Creator Pro'],
   'cpro.c.edit.undo': ['Undo', 'Undo'], 'cpro.c.edit.redo': ['Redo', 'Redo'], 'cpro.c.edit.history': ['History', 'History view'], 'cpro.c.edit.cut': ['ამოჭრა', 'Cut'], 'cpro.c.edit.copy': ['კოპირება', 'Copy'], 'cpro.c.edit.paste': ['ჩასმა', 'Paste'], 'cpro.c.edit.duplicate': ['დუბლირება', 'Duplicate'], 'cpro.c.edit.delete': ['წაშლა', 'Delete selection'],
@@ -96,6 +102,52 @@ PD.cpro = PD.cpro || {};
   /* ---- chords ---- */
   add('chord.add', 'chords', async arg => { let name = typeof arg === 'string' ? arg : arg && arg.name; const s = arg && arg.s != null ? arg.s : E().position(); if (!name) name = await U().prompt(t('cpro.a.chordQ'), 'Em'); if (!name) return; const e = C.placeChord(name, s, arg && arg.track); if (e) { C.sel.set([e.id]); C.ed.audition(e); } });
   add('chord.library', 'chords', () => U().go('chords'));
+  add('note.addAt', 'lesson', async () => {
+    const p = P(), at = E().position(), picked = curT();
+    const tr = picked && ['melody', 'solo'].includes(picked.kind) ? picked : p.tracks.find(track => track.kind === 'melody');
+    if (tr?.lock) return U().toast(t('cpro.a.locked'));
+    const notes = PD.instrument.profile.strings.map((string, index) => [index + 1, string.label]);
+    const string = U().sel(notes, 1);
+    const listFrets = () => Array.from({ length: PD.instrument.fretCount + 1 }, (_, f) =>
+      [f, f + ' · ' + PD.theory.name(PD.theory.midi(+string.value, f))]);
+    const box = PD.h('div', { class: 'col' });
+    let fret;
+    const refill = () => {
+      const next = U().sel(listFrets(), fret?.value || 0);
+      const field = U().field(t('cpro.i.fret'), next);
+      if (fret) fret.closest('label').replaceWith(field); else box.append(field);
+      fret = next;
+    };
+    string.onchange = refill;
+    box.append(U().field(t('cpro.i.str'), string));
+    refill();
+    const lengths = U().sel([['1/8', '♪ 1/8'], ['1/4', '♩ 1/4'], ['1/2', '𝅗𝅥 1/2'], ['1/1', '𝅝 1/1']], '1/4');
+    box.append(U().field(t('cpro.desk.noteLength'), lengths));
+    const ok = await U().dialog({
+      title: t('cpro.c.note.addAt') + ' · ' + C.fmt(at), body: box,
+      buttons: [{ label: t('cpro.cancel'), value: false }, { label: t('cpro.c.note.addAt'), value: true, pri: true }]
+    });
+    if (!ok || P() !== p || (tr && (!S().track(tr.id) || S().track(tr.id).lock))) return;
+    const str = +string.value, f = +fret.value, tick = tm().secondsToTicks(at);
+    const duration = tm().ticksToSeconds(tick + C.GRIDS[lengths.value]) - at;
+    const e = S().tx('Add note', () => {
+      const track = tr || S().addTrack({ kind: 'melody' });
+      return S().add({ type: 'note', trackId: track.id, tb: 'abs', s: at, d: duration, m: PD.theory.midi(str, f), str, fret: f, vel: 90 });
+    });
+    C.sel.track = e.trackId;
+    C.sel.set([e.id]);
+  });
+  add('section.addAt', 'lesson', async () => {
+    const p = P(), range = C.sel.range, start = range && range.b > range.a ? range.a : E().position();
+    const name = await U().prompt(t('cpro.desk.sectionTitle'), '');
+    if (P() !== p || !name?.trim()) return;
+    const tick = tm().secondsToTicks(start);
+    const next = p.events.filter(e => e.type === 'section' && C.ev.s(e) > start + .001).sort((a, b) => C.ev.s(a) - C.ev.s(b))[0];
+    const end = range && range.b > range.a ? range.b : next ? C.ev.s(next) : tm().ticksToSeconds(tick + tm().barAt(tick).len);
+    const e = S().tx('Add section', () => S().add({ type: 'section', trackId: '_sections', tb: 'abs', s: start, d: end - start, name: name.trim(), kind: 'phrase' }));
+    U().layout.globals = true;
+    C.sel.set([e.id]);
+  });
   /* ---- tempo ---- */
   add('tempo.add', 'tempo', arg => { if (tm().anchors.length) return U().toast(t('cpro.anchored')); const s = arg && arg.s != null ? arg.s : E().position(), bpm = arg && arg.bpm || Math.round(tm().getTempoAtTime(s)); const T = tm(), tk = T.snapTicks(T.secondsToTicks(s), 'beat'); S().tx('Tempo point', () => S().tempo(M => { M.tempos = M.tempos.filter(x => Math.abs(x.tk - tk) > 1).concat([{ tk, bpm }]).sort((a, b) => a.tk - b.tk); M.tempos[0].tk = 0; M.rebuild(); })); });
   add('tempo.tap', 'tempo', () => C.tapTempo && C.tapTempo());
@@ -112,6 +164,7 @@ PD.cpro = PD.cpro || {};
     S().tx('Free tempo', () => S().tempo(M => { lines.forEach(q => { if (locked.has(Math.round(q.tk))) { kept++; return; } const want = q.s, near = tr.reduce((b, x) => Math.abs(x - want) < Math.abs(b - want) ? x : b); if (Math.abs(near - want) < 60 / T.tempoAtTicks(q.tk) * .35) { M.addAnchor(q.tk, near, { kind: q.lvl === 0 ? 'bar' : 'beat' }); n++; } }); })); U().toast(n + ' anchors' + (kept ? ' · 🔒 ' + kept : '')); });
   add('marker.add', 'edit', s => { const at = typeof s === 'number' ? s : E().position(), n = P().events.filter(e => e.type === 'marker').length + 1; const e = S().tx('Marker', () => S().add({ type: 'marker', trackId: '_markers', tb: 'abs', s: at, d: 0, name: (ka() ? 'მარკერი ' : 'Marker ') + n })); C.sel.set([e.id]); });
   /* ---- view ---- */
+  add('view.focusTime', 'view', () => A().focusTime());
   add('view.zoomIn', 'view', () => A().zoomAt(1.4)); add('view.zoomOut', 'view', () => A().zoomAt(1 / 1.4));
   add('view.zoomSel', 'view', () => { const r = C.sel.range || (sel() ? { a: Math.min(...C.sel.events().map(C.ev.s)), b: Math.max(...C.sel.events().map(C.ev.e)) } : null); if (r) A().zoomTo(r.a, Math.max(r.b, r.a + .05)); });
   add('view.fit', 'view', () => A().fit()); add('view.fitLoop', 'view', () => A().zoomTo(E().T.loop.a, E().T.loop.b)); add('view.vzoomIn', 'view', () => A().vzoom(1.25)); add('view.vzoomOut', 'view', () => A().vzoom(.8));

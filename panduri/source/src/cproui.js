@@ -12,6 +12,16 @@
    Panel sizes, what is shown and the layout presets are kept per device.
    ===================================================================== */
 PD.i18n.add({
+  'cpro.desk.projects': ['პროექტები', 'Projects'],
+  'cpro.desk.tools': ['სტუდიის ხელსაწყოები', 'Studio tools'],
+  'cpro.desk.toolsShort': ['ხელსაწყოები', 'Tools'],
+  'cpro.desk.timeline': ['დროის ხაზი', 'Timeline'],
+  'cpro.desk.melody': ['მელოდია', 'Melody'],
+  'cpro.desk.layout': ['სამუშაო სივრცის განლაგება', 'Workspace layout'],
+  'cpro.desk.focus': ['მთელი სივრცე დროის ხაზისთვის', 'Focus the timeline'],
+  'cpro.desk.checklist': ['გაკვეთილის მომზადება', 'Lesson preparation'],
+  'cpro.desk.export': ['გაკვეთილის ექსპორტი', 'Export lesson'],
+  'cpro.desk.empty': ['გახსენი პროექტი ან დაიწყე ახალი გაკვეთილი', 'Open a project or start a new lesson'],
   'cpro.app': ['PANDURI Creator Pro', 'PANDURI Creator Pro'], 'cpro.exit': ['გასვლა', 'Exit workspace'], 'cpro.only': ['Creator Pro მხოლოდ აპის მფლობელისთვისაა, macOS-ისა და Windows-ის აპში.', 'Creator Pro is for the app\'s owner only, in the macOS and Windows app.'],
   'cpro.onlyDesk': ['Creator Pro კომპიუტერის აპისთვისაა (macOS · Windows). ტელეფონზე და ტელევიზორში მოსწავლეები მხოლოდ გამოქვეყნებულ გაკვეთილებს ხედავენ.', 'Creator Pro is made for the computer app (macOS · Windows). On phones and TVs learners only see published lessons.'],
   'cpro.ws.arrange': ['Arrangement', 'Arrangement'], 'cpro.ws.rhythm': ['რითმი', 'Rhythm'], 'cpro.ws.piano': ['Piano Roll', 'Piano Roll'], 'cpro.ws.chords': ['აკორდები', 'Chords'], 'cpro.ws.beat': ['Beat Mapping', 'Beat Mapping'], 'cpro.ws.mixer': ['მიქსერი', 'Mixer'],
@@ -54,7 +64,7 @@ PD.cpro = PD.cpro || {};
     if (document.getElementById('cpro-css')) return;
     document.head.appendChild(h('style', { id: 'cpro-css', text: `
 .cpro{--bg:#0E1013;--bg2:#14171B;--panel:#191C21;--el:#22262C;--line:#2B3038;--c:#D7A574;--c2:#F3C89E;--fg:#F3F2EF;--mut:#A4A8B1;--dim:#7F8590;--red:#FF655B;--grn:#57BD83;--blu:#91B5D7;--vio:#B3A0DC;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);font:12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Georgian',Inter,Arial,sans-serif;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;user-select:none;-webkit-user-select:none;animation:cpIn .22s ease}
+position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);font:12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Georgian',Inter,Arial,sans-serif;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;user-select:none;-webkit-user-select:none;animation:cpIn .22s ease}
 @keyframes cpIn{from{opacity:0;transform:scale(.995)}to{opacity:1;transform:none}}
 .cpro *{box-sizing:border-box}.cpro button,.cpro input,.cpro select,.cpro textarea{font:inherit;color:inherit}
 .cpro button{background:var(--el);border:1px solid #333337;border-radius:6px;padding:4px 9px;cursor:pointer;transition:background .14s,border-color .14s,transform .1s,color .14s;white-space:nowrap;min-height:24px}
@@ -95,14 +105,18 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 .cpe-bar .pr-rec{background:rgba(239,98,98,.12);border-color:#6B2E2E;color:#EF8A8A;display:inline-flex;align-items:center;gap:6px}.cpe-bar .pr-rec.on{background:#EF6262;color:#1A0B0B;border-color:#EF6262;animation:recP 1s infinite}.cpe-tog.on{background:#20242A;border-color:#3A3E46;color:var(--fg)}
 .cpe-split{display:flex;flex-direction:column;min-height:0;flex:1}.cpe-pane{position:relative;min-height:0;display:flex;flex-direction:column}.cpe-pane.fill{flex:1 1 0}.cpe-ph{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8A8A93;font-weight:650;border-top:1px solid var(--line);background:#121317;flex:none}.cpe-ph:first-child{border-top:0}.cpe-ph .sp{flex:1}
 .cpe-hsplit{height:6px;cursor:ns-resize;background:#121317;border-top:1px solid var(--line);flex:none;position:relative}.cpe-hsplit::after{content:'';position:absolute;left:50%;top:2px;width:28px;height:2px;margin-left:-14px;border-radius:2px;background:#3A3C42}.cpe-hsplit:hover::after{background:var(--c)}
-.cpr-flow{display:flex;align-items:center;justify-content:safe center;gap:0;min-width:0;flex:1 1 0;padding:0 8px;overflow:hidden}.cpr-flow .fl-st{width:auto!important;max-width:none;display:inline-flex;align-items:center;gap:6px;border:0!important;background:transparent!important;padding:4px 6px!important;min-height:28px;border-radius:6px!important;color:var(--mut);flex:none;-webkit-app-region:no-drag}
-.cpr-flow .fl-st:hover{background:#22262C!important;color:var(--fg)}.cpr-flow .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--mono);border:1.5px solid #3A3E46;color:#8A8A93;flex:none}.cpr-flow .lb{font-size:11.5px;white-space:nowrap}.cpr-flow.compact .fl-st:not(.fl-on) .lb{display:none}.cpr-flow.tiny .lb{display:none}.cpr-flow.tiny .fl-ln{width:3px}.cpr-flow.tiny .fl-st{padding-inline:2px!important}.cpr-flow.compact .fl-st{padding-inline:3px!important}.cpr-title .nm{flex:0 1 auto;max-width:32%}.cpr-flow{min-width:180px}.cpr-flow.tiny{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}@media (max-width:1180px){.cpr-title .nm{max-width:24%}}
-.cpr-flow .fl-done .dot{background:#45CB8A;border-color:#45CB8A;color:#06140D}.cpr-flow .fl-err .dot{background:#EF6262;border-color:#EF6262;color:#1A0606}.cpr-flow .fl-warn .dot{border-color:#D8C25A;color:#D8C25A}.cpr-flow .fl-opt{opacity:.55}.cpr-flow .fl-opt .dot{border-style:dashed}
-.cpr-flow .fl-st.fl-on{color:var(--fg)}.cpr-flow .fl-st.fl-on .lb{color:var(--c2)}.cpr-flow .fl-st.fl-on{box-shadow:inset 0 -2px 0 var(--c)}.cpr-flow .fl-next:not(.fl-on) .dot{border-color:var(--c);color:var(--c2);box-shadow:0 0 0 3px rgba(216,165,115,.16)}
-.cpr-flow .fl-ln{display:block;width:10px;height:1.5px;background:#30333A;flex:none}.cpr-flow .fl-ln.ok{background:#2F7D57}
-@media (max-width:1560px){.cpr-flow .lb{display:none}.cpr-flow .fl-on .lb,.cpr-flow .fl-next .lb{display:inline}}@media (max-width:1100px){.cpr-flow .fl-next:not(.fl-on) .lb{display:none}}
-.cpr-title .actions{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}.cpr-title .actions button{min-height:29px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.cpr-title .save{background:#382B21;border-color:#61452F;color:var(--c2);font-weight:650}.cpr-title .save:hover{background:#4A3526;border-color:var(--c)}
+.cpr-flow{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;padding:5px 14px;background:#121519;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.cpr-flow:empty{padding:0;border:0;overflow:hidden}.cpr-flow .fl-st{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 8px;border:1px solid transparent;background:transparent;color:var(--mut)}
+.cpr-flow .fl-st:hover{background:#24282e;color:var(--fg)}.cpr-flow .dot{width:8px;height:8px;border:1px solid #66707b;border-radius:50%;flex:none}
+.cpr-flow .fl-done .dot{border-color:#71c89b;background:#71c89b}.cpr-flow .fl-err .dot{border-color:#f78b82;background:#f78b82}.cpr-flow .fl-warn .dot{border-color:#e8c585;background:#e8c585}
+.cpr-flow .fl-opt .dot{border-color:#4a5260}.cpr-flow .fl-on{background:#29231f;color:var(--c2);border-color:#5d493b}.cpr-flow .fl-next:not(.fl-on){color:var(--c2)}.cpr-flow .fl-next:not(.fl-on) .dot{border-color:var(--c2)}
+.cpr-title .brand{font-weight:750}.cpr-title .brand strong{font-size:16px}.cpr-title .nm{flex:1;align-items:flex-start;flex-direction:column;gap:2px}.cpr-title .pn{max-width:100%;font-size:15px;line-height:1.25}
+.cpr-title .cpr-save-state{display:flex;align-items:center;gap:8px;font-size:10px}.cpr-title .cpr-save-state button.cl{height:auto;min-height:18px;line-height:1.15;padding:1px 7px}
+.cpr-title .cpr-projects{background:#20242a;color:#e5ddd5}.cpr-title .cpr-review{background:#222a2b;color:#cce1d9;border-color:#3c5550}.cpr-title .cpr-deliver{background:transparent;border-color:#464449;color:var(--fg)}
+.cpr-project-list{max-height:52vh;overflow:auto;min-width:0}.cpr-project-list>.row{min-width:0}.cpr-project-list b,.cpr-project-list small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpr-start h2{font-size:20px;margin:0 0 10px}
+@media (max-width:1080px){.cpr-title{gap:9px}.cpr-title .brand .tag{display:none}.cpr-title .actions .sep{display:none}.cpr-title .cpr-deliver .caption{display:none}}
+@media (max-width:820px){.cpr-title .cpr-projects .caption,.cpr-title .cpr-review .caption,.cpr-title .save .caption{display:none}.cpr-flow{padding-inline:8px}}
 .cpr-tr{display:flex;align-items:center;gap:13px;padding:7px 14px;background:#15181D;border-bottom:1px solid var(--line);min-width:0;overflow-x:auto;scrollbar-width:thin}
 .cpr-tr>*{flex:none}.cpr-tr>.sp{flex:1 1 0}.cpr-tr .grp{display:flex;align-items:center;gap:4px}.cpr-tr button.ico{width:30px;height:30px;border-radius:6px}.cpr-tr button.rec{color:#E79591}.cpr-tr button.rec.on{background:rgba(255,69,58,.2);border-color:var(--red);color:var(--red);animation:recP 1s infinite}
 @keyframes recP{50%{box-shadow:0 0 0 3px rgba(255,69,58,.18)}}.cpr-tr button.play{background:#423126;color:var(--c2);border-color:#624A36}.cpr-tr button.play.on{color:var(--grn);border-color:#2E6B41;background:rgba(48,209,88,.1)}
@@ -183,7 +197,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 
   /* ================= shortcuts ================= */
   const PRESETS = {
-    default: { 'transport.toggle': ['Space'], 'transport.start': ['Enter'], 'transport.record': ['R'], 'transport.loop': ['C'], 'tempo.tap': ['T'], 'edit.quantize': ['Q'], 'ws.beat': ['B'], 'tool.pencil': ['P'], 'tool.pointer': ['V'], 'edit.split': ['S'], 'tool.eraser': ['E'], 'marker.add': ['M'], 'view.inspector': ['I'], 'ws.mixer': ['X'], 'view.zoomSel': ['Z'], 'edit.loopSel': ['L'],
+    default: { 'transport.toggle': ['Space'], 'transport.start': ['Enter'], 'transport.record': ['R'], 'transport.loop': ['C'], 'rhythm.down': ['Alt+ArrowDown'], 'rhythm.up': ['Alt+ArrowUp'], 'view.focusTime': ['Shift+Z'], 'tempo.tap': ['T'], 'edit.quantize': ['Q'], 'ws.beat': ['B'], 'tool.pencil': ['P'], 'tool.pointer': ['V'], 'edit.split': ['S'], 'tool.eraser': ['E'], 'marker.add': ['M'], 'view.inspector': ['I'], 'ws.mixer': ['X'], 'view.zoomSel': ['Z'], 'edit.loopSel': ['L'],
       'edit.delete': ['Delete', 'Backspace'], 'edit.undo': ['Mod+Z'], 'edit.redo': ['Mod+Shift+Z', 'Mod+Y'], 'edit.duplicate': ['Mod+D'], 'file.save': ['Mod+S'], 'file.saveAs': ['Mod+Shift+S'], 'edit.selectAll': ['Mod+A'], 'edit.copy': ['Mod+C'], 'edit.paste': ['Mod+V'], 'edit.cut': ['Mod+X'], 'file.new': ['Mod+N'], 'file.open': ['Mod+O'], 'palette.open': ['Mod+K'], 'ws.export': ['Mod+Shift+E'],
       'view.zoomIn': ['Equal', 'NumpadAdd'], 'view.zoomOut': ['Minus', 'NumpadSubtract'], 'view.vzoomIn': ['Shift+Equal'], 'view.vzoomOut': ['Shift+Minus'], 'edit.nudgeL': ['ArrowLeft'], 'edit.nudgeR': ['ArrowRight'], 'edit.nudgeLL': ['Shift+ArrowLeft'], 'edit.nudgeRR': ['Shift+ArrowRight'], 'view.editor': ['Shift+Tab'], 'edit.escape': ['Escape'],
       'ws.arrange': ['1'], 'ws.rhythm': ['2'], 'ws.piano': ['3'], 'ws.chords': ['4'], 'ws.beat2': ['5'], 'ws.mixer2': ['6'], 'ws.ai': ['7'], 'ws.sampler': ['8'], 'ws.lesson': ['9'], 'ws.export2': ['0'], 'midi.typing': ['Mod+Shift+K'], 'edit.unquantize': ['Shift+Q'], 'transport.click': ['K'], 'tool.marquee': ['Shift+M'], 'tool.scissors': ['Shift+S'] },
@@ -427,7 +441,8 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
 
   /* ================= workspaces ================= */
   const WS = new Map(), ORDER = ['arrange', 'rhythm', 'piano', 'chords', 'beat', 'mixer', 'ai', 'sampler', 'lesson', 'export', 'settings'], ICON = { arrange: 'arrange', rhythm: 'rhythm', piano: 'piano', chords: 'chords', beat: 'beat', mixer: 'mixer', ai: 'ai', sampler: 'sampler', lesson: 'lesson', export: 'export', settings: 'settings' };
-  const MAIN_TABS = ['arrange', 'rhythm', 'piano', 'beat', 'mixer', 'ai'];
+  const MAIN_TABS = ['arrange', 'chords', 'rhythm', 'piano', 'lesson'];
+  const tabName = id => t(({ arrange: 'cpro.desk.timeline', piano: 'cpro.desk.melody' })[id] || 'cpro.ws.' + id);
   C.ws = { add(id, def) { WS.set(id, def); }, get: id => WS.get(id), get active() { return active; } };
   ui.go = (id, force) => {
     if (!WS.has(id) || !main) return; if (active === id && !force) return;
@@ -435,15 +450,23 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     main.innerHTML = ''; active = id; PD.store.set('cpro.ws', id);
     const page = h('div', { class: 'cpr-wsroot', style: 'position:absolute;inset:0;animation:cpIn .16s ease' }); main.append(page);
     if (C.store.P) { WS.get(id).mount(page); WS.get(id)._mounted = true; }
-    else page.append(h('div', { class: 'cpr-empty', style: 'height:100%' }, [h('h2', { style: 'margin:0', text: t('cpro.app') }), h('div', { class: 'row' }, [ui.btn({ text: PD.i18n.lang === 'ka' ? 'ახალი პროექტი' : 'New project', cls: 'pri', cmd: 'file.new' }), ui.btn({ text: PD.i18n.lang === 'ka' ? 'პროექტები' : 'Projects', cmd: 'file.browser' })])]));
+    else page.append(h('div', { class: 'cpr-empty cpr-start', style: 'height:100%' }, [
+      h('h2', { text: t('cpro.desk.empty') }),
+      h('div', { class: 'row' }, [
+        ui.btn({ icon: 'plus', text: t('cpro.c.file.new'), cls: 'pri', cmd: 'file.new' }),
+        ui.btn({ icon: 'arrange', text: t('cpro.desk.projects'), cmd: 'file.browser' })
+      ])
+    ]));
     root.querySelectorAll('.cpr-tabs button').forEach(b => {
       const selected = b.dataset.ws === id;
       b.classList.toggle('on', selected);
       b.setAttribute('aria-selected', selected);
+      b.tabIndex = selected || (!MAIN_TABS.includes(id) && b.dataset.ws === MAIN_TABS[0]) ? 0 : -1;
     });
     const more = root.querySelector('.ws-more'), overflow = !MAIN_TABS.includes(id);
     more.classList.toggle('on', overflow);
-    more.querySelector('.caption').textContent = t(overflow ? 'cpro.ws.' + id : 'cpro.more');
+    more.querySelector('.caption').textContent = overflow ? tabName(id) : t('cpro.desk.toolsShort');
+    more.setAttribute('aria-label', t('cpro.desk.tools'));
     root.querySelector('.cpr-viewpanels').hidden = id !== 'arrange';
     paintStatus();
     ui.emit('ws');
@@ -474,19 +497,20 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     const snap = ui.sel(C.SNAPS.map(s => [s, s === 'off' ? 'Off' : s === 'bar' ? 'Bar' : s === 'beat' ? 'Beat' : /^[a-z]/.test(s) ? s[0].toUpperCase() + s.slice(1) : s]), (C.store.P && C.store.P.prefs.snap) || '1/16', v => { C.store.P.prefs.snap = v; ui.emit('snap'); });
     snap.setAttribute('data-tip', t('cpro.tr.snap')); snap.className = 'cpr-snap';
     const options = ui.menuButton({ icon: 'more', tip: t('cpro.tr.tools') }, () => [
-      { cmd: 'transport.rewind' }, { cmd: 'transport.forward' }, { cmd: 'edit.quantize' }, { cmd: 'view.follow' },
-      '-', { head: t('cpro.tr.speed') },
-      ...[.5, .75, 1, 1.25, 1.5].map(rate => ({ label: rate * 100 + '%', check: E.T.rate === rate, run: () => E.setRate(rate) })),
-      { head: t('cpro.tr.speedTip') }
+      { cmd: 'transport.rewind' }, { cmd: 'transport.forward' }, { cmd: 'edit.quantize' }, { cmd: 'view.follow' }
     ]);
+    const speed = ui.sel([.5, .75, 1, 1.25, 1.5].map(rate => [rate, rate * 100 + '%']), E.T.rate, rate => E.setRate(+rate));
+    speed.setAttribute('data-tip', t('cpro.tr.speedTip'));
+    speed.setAttribute('aria-label', t('cpro.tr.speed'));
     tb.append(
       h('div', { class: 'grp' }, [tbtn('start', 'transport.start'), tbtn('rew', 'transport.rewind', 'transport-skip'), play, tbtn('stop', 'transport.stop'), rec, tbtn('fwd', 'transport.forward', 'transport-skip')]),
       h('div', { class: 'cpr-clock' }, [time.box, bbt.box, bpm.box, met.box]),
       h('div', { class: 'grp' }, [loop, click, count]),
       h('label', { class: 'grp' }, [h('span', { class: 'lbl', text: t('cpro.tr.snap') }), snap]),
+      h('label', { class: 'grp' }, [h('span', { class: 'lbl', text: t('cpro.tr.speed') }), speed]),
       options
     );
-    ui.tr = { play, rec, loop, click, count, time: time.inp, bbt: bbt.inp, bpm: bpm.inp, met: met.inp, snap };
+    ui.tr = { play, rec, loop, click, count, time: time.inp, bbt: bbt.inp, bpm: bpm.inp, met: met.inp, snap, speed };
     return tb;
   }
   function shell() {
@@ -497,20 +521,28 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     }));
     const title = h('header', { class: 'cpr-title' }, [
       h('div', { class: 'brand' }, [h('span', { class: 'tag', text: 'PANDURI' }), h('strong', { text: 'Creator Pro' })]),
-      h('span', { class: 'sep' }),
-      h('div', { class: 'nm' }, [h('span', { class: 'pn' }), h('span', { class: 'st', role: 'status' }), h('button', { class: 'cl', type: 'button', hidden: true, onclick: e => cloudMenu(e.currentTarget) })]),
-      h('nav', { class: 'cpr-flow', 'aria-label': PD.i18n.lang === 'ka' ? 'გაკვეთილის ეტაპები' : 'Lesson steps' }),
+      ui.btn({ icon: 'arrange', text: t('cpro.desk.projects'), tip: t('cpro.desk.projects'), cmd: 'file.browser', cls: 'cpr-projects' }),
+      h('div', { class: 'nm' }, [
+        h('span', { class: 'pn' }),
+        h('div', { class: 'cpr-save-state' }, [
+          h('span', { class: 'st', role: 'status' }),
+          h('button', { class: 'cl', type: 'button', hidden: true, onclick: e => cloudMenu(e.currentTarget) })
+        ])
+      ]),
       h('div', { class: 'actions' }, [
-        ui.menuButton({ icon: 'menu', tip: t('cpro.menu'), cls: 'ghost' }, categories),
-        ui.btn({ icon: 'search', tip: t('cpro.commands'), cmd: 'palette.open', cls: 'ghost' }),
+        ui.btn({ icon: 'play', text: t('cpro.preview'), cmd: 'lesson.preview', cls: 'cpr-review' }),
+        ui.btn({ icon: 'exp', text: t('cpro.ws.export'), tip: t('cpro.desk.export'), cmd: 'ws.export', cls: 'cpr-deliver' }),
         ui.btn({ icon: 'check', text: t('cpro.save'), cmd: 'file.save', cls: 'save' }),
+        h('span', { class: 'sep' }),
+        ui.btn({ icon: 'search', tip: t('cpro.commands'), cmd: 'palette.open', cls: 'ghost' }),
+        ui.menuButton({ icon: 'menu', tip: t('cpro.menu'), cls: 'ghost' }, categories),
         ui.btn({ icon: 'x', tip: t('cpro.exit'), cls: 'ghost', run: () => ui.close() }),
       ]),
     ]);
     const tabs = h('div', { class: 'cpr-tabs', role: 'tablist', 'aria-label': t('cpro.cat.ws'), onkeydown: e => { const B = [...tabs.querySelectorAll('button[role=tab]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = e.key === 'ArrowRight' ? (i + 1) % B.length : e.key === 'ArrowLeft' ? (i - 1 + B.length) % B.length : e.key === 'Home' ? 0 : e.key === 'End' ? B.length - 1 : -1; if (j < 0) return; e.preventDefault(); e.stopPropagation(); B[j].focus(); ui.go(B[j].dataset.ws); } }, MAIN_TABS.map(id =>
-      h('button', { role: 'tab', 'data-ws': id, 'data-tip': t('cpro.ws.' + id), 'data-keys': String((ORDER.indexOf(id) + 1) % 10), onclick: () => ui.go(id) },
-        [ui.icon(ICON[id]), h('span', { text: t('cpro.ws.' + id) })])));
-    const more = ui.menuButton({ icon: 'chev', text: t('cpro.more'), cls: 'ws-more' }, () => ORDER.filter(id => !MAIN_TABS.includes(id)).map(id => ({ cmd: 'ws.' + id })));
+      h('button', { role: 'tab', 'data-ws': id, 'data-tip': tabName(id), 'data-keys': String((ORDER.indexOf(id) + 1) % 10), onclick: () => ui.go(id) },
+        [ui.icon(ICON[id]), h('span', { text: tabName(id) })])));
+    const more = ui.menuButton({ icon: 'chev', text: t('cpro.desk.toolsShort'), cls: 'ws-more' }, () => ORDER.filter(id => !MAIN_TABS.includes(id) && id !== 'export').map(id => ({ cmd: 'ws.' + id })));
     const tog = (label, icon, key, cmd) => {
       const b = ui.btn({ icon, text: t(label), tip: t(label), cmd });
       b.dataset.lay = key; b.setAttribute('aria-pressed', 'false');
@@ -520,6 +552,10 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
       tog('cpro.library', 'panelLeft', 'showLeft', 'view.browser'),
       tog('cpro.inspector', 'panelRight', 'showRight', 'view.inspector'),
       tog('cpro.editor', 'panelBottom', 'showBottom', 'view.editor'),
+      ui.menuButton({ icon: 'settings', tip: t('cpro.desk.layout') }, () => [
+        { cmd: 'view.maxTimeline', label: t('cpro.desk.focus') },
+        { cmd: 'view.layoutDefault' }, { cmd: 'view.layoutEdit' }, { cmd: 'view.saveLayout' }
+      ])
     ]);
     const workspaces = h('div', { class: 'cpr-ws' }, [tabs, more, panels]);
     main = h('div', { class: 'cpr-main' });
@@ -531,7 +567,8 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
       h('div', { class: 'row inputs' }, [midiLed, h('span', { text: 'MIDI' }), audLed, h('span', { text: 'IN' }), dsp]),
       h('span', { class: 'vi', 'data-tip': t('cpro.status.samples') }), h('span', { class: 'eng mono' }),
     ]);
-    root.append(title, transportBar(), workspaces, main, status);
+    const flow = h('nav', { class: 'cpr-flow', 'aria-label': t('cpro.desk.checklist') });
+    root.append(title, flow, workspaces, transportBar(), main, status);
     Object.assign(ui.tr, { midiLed, audLed, dsp });
     root.addEventListener('pointerover', tipOver); root.addEventListener('pointerdown', () => { tipHide(); const c = C.eng.raw; if (c && c.state === 'suspended') c.resume().catch(() => {}); });
     root.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
@@ -579,12 +616,24 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     const w = WS.get(active); if (w && w.frame) w.frame(pos, now);
   }
   function paintStatus() {
-    const P = C.store.P; if (!P || !root) return; const dirty = C.store.dirty;
-    const pn = root.querySelector('.cpr-title .pn'), st = root.querySelector('.cpr-title .st'); pn.textContent = PD.i18n.pick(P.meta.title) || P.id; pn.title = pn.textContent; st.textContent = saving ? t('cpro.st.saving') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.classList.toggle('dirty', dirty || saving);
+    if (!root) return;
+    const P = C.store.P;
+    root.querySelectorAll('.cpr-review, .cpr-deliver, .cpr-title .save').forEach(b => { b.disabled = !P; });
+    if (!P) return;
+    const dirty = C.store.dirty;
+    const pn = root.querySelector('.cpr-title .pn'), st = root.querySelector('.cpr-title .st');
+    pn.textContent = PD.i18n.pick(P.meta.title) || P.id; pn.title = pn.textContent;
+    st.classList.toggle('dirty', dirty || saving);
     st.textContent = saving ? t('cpro.st.saving') : ui.localError ? '⚠ ' + t('cpro.st.unsaved') : dirty ? t('cpro.st.unsaved') : t('cpro.st.saved'); st.title = t('cpro.sync.local') + ': ' + (ui.localError || st.textContent);
     { const cl = root.querySelector('.cpr-title .cl'), on = !!(PD.cloud && PD.cloud.configured && PD.cloud.user && PD.cloud.isOwner), sy = on && C.project && C.project.syncOf ? C.project.syncOf() : null; cl.hidden = !on;
       if (on) { const k = !sy ? 'pending' : sy.state === 'known' ? 'synced' : sy.state; cl.dataset.s = k; cl.textContent = '☁ ' + (k === 'synced' ? t('cpro.sync.s.synced', { r: sy.rev }) : t('cpro.sync.s.' + k)); cl.title = t('cpro.sync.acct') + ': ' + cl.textContent.slice(2) + (sy && sy.msg ? ' — ' + sy.msg : ''); } }
-    const n = C.sel.ids.size; root.querySelector('.cpr-status .sel').textContent = n ? t('cpro.nSel', { n }) : t('cpro.noSel');
+    const n = C.sel.ids.size, selected = n === 1 ? C.sel.events()[0] : null, range = C.sel.range;
+    root.querySelector('.cpr-status .sel').textContent = range && range.b > range.a
+      ? t('cpro.desk.selection', { a: C.fmt(range.a), b: C.fmt(range.b) })
+      : selected ? C.fmt(C.ev.s(selected)) + ' · ' + t('cpro.nSel', { n })
+      : n ? t('cpro.nSel', { n }) : t('cpro.noSel');
+    if (ui.tr.speed !== document.activeElement && +ui.tr.speed.value !== C.eng.T.rate) ui.tr.speed.value = C.eng.T.rate;
+    if (ui.tr.snap !== document.activeElement && ui.tr.snap.value !== (P.prefs.snap || '1/16')) ui.tr.snap.value = P.prefs.snap || '1/16';
     const c = C.eng.raw; root.querySelector('.cpr-status .eng').textContent = c ? t('cpro.engine', { sr: c.sampleRate, lat: Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) }) : '';
     const vs = C.vi.stats(), br = C.vi.bankReady(); root.querySelector('.cpr-status .vi').textContent = 'PANDURI VI ' + br.ok + '/' + br.n + (vs.missed ? ' · ' + vs.missed + ' ✗' : '');
     { const T = C.eng.T, sx = root.querySelector('.cpr-status .sx'); sx.textContent = C.midi.Rec.on ? '● REC' : T.starting ? '… ' + t('cpro.tr.starting') : T.stall ? '⚠ ' + t('cpro.tr.stall') : T.err ? '⚠ ' + t('cpro.tr.noStart') : T.playing ? '▶' + (C.eng.loadingN ? ' · ' + t('cpro.tr.loading') : '') : '■'; sx.classList.toggle('warn', !!(T.stall || T.err)); }
@@ -615,7 +664,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     if (!C.allowed()) { ui.toast(C.desktop() ? t('cpro.only') : t('cpro.onlyDesk')); return false; }
     if (opened) { if (id) await C.project.open(id); return true; }
     css(); document.body.append(shell()); opened = true; inertBehind(true); if (C.lessonFlow) C.lessonFlow(document.querySelector('#cpro .cpr-flow'));
-    { const fl = root.querySelector('.cpr-flow'), fit = () => { fl.classList.remove('compact', 'tiny'); if (fl.scrollWidth > fl.clientWidth + 1) fl.classList.add('compact'); if (fl.scrollWidth > fl.clientWidth + 1) fl.classList.add('tiny'); }; new ResizeObserver(fit).observe(fl); new MutationObserver(() => requestAnimationFrame(fit)).observe(fl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }   // the steps keep their names while they fit; then only the current one; then dots (the name is in each tooltip) document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true);
     C.eng.ensure();
     unsub.push(ui.on(k => { if (k === 'project' && active) ui.go(active, true); if (k === 'layout') paintStatus(); }));

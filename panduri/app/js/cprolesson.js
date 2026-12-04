@@ -433,7 +433,7 @@ PD.cpro = PD.cpro || {};
     /* one part of the lesson at a time: details · sections and practice · lyrics · check and publish */
     if (!document.getElementById('cpr-ls-css')) document.head.append(h('style', { id: 'cpr-ls-css', text: '.ls-body{position:absolute;inset:0;overflow:auto;padding:16px 20px 40px}.ls-body>.ls-in{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.ls-body .cpr-panel{background:transparent;border:0;border-radius:0}.ls-body .cpr-panel>.hd{background:transparent;border-bottom:1px solid var(--line);padding:6px 0}.ls-body .cpr-panel>.bd{padding:12px 0;overflow:visible}' }));
     const tabs = { meta: [meta], secs: [U().panel(t('cpro.ls.secs'), [secBox]), U().panel(t('cpro.ls.ex'), [h('button', { text: t('cpro.ls.genEx'), onclick: () => { L.generate(); paintEx(); } }), exBox])], lyr: [U().panel(t('cpro.ls.lyrics'), [lyrBox])], pub: [U().panel(t('cpro.ls.check'), [valBox])] };
-    const body = h('div', { class: 'ls-in' }), show = k => { PD.store.set('cpro.ls.tab', k); body.innerHTML = ''; body.append(...tabs[k]); };
+    const body = h('div', { class: 'ls-in' }), show = k => { PD.store.set('cpro.ls.tab', k); body.innerHTML = ''; body.append(...tabs[k]); U().emit('lessonPane'); };
     const cur0 = PD.store.get('cpro.ls.tab', 'meta');
     const ed = U().editor(el, { id: 'lesson', bar: [h('span', { class: 'cpe-t', text: t('cpro.ls.title') }), U().seg([['meta', ka() ? 'დეტალები' : 'Details', 'lesson'], ['secs', ka() ? 'ნაწილები და ვარჯიში' : 'Sections & practice', 'marq'], ['lyr', ka() ? 'ტექსტი' : 'Lyrics', 'text'], ['pub', ka() ? 'შემოწმება და გამოქვეყნება' : 'Check & publish', 'check']], tabs[cur0] ? cur0 : 'meta', show)],
       barEnd: [(status.setAttribute('data-tip', t('cpro.ls.status')), status.setAttribute('aria-label', t('cpro.ls.status')), status), h('button', { type: 'button', text: t('cpro.ver.title'), onclick: () => C.project.versions && C.project.versions() }), h('button', { type: 'button', class: 'pri', text: t('cpro.ls.preview'), onclick: L.preview })],
@@ -467,16 +467,46 @@ PD.cpro = PD.cpro || {};
     out.publish = p.lesson.publishedRev ? ['done', p.lesson.status === 'published' ? '' : t('cpro.fl.d.changed')] : ['todo', errs.length ? t('cpro.fl.d.blocked') : t('cpro.fl.d.ready')];
     return out;
   }
+  const lessonPane = { details: 'meta', sections: 'secs', check: 'pub', publish: 'pub' };
+  L.openPane = pane => {
+    PD.store.set('cpro.ls.tab', pane);
+    U().go('lesson', true);
+  };
   C.lessonFlow = host => {
-    if (!host) return; let tm0 = 0;
-    const paint = () => { const p = P(); host.innerHTML = ''; if (!p) return; const st = flowState(p), next = FLOW.findIndex(([k]) => st[k][0] === 'todo' || st[k][0] === 'err');
-      const here = FLOW.map(([, ws], i) => ws === C.ws.active ? i : -1).filter(i => i >= 0), cur = here.includes(next) ? next : (here.find(i => st[FLOW[i][0]][0] !== 'done' && st[FLOW[i][0]][0] !== 'opt') ?? here[0]);   // one 'you are here', even where several steps share an editor
-      FLOW.forEach(([k, ws], i) => { const [s, d] = st[k], b = h('button', { class: 'fl-st fl-' + s + (i === cur ? ' fl-on' : '') + (i === next ? ' fl-next' : ''), 'data-step': k, 'data-tip': t('cpro.fl.' + k) + ' — ' + t('cpro.fl.s.' + s) + (d ? ': ' + d : ''), 'aria-label': t('cpro.fl.' + k) + ', ' + t('cpro.fl.s.' + s), onclick: () => U().go(ws) },
-        [h('span', { class: 'dot', text: s === 'done' ? '✓' : s === 'err' ? '!' : String(i + 1) }), h('span', { class: 'lb', text: t('cpro.fl.' + k) })]);
-        if (i) host.append(h('i', { class: 'fl-ln' + (st[FLOW[i - 1][0]][0] === 'done' ? ' ok' : '') })); host.append(b); }); };
-    const soon = () => { clearTimeout(tm0); tm0 = setTimeout(paint, 250); };
-    const un = [S().on(f => { if (!f.live) soon(); }), U().on(k => { if (k === 'ws' || k === 'project') paint(); })];
-    paint(); host._un = () => un.forEach(f => f()); return host;
+    if (!host) return;
+    let timer = 0;
+    const buttons = FLOW.map(([key, workspace]) => h('button', {
+      class: 'fl-st', type: 'button', 'data-step': key,
+      onclick: () => {
+        if (workspace === 'lesson') L.openPane(lessonPane[key]);
+        else U().go(workspace);
+      }
+    }, [h('span', { class: 'dot', 'aria-hidden': 'true' }), h('span', { text: t('cpro.fl.' + key) })]));
+    const paint = () => {
+      const p = P();
+      if (!p) { host.replaceChildren(); return; }
+      if (!host.firstChild) host.append(...buttons);
+      const state = flowState(p);
+      const next = FLOW.findIndex(([key]) => ['todo', 'err'].includes(state[key][0]));
+      const pane = PD.store.get('cpro.ls.tab', 'meta');
+      const active = FLOW.flatMap(([key, workspace], i) => workspace === C.ws.active &&
+        (workspace !== 'lesson' || lessonPane[key] === pane) ? [i] : []);
+      const current = active.includes(next) ? next : (active[0] ?? -1);
+      buttons.forEach((button, i) => {
+        const key = FLOW[i][0], [status, detail] = state[key];
+        const name = t('cpro.fl.' + key) + ' · ' + t('cpro.fl.s.' + status);
+        button.className = 'fl-st fl-' + status + (i === current ? ' fl-on' : '') + (i === next ? ' fl-next' : '');
+        button.setAttribute('aria-label', name);
+        button.setAttribute('data-tip', detail ? name + ' — ' + detail : name);
+        if (i === current) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+    };
+    const soon = () => { clearTimeout(timer); timer = setTimeout(paint, 150); };
+    const un = [S().on(f => { if (!f.live) soon(); }), U().on(k => { if (k === 'ws' || k === 'project' || k === 'lessonPane') paint(); })];
+    paint();
+    host._un = () => { clearTimeout(timer); un.forEach(fn => fn()); };
+    return host;
   };
   C.ws.add('lesson', { mount(el) { lsPg = lessonPage(el); }, unmount() { if (lsPg && lsPg._ed) lsPg._ed.unmount(); if (lsPg && lsPg._un) lsPg._un(); lsPg = null; }, frame(pos) { if (lsPg && lsPg._frame) lsPg._frame(pos); } });
 

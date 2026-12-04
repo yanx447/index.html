@@ -15,6 +15,11 @@
    the audio and the owner's samples — it opens on another computer.
    ===================================================================== */
 PD.i18n.add({
+  'cpro.pb.files': ['ფაილიდან გახსნა', 'Open from file'],
+  'cpro.pb.current': ['მიმდინარე პროექტი', 'Current project'],
+  'cpro.pb.switching': ['პროექტი იხსნება…', 'Opening project…'],
+  'cpro.pb.unsupported': ['ეს ფაილი ვერ გაიხსნა — {f}', 'Unsupported file — {f}'],
+  'cpro.pb.abortedAudio': ['იმპორტის დროს სხვა პროექტი გაიხსნა. აუდიო იმ პროექტში აირჩიე, რომელშიც გინდა დამატება.', 'The project changed during import. Choose the audio in the project where it belongs.'],
   'cpro.pb.title': ['პროექტები', 'Projects'], 'cpro.pb.new': ['ახალი პროექტი', 'New project'], 'cpro.pb.open': ['გახსნა', 'Open'], 'cpro.pb.search': ['პროექტის ძებნა', 'Search projects'], 'cpro.pb.recent': ['ბოლოს გახსნილი', 'Recent'], 'cpro.pb.all': ['ყველა', 'All'], 'cpro.pb.archived': ['არქივი', 'Archived'],
   'cpro.pb.rename': ['სახელის შეცვლა', 'Rename'], 'cpro.pb.dup': ['დუბლირება', 'Duplicate'], 'cpro.pb.archive': ['არქივში', 'Archive'], 'cpro.pb.restore': ['აღდგენა', 'Restore'], 'cpro.pb.delete': ['წაშლა', 'Delete'], 'cpro.pb.none': ['ჯერ პროექტი არ გაქვს. შექმენი ახალი ან ჩააგდე აუდიო / .panduri ფაილი.', 'No projects yet. Create one or drop an audio / .panduri file.'],
   'cpro.pb.legacy': ['ძველი Creator', 'Older Creator'], 'cpro.pb.cloud': ['ანგარიშში', 'Account'], 'cpro.pb.local': ['ამ კომპიუტერზე', 'This computer'], 'cpro.pb.delQ': ['წავშალო „{t}"? ამ კომპიუტერიდან და (თუ შეინახე) ანგარიშიდან წაიშლება. გამოქვეყნებულ გაკვეთილს ეს არ ეხება.', 'Delete “{t}”? It is removed from this computer and (if saved there) from the account. A published lesson is not affected.'],
@@ -119,9 +124,20 @@ PD.cpro = PD.cpro || {};
       cloud = await pushCloud(P, D, o);
       if (cloud.ok) { uploadAssets(P).catch(e => console.warn('upload', e)); const V = PD.store.get('cpro.ver.' + P.id, []); if (V.length) { V[V.length - 1].cloud = cloud.rev; PD.store.set('cpro.ver.' + P.id, V); } }
     }
+    if (online() && o.localOnly && !['conflict', 'stale'].includes(sync[P.id]?.state)) {
+      sync[P.id] = { ...sync[P.id], state: 'pending' };
+    }
     C.ui.setSaving(false, cloud.ok ? 'cloud' : 'local');
     if (cloud.state === 'local') { if (!o.quiet) C.ui.toast(t('cpro.saved')); } else syncToast(P.id, o.quiet);
     return { local: true, cloud, rev: cloud.rev, id: P.id };
+  }
+  async function saveBeforeSwitch(current) {
+    if (!current) return true;
+    await project.flush(current.id);
+    while (S().P === current && S().dirty) {
+      if (!await project.save({ localOnly: true, quiet: true, label: 'before switching projects' })) return false;
+    }
+    return S().P === current;
   }
   const project = C.project = {
     /** write the project here; with the account, also the draft on the server (one revision).
@@ -164,8 +180,17 @@ PD.cpro = PD.cpro || {};
     },
     dropRecovery(id) { id = id || (S().P && S().P.id); if (!id) return; const R = PD.store.get('cpro.recovery', {}); delete R[id]; PD.store.set('cpro.recovery', R); PD.blobs.del('cpro.r.' + id); },
     async open(id, o) {
-      o = o || {}; let P = null; const my = ++loadGen;   // a later open or a new project wins over this one if it finishes first
-      const raw = await PD.blobs.get('cpro.p.' + id).catch(() => null); if (raw) P = JSON.parse(raw);
+      o = o || {};
+      let P = null;
+      const current = S().P, my = ++loadGen;
+      if (current?.id === id && S().dirty && !o.noRecover) return true;
+      if (current?.id !== id && !await saveBeforeSwitch(current)) return false;
+      if (my !== loadGen) return false;
+      const raw = await PD.blobs.get('cpro.p.' + id).catch(() => null);
+      if (raw) {
+        try { P = JSON.parse(raw); }
+        catch (e) { C.ui.toast(t('cpro.err', { e: e.message })); }
+      }
       if (online()) {
         try {
           const r = await PD.cloud.db.select('song_lesson_drafts', { select: 'draft,rev,updated_at', id: 'eq.' + id }), row = r && r[0];
@@ -183,8 +208,11 @@ PD.cpro = PD.cpro || {};
       if (!P) { C.ui.toast(t('cpro.err', { e: id })); return false; }
       // crash recovery: save() drops the automatic copy, so one that is still here holds changes made after the last save
       const R = PD.store.get('cpro.recovery', {}); if (R[id] && !o.noRecover) { const rc = await PD.blobs.get('cpro.r.' + id).catch(() => null); if (rc && await C.ui.confirm(t('cpro.rec.q', { t: titleOf(P), d: new Date(R[id]).toLocaleString() }), { ok: t('cpro.rec.yes') })) P = JSON.parse(rc); }
-      if (my !== loadGen) return false; delete P._sub; S().load(P); PD.store.set('cpro.last', id); putIndex(id, { title: P.meta.title, opened: Date.now(), updated: P.updated, type: P.meta.type, status: P.lesson.status, local: true, legacy: !!P.legacy });
-      C.sel.clear(); C.eng.stop(); C.eng.T.pos = 0; C.eng.setLoop(0, Math.min(8, Math.max(2, (P.assets[0] && P.assets[0].dur) || 8)), false);
+      if (my !== loadGen) return false;
+      if (current?.id !== id && !await saveBeforeSwitch(current)) return false;
+      if (my !== loadGen) return false;
+      delete P._sub; S().load(P); PD.store.set('cpro.last', id); putIndex(id, { title: P.meta.title, opened: Date.now(), updated: P.updated, type: P.meta.type, status: P.lesson.status, local: true, legacy: !!P.legacy });
+      C.sel.track = null; C.sel.clear(); C.eng.stop(); C.eng.T.pos = 0; C.eng.setLoop(0, Math.min(8, Math.max(2, (P.assets[0] && P.assets[0].dur) || 8)), false);
       P.assets.filter(a => a.kind === 'audio').forEach(a => C.eng.loadAsset(a).then(b => { if (!b) C.ui.toast(t('cpro.missing', { f: a.name }), { action: { label: t('cpro.relink'), run: () => project.relink(a) }, ms: 8000 }); }));
       watch();
       C.ui.emit('project'); C.ui.repaint(); return true;
@@ -192,14 +220,32 @@ PD.cpro = PD.cpro || {};
     async openLast() { const id = PD.store.get('cpro.last', null); return id && index()[id] ? project.open(id) : false; },
     /** a new project: a title, a starting tempo and metre, and (by choice) audio files that become tracks */
     async create(o) {
-      ++loadGen; const P = C.newProject({ title: o.title, bpm: o.bpm, type: o.type }); if (o.sig) P.tempo.sigs = [o.sig];
-      loadP(P); PD.store.set('cpro.last', P.id); putIndex(P.id, { title: P.meta.title, updated: P.updated, created: Date.now(), type: P.meta.type, status: 'draft', local: true });
-      for (const f of o.files || []) await project.importAudio(f, { role: (o.files.length === 1 ? 'original' : null) });
+      const my = ++loadGen;
+      if (!await saveBeforeSwitch(S().P) || my !== loadGen) return false;
+      const P = C.newProject({ title: o.title, bpm: o.bpm, type: o.type });
+      if (o.sig) P.tempo.sigs = [o.sig];
+      loadP(P);
+      C.sel.track = null;
+      C.sel.clear(); PD.store.set('cpro.last', P.id); putIndex(P.id, { title: P.meta.title, updated: P.updated, created: Date.now(), type: P.meta.type, status: 'draft', local: true });
+      for (const f of o.files || []) {
+        if (S().P !== P) break;
+        try { await project.importAudio(f, { role: o.files.length === 1 ? 'original' : null }); }
+        catch (e) { C.ui.toast(t('cpro.err', { e: f.name + ' — ' + e.message })); }
+      }
+      if (S().P !== P) return false;
       watch(); await project.save({ quiet: true, label: 'new' }); C.ui.emit('project'); return P;
     },
     /** an audio file → an asset, a track and a region at 0 (absolute time: it stays with the audio) */
     async importAudio(file, o) {
-      o = o || {}; const P = S().P, a = await C.eng.importFile(file, o), role = o.role || (P.assets.some(x => x.main) ? guessRole(file.name) : 'original');
+      o = o || {};
+      const P = S().P;
+      if (!P) return;
+      const a = await C.eng.importFile(file, o);
+      if (!a || S().P !== P) {
+        C.ui.toast(t('cpro.pb.abortedAudio'));
+        return;
+      }
+      const role = o.role || (P.assets.some(x => x.main) ? guessRole(file.name) : 'original');
       a.role = role; if (!P.assets.some(x => x.main)) a.main = true;
       S().tx('Import audio · ' + file.name, () => {
         S().setPath('assets', P.assets.concat([a]), 'assets');
@@ -215,7 +261,7 @@ PD.cpro = PD.cpro || {};
       if (online()) { try { const rows = await PD.cloud.db.select('song_lesson_drafts', { select: 'id,title,kind,status,rev,updated_at', creator: 'eq.true', order: 'updated_at.desc' }) || []; rows.forEach(r => { out[r.id] = Object.assign(out[r.id] || { id: r.id, title: { ka: r.title, en: r.title }, legacy: true }, { cloud: true, rev: r.rev, cloudUpdated: Date.parse(r.updated_at), status: (out[r.id] && out[r.id].status) || r.status }); }); } catch (_) {} }
       return Object.values(out).sort((a, b) => (b.opened || b.updated || b.cloudUpdated || 0) - (a.opened || a.updated || a.cloudUpdated || 0));
     },
-    async duplicate(id) { await project.open(id, { noRecover: true }); const P = C.clone(S().P); P.id = 'cr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); P.meta.title = { ka: (P.meta.title.ka || '') + ' (ასლი)', en: (P.meta.title.en || '') + ' (copy)' }; P.lesson.status = 'draft'; P.lesson.publishedRev = null;
+    async duplicate(id) { if (S().P?.id !== id && !await project.open(id, { noRecover: true })) return false; const P = C.clone(S().P); P.id = 'cr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); P.meta.title = { ka: (P.meta.title.ka || '') + ' (ასლი)', en: (P.meta.title.en || '') + ' (copy)' }; P.lesson.status = 'draft'; P.lesson.publishedRev = null;
       for (const a of P.assets) { const b = await PD.blobs.get(C.eng.blobKey(id, a.id)).catch(() => null); if (b) await PD.blobs.put(C.eng.blobKey(P.id, a.id), b); delete a.path; delete a.playPath; }
       loadP(P); await project.save({ label: 'duplicate', localOnly: false }); return P.id; },
     async remove(id) {
@@ -248,27 +294,51 @@ PD.cpro = PD.cpro || {};
   /* ================= the project browser ================= */
   project.browser = async (o) => {
     o = o || {}; let filter = 'all', q = '', unBrowse = null;
-    const v = await C.ui.dialog({ title: t('cpro.pb.title'), width: 820, dismiss: !o.first, buttons: [{ label: t('cpro.pb.new'), pri: true, value: 'new' }].concat(o.first && !S().P ? [] : [{ label: t('cpro.close'), value: null }]), enter: false, body: (box, close) => {
+    const v = await C.ui.dialog({
+      title: t('cpro.pb.title'), width: 820, dismiss: !o.first, enter: false,
+      buttons: [{ label: t('cpro.pb.files'), value: 'files' }, { label: t('cpro.pb.new'), pri: true, value: 'new' }].concat(o.first && !S().P ? [] : [{ label: t('cpro.close'), value: null }]),
+      body: (box, close) => {
       unBrowse = C.ui.on(k => { if (k === 'project' && S().P) close('loaded'); });   // a project put in front another way (a dropped file, a command, the last one opening) closes the browser: it never stays over it, eating every click
-      const search = h('input', { type: 'search', placeholder: t('cpro.pb.search') }), tabs = h('div', { class: 'row' }), list = h('div', { class: 'col', style: 'gap:4px;max-height:52vh;overflow:auto' });
+      const search = h('input', { type: 'search', placeholder: t('cpro.pb.search'), 'aria-label': t('cpro.pb.search') });
+      const tabs = h('div', { class: 'row' }), list = h('div', { class: 'col cpr-project-list', 'aria-live': 'polite' });
+      let projects = project.list(), paintNumber = 0;
       const drop = h('div', { class: 'cpr-note', style: 'text-align:center;border-style:dashed', text: PD.i18n.lang === 'ka' ? 'ჩააგდე აქ .panduri, აუდიო ან MIDI ფაილი' : 'Drop a .panduri, audio or MIDI file here' });
       drop.ondragover = e => { e.preventDefault(); drop.style.borderColor = '#D7A574'; }; drop.ondragleave = () => { drop.style.borderColor = ''; };
       drop.ondrop = async e => { e.preventDefault(); const fs = [...e.dataTransfer.files]; close('drop'); await project.openFiles(fs); };
       ['all', 'recent', 'archived'].forEach(k => tabs.append(h('button', { text: t('cpro.pb.' + k), class: k === filter ? 'on' : '', onclick: ev => { filter = k; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === ev.currentTarget)); paint(); } })));
       search.oninput = () => { q = search.value.toLowerCase(); paint(); };
       async function paint() {
-        const L = (await project.list()).filter(p => (filter === 'archived' ? p.archived : !p.archived) && (filter !== 'recent' || p.opened) && (!q || (PD.i18n.pick(p.title) || '').toLowerCase().includes(q)));
+        const draw = ++paintNumber;
+        const L = (await projects).filter(p => (filter === 'archived' ? p.archived : !p.archived) && (filter !== 'recent' || p.opened) && (!q || [p.title?.ka, p.title?.en, p.id].some(value => String(value || '').toLowerCase().includes(q))));
+        if (draw !== paintNumber) return;
         list.innerHTML = ''; if (!L.length) list.append(h('p', { class: 'mut', text: t('cpro.pb.none') }));
         L.forEach(p => { const row = h('div', { class: 'row', style: 'padding:7px 9px;border:1px solid #2A2A2F;border-radius:7px;background:#1C1C20' }, [
           h('div', { class: 'col', style: 'gap:1px;flex:1' }, [h('b', { text: PD.i18n.pick(p.title) || p.id }), h('small', { class: 'mut', text: [p.type && t('cpro.type.' + p.type), p.status, p.updated || p.cloudUpdated ? new Date(p.updated || p.cloudUpdated).toLocaleString() : '', p.legacy ? t('cpro.pb.legacy') : '', p.cloud ? '☁ ' + t('cpro.pb.cloud') : '', p.local ? t('cpro.pb.local') : ''].filter(Boolean).join(' · ') })]),
-          h('button', { class: 'pri', text: t('cpro.pb.open'), onclick: async () => { close('opened'); await project.open(p.id); } }),
-          h('button', { class: 'ghost', text: '⋯', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); C.ui.menu(r.left - 140, r.bottom, [{ label: t('cpro.pb.rename'), run: async () => { const n = await C.ui.prompt(t('cpro.pb.rename'), PD.i18n.pick(p.title)); if (n) { await project.open(p.id, { noRecover: true }); S().setPath('meta.title', { ka: n, en: S().P.meta.title.en || n }); await project.save({ quiet: true }); paint(); } } },
-            { label: t('cpro.pb.dup'), run: async () => { await project.duplicate(p.id); paint(); } }, { label: p.archived ? t('cpro.pb.restore') : t('cpro.pb.archive'), run: () => { project.archive(p.id, !p.archived); paint(); } }, '-', { label: t('cpro.pb.delete'), run: async () => { if (await project.remove(p.id)) paint(); } }]); } })]);
+          h('button', {
+            text: p.id === S().P?.id ? t('cpro.pb.current') : t('cpro.pb.open'),
+            onclick: async e => {
+              if (p.id === S().P?.id) return close('opened');
+              const button = e.currentTarget;
+              const previous = button.textContent;
+              button.disabled = true;
+              button.textContent = t('cpro.pb.switching');
+              try { if (await project.open(p.id)) close('opened'); }
+              finally { button.disabled = false; button.textContent = previous; }
+            }
+          }),
+          h('button', { class: 'ghost', text: '⋯', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); C.ui.menu(r.left - 140, r.bottom, [{ label: t('cpro.pb.rename'), run: async () => { const n = await C.ui.prompt(t('cpro.pb.rename'), PD.i18n.pick(p.title)); if (n) { if (S().P?.id !== p.id && !await project.open(p.id, { noRecover: true })) return; S().setPath('meta.title', { ka: n, en: S().P.meta.title.en || n }); await project.save({ quiet: true }); projects = project.list(); paint(); } } },
+            { label: t('cpro.pb.dup'), run: async () => { await project.duplicate(p.id); projects = project.list(); paint(); } }, { label: p.archived ? t('cpro.pb.restore') : t('cpro.pb.archive'), run: () => { project.archive(p.id, !p.archived); projects = project.list(); paint(); } }, '-', { label: t('cpro.pb.delete'), run: async () => { if (await project.remove(p.id)) { projects = project.list(); paint(); } } }]); } })]);
           list.append(row); });
       }
       box.append(h('div', { class: 'row' }, [search, tabs]), list, drop); paint();
     } });
-    if (unBrowse) unBrowse(); if (v === 'new') return project.newDialog();
+    if (unBrowse) unBrowse();
+    if (v === 'new') return project.newDialog();
+    if (v === 'files') {
+      const files = await C.ui.pickFile('.panduri,.zip,.mid,.midi,audio/*,.wav,.flac,.aiff,.mp3,.m4a,.ogg', true);
+      if (files.length) await project.openFiles(files);
+      if (!S().P && o.first) project.browser({ first: true });
+    }
   };
   project.newDialog = async () => {
     let files = []; const nm = h('input', { type: 'text' }), nmEn = h('input', { type: 'text' }), bpm = C.ui.num(90, { min: 20, max: 400 }), sig = C.ui.sel([['4/4', '4/4'], ['3/4', '3/4'], ['2/4', '2/4'], ['5/4', '5/4'], ['6/8', '6/8'], ['7/8', '7/8 (2+2+3)'], ['5/8', '5/8 (3+2)'], ['9/8', '9/8'], ['12/8', '12/8']], '4/4'), type = C.ui.sel(['song', 'melody', 'solo', 'full'].map(k => [k, t('cpro.type.' + k)]), 'song');
@@ -279,12 +349,40 @@ PD.cpro = PD.cpro || {};
     await project.create({ title: { ka: nm.value.trim() || nmEn.value.trim() || 'ახალი პროექტი', en: nmEn.value.trim() || nm.value.trim() || 'New project' }, bpm: +bpm.value || 90, type: type.value, sig: Object.assign({ bar: 0, num: n, den: d }, groups ? { groups } : {}), files });
   };
   /** dropped or picked files: a .panduri package, audio, MIDI */
-  project.openFiles = async fs => {
-    for (const f of fs) {
-      if (/\.panduri(\.json)?$/i.test(f.name) || /\.zip$/i.test(f.name)) { await project.importPackage(f); continue; }
-      if (!S().P) await project.create({ title: { ka: f.name.replace(/\.[^.]+$/, ''), en: f.name.replace(/\.[^.]+$/, '') }, bpm: 90, type: 'song' });
-      if (/\.(mid|midi)$/i.test(f.name)) { const n = C.midi.importSMF(new Uint8Array(await f.arrayBuffer()), { name: f.name, tempo: !S().P.events.length }); C.ui.toast('MIDI · ' + n); continue; }
-      if (/^audio\//.test(f.type) || /\.(wav|flac|aif|aiff|mp3|m4a|ogg|opus|aac)$/i.test(f.name)) await project.importAudio(f);
+  project.openFiles = async (files, options = {}) => {
+    let target = S().P;
+    for (const file of files) {
+      if (S().P !== target) return;
+      try {
+        if (/\.(?:panduri(?:\.json)?|zip)$/i.test(file.name)) {
+          await project.importPackage(file);
+          target = S().P;
+          continue;
+        }
+        const midi = /\.(mid|midi)$/i.test(file.name);
+        const audio = /^audio\//.test(file.type) || /\.(wav|flac|aif|aiff|mp3|m4a|ogg|opus|aac)$/i.test(file.name);
+        if (!midi && !audio) {
+          C.ui.toast(t('cpro.pb.unsupported', { f: file.name }));
+          continue;
+        }
+        if (!target) {
+          const name = file.name.replace(/\.[^.]+$/, '');
+          target = await project.create({ title: { ka: name, en: name }, bpm: 90, type: 'song' });
+          if (!target) return;
+        }
+        if (midi) {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          if (S().P !== target) return;
+          const count = C.midi.importSMF(bytes, { name: file.name, tempo: !target.events.length });
+          C.ui.toast('MIDI · ' + count);
+        } else {
+          const track = options.trackId && S().track(options.trackId);
+          const trackId = track && !track.lock && !S().of(track.id).length ? track.id : null;
+          await project.importAudio(file, { at: options.at, trackId });
+        }
+      } catch (e) {
+        C.ui.toast(t('cpro.err', { e: file.name + ' — ' + e.message }));
+      }
     }
   };
 
@@ -380,6 +478,7 @@ PD.cpro = PD.cpro || {};
       } else P = JSON.parse(await f.text());
       if (P.schema !== C.SCHEMA) throw new Error('Project schema');
     } catch (_) { C.ui.toast(t('cpro.pkg.bad')); return false; }
+    if (!await saveBeforeSwitch(S().P)) return false;
     const I = index(); if (I[P.id]) P.id = P.id + '-' + Math.random().toString(36).slice(2, 5);
     for (const a of M.assets || []) {
       const entry = files.get(a.file);

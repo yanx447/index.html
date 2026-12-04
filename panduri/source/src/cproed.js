@@ -10,6 +10,10 @@
    filter, edit in place; it draws only the rows in view.
    ===================================================================== */
 PD.i18n.add({
+  'cpro.desk.librarySearch': ['ბიბლიოთეკაში ძებნა', 'Search library'],
+  'cpro.desk.libraryEmpty': ['შესაბამისი მასალა ვერ მოიძებნა', 'No matching items'],
+  'cpro.desk.revealAudio': ['ჩანაწერზე გადასვლა', 'Locate recording'],
+  'cpro.desk.reference': ['საცნობარო ჩანაწერი', 'Reference recording'],
   'cpro.i.title': ['Inspector', 'Inspector'], 'cpro.i.none': ['აირჩიე მოვლენა ან ტრეკი', 'Select an event or a track'], 'cpro.i.start': ['დასაწყისი', 'Start'], 'cpro.i.end': ['დასასრული', 'End'], 'cpro.i.dur': ['ხანგრძლივობა', 'Duration'], 'cpro.i.pos': ['მუსიკალური პოზიცია', 'Musical position'],
   'cpro.i.gain': ['Gain (dB)', 'Gain (dB)'], 'cpro.i.fin': ['Fade in (წმ)', 'Fade in (s)'], 'cpro.i.fout': ['Fade out (წმ)', 'Fade out (s)'], 'cpro.i.file': ['წყარო ფაილი', 'Source file'], 'cpro.i.tb': ['Time base', 'Time base'], 'cpro.i.abs': ['აბსოლუტური (აუდიოს დრო)', 'Absolute (audio time)'], 'cpro.i.mus': ['მუსიკალური (ტაქტი · დარტყმა)', 'Musical (bars · beats)'],
   'cpro.i.lock': ['დაბლოკილი (AI ვერ შეცვლის)', 'Locked (AI cannot change it)'], 'cpro.i.color': ['ფერი', 'Color'], 'cpro.i.chord': ['აკორდი', 'Chord'], 'cpro.i.root': ['ძირითადი ბგერა', 'Root'], 'cpro.i.type': ['ტიპი', 'Type'], 'cpro.i.inv': ['ინვერსია (ბანი)', 'Inversion (bass)'], 'cpro.i.voicing': ['ფანდურის პოზიცია', 'Panduri voicing'],
@@ -240,7 +244,8 @@ PD.cpro = PD.cpro || {};
 
   /* ================= the browser (left) ================= */
   const BROWSER = ['inst', 'files', 'samples', 'chords', 'rhythms', 'projects'];
-  let bTab = PD.store.get('cpro.btab', 'inst');
+  let bTab = PD.store.get('cpro.btab', 'files');
+  const searchByTab = new Map();
   ed.browser = host => {
     if (!BROWSER.includes(bTab)) bTab = BROWSER[0];
     const select = U().sel(BROWSER.map(k => [k, t('cpro.b.' + k)]), bTab, k => {
@@ -250,17 +255,57 @@ PD.cpro = PD.cpro || {};
       host.querySelector('select').focus();
     });
     const header = h('div', { class: 'ar-pane-head' }, [h('label', {}, [h('span', { text: t('cpro.library') }), select])]);
-    const body = h('div', { class: 'col ar-pane-library' });
-    host.replaceChildren(header, body);
+    const tab = bTab, body = h('div', { class: 'col ar-pane-library' });
+    const search = h('input', { class: 'ar-library-search', type: 'search',
+      value: searchByTab.get(tab) || '', placeholder: t('cpro.desk.librarySearch'), 'aria-label': t('cpro.desk.librarySearch') });
+    const empty = h('p', { class: 'ar-library-empty mut', text: t('cpro.desk.libraryEmpty'), hidden: true });
+    const filter = () => {
+      searchByTab.set(tab, search.value);
+      const query = search.value.trim().toLocaleLowerCase();
+      const items = Array.from(body.querySelectorAll('.cpr-bi'));
+      items.forEach(card => { card.hidden = !!query && !card.textContent.toLocaleLowerCase().includes(query); });
+      empty.hidden = !query || items.some(card => !card.hidden);
+    };
+    search.oninput = filter;
+    host.replaceChildren(header, search, body);
+    body.append(empty);
     const dragItem = (el2, d) => { el2.draggable = true; el2.ondragstart = e => { e.dataTransfer.setData('text/x-cpro', JSON.stringify(d)); e.dataTransfer.effectAllowed = 'copy'; }; return el2; };
-    const item = (txt, sub, d, click) => { const el2 = h('div', { class: 'cpr-bi', style: 'padding:6px 8px;border:1px solid #26262B;border-radius:6px;background:#17171A;cursor:grab' }, [h('div', { text: txt, style: 'font-weight:550' }), sub ? h('small', { class: 'mut', text: sub }) : null]); if (click) el2.ondblclick = click; return d ? dragItem(el2, d) : el2; };
+    const item = (txt, sub, d, click) => {
+      const card = h(click ? 'button' : 'div', { class: 'cpr-bi' + (d ? ' draggable' : ''), type: click ? 'button' : undefined,
+        onclick: click || undefined }, [
+        h('span', { class: 'ar-library-name', text: txt }),
+        sub ? h('small', { class: 'mut', text: sub }) : null
+      ]);
+      return d ? dragItem(card, d) : card;
+    };
     const p = P();
     if (bTab === 'inst') { body.append(h('p', { class: 'mut', style: 'margin:0', text: t('cpro.b.drag') })); ['chords', 'rhythm', 'melody', 'solo', 'lyrics', 'midi', 'bus', 'aux'].forEach(k => body.append(item(t('cpro.k.' + k), k === 'rhythm' ? t('cpro.b.vi') : '', { kind: 'track', k }, () => C.cmd.run('track.add' + k[0].toUpperCase() + k.slice(1))))); C.ROLES.forEach(r => body.append(item(t('cpro.r.' + r), ka() ? 'აუდიო ტრეკი' : 'Audio track', { kind: 'track', k: 'audio', role: r }))); }
-    if (bTab === 'files') { body.append(h('button', { class: 'pri', text: t('cpro.b.import'), onclick: () => C.cmd.run('audio.import') })); p.assets.forEach(a => body.append(item((a.missing ? '⚠ ' : '') + a.name, [C.fmt(a.dur || 0), a.sr && a.sr + ' Hz', a.ch && a.ch + ' ch', a.role && t('cpro.r.' + a.role)].filter(Boolean).join(' · '), { kind: 'asset', id: a.id }))); }
+    if (bTab === 'files') {
+      body.prepend(U().btn({ icon: 'wave', text: t('cpro.b.import'), cmd: 'audio.import', cls: 'pri' }));
+      p.assets.forEach(a => {
+        const region = p.events.find(e => e.type === 'audio' && e.asset === a.id);
+        const locate = a.missing ? () => C.project.relink(a) : region ? () => {
+          E().seek(C.ev.s(region));
+          C.arr.scrollTo(C.ev.s(region));
+          C.sel.track = region.trackId;
+          C.sel.set([region.id]);
+        } : null;
+        const card = item((a.missing ? '⚠ ' : '') + a.name, [
+          a.main ? t('cpro.desk.reference') : a.role && t('cpro.r.' + a.role), C.fmt(a.dur || 0), a.ch && a.ch + ' ch'
+        ].filter(Boolean).join(' · '), { kind: 'asset', id: a.id }, locate);
+        if (locate) card.setAttribute('data-tip', t(a.missing ? 'cpro.relink' : 'cpro.desk.revealAudio'));
+        body.append(card);
+      });
+    }
     if (bTab === 'samples') { const st = C.vi.bankReady(); body.append(h('div', { class: 'mut', text: 'PANDURI VI · ' + st.ok + '/' + st.n + (ka() ? ' ჩატვირთულია' : ' loaded') }), h('button', { text: ka() ? 'Sampler-ის გახსნა' : 'Open the sampler', onclick: () => U().go('sampler') })); (PD.samples ? PD.samples.list : []).slice(0, 200).forEach(x => body.append(item(x.name, [x.s && PD.instrument.profile.strings[x.s - 1].label, x.f != null && 'fr ' + x.f, x.art].filter(Boolean).join(' · '), null, () => PD.samples.play(x.id)))); }
     if (bTab === 'chords') { const key = (p.meta.key && C.parseChord(p.meta.key)) || null; ['', 'm', '7', 'm7', 'sus4', 'dim'].forEach(q => PD.theory.ROOT_NAMES.forEach((rn, r) => { if (q && !['', 'm', '7'].includes(q) && r % 2) return; const nm = rn + q, v = C.voicingsOf(nm)[0]; body.append(item(nm, v ? v.frets.join('-') : (ka() ? 'ფორმა არ აქვს' : 'no form'), { kind: 'chord', name: nm }, () => C.cmd.run('chord.add', nm))); })); }
     if (bTab === 'rhythms') { (C.rhythmLib ? C.rhythmLib.all() : []).forEach(R => body.append(item(PD.i18n.pick(R.name) + (R.unconfirmed ? ' · ⚠' : ''), [R.src === 'teacher' ? (ka() ? 'მასწავლებლის' : 'teacher') : R.src, R.sig && R.sig.num + '/' + R.sig.den, R.unconfirmed ? t('cpro.b.unconf') : ''].filter(Boolean).join(' · '), { kind: 'pattern', id: R.id }, () => C.cmd.run('rhythm.insert', R.id)))); }
-    if (bTab === 'projects') { body.append(h('button', { class: 'pri', text: ka() ? 'პროექტები…' : 'Projects…', onclick: () => C.cmd.run('file.browser') })); C.project.list().then(L => L.slice(0, 30).forEach(x => body.append(item(PD.i18n.pick(x.title) || x.id, x.updated ? new Date(x.updated).toLocaleDateString() : '', null, () => C.project.open(x.id))))); }
+    if (bTab === 'projects') { body.append(h('button', { class: 'pri', text: ka() ? 'პროექტები…' : 'Projects…', onclick: () => C.cmd.run('file.browser') })); C.project.list().then(L => {
+      if (!body.isConnected) return;
+      L.filter(x => !x.archived).slice(0, 30).forEach(x => body.append(item(PD.i18n.pick(x.title) || x.id, x.updated ? new Date(x.updated).toLocaleDateString() : '', null, () => C.project.open(x.id))));
+      filter();
+    }); }
+    filter();
   };
   /** something dropped from the browser onto the timeline */
   ed.dropItem = (d, s, tr) => {

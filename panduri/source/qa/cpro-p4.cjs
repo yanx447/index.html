@@ -273,11 +273,11 @@ const sig = () => { const sr = 44100, N = sr * 12, L = new Float32Array(N); for 
     console.log('\n# Rhythm: Preview / Insert / Replace range / Append are different actions');
     const rh = await p.evaluate(() => { const C = PD.cpro, S = C.store, L = C.rhythmLib, R = L.all().find(x => x.src === 'teacher'); const rt = S.P.tracks.find(t => t.kind === 'rhythm'); S.tx('clr', () => S.of(rt.id).slice().forEach(e => S.del(e.id))); C.eng.seek(0); const n = () => S.of(rt.id).filter(e => e.type === 'rhythm').length;
       const a = L.insert(R.id, 0, rt.id, 1, 'insert'), n1 = n(); L.insert(R.id, 0, rt.id, 1, 'insert'); const n2 = n(); S.undo(); S.tx('lock', () => S.set(S.of(rt.id)[0].id, { lock: true })); L.insert(R.id, 0, rt.id, 1, 'replace'); const n3 = n(), locked = S.of(rt.id).filter(e => e.lock).length; const before = Math.max(...S.of(rt.id).map(e => C.tm.secondsToTicks(C.ev.e(e)))); L.insert(R.id, null, rt.id, 1, 'append'); const app = S.of(rt.id).filter(e => C.tm.secondsToTicks(C.ev.s(e)) >= before - 1).map(e => C.tm.secondsToTicks(C.ev.s(e)));
-      const T4 = L.all().filter(x => x.src === 'teacher').map(x => PD.i18n.pick(x.name) + ' ' + x.strokes.filter(s2 => s2.k !== 'r').map(s2 => C.STROKES[s2.k].sym).join(' '));
+      const T4 = Object.fromEntries(L.all().filter(x => x.src === 'teacher').map(x => [x.id, x.strokes.filter(stroke => stroke.k !== 'r').map(stroke => stroke.k).join('')]));
       return { name: PD.i18n.pick(R.name), a, n1, n2, n3, locked, appFirst: Math.min(...app), barOk: Math.min(...app) % C.tm.barAt(Math.min(...app) + .5).len === 0 || C.tm.barAt(Math.min(...app) + .5).tk === Math.min(...app), T4 }; });
     ok(rh.n2 === rh.n1 * 2 && rh.n3 === rh.n1 && rh.locked === 1, 'Insert adds (' + rh.n1 + ' → ' + rh.n2 + '); Replace range keeps the count (' + rh.n3 + ') and the locked stroke', rh);
     ok(rh.barOk, 'Append starts at the bar after the last stroke (tick ' + rh.appFirst + ')', rh);
-    ok(rh.T4.length === 4, 'the teacher’s four rhythms, order and accents from his data: ' + rh.T4.join(' · '), rh.T4);
+    ok(Object.entries({ 'lib:kazbeguri': 'DudDud', 'lib:mtiuluri': 'DdUdu', 'lib:khorumi': 'DdudDdu', 'lib:acharuli':'dDU' }).every(([id, strokes]) => rh.T4[id] === strokes), 'the four core teacher rhythms keep their exact stroke order and accents', rh.T4);
     ok(!p.errors.length, 'no page errors', p.errors); await p.context().close();
   }
 

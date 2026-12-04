@@ -301,8 +301,12 @@ PD.musicLib = (() => {
     const cnt = {};
     const secs = (D.sections || []).map(s => {
       const k = SEC_KEYS.includes(s.kind) ? s.kind : 'inst'; cnt[k] = (cnt[k] || 0) + 1;
-      const num = ['verse', 'chorus', 'inst', 'solo', 'phrase'].includes(k) ? ' ' + cnt[k] : '', own = s.name && (s.name.ka || s.name.en);
-      return Object.assign(sec(own ? s.name.ka || s.name.en : SECKA[k] + num + (s.letter ? ' · ' + s.letter : ''), own ? s.name.en || s.name.ka : SECEN[k] + num + (s.letter ? ' · ' + s.letter : ''), s.from, s.to), { kind: k, hard: !!s.hard });
+      const num = ['verse', 'chorus', 'inst', 'solo', 'phrase'].includes(k) ? ' ' + cnt[k] : '';
+      const name = typeof s.name === 'string' ? { ka: s.name, en: s.name } : s.name || {};
+      const suffix = num + (s.letter ? ' · ' + s.letter : '');
+      const from = Number.isFinite(s.start) ? beatAt(D, s.start) : s.from;
+      const to = Number.isFinite(s.end) ? beatAt(D, s.end) : s.to;
+      return Object.assign(sec(name.ka || name.en || SECKA[k] + suffix, name.en || name.ka || SECEN[k] + suffix, from, to), { kind: k, hard: !!s.hard });
     });
     const used = [...new Set((D.chords || []).map(playName).filter(Boolean))], R0 = (D.rhythm || [])[0], r0 = R0 && PD.curriculum.anyRhythm(R0.id);
     const rnames = [...new Set((D.rhythm || []).map(x => { const r = PD.curriculum.anyRhythm(x.id); return r ? pick(r.name) : null; }).filter(Boolean))];
@@ -549,7 +553,7 @@ PD.musicLib = (() => {
     const dur = () => audio.duration || D.duration || 1;
     const pp = h('button', { class: 'ml-pp', 'aria-label': t('ml.play'), text: '▶' }), time = h('span', { class: 'ml-time', text: '0:00 / ' + PD.fmtTime(D.duration || 0) });
     const bar = h('div', { class: 'ml-bar', role: 'slider', 'aria-label': t('ml.tapSeek'), tabindex: '0' });
-    (D.sections || []).forEach(s => { const a = timeAt(D, s.from), b = timeAt(D, s.to); bar.append(h('i', { class: s.kind, style: 'left:' + (a / (D.duration || 1) * 100) + '%;width:' + ((b - a) / (D.duration || 1) * 100) + '%', title: SECKA[s.kind] })); });
+    (D.sections || []).forEach(s => { const a = s.start ?? timeAt(D, s.from), b = s.end ?? timeAt(D, s.to); bar.append(h('i', { class: s.kind, style: 'left:' + (a / (D.duration || 1) * 100) + '%;width:' + ((b - a) / (D.duration || 1) * 100) + '%', title: SECKA[s.kind] })); });
     const lp = h('div', { class: 'lp', hidden: true }), ph = h('div', { class: 'ph' }); bar.append(lp, ph);
     const seekTo = x => { audio.currentTime = Math.max(0, Math.min(dur() - .05, x)); paint(true); };
     bar.addEventListener('pointerdown', e => { const r = bar.getBoundingClientRect(); seekTo((e.clientX - r.left) / r.width * dur()); });
@@ -563,8 +567,8 @@ PD.musicLib = (() => {
     const L0 = PD.lessons.get(id), prac = h('div', { class: 'ml-tr ml-prac' }, [h('b', { 'data-t': 'mlx.practice' }), metB, ciB,
       L0 && L0.creator && (D.notes || []).length ? h('button', { class: 'btn small', 'data-t': 'mlx.noteByNote', onclick: () => stage(L0, 'guided') }) : null,
       L0 && L0.creator && (D.sections || []).length > 1 ? h('button', { class: 'btn small', 'data-t': 'mlx.phrases', onclick: () => stage(L0, 'phrase') }) : null]);
-    const secSel = h('select', { class: 'input', 'aria-label': t('ml.loop'), onchange: e => { const v = e.target.value; if (v === '') { loop = null; lp.hidden = true; } else { const s = D.sections[+v]; loop = [timeAt(D, s.from), timeAt(D, s.to)]; lp.hidden = false; lp.style.left = (loop[0] / dur() * 100) + '%'; lp.style.width = ((loop[1] - loop[0]) / dur() * 100) + '%'; seekTo(loop[0]); } } },
-      [h('option', { value: '', 'data-t': 'ml.loopOff' })].concat((D.sections || []).map((s, i) => h('option', { value: String(i), text: (SECKA[s.kind] || s.kind) + ' · ' + PD.fmtTime(timeAt(D, s.from)) }))));
+    const secSel = h('select', { class: 'input', 'aria-label': t('ml.loop'), onchange: e => { const v = e.target.value; if (v === '') { loop = null; lp.hidden = true; } else { const s = D.sections[+v]; loop = [s.start ?? timeAt(D, s.from), s.end ?? timeAt(D, s.to)]; lp.hidden = false; lp.style.left = (loop[0] / dur() * 100) + '%'; lp.style.width = ((loop[1] - loop[0]) / dur() * 100) + '%'; seekTo(loop[0]); } } },
+      [h('option', { value: '', 'data-t': 'ml.loopOff' })].concat((D.sections || []).map((s, i) => h('option', { value: String(i), text: (pick(s.name) || pick({ ka: SECKA[s.kind], en: SECEN[s.kind] }) || s.kind) + ' · ' + PD.fmtTime(s.start ?? timeAt(D, s.from)) }))));
     const nowC = h('div', { class: 'c', text: '—' }), neck = h('div'), nxt = h('div', { class: 'n' }), strk = h('div', { class: 'ml-strk', 'aria-hidden': 'true' });
     const msg = h('div');
     pl.append(msg, h('div', { class: 'ml-tr' }, [pp, h('div', { class: 'grow' }, [bar]), time]), h('div', { class: 'ml-tr' }, [sp, cust, secSel]), prac, h('div', { class: 'ml-now' }, [nowC, neck, nxt]), strk);

@@ -18,6 +18,11 @@
               (the grab offset is kept). Esc cancels a drag.
    ===================================================================== */
 PD.i18n.add({
+  'cpro.desk.authoring': ['გაკვეთილის ნიშნები', 'Lesson annotations'],
+  'cpro.desk.addChord': ['აკორდი', 'Chord'],
+  'cpro.desk.addNote': ['ნოტი', 'Note'],
+  'cpro.desk.addPart': ['მონაკვეთი', 'Section'],
+  'cpro.desk.secondsRuler': ['წამების ხაზზე დაწკაპებით ირჩევ ზუსტ დროს', 'Click the seconds ruler to seek without snapping'],
   'cpro.a.moreTools': ['სხვა ხელსაწყოები', 'More tools'], 'cpro.a.addTrack': ['ტრეკის დამატება', 'Add track'],
   'cpro.a.tracks': ['ტრეკები', 'Tracks'], 'cpro.a.nudge': ['გადაადგილების ნაბიჯი', 'Nudge step'],
   'cpro.a.pencilStroke': ['ფანქრის დარტყმა', 'Pencil stroke'],
@@ -92,18 +97,24 @@ PD.cpro = PD.cpro || {};
         return b;
       }), more),
       group(action('undo', 'edit.undo'), action('redo', 'edit.redo')),
-      h('div', { class: 'ar-tool-group', role: 'group', 'aria-label': t('cpro.guide.title') },
-        ['down', 'up'].map(dir => ui().btn({
-          text: t('cpro.guide.' + dir), aria: t('cpro.guide.' + dir), cmd: 'rhythm.' + dir,
-          tip: t('cpro.guide.at')
-        }))),
       h('span', { class: 'sp' }),
       group(action('wave', 'audio.import', t('cpro.b.import')), globals),
-      group(action('minus', 'view.zoomOut'), action('plus', 'view.zoomIn'), action(null, 'view.fit', PD.i18n.lang === 'ka' ? 'მორგება' : 'Fit')),
+      group(action('minus', 'view.zoomOut'), action('plus', 'view.zoomIn'), action('search', 'view.focusTime'), action(null, 'view.fit', PD.i18n.lang === 'ka' ? 'მორგება' : 'Fit')),
       group(action(null, 'view.vzoomOut', '↕−'), action(null, 'view.vzoomIn', '↕+')),
       group(action('exp', 'view.maxTimeline'), action('arrange', 'view.fullscreen'))
     ]);
-    ov = h('canvas', { class: 'ar-ov', 'aria-label': 'Overview' }); rv = h('canvas', { class: 'ar-ruler', 'aria-label': 'Ruler' });
+    const annotations = h('div', { class: 'ar-annotations', role: 'group', 'aria-label': t('cpro.desk.authoring') }, [
+      h('span', { class: 'ar-annotation-label', text: t('cpro.desk.authoring') }),
+      h('div', { class: 'ar-tool-group ar-strokes', role: 'group', 'aria-label': t('cpro.guide.title') },
+        ['down', 'up'].map(dir => ui().btn({
+          text: t('cpro.guide.' + dir), aria: t('cpro.guide.' + dir), cmd: 'rhythm.' + dir, tip: t('cpro.guide.at')
+        }))),
+      group(ui().btn({ icon: 'chords', text: t('cpro.desk.addChord'), tip: t('cpro.c.chord.add'), cmd: 'chord.add' }),
+        ui().btn({ icon: 'note', text: t('cpro.desk.addNote'), tip: t('cpro.c.note.addAt'), cmd: 'note.addAt' }),
+        ui().btn({ icon: 'marq', text: t('cpro.desk.addPart'), tip: t('cpro.c.section.addAt'), cmd: 'section.addAt' }))
+    ]);
+    ov = h('canvas', { class: 'ar-ov', 'aria-label': 'Overview' });
+    rv = h('canvas', { class: 'ar-ruler', 'aria-label': t('cpro.tr.time'), title: t('cpro.desk.secondsRuler') });
     const add = ui().menuButton({ icon: 'plus', tip: t('cpro.a.addTrack') }, () =>
       ['addAudio', 'addChords', 'addRhythm', 'addMelody', 'addSolo', 'addLyrics', 'addMidi', 'addBus', 'addAux'].map(k => ({ cmd: 'track.' + k })));
     const top = h('div', { class: 'ar-top' }, [h('div', { class: 'ar-corner' }, [h('span', { class: 'lbl', text: t('cpro.a.tracks') }), add]), h('div', { class: 'ar-rulers' }, [ov, rv])]);
@@ -122,7 +133,7 @@ PD.cpro = PD.cpro || {};
       right: split('right', 'v', -1, 180, 600),
       bottom: split('bottom', 'h', -1, 120, 1000)
     };
-    center.append(tools, tl); el.append(left, center, right, bottom, ...Object.values(splits));
+    center.append(h('div', { class: 'ar-actions' }, [annotations, tools]), tl); el.append(left, center, right, bottom, ...Object.values(splits));
     g = cv.getContext('2d'); rg = rv.getContext('2d'); og = ov.getContext('2d');
     scroll.addEventListener('scroll', () => { A.mark(); }, { passive: true });
     hbar.addEventListener('scroll', () => { if (hbar._set) { hbar._set = false; return; } A.x0 = hbar.scrollLeft / A.pps; A.mark(); }, { passive: true });
@@ -134,7 +145,11 @@ PD.cpro = PD.cpro || {};
     ro = new ResizeObserver(() => { applyLayout(); resize(); });
     ro.observe(el); ro.observe(scroll);
     unsub.push(
-      S().on(f => { if ((f.trk && !f.live) || f.all || f.tempo) { layoutRows(); paintHeads(); } A.mark(); }),   // a fader or knob in motion (live) is not rebuilt under the pointer
+      S().on(f => {
+        if ((f.trk && !f.live) || f.all || f.tempo) { layoutRows(); paintHeads(); }
+        if (!left.hidden && f.assets) C.ed.browser(left);
+        A.mark();
+      }),   // a fader or knob in motion (live) is not rebuilt under the pointer
       C.sel.on(() => { A.mark(); paintHeads(true); if (!right.hidden) C.ed.inspector(right); }),
       ui().on(k => {
         if (k === 'layout') {
@@ -145,7 +160,10 @@ PD.cpro = PD.cpro || {};
         if (k === 'project') { layoutRows(); paintHeads(); A.fit(); paintSide(); }
         if (k === 'snap') A.mark();
       }),
-      E().on(k => { if (k === 'peaks' || k === 'assets' || k === 'loop') A.mark(); })
+      E().on(k => {
+        if (k === 'peaks' || k === 'assets' || k === 'loop') A.mark();
+        if (k === 'assets' && !left.hidden && !left.contains(document.activeElement)) C.ed.browser(left);
+      })
     );
     layoutRows(); paintHeads(); applyLayout(); A.setTool(A.tool);
     if (!A._fitted) { A._fitted = true; setTimeout(() => A.fit(), 30); }
@@ -164,6 +182,7 @@ PD.cpro = PD.cpro || {};
     el.style.setProperty('--ar-right', paneSizes.right + 'px');
     el.style.setProperty('--ar-bottom', paneSizes.bottom + 'px');
     el.classList.toggle('editor-full', maxE);
+    el.classList.toggle('both-sides', l && r);
     const revealLeft = l && left.hidden, revealRight = r && right.hidden;
     const dockChanged = b === bottom.hidden;
     left.hidden = !l; right.hidden = !r; bottom.hidden = !b;
@@ -523,9 +542,17 @@ PD.cpro = PD.cpro || {};
   A.selectAll = () => { const tid = C.sel.track; C.sel.set(P().events.filter(e => !tid || e.trackId === tid || C.sel.ids.size).map(e => e.id)); };
 
   /* ---------------- zoom & scroll ---------------- */
-  A.zoomAt = (k, x) => { if (x == null) x = E().T.playing ? xOf(E().position()) : W / 2; const s = sOf(x); A.pps = C.clamp(A.pps * k, 1.5, 24000); A.x0 = s - x / A.pps; A.target = null; A.mark(); };
+  A.zoomAt = (k, x) => { if (x == null) {
+    const cursor = xOf(E().position());
+    x = cursor >= 0 && cursor <= W ? cursor : W / 2;
+  } const s = sOf(x); A.pps = C.clamp(A.pps * k, 1.5, 24000); A.x0 = s - x / A.pps; A.target = null; A.mark(); };
   A.zoomTo = (a, b) => { if (!(b > a)) return; A.pps = C.clamp(W / ((b - a) * 1.06), 1.5, 24000); A.x0 = a - (b - a) * .03; A.target = null; A.mark(); };
   A.fit = () => A.zoomTo(0, projEnd());
+  A.focusTime = () => {
+    const pos = E().position();
+    const from = Math.max(0, pos - 2);
+    A.zoomTo(from, Math.max(from + 4, pos + 2));
+  };
   A.vzoom = k => S().tx('Track heights', () => P().tracks.forEach(tr => S().setTrack(tr.id, { height: C.clamp(Math.round((tr.height || 52) * k), 22, 400) })));
   A.scrollTo = s => { A.target = Math.max(-1, s - W / A.pps * .2); };
   function wheel(e) {
@@ -540,7 +567,7 @@ PD.cpro = PD.cpro || {};
     const ex = (x) => Math.abs(xOf(x) - (e.clientX - r.left + off)) < 6;
     if (inLoop && (ex(T.loop.a) || ex(T.loop.b))) { const which = ex(T.loop.a) ? 'a' : 'b'; rv.onpointermove = m => { const s = A.snap(sOf(m.clientX - r.left + off)); if (which === 'a') E().setLoop(Math.min(s, T.loop.b - .01), T.loop.b); else E().setLoop(T.loop.a, Math.max(s, T.loop.a + .01)); A.mark(); }; rv.onpointerup = () => { rv.onpointermove = null; }; return; }
     let moved = false; rv.onpointermove = m => { const s = A.snap(sOf(m.clientX - r.left + off)); if (Math.abs(m.clientX - e.clientX) > 4) moved = true; if (moved) { E().setLoop(Math.min(s0, s), Math.max(s0, s), true); A.mark(); } };
-    rv.onpointerup = () => { rv.onpointermove = null; if (!moved) E().seek(s0); };
+    rv.onpointerup = () => { rv.onpointermove = null; if (!moved) E().seek(inLoop ? s0 : sOf(e.clientX - r.left + off)); };
   }
   function rulerCtx(e) { e.preventDefault(); const r = rv.getBoundingClientRect(), s = A.snap(sOf(e.clientX - r.left + (r.left - cv.getBoundingClientRect().left))); ui().menu(e.clientX, e.clientY, [{ label: t('cpro.ctx.addMarker'), run: () => C.cmd.run('marker.add', s) }, { label: t('cpro.ctx.addTempo'), run: async () => { const b = await ui().prompt(t('cpro.a.bpmQ'), Math.round(tm().getTempoAtTime(s))); if (b) C.cmd.run('tempo.add', { s, bpm: +b }); } }, { label: t('cpro.ctx.addSig'), run: () => C.cmd.run('tempo.setSig', { s }) }, '-', { cmd: 'edit.loopSel' }, { cmd: 'transport.loop' }, { label: 'Punch In/Out = Loop', check: E().T.punch.on, run: () => { const T = E().T; T.punch = { on: !T.punch.on, a: T.loop.a, b: T.loop.b }; A.mark(); } }]); }
   function ovDown(e) { e.preventDefault(); ov.setPointerCapture(e.pointerId); const r = ov.getBoundingClientRect(), end = Math.max(projEnd(), 10), go = cx => { A.x0 = C.clamp((cx - r.left) / r.width * end - W / A.pps / 2, -1, end); A.target = null; A.mark(); }; go(e.clientX); ov.onpointermove = m => go(m.clientX); ov.onpointerup = () => { ov.onpointermove = null; }; }
@@ -562,7 +589,7 @@ PD.cpro = PD.cpro || {};
   async function onDrop(e) {
     e.preventDefault(); el.querySelector('.ar-tl').classList.remove('drop'); const r = cv.getBoundingClientRect(), x = e.clientX - r.left, row = rowAt(e.clientY - r.top + scroll.scrollTop), s = Math.max(0, A.snap(sOf(x)));
     const data = e.dataTransfer.getData('text/x-cpro'); if (data) { const d = JSON.parse(data); if (C.ed && C.ed.dropItem) C.ed.dropItem(d, s, row && row.t); return; }
-    const fs = [...e.dataTransfer.files]; for (const f of fs) { if (/\.(mid|midi)$/i.test(f.name) || /\.panduri/i.test(f.name)) { await C.project.openFiles([f]); continue; } await C.project.importAudio(f, { at: s, trackId: row && row.t && row.t.kind === 'audio' && !S().of(row.t.id).length ? row.t.id : null }); }
+    await C.project.openFiles([...e.dataTransfer.files], { at: s, trackId: row?.t?.kind === 'audio' ? row.t.id : null });
   }
 
   A.setTool = k => {
@@ -589,7 +616,16 @@ PD.cpro = PD.cpro || {};
 .ar>.cpr-split[data-pane=left]{left:var(--ar-left)}
 .ar>.cpr-split[data-pane=right]{left:calc(100% - var(--ar-right));bottom:var(--ar-bottom)}
 .ar>.cpr-split.h{top:calc(100% - var(--ar-bottom));left:var(--ar-left);right:0}
-.ar-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;padding:6px 10px;border-bottom:1px solid var(--line);background:#17181C}
+.ar.both-sides{--ar-head:clamp(150px,15vw,196px)}
+.ar-library-search{display:block;width:calc(100% - 16px);margin:8px}
+.ar-pane-library .cpr-bi{text-align:start;display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;padding:7px 8px;border:1px solid #323840;border-radius:5px;background:#20242a}
+.ar-pane-library .cpr-bi[hidden],.ar-library-empty[hidden]{display:none}.ar-library-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}.ar-pane-library .cpr-bi small{white-space:normal;overflow-wrap:anywhere}.ar-pane-library .cpr-bi.draggable{cursor:grab}
+.ar-actions{display:flex;align-items:stretch;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#17181c}
+.ar-annotations{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:6px 10px;background:#1b2025;border-right:1px solid var(--line)}
+.ar-annotation-label{font-size:11px;color:#c7bec0;font-weight:650}.ar-annotations .ar-strokes button{color:#f3c89e;border-color:#645045;background:#2c2521}
+@container(max-width:660px){.ar-annotation-label{display:none}}
+.ar-tools{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;padding:6px 10px;background:#17181C}
+@container(max-width:1250px){.ar-actions>.ar-annotations,.ar-actions>.ar-tools{flex:1 0 100%;min-width:0}.ar-annotations{border-right:0;border-bottom:1px solid var(--line)}}
 .ar-tool-group{display:flex;align-items:center;gap:3px;flex:none}
 .ar-tool-group+.ar-tool-group{border-left:1px solid var(--line);padding-left:8px}
 .ar-tools button{min-height:27px}

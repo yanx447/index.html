@@ -266,9 +266,18 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   }
   /** a new file → an asset (kept on this device first; the project says where it lives) */
   async function importFile(file, o) {
-    o = o || {}; const d = await decode(file, file.name), b = d.buf, id = C.uid('a'), pid = P().id;
-    await PD.blobs.put(blobKey(pid, id), file);
-    buffers.set(id, b); const pk = await makePeaks(id, b);
+    o = o || {};
+    const project = P(), id = C.uid('a'), pid = project.id;
+    const d = await decode(file, file.name), b = d.buf;
+    if (P() !== project) return null;
+    const key = blobKey(pid, id);
+    await PD.blobs.put(key, file);
+    const pk = await makePeaks(id, b);
+    if (P() !== project) {
+      PD.blobs.del(key).catch(() => {});
+      return null;
+    }
+    buffers.set(id, b);
     return { id, kind: 'audio', name: file.name, mime: file.type || '', size: file.size, ext: ((file.name.match(/\.([a-z0-9]{1,5})$/i) || [])[1] || 'bin').toLowerCase(), dur: +b.duration.toFixed(6), sr: d.sr || b.sampleRate, srDecoded: d.sr ? null : b.sampleRate, ch: d.ch || b.numberOfChannels, bits: d.bits, peak: +C.gainToDb(pk.peak).toFixed(2), role: o.role || null, added: Date.now(), local: true };
   }
   async function putBuffer(b, name, o) {   // a recording or a stem → asset (32-bit float WAV, nothing lost)

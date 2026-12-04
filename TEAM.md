@@ -32,6 +32,12 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - Live database: the owner ran `202612030001_leaderboards.sql` in the SQL Editor on 2026-12-04; verified read-only: 207 user_stats, XP total 17,187 = profiles, nobody below their profile XP, 52 records, 60 practice days, 42 medals, feed patched, xp guard and cron job present. One member's backup holds 55 XP more (earned by the old app after the migration) — the capped top-up brings it on their first visit. Still to deploy: the `push` function (game notifications arrive under "news" until then).
 - Unresolved: nothing played on a real fanduri; Apple/Google push of the new kinds unverified on devices; a modified client can still invent a plausible round (the microphone is analysed on the device by design) — the server bounds it by its own clock, the chart size and the score range.
 
+## Handoff — Creator Pro authoring workspace (Codex, 2026-12-05)
+
+- Based on shared `main` `537459d` (1.1.12). Panduri 1.1.13, PD.BUILD `9f40227b49`, Creator Pro build `bbf15a69a7`.
+- Reorganized the workspace, project opening, lesson steps, annotation tools, library, preview and export. The ruler, note and section controls retain exact authoring times. Save-on-switch preserves the outgoing project on disk before opening the next one.
+- No curriculum or recording updates. Creator Pro end-to-end 76/76, core 55/55, logo 4/4; standalone artifact 16,553,633 bytes.
+
 ## Handoff — Creator Pro stroke cues and offline lessons (Codex, 2026-12-05)
 
 - Based on shared `main` `447260a` (1.1.11). Candidate 1.1.12, PD.BUILD `8e3e3066e0`, combines the Creator changes with the 1.1.11 Community feed.

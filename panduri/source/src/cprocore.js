@@ -452,7 +452,7 @@ PD.cpro = PD.cpro || {};
     (D.notes || []).forEach(n => P.events.push(C.ev.make({ type: 'note', trackId: tm2.id, tb: 'abs', s: n[0], d: n[1], m: n[2], vel: 90, str: n[3] || null, fret: n[4] != null ? n[4] : null, fi: n[5] != null ? n[5] : null, art: n[6] || null, src: src('notes') })));
     (D.lyrics || []).forEach((l, li) => { const t0 = l.t != null ? l.t : (l.syl && l.syl[0] && l.syl[0].t); if (t0 == null) return; const t1 = l.syl && l.syl.length ? (l.syl[l.syl.length - 1].t || t0) + .6 : t0 + 2;
       P.events.push(C.ev.make({ type: 'lyric', trackId: tl.id, tb: 'abs', s: t0, d: Math.max(.2, t1 - t0), text: l.text, kind: 'line', syl: l.syl || null, src: src('lyrics') })); });
-    (D.sections || []).forEach(sc => { const a = D.beats && D.beats[sc.from], b = D.beats && D.beats[Math.min(sc.to, D.beats.length - 1)]; if (a == null || b == null) return;
+    (D.sections || []).forEach(sc => { const a = sc.start ?? (D.beats && D.beats[sc.from]), b = sc.end ?? (D.beats && D.beats[Math.min(sc.to, D.beats.length - 1)]); if (a == null || b == null) return;
       P.events.push(C.ev.make({ type: 'section', trackId: '_sections', tb: 'abs', s: a, d: Math.max(.1, b - a), name: sc.name || sc.letter || sc.kind || '', kind: sc.kind || 'custom', hard: !!sc.hard, src: 'manual' })); });
     P.legacy = { from: 'creator', at: Date.now(), rev: D.rev || null };
     P.lesson.stages = D.stages || null; P.lesson.status = D.status === 'published' ? 'published' : 'editing';
@@ -476,7 +476,7 @@ PD.cpro = PD.cpro || {};
       rhythmEvents.filter(e => !e.guide).forEach(e => C.expandStroke(e).forEach(x => { if (x.rest) return strokes.push({ t: +x.s.toFixed(3), k: 'r' }); const k = x.art === 'mute' ? 'm' : x.str ? 's' : x.dir === 'up' ? (x.acc ? 'U' : 'u') : (x.acc ? 'D' : 'd'); strokes.push(Object.assign({ t: +x.s.toFixed(3), k }, x.str ? { s: x.str } : {})); }));
       const notes = on(kind('melody').concat(kind('solo')), 'note').map(e => { const r = [+C.ev.s(e).toFixed(3), +C.ev.d(e).toFixed(3), e.m]; if (e.str) r.push(e.str, e.fret, e.fi != null ? e.fi : null, e.art || null); return r; });
       const lyrics = on(kind('lyrics'), 'lyric').filter(e => e.kind !== 'word' && e.kind !== 'syl').map(e => ({ text: e.text || '', t: +C.ev.s(e).toFixed(3), syl: e.syl || null }));
-      const sections = ev.filter(e => e.type === 'section').sort((a, b) => C.ev.s(a) - C.ev.s(b)).map(e => ({ kind: e.kind || 'custom', name: e.name || '', from: bAt(C.ev.s(e)), to: Math.max(bAt(C.ev.s(e)) + 1, bAt(C.ev.e(e))), hard: !!e.hard, practice: e.practice || null, instr: e.instr || null }));
+      const sections = ev.filter(e => e.type === 'section').sort((a, b) => C.ev.s(a) - C.ev.s(b)).map(e => ({ kind: e.kind || 'custom', name: e.name || '', from: bAt(C.ev.s(e)), to: Math.max(bAt(C.ev.s(e)) + 1, bAt(C.ev.e(e))), start: +C.ev.s(e).toFixed(3), end: +C.ev.e(e).toFixed(3), hard: !!e.hard, practice: e.practice || null, instr: e.instr || null }));
       const label = sg.num + '/' + sg.den, tempoPts = T.tempos.map(t => ({ t: +T.ticksToSeconds(t.tk).toFixed(3), bpm: Math.round(t.bpm * 10) / 10 }));
       const D = { schema: 'panduri-song', v: 2, id: P.id, title: P.meta.title, artist: P.meta.artist ? { ka: P.meta.artist, en: P.meta.artist } : null, kind: P.meta.type === 'song' ? 'song' : 'melody', level: P.meta.level || 2,
         duration: +end.toFixed(3), key: P.meta.key || null, bpm: Math.round(T.tempos[0].bpm * 100) / 100, meter: { label, beatsPerBar: compound ? G.length : sg.num, sub: compound ? 3 : 2, phase: 0, groups: G },
