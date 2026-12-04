@@ -32,6 +32,12 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - Live database: the owner ran `202612030001_leaderboards.sql` in the SQL Editor on 2026-12-04; verified read-only: 207 user_stats, XP total 17,187 = profiles, nobody below their profile XP, 52 records, 60 practice days, 42 medals, feed patched, xp guard and cron job present. One member's backup holds 55 XP more (earned by the old app after the migration) — the capped top-up brings it on their first visit. Still to deploy: the `push` function (game notifications arrive under "news" until then).
 - Unresolved: nothing played on a real fanduri; Apple/Google push of the new kinds unverified on devices; a modified client can still invent a plausible round (the microphone is analysed on the device by design) — the server bounds it by its own clock, the chart size and the score range.
 
+## Handoff — 1.1.9 integration (Claude, 2026-12-05)
+- Task: owner asked to release everything. Codex's uncommitted 1.1.9 work in the main tree (update notice, account-safe notifications, wider feed, docs; last touched 2026-12-04 15:21) was integrated unchanged with Claude's `de2adf9` (premium management lists every account — its SQL `backend/supabase/migrations/202612040001_admin_list_all_users.sql` must still be run in the SQL Editor) and `1c909ac` (profile top bar scrolls away).
+- Agent / branch: Claude Code · `main` `83316da`, app version 1.1.9, PD.BUILD `6b2f6a287e`, pushed 2026-12-05.
+- Checks: logo-lock 4/4, games-core 38/38, notify-account 4/4, feed-delete ok, records-shots (ka) clean; social.cjs / navigation-glass.cjs fail as on earlier mains. artifact 16,535,892 B.
+- Installers: from the CI run of `83316da` (notarized Mac gate); the local post-commit hook lock was stale since 2026-12-03 and was removed.
+
 ## Historical chord-presence handoff
 - Status: preparing isolated workspaces; Claude has not been connected or started by Codex.
 - Existing checkout has uncommitted work; do not assume HEAD is the current application.
