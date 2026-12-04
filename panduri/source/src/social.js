@@ -2,6 +2,7 @@
    An unchanged recording is posted as captured when it fits the server limit. */
 PD.i18n.add({
   'fd.global': ['ყველა', 'Global'], 'fd.friendsV': ['მეგობრების ვიდეოები', 'Friends\' videos'], 'fd.friends': ['მეგობრები', 'Friends'], 'fd.new': ['ახალი ვიდეო', 'New video'],
+  'fd.freshN': ['{n} ახალი ვიდეო', '{n} new videos'], 'fd.fresh1': ['ახალი ვიდეო', 'A new video'], 'fd.pull': ['ჩამოწიე განსაახლებლად', 'Pull to refresh'], 'fd.release': ['გაუშვი — განახლდება', 'Release to refresh'],
   'fd.emptyG': ['ჯერ არავის დაუდია ვიდეო — იყავი პირველი!', 'Nobody has posted a video yet — be the first!'],
   'fd.emptyF': ['აქ შენი მეგობრების მუსიკალური პოსტები გამოჩნდება.', 'Your friends’ music posts will show here.'], 'fd.emptyS': ['რასაც შეინახავ, აქ გამოჩნდება.', 'What you save will show here.'],
   'fd.findFriends': ['მეგობრების დამატება', 'Add friends'], 'fd.emptyFo': ['აქ იმ ხალხის მუსიკალური პოსტები გამოჩნდება, ვისაც გამოიწერ.', 'Music posts from the people you follow appear here.'], 'fd.findPeople': ['ხალხის მოძებნა', 'Find people'], 'fd.end': ['ჯერჯერობით სულ ეს არის.', 'That is all for now.'],
@@ -641,7 +642,7 @@ PD.social = (() => {
     { const re = () => placeInd(true); addEventListener('resize', re); own(() => removeEventListener('resize', re)); }
     /** the switch at the top: the line slides to it, the videos slide sideways (friends to the left of everyone) */
     function switchTab(k) {
-      if (k === tab) { scroll.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (k === tab) { again(); return; }
       const ORD = ['following', 'foryou'], dir = ORD.indexOf(k) > ORD.indexOf(tab) ? 1 : -1; tab = k; paintDestinations(); updateRestore(); discover.hidden = k !== 'foryou'; PD.store.set('fd.tab', k); buzz('select');
       top.querySelectorAll('.fd-seg button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
       placeInd();
@@ -652,11 +653,63 @@ PD.social = (() => {
     const newVideo = () => PD.cmp.newVideo();   // the bar's + : the feed hears of the new video below
     own(PD.bus.on('cm:posted', p => { if (fixed) return; prepend(p); }));
     own(PD.bus.on('cm:cam', open => { composerOpen = open; vis(); }));
-    own(PD.bus.on('cm:top', () => scroll.scrollTo({ top: 0, behavior: moves() ? 'smooth' : 'auto' })));
+    own(PD.bus.on('cm:top', () => again()));
     const skel = () => h('div', { class: 'fd-card fd-skel', 'aria-hidden': 'true' }, [h('i', { class: 'fd-shim' }),
       h('div', { class: 'fd-rail' }, [1, 2, 3, 4].map(() => h('i', { class: 'sk-dot' }))), h('div', { class: 'fd-info' }, [h('i', { class: 'sk-line w40' }), h('i', { class: 'sk-line w80' }), h('i', { class: 'sk-line w60' })])]);
     let generation = 0;
-    function reset(keepHead) { generation++; st.busy = false; [...scroll.querySelectorAll('.fd-card')].forEach(c => { io.unobserve(c); P.drop(c); }); st.ids.clear(); st.n = 0; st.done = false; st.before = null; scroll.innerHTML = ''; scroll.scrollTop = 0; if (!keepHead) head(); more(); }
+    /* As on TikTok and Reels, what someone posts reaches a feed that is already open: every 25 s the feed asks for videos
+       it has not shown, and newer ones than any on screen raise a pill at the top. The pill, the active tab or Home tapped
+       again, or a pull down on the first video brings them in. */
+    let waiting = [];
+    const pill = h('button', { class: 'fd-fresh', type: 'button', hidden: true, onclick: () => takeFresh() });
+    const pullEl = h('div', { class: 'fd-pull', 'aria-hidden': 'true' }, [h('i'), h('b')]);
+    stage.append(pill, pullEl);
+    function paintPill() {
+      pill.hidden = !waiting.length || !!fixed;
+      if (!pill.hidden) pill.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>' + PD.esc(waiting.length > 1 ? t('fd.freshN', { n: waiting.length > 9 ? '9+' : waiting.length }) : t('fd.fresh1')) + '</span>';
+    }
+    async function checkFresh() {
+      if (fixed || closed || document.hidden || composerOpen || C.uid !== viewer || (tab !== 'foryou' && tab !== 'following')) return;
+      const mine = tab, run = generation, newest = Math.max(0, ...st.ids);
+      try {
+        const rows = (await C.social.feed(tab, tab === 'foryou' ? { skip: [...st.ids], lim: 8 } : { lim: 8 })) || [];
+        if (closed || mine !== tab || run !== generation) return;
+        const known = new Set(waiting.map(r => r.id));
+        waiting = waiting.concat(rows.filter(r => r.id > newest && !known.has(r.id) && !st.ids.has(r.id) && r.author !== viewer && M.mediums(r) && r.media_path && !hidden.has(r.id)));
+        paintPill();
+      } catch (_) { /* asked again in 25 s */ }
+    }
+    async function takeFresh() {
+      const rows = waiting.slice(), run = generation; waiting = []; paintPill();
+      if (!rows.length) { reset(true); return; }
+      await urls(rows);
+      if (closed || C.uid !== viewer || run !== generation) return;
+      scroll.querySelectorAll('.fd-empty,.fd-err').forEach(x => x.remove());
+      rows.sort((a, b) => a.id - b.id).forEach(p => { if (!st.ids.has(p.id)) add(p, true); });   // the newest ends up first
+      scroll.scrollTo({ top: 0, behavior: moves() ? 'smooth' : 'auto' }); buzz('select');
+    }
+    /** the active tab or Home tapped again: down in the feed → back to the first video; at the top → what is new */
+    function again() {
+      if (waiting.length) { takeFresh(); return; }
+      if (scroll.scrollTop > 8) { scroll.scrollTo({ top: 0, behavior: moves() ? 'smooth' : 'auto' }); return; }
+      if (!fixed) reset(true);
+    }
+    const freshT = setInterval(checkFresh, 25000);
+    const onBack = () => { if (!document.hidden) checkFresh(); };
+    document.addEventListener('visibilitychange', onBack);
+    own(() => { clearInterval(freshT); document.removeEventListener('visibilitychange', onBack); });
+    // pull down on the first video
+    let py = null, pd = 0;
+    function paintPull() {
+      pullEl.style.setProperty('--pd', Math.min(pd, 130) + 'px');
+      pullEl.classList.toggle('on', pd > 12); pullEl.classList.toggle('ready', pd > 80);
+      pullEl.lastChild.textContent = t(pd > 80 ? 'fd.release' : 'fd.pull');
+    }
+    scroll.addEventListener('touchstart', e => { py = !fixed && scroll.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; pd = 0; }, { passive: true });
+    scroll.addEventListener('touchmove', e => { if (py == null) return; if (scroll.scrollTop > 2) { py = null; pd = 0; } else pd = Math.max(0, e.touches[0].clientY - py); paintPull(); }, { passive: true });
+    const pullEnd = () => { const go = py != null && pd > 80; py = null; pd = 0; paintPull(); if (go) { buzz('select'); waiting.length ? takeFresh() : reset(true); } };
+    scroll.addEventListener('touchend', pullEnd, { passive: true }); scroll.addEventListener('touchcancel', () => { py = null; pd = 0; paintPull(); }, { passive: true });
+    function reset(keepHead) { generation++; waiting = []; paintPill(); st.busy = false; [...scroll.querySelectorAll('.fd-card')].forEach(c => { io.unobserve(c); P.drop(c); }); st.ids.clear(); st.n = 0; st.done = false; st.before = null; scroll.innerHTML = ''; scroll.scrollTop = 0; if (!keepHead) head(); more(); }
     function empty() {
       const f = tab === 'friends', fo = tab === 'following';
       const e = h('div', { class: 'fd-empty' }, [h('span', { class: 'cm-big', html: tab === 'saved' ? IC.save : f || fo ? IC.users : ic.video }), h('p', { 'data-t': one || list ? 'fd.unavailable' : tab === 'saved' ? 'fd.emptyS' : fo ? 'fd.emptyFo' : f ? 'fd.emptyF' : 'mc.empty' }),
