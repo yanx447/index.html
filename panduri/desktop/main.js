@@ -13,7 +13,7 @@ const WEB = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join
 const DEVELOPER_KA = 'ნუკრი ბერიძე', DEVELOPER_EN = 'Nukri Beridze';
 const COPYRIGHT = `© 2026 ${DEVELOPER_KA} (${DEVELOPER_EN})`;
 const ALLOWED = new Set(['media', 'notifications', 'fullscreen', 'clipboard-sanitized-write', 'midi']);   // midi: Creator Pro's keyboards (Chromium's CoreMIDI / Windows MIDI layer)
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.wav': 'audio/wav', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
 
 // secure: the microphone only works in a secure context; stream: audio and video can seek
 protocol.registerSchemesAsPrivileged([{ scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true } }]);

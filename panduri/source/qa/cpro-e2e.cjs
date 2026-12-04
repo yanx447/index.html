@@ -91,7 +91,6 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
     const audio = files.find(f => f.name === 'reference.wav');
     const audioBytes = await C.eng.render({ from: 6, to: 7, sr: 22050, only: new Set([rt.id]), click: false });
     const silence = audioBytes.getChannelData(0).every(v => v === 0);
-    S.undo(); S.undo(); S.undo();
     return {
       marks: chart.strokeGuides,
       restored: restored.events.filter(e => e.guide).map(e => e.s),
@@ -106,6 +105,17 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
   ok(JSON.stringify(guides.marks) === expectedGuides && guides.restored.join() === '6.125,6.512', 'down/up stay at the entered millisecond after tempo changes and lesson round-trip', guides);
   ok(guides.auditions === 0 && guides.sounding === 0 && guides.silence, 'placing guides and playing their rhythm track leave the audio silent', guides);
   ok(JSON.stringify(guides.bundled) === expectedGuides && guides.audioMatches, 'offline export includes the authored markers and the original reference recording', guides);
+  await p.evaluate(async () => {
+    PD.cpro.eng.seek(6.512);
+    await PD.cpro.lesson.preview();
+  });
+  await p.waitForFunction(() => document.querySelector('.ml-strk .on')?.textContent === '↑', null, { timeout: 5000 });
+  ok(await p.locator('.ml-strk .on').innerText() === '↑', 'student preview opens on the upstroke at the same reference time');
+  await p.locator('#cpro-back button').click();
+  await p.evaluate(() => {
+    const S = PD.cpro.store;
+    S.undo(); S.undo(); S.undo();
+  });
 
   console.log('\n# 6. timeline precision: a chord at 00:06.125, moved 1 ms with the mouse, zoom keeps it');
   await p.evaluate(() => { const C = PD.cpro; C.store.P.prefs.snap = 'off'; C.ui.emit('snap'); C.cmd.run('chord.add', { name: 'Em', s: 6.125 }); });
