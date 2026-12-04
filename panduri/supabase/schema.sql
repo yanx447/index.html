@@ -59,7 +59,7 @@ begin
   if not public.is_admin() then raise exception 'not allowed'; end if;
   return query select * from public.profiles p
     where term = '' or p.display_name ilike '%' || term || '%' or p.email ilike '%' || term || '%' or p.phone ilike '%' || term || '%'
-    order by p.created_at desc limit 200;
+    order by (p.id = auth.uid()) desc, p.created_at desc;  -- every profile, the caller first (no limit: 202612040001)
 end $$;
 create or replace function public.admin_set_vip(target uuid, until timestamptz, plan text default 'vip')
 returns public.profiles language plpgsql security definer set search_path = public as $$
