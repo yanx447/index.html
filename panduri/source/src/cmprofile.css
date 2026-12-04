@@ -296,7 +296,7 @@
 .cam.audio-mode .cam-view, .cam.audio-mode .cam-rail { display:none; }
 .cam.audio-mode .cam-audio-screen { position:absolute; inset:22% 0 34%; display:grid; place-content:center; justify-items:center; gap:16px; color:var(--brass2); pointer-events:none; }
 .cam-audio-screen svg, .mc-audio-icon svg { width:55px; height:55px; }
-.mc-audio-review { min-height:100%; padding:20px max(20px, env(safe-area-inset-left)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; overflow:auto; }
+.mc-audio-review { min-height:100%; padding:20px max(20px, var(--safe-l,0px)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; overflow:auto; }
 .mc-audio-review > .cam-ic { position:absolute; top:max(12px, env(safe-area-inset-top)); left:12px; }
 .mc-audio-review h2 { max-width:100%; overflow-wrap:anywhere; }
 .mc-audio-review audio { width:min(100%, 440px); }
@@ -652,3 +652,69 @@
 .nt-whopic img { width: 100%; height: 100%; object-fit: cover; }
 .nt-row.cm .nt-who .nt-ic { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border: 2px solid var(--bg, #111); }
 .nt-row.cm .nt-who .nt-ic svg { width: 12px; height: 12px; }
+
+/* Community feed chrome scales with the window, including split-screen windows. */
+.fd-banner,.fd-menu,.fd-extra { display:none; }
+.fd > .fd-banner { position:relative; z-index:6; display:flex; align-items:center; flex:none; gap:4px; padding:var(--safe-t,0px) max(8px,var(--safe-r,0px)) 0 max(12px,var(--safe-l,0px)); background:#101011; border-bottom:1px solid #29282a; }
+.fd-banner strong { flex:1; min-width:0; color:var(--brass); overflow-wrap:anywhere; font-size:clamp(12px,2vw,19px); }
+.fd-banner button,.fd-menu button,.fd-extra > button { background:transparent; color:inherit; border:0; min-height:44px; display:flex; align-items:center; gap:10px; padding:8px; cursor:pointer; }
+.fd-banner > button,.fd-compact summary { flex:0 0 44px; justify-content:center; width:44px; }
+.fd-banner > button b { display:none; }
+.fd-compact summary { min-height:44px; display:grid; place-items:center; cursor:pointer; list-style:none; }
+.fd-compact summary::-webkit-details-marker { display:none; }
+.fd-compact nav { position:absolute; inset-inline-end:max(8px,var(--safe-r,0px)); top:100%; width:min(252px,calc(100% - 16px)); padding:6px; background:#171619; border:1px solid #383236; border-radius:12px; box-shadow:0 12px 24px #0008; }
+.fd-compact nav button { width:100%; text-align:start; border-radius:8px; }
+.fd-compact nav button:focus-visible,.fd-compact nav button:hover { background:#29221e; }
+.fd-compact nav b { overflow-wrap:anywhere; }
+.fd-banner svg,.fd-menu svg,.fd-extra > button svg { display:block; width:22px; height:22px; }
+.fd > .fd-stage .fd-top { top:6px; }
+@media (min-width:640px) {
+  .fd-compact { display:none; }
+  .fd { display:grid; grid-template-columns:clamp(150px,24%,250px) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); column-gap:12px; max-width:1540px; width:100%; margin-inline:auto; background:#0b0b0d; }
+  .fd-banner { grid-column:1/-1; }
+  .fd-menu,.fd-extra { padding:12px; min-width:0; overflow:auto; }
+  .fd-menu { display:flex; flex-direction:column; }
+  .fd-menu button,.fd-extra > button { text-align:start; border-radius:10px; }
+  .fd-menu button:hover,.fd-extra > button:hover { background:#29221e; }
+  .fd-menu button:last-child { background:var(--brass); color:#17120d; justify-content:center; }
+  .fd > .fd-stage { max-width: min(100%,max(360px,calc(var(--fdh,100vh) * .77))); }
+}
+@media (min-width:1024px) {
+  .fd { grid-template-columns:minmax(160px,1fr) minmax(360px,2.3fr) minmax(220px,1.18fr); }
+  .fd-extra { display:block; }
+}
+@media (horizontal-viewport-segments:2) {
+  .fd { display:grid; max-width:none; grid-template-columns:minmax(0,env(viewport-segment-width 0 0)) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); column-gap:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)); }
+  .fd > .fd-banner { grid-column:1; grid-row:1; flex-wrap:wrap; }
+  .fd-compact { display:none; }
+  .fd-menu { display:flex; flex-direction:column; overflow:auto; grid-column:1; grid-row:2; }
+  .fd > .fd-stage { grid-column:2; grid-row:1/3; }
+  .fd-extra { display:none; }
+}
+.fd-top > .fd-side.end { visibility:hidden; }
+.fd-menu button b,.fd-extra > button b { min-width:0; overflow-wrap:anywhere; }
+.fd-extra > button { width:100%; margin-bottom:8px; background:#191618; }
+@media (max-height:520px) and (orientation:landscape) {
+  .fd .fd-rail { gap:3px; bottom:calc(var(--fd-under,0px) + 18px); }
+  .fd .fd-rail button { min-height:32px; padding-block:0; }
+}
+@media (horizontal-viewport-segments:2) {
+  :root.fd-on .cnav { left:env(viewport-segment-left 0 0); right:auto; width:env(viewport-segment-width 0 0); translate:none; }
+  .fd > .fd-stage .fd-top { top:calc(6px + var(--safe-t,0px)); }
+}
+.fd-menu button[aria-current="true"] { background:#29221e; color:var(--brass); }
+.fd .fd-err { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:52px 20px calc(var(--fd-under,0px) + 20px); }
+.fd .fd-broken button { margin-top:8px; }
+@media (min-width:1024px) {
+  :root.fd-on .cnav { display:none; }
+}
+.fd-banner [hidden],.fd-menu [hidden] { display:none; }
+.fd-play-options { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+.fd-play-options label { display:grid; gap:4px; flex:1; min-width:120px; }
+.fd-sidebar-section { margin:16px 0; padding-top:12px; border-top:1px solid #29282a; }
+.fd-sidebar-section h2 { margin:0 0 10px; font-size:15px; }
+.fd-sidebar-tags { display:flex; flex-wrap:wrap; gap:6px; }
+.fd-sidebar-tags button { max-width:100%; overflow-wrap:anywhere; }
+.fd-sidebar-friend { display:flex; align-items:center; text-align:start; width:100%; min-height:44px; gap:8px; padding:4px; border:0; border-radius:8px; color:inherit; background:transparent; cursor:pointer; }
+.fd-sidebar-friend:hover,.fd-sidebar-friend:focus-visible { background:#29221e; }
+.fd-sidebar-friend .avatar { width:32px; height:32px; flex:none; }

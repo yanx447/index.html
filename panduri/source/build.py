@@ -207,7 +207,8 @@ open(app + '/app.css', 'w').write(css)
 # Every script and the stylesheet carry the build's revision in their address. index.html is fetched from the network
 # first, so a new build's page always asks for new addresses: a browser still run by the previous service worker cannot
 # answer them from its old cache (with only four files versioned, the rest of an update stayed old until a second reload).
-ASSET_REV = hashlib.sha1((STICKER_DIGEST + CHAT_FONT_DIGEST + json.dumps(DOLI_URLS) + css + ''.join(src(n + '.js') for n in ORDER)).encode()).hexdigest()[:10]
+app_version = json.load(open('../package.json'))['version']
+ASSET_REV = hashlib.sha1((app_version + STICKER_DIGEST + CHAT_FONT_DIGEST + json.dumps(DOLI_URLS) + css + ''.join(src(n + '.js') for n in ORDER)).encode()).hexdigest()[:10]
 VERSIONED = set(ORDER)
 tags = []
 for n in ORDER:
@@ -295,12 +296,12 @@ if os.path.isdir('assets/chat-fonts'): shell += ['chat-fonts/'+f for f in sorted
 if os.path.exists('lessons/songs.json'): shell += ['lessons/songs.json']   # offline, and refreshed with every build
 tuner_digest = hashlib.sha1(b''.join(open(p, 'rb').read() for p in tuner_files)).hexdigest()
 shell += [f'js/{n}.js?v={ASSET_REV}' for n in ORDER if n not in LAZY] + [f'js/assets.js?v={ASSET_REV}', f'js/config.js?v={ASSET_REV}', f'app.css?v={ASSET_REV}']
-version = hashlib.sha1((tuner_digest + (open('lessons/songs.json').read() if os.path.exists('lessons/songs.json') else '') + css + ''.join(src(n + '.js') for n in ORDER) + open('pwa/sw.js').read() + open(app + '/js/config.js').read() + ''.join(LANG_JSON.values()) + index + json.dumps(shell)).encode()).hexdigest()[:10]
+version = hashlib.sha1((app_version + tuner_digest + (open('lessons/songs.json').read() if os.path.exists('lessons/songs.json') else '') + css + ''.join(src(n + '.js') for n in ORDER) + open('pwa/sw.js').read() + open(app + '/js/config.js').read() + ''.join(LANG_JSON.values()) + index + json.dumps(shell)).encode()).hexdigest()[:10]
 sound_digest = hashlib.sha1(b''.join(open(p, 'rb').read() for p in ['src/sounddata.js', 'src/pianodata.js'] + sorted(str(q) for q in __import__('pathlib').Path('ext/sami-simi/audio').glob('*.mp3')) if os.path.exists(p))).hexdigest()[:10]
 open(app + '/sw.js', 'w').write(open('pwa/sw.js').read().replace('__VERSION__', version).replace('__SHELL__', json.dumps(shell)).replace('__SOUND__', sound_digest))
 # the running build's version, so Settings can show it and ask for an update
 cpro_digest = hashlib.sha1(''.join(src(n + '.js') for n in ORDER if n.startswith('cpro')).encode()).hexdigest()[:10]   # Creator Pro's own code: two builds with the same id run the same DAW
-open(app + '/js/config.js', 'a').write('\nPD.BUILD = ' + json.dumps(version) + ';\nPD.CPRO_BUILD = ' + json.dumps(cpro_digest) + ';\n')
+open(app + '/js/config.js', 'a').write('\nPD.BUILD = ' + json.dumps(version) + ';\nPD.CPRO_BUILD = ' + json.dumps(cpro_digest) + ';\nPD.APP_VERSION = ' + json.dumps(app_version) + ';\n')
 # validation: exactly one document skeleton per standalone page, none in the fragment
 def count(html, pat): return len(re.findall(pat, html, re.I))
 for name, html, want in [('panduri-app.html', single, 1), ('app/index.html', index, 1), ('artifact.html', frag, 0)]:

@@ -97,6 +97,9 @@ PD.i18n.add({
   'set.updating': ['მოწმდება…', 'Checking…'],
   'set.upToDate': ['უახლესი ვერსია გაქვს.', 'You have the newest version.'],
   /* the owner: one new version, told to everyone */
+  'up.available': ['გთხოვთ, განაახლოთ აპლიკაცია', 'Please update the app'],
+  'up.availableBody': ['ფანდურის ახალი ვერსია {v} ხელმისაწვდომია.', 'Panduri version {v} is available.'],
+  'up.download': ['განახლება', 'Update app'],
   'up.title': ['განახლების შეტყობინება ყველას', 'Tell everyone about an update'],
   'up.lead': ['სიმა ყველა მომხმარებელს გაუგზავნის „აპი განახლდა“ — ერთხელ ერთ ვერსიაზე.', 'Sima sends every member “The app has been updated” — once per version.'],
   'up.version': ['ვერსია', 'Version'], 'up.noteKa': ['რა შეიცვალა — ქართულად', 'What changed — in Georgian'], 'up.noteEn': ['რა შეიცვალა — ინგლისურად', 'What changed — in English'],
@@ -153,16 +156,18 @@ PD.notify = (() => {
 
   /* ---------------- the app's own inbox (local reminders + Sima's notifications from the server) ---------------- */
   const raw = () => PD.store.get(LOG, []);
-  const log = () => { const me = uid(); return raw().filter(x => !x.uid || x.uid === me); };   // another account's notifications on this device stay hidden
+  // Legacy fallback messages had no owner metadata, so they cannot be assigned to an account.
+  const belongs = (row, me) => row.uid ? row.uid === me : !String(row.key || '').startsWith('msg:');
+  const log = () => { const me = uid(); return raw().filter(row => belongs(row, me)); };   // another account's notifications on this device stay hidden
   const unread = only => log().filter(x => !x.read && (!only || only(x))).length;
   /** what the community's own activity shows: people and your videos — likes, comments, follows, reposts, friends,
      your videos' records. Not chats (they have their own tab), not Sima's practice reminders or the app's news. */
   const CM = new Set(['post_reaction', 'comment', 'follow', 'repost', 'friend_request', 'friend_accept', 'friend_post', 'record', 'record_app', 'record_top']);
   const isCommunity = x => !!x && CM.has(x.sk);
-  function note(kind, title, body, go, key) {
+  function note(kind, title, body, go, key, owner) {
     const all = raw();
-    if (key && all.some(x => x.key === key)) return null;           // the same reminder is not repeated
-    const row = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind, title, body: body || '', go: go || null, at: Date.now(), read: false, key: key || null };
+    if (key && all.some(x => x.key === key && (x.uid || null) === (owner || null))) return null;           // the same reminder is not repeated
+    const row = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind, title, body: body || '', go: go || null, at: Date.now(), read: false, key: key || null, uid: owner || null };
     PD.store.set(LOG, [row].concat(all).slice(0, 150));
     PD.bus.emit('notify.new', row);
     return row;
@@ -171,7 +176,7 @@ PD.notify = (() => {
   /** only: read just the rows it accepts (the community's activity), on the server too */
   function markRead(id, only) {
     const all = raw(), me = uid(), hit = [];
-    all.forEach(x => { if ((!id || x.id === id) && !x.read && (!x.uid || x.uid === me) && (!only || only(x))) { x.read = true; hit.push(x); } });
+    all.forEach(x => { if ((!id || x.id === id) && !x.read && belongs(x, me) && (!only || only(x))) { x.read = true; hit.push(x); } });
     PD.store.set(LOG, all); PD.bus.emit('notify.read', id || null);
     const ids = serverIds(hit); if (ids.length && C() && C().session) C().notes.read(id || only ? ids : null).catch(() => {});
   }
@@ -184,7 +189,7 @@ PD.notify = (() => {
   function clear(only) {
     const me = uid();
     if (only) {   // just these rows: gone here, read on the server (they are not fetched again — only newer ones are)
-      const all = raw(), gone = all.filter(x => (!x.uid || x.uid === me) && only(x)), ids = serverIds(gone.filter(x => !x.read));
+      const all = raw(), gone = all.filter(x => belongs(x, me) && only(x)), ids = serverIds(gone.filter(x => !x.read));
       PD.store.set(LOG, all.filter(x => !gone.includes(x))); PD.bus.emit('notify.read', null);
       if (ids.length && C() && C().session) C().notes.read(ids).catch(() => {});
       return;
@@ -207,8 +212,9 @@ PD.notify = (() => {
     } catch (_) {}
     return false;
   }
-  async function show(kind, title, body, go, key) {
-    const row = note(kind, title, body, go, key);
+  async function show(kind, title, body, go, key, owner) {
+    if (owner && uid() !== owner) return null;
+    const row = note(kind, title, body, go, key, owner);
     if (!row || !wants(kind) || quietNow()) return row;
     if (!(await system(kind, title, body, go, key || kind)) && document.visibilityState === 'visible' && PD.ui && PD.ui.toast) PD.ui.toast(title, 4000);
     return row;
@@ -245,9 +251,10 @@ PD.notify = (() => {
     follow: 'feed', repost: 'feed', record: 'records', record_app: 'records', record_top: 'records', reminder: 'practice', streak: 'practice', weekly: 'practice', idle: 'idle', update: 'news', test: 'news',
     lb_passed: 'lb_passed', lb_rank: 'lb_rank', lb_level: 'lb_level', lb_ach: 'lb_ach', lb_challenge: 'lb_challenge', lb_challenge_done: 'lb_challenge', lb_champion: 'lb_champion',
     market_active: 'market', market_extended: 'market', market_expiring: 'market', market_expired: 'market', market_pending: 'market', market_rejected: 'market', market_removed: 'market', market_message: 'market' };
-  const srv = { ok: false, push: false, tried: false, busy: false };
+  const srv = { ok: false, push: false, tried: false };
+  const pulls = new Set();
   let readyRes; const ready = new Promise(r => { readyRes = r; }); setTimeout(() => readyRes(), 9000);
-  const lastKey = () => 'notify.srv.' + (uid() || '-');
+  const lastKey = me => 'notify.srv.' + me;
   /** Sima's words in the app's language (the server's own copy is Georgian or English only) */
   function words(r) {
     const p = r.params || {}, k = r.kind, w = p.what || 'message';
@@ -288,29 +295,37 @@ PD.notify = (() => {
   async function pull() {
     const c = C();
     if (!c || !c.session || !c.configured) { readyRes(); return; }
-    if (srv.busy) return;
-    srv.busy = true;
+    const me = c.uid;
+    if (!me || pulls.has(me)) return;
+    pulls.add(me);
     try {
-      const me = c.uid, last = PD.store.get(lastKey(), 0);
+      const last = PD.store.get(lastKey(me), 0);
       let rows;
-      try { rows = (await c.notes.since(last)) || []; srv.ok = true; }
-      catch (e) { if (!srv.tried) srv.ok = false; return; }
-      finally { srv.tried = true; readyRes(); }
+      try {
+        rows = (await c.notes.since(last)) || [];
+        if (uid() !== me) return;
+        srv.ok = true;
+      } catch (e) {
+        if (uid() === me && !srv.tried) srv.ok = false;
+        return;
+      } finally {
+        if (uid() === me) { srv.tried = true; readyRes(); }
+      }
       // read on another device: read here too
       const open = log().filter(x => x.srv && !x.read).map(x => x.srv).slice(0, 80);
-      if (open.length) { try { const done = new Set(((await c.notes.status(open)) || []).map(r => r.id)); if (done.size) { const all = raw(); all.forEach(x => { if (x.srv && done.has(x.srv)) x.read = true; }); PD.store.set(LOG, all); PD.bus.emit('notify.read', null); } } catch (_) {} }
-      if (!rows.length) return;
+      if (open.length) { try { const done = new Set(((await c.notes.status(open)) || []).map(r => r.id)); if (uid() === me && done.size) { const all = raw(); all.forEach(x => { if (x.uid === me && x.srv && done.has(x.srv)) x.read = true; }); PD.store.set(LOG, all); PD.bus.emit('notify.read', null); } } catch (_) {} }
+      if (uid() !== me || !rows.length) return;
       rows.sort((a, b) => a.id - b.id);
-      const first = !last, all = raw(), have = new Set(all.filter(x => x.srv).map(x => x.srv)), add = [];
+      const first = !last, all = raw(), have = new Set(all.filter(x => x.uid === me && x.srv).map(x => x.srv)), add = [];
       rows.forEach(r => { if (have.has(r.id)) return; const w = words(r);
         add.push({ id: 'n' + r.id, srv: r.id, uid: me, kind: CAT[r.kind] || 'news', sk: r.kind, title: w.title, body: w.body, go: r.go, tag: r.tag, actor: r.actor || null, at: Date.parse(r.created_at) || Date.now(), read: !!r.read_at }); });
       // a newer one with the same tag replaces the older unread one, as on the server (one row per chat, per post)
       const tags = new Set(); const next = add.slice().reverse().concat(all).filter(x => { if (!x.srv || !x.tag || x.read) return true; const key = x.uid + '|' + x.tag; if (tags.has(key)) return false; tags.add(key); return true; });
       PD.store.set(LOG, next.slice(0, 150));
-      PD.store.set(lastKey(), Math.max(last, rows[rows.length - 1].id));
+      PD.store.set(lastKey(me), Math.max(last, rows[rows.length - 1].id));
       if (!first) add.filter(x => !x.read).forEach(arrive);
       if (add.length) PD.bus.emit('notify.new', add[add.length - 1]);
-    } finally { srv.busy = false; }
+    } finally { pulls.delete(me); }
   }
   function here(go) { if (!go || !PD.app) return false; const [r, ...rest] = String(go).split(':'); const p = rest.join(':'); return PD.app.route === r && (!p || String(PD.app.param || '').split(':').slice(0, 2).join(':') === p.split(':').slice(0, 2).join(':')); }
   function arrive(x) {
@@ -484,18 +499,19 @@ PD.notify = (() => {
     const c = C();
     if (srv.ok || !wants('social') || !c || !c.session || !c.configured) return;
     try {
-      const rows = await c.chat.list(); if (!rows) return;
-      const seen = PD.store.get('notify.chat', {}), next = {};
+      const me = c.uid, key = 'notify.chat.' + me;
+      const rows = await c.chat.list(); if (!rows || uid() !== me) return;
+      const seen = PD.store.get(key, {}), next = {};
       let first = !Object.keys(seen).length;
       rows.forEach(r => { const at = r.last_at ? new Date(r.last_at).getTime() : 0; next[r.id] = at;
-        if (!first && at && at > (seen[r.id] || 0) && r.last_sender && r.last_sender !== c.uid)
-          show('social', t('nt.msgT'), t('nt.msgB', { n: r.other_name || '', s: (r.last_body || '').slice(0, 80) }), 'community:c:' + r.id + ':' + (r.other_name || ''), 'msg:' + r.id + ':' + at);
+        if (!first && at && at > (seen[r.id] || 0) && r.last_sender && r.last_sender !== me)
+          show('social', t('nt.msgT'), t('nt.msgB', { n: r.other_name || '', s: (r.last_body || '').slice(0, 80) }), 'community:c:' + r.id + ':' + (r.other_name || ''), 'msg:' + r.id + ':' + at, me);
       });
-      PD.store.set('notify.chat', next);
+      PD.store.set(key, next);
     } catch (_) {}
   }
   let pollT = 0, account = null;
-  function tick() { if (document.visibilityState === 'visible' || !srv.push) { pull(); pollSocial(); } }
+  function tick() { if (document.visibilityState === 'visible' || !srv.push) { pull(); pollSocial(); } if (!document.hidden) checkRelease(); }
   function watch(on) {
     clearInterval(pollT); if (on === false) return;
     pollT = setInterval(tick, document.visibilityState === 'visible' ? 20000 : 60000);
@@ -503,9 +519,94 @@ PD.notify = (() => {
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pull(); watch(); } else watch(); });
   // another account on this device, or a sign-in: its notifications, its device registration
-  PD.bus.on('cloud', e => { const id = e && e.session && e.session.user && e.session.user.id; if (id === account) return; account = id || null; if (!id) { srv.ok = false; srv.push = false; return; } pull(); subscribePush(); syncServer(); });
+  PD.bus.on('cloud', e => { const id = e && e.session && e.session.user && e.session.user.id; if (id === account) return; account = id || null; srv.ok = srv.push = srv.tried = false;
+    document.querySelectorAll('.sn-pop').forEach(el => el.remove());
+    PD.bus.emit('notify.read', null);
+    if (!id) return; pull(); subscribePush(); syncServer(); });
   PD.bus.on('session', () => syncServer());
   PD.bus.on('lang', () => syncServer());
+
+  const downloadsURL = 'https://studioplus.ge/apps/panduri';
+  const releasesURL = 'https://api.github.com/repos/yanx447/index.html/releases?per_page=10';
+  const versionParts = value => /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(value || '') ? value.split('.').map(Number) : null;
+  function compareVersions(a, b) {
+    const x = versionParts(a), y = versionParts(b);
+    if (!x || !y) return 0;
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+  }
+  function latestRelease(rows) {
+    if (!Array.isArray(rows)) return null;
+    const root = 'https://github.com/yanx447/index.html/releases/download/';
+    const suffixes = ['Android.apk', 'Windows-Setup.exe', 'macOS-arm64.dmg', 'macOS-x64.dmg'];
+    return rows.reduce((latest, row) => {
+      const version = row?.tag_name?.match?.(/^panduri-v(\d{1,5}\.\d{1,5}\.\d{1,5})$/)?.[1];
+      if (!version || row.draft !== false || row.prerelease !== false || !row.published_at || !Array.isArray(row.assets)) return latest;
+      const complete = suffixes.every(suffix => {
+        const name = 'Panduri-' + version + '-' + suffix;
+        return row.assets.some(file => file?.name === name && file.state === 'uploaded' && Number.isSafeInteger(file.size) && file.size > 0 &&
+          file.browser_download_url === root + row.tag_name + '/' + name);
+      });
+      return complete && (!latest || compareVersions(version, latest) > 0) ? version : latest;
+    }, null);
+  }
+  let updateCheck = null;
+  const updateKey = 'panduri.publicVersion';
+  function availableVersion() {
+    // Native iOS updates have a separate publication lifecycle.
+    if (native() && window.Capacitor.getPlatform?.() === 'ios') return null;
+    const version = PD.store.get(updateKey, null);
+    return compareVersions(version, PD.APP_VERSION) > 0 ? version : null;
+  }
+  async function checkRelease() {
+    if (!versionParts(PD.APP_VERSION) || (native() && window.Capacitor.getPlatform?.() === 'ios')) return;
+    if (updateCheck) return updateCheck;
+    const last = PD.store.get('panduri.checkedReleaseAt', 0);
+    if (Date.now() - last < 15 * 60000) {
+      const cached = availableVersion();
+      if (cached) PD.sima?.releaseNotice?.(cached);
+      return;
+    }
+    PD.store.set('panduri.checkedReleaseAt', Date.now());
+    updateCheck = (async () => {
+      let release;
+      try {
+        const response = await fetch(releasesURL, { signal: AbortSignal.timeout(7000) });
+        if (!response.ok) return;
+        release = latestRelease(await response.json());
+      } catch (_) { return; }
+      if (!release) return;
+      PD.store.set(updateKey, release);
+      PD.bus.emit('panduri.release', availableVersion());
+      if (availableVersion()) PD.sima?.releaseNotice?.(release);
+      if (!availableVersion() || compareVersions(release, PD.store.get('panduri.notifiedRelease', '0.0.0')) <= 0) return;
+      PD.store.set('panduri.notifiedRelease', release);
+      await show('news', t('sn.update.t'), t('up.availableBody', { v: release }), 'home', 'panduri-release:' + release);
+    })().finally(() => { updateCheck = null; });
+    return updateCheck;
+  }
+  function updateBanner() {
+    const box = h('section', { class: 'notice hm-update', hidden: true, 'aria-live': 'polite' });
+    const paint = () => {
+      if (!box.isConnected) return;
+      const version = availableVersion();
+      box.hidden = !version;
+      box.replaceChildren();
+      if (version) box.append(
+        h('div', {}, [h('b', { text: t('up.available') }), h('p', { text: t('up.availableBody', { v: version }) })]),
+        native()
+          ? h('a', { class: 'btn primary', href: downloadsURL, target: '_blank', rel: 'noopener noreferrer', text: t('up.download') })
+          : h('button', { class: 'btn primary', type: 'button', text: t('up.download'), onclick: async e => {
+            const button = e.currentTarget;
+            button.disabled = true;
+            if (!(await PD.pwa.update())) location.assign(downloadsURL);
+            button.disabled = false;
+          } })
+      );
+    };
+    requestAnimationFrame(paint);
+    checkRelease().then(paint);
+    return box;
+  }
 
   /* ---------------- a notification that was tapped ---------------- */
   function openFrom(go) {
@@ -554,7 +655,7 @@ PD.notify = (() => {
   }
   /** the owner: tell every member about a new version, once */
   function announceSection(sect) {
-    const v = h('input', { class: 'input', maxlength: '40', value: PD.BUILD || '', 'aria-label': t('up.version'), placeholder: t('up.version') });
+    const v = h('input', { class: 'input', maxlength: '40', value: PD.APP_VERSION || '', 'aria-label': t('up.version'), placeholder: t('up.version') });
     const ka = h('textarea', { class: 'input', rows: '2', maxlength: '240', placeholder: t('up.noteKa'), 'aria-label': t('up.noteKa'), style: 'min-height:56px;padding:8px 12px' });
     const en = h('textarea', { class: 'input', rows: '2', maxlength: '240', placeholder: t('up.noteEn'), 'aria-label': t('up.noteEn'), style: 'min-height:56px;padding:8px 12px' });
     const go = h('button', { class: 'btn primary', 'data-t': 'up.send' });
@@ -616,5 +717,5 @@ PD.notify = (() => {
     PD.i18n.apply(w);
   }
 
-  return { ask, show, note, log, unread, isCommunity, markRead, readTag, clear, schedule, catchUp, plan, prefs, save, wants, settingsSection, page, subscribePush, pollSocial, pull, watch, openFrom, syncServer, words, KINDS, canSystem, perm, native, get server() { return { ok: srv.ok, push: srv.push }; } };
+  return { ask, show, note, log, unread, isCommunity, markRead, readTag, clear, schedule, catchUp, updateBanner, checkRelease, plan, prefs, save, wants, settingsSection, page, subscribePush, pollSocial, pull, watch, openFrom, syncServer, words, KINDS, canSystem, perm, native, get server() { return { ok: srv.ok, push: srv.push }; } };
 })();

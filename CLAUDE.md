@@ -28,13 +28,18 @@ rebuilds them in the background (`panduri/desktop/hooks/post-commit`, turned on 
 with `git config core.hooksPath panduri/desktop/hooks`). `setup.exe` needs `makensis` on
 the `PATH` or in `MAKENSIS`; without it only the macOS installers are updated.
 
-Build from the shared `main`, run checks, copy `dist/app/.` over `panduri/app/`,
-and push the verified integration commit. The owner authorized this publication
-workflow for subsequent Panduri updates on 2026-12-03. GitHub Pages serves the
-PWA. GitHub Actions publishes complete versioned Android, Windows, and macOS
-downloads, which StudioPlus.ge reads automatically. Advance the app version
-in `panduri/package.json` for a new installer release once that version has
-already shipped. Keep Android and desktop manifests and lockfiles in sync.
+Every completed app update includes a public release. Build from the shared
+`main`, run checks, copy `dist/app/.` over `panduri/app/`, and push the verified
+integration commit. Update the installer copies on Yanx's Mac under
+`საინსტალაციო/` and verify that the matching version is publicly downloadable
+on StudioPlus.ge. GitHub Pages serves the PWA. GitHub Actions publishes the
+versioned Android, Windows, and macOS downloads that StudioPlus.ge reads.
+Advance the app version in `panduri/package.json` once the current version has
+shipped, and keep Android and desktop manifests and lockfiles in sync.
+
+The owner authorized this public release workflow for each update on 2026-12-04.
+Any App Store or Google Play submission or release needs the owner's separate
+authorization and participation.
 
 ## The instrument — never change these without asking
 

@@ -23,6 +23,13 @@ PD.i18n.add({
   'fd.slow': ['ცოტა დაისვენე — ამ საათში მეტი პოსტი ვეღარ დაიდება.', 'Take a breath — no more posts this hour.'],
   'fd.mediaBlocked': ['ფაილი ვერ ჩაიტვირთა.', 'The file could not be loaded.'],
   'fd.like': ['მოწონება', 'Like'], 'fd.less': ['ნაკლები', 'less'], 'fd.sound': ['ხმა', 'Sound'], 'fd.seek': ['ვიდეოს ადგილი', 'Position in the video'], 'fd.origSound': ['ორიგინალი ხმა · {n}', 'Original sound · {n}'], 'fd.swipeHint': ['გადაფურცლე ზემოთ', 'Swipe up'], 'fd.save': ['შენახვა', 'Save'], 'fd.unsave': ['შენახულებიდან ამოღება', 'Remove from saved'], 'fd.saved': ['შენახული ვიდეოები', 'Saved videos'], 'fd.savedT': ['შენახულია', 'Saved'],
+  'fd.notInterested': ['არ მაინტერესებს', 'Not interested'],
+  'fd.resetHidden': ['დამალული რეკომენდაციების დაბრუნება', 'Restore hidden recommendations'],
+  'fd.onlineFriends': ['ონლაინ მეგობრები', 'Online friends'],
+  'fd.playbackSpeed': ['დაკვრის სიჩქარე', 'Playback speed'],
+  'fd.muteVideo': ['ხმის გამორთვა', 'Mute'], 'fd.volume': ['ხმის დონე', 'Volume'],
+  'fd.fullscreen': ['სრულ ეკრანზე', 'Fullscreen'],
+  'fd.fullscreenFail': ['ვიდეო სრულ ეკრანზე ვერ გაიხსნა.', 'Could not open the video in fullscreen.'],
   'fd.tapSound': ['შეეხე ხმის ჩასართავად', 'Tap for sound'], 'fd.cantPlay': ['ეს ვიდეო ამ მოწყობილობაზე ვერ იკვრება.', 'This video cannot be played on this device.'],
   'fd.findFriendsA': ['მეგობრები და ძებნა', 'Friends and search'],
   'fd.rules': ['ვიდეო მაქს. {m} წუთი · თითო ფაილი მაქს. {n} MB. შეგიძლია მზა ვიდეო ან აუდიო აირჩიო.', 'Video up to {m} minutes · {n} MB per file. You can choose an existing video or audio file.'],
@@ -284,22 +291,41 @@ PD.social = (() => {
   const ROOM = () => (C.limits && C.limits.video) || LIMIT.video;
   /** a few players for the whole feed: the one on screen and the next ones, already loading. A phone decodes only a
       handful of videos at once, and a player that has once played with sound may go on doing so without a new tap. */
-  function players(scroll) {
+  function players(scroll, viewed) {
     const lite = !!(navigator.connection && navigator.connection.saveData), AHEAD = lite ? 1 : 2;
     const slots = [];
-    let cur = null, needTap = false, dir = 1;
+    let cur = null, needTap = false, suspended = false, dir = 1;
     function make(audio) {
       const v = h(audio ? 'audio' : 'video', { class: 'md-vid', playsinline: true, 'webkit-playsinline': true, preload: 'auto' });
       v.loop = true; v.disableRemotePlayback = true;
-      const s = { v, audio, card: null };
-      v.addEventListener('timeupdate', () => { if (s.card && s.card === cur && v.duration) { s.card._bar.style.transform = 'scaleX(' + (v.currentTime / v.duration) + ')'; if (s.card.classList.contains('scrub') || s.card.classList.contains('paused')) s.card._time.textContent = PD.fmtTime(v.currentTime) + ' / ' + PD.fmtTime(v.duration); } });
-      v.addEventListener('pause', () => s.card && s.card.classList.remove('playing'));
+      const s = { v, audio, card: null, elapsed: 0, last: null, request: 0 };
+      v.addEventListener('timeupdate', () => {
+        if (!s.card || s.card !== cur || !Number.isFinite(v.duration) || v.duration <= 0) return;
+        const time = v.currentTime;
+        s.card._bar.style.transform = 'scaleX(' + (time / v.duration) + ')';
+        if (s.card._seek) {
+          s.card._seek.setAttribute('aria-valuemax', String(Math.ceil(v.duration)));
+          s.card._seek.setAttribute('aria-valuenow', String(Math.floor(time)));
+        }
+        if (s.card.classList.contains('scrub') || s.card.classList.contains('paused')) s.card._time.textContent = PD.fmtTime(time) + ' / ' + PD.fmtTime(v.duration);
+        if (v.paused || v.seeking || suspended || document.hidden) { s.last = null; return; }
+        if (s.last !== null && time > s.last && time - s.last <= 1) s.elapsed += time - s.last;
+        s.last = time;
+        if (s.elapsed >= Math.min(1.5, v.duration * .75)) viewed(s.card);
+      });
+      v.addEventListener('seeking', () => { s.last = null; });
+      v.addEventListener('pause', () => { s.last = null; if (s.card) s.card.classList.remove('playing'); });
       v.addEventListener('waiting', () => s.card && s.card.classList.add('buf'));
       ['playing', 'canplay'].forEach(ev => v.addEventListener(ev, () => { if (s.card) { s.card.classList.remove('buf'); if (ev === 'playing') s.card.classList.add('live', 'playing'); } }));
       v.addEventListener('error', () => { if (s.card && v.getAttribute('src')) { s.card.classList.remove('buf'); s.card.classList.add('broken'); } });
       slots.push(s); return s;
     }
-    function free(s) { if (!s.card) return; s.card.classList.remove('live', 'buf', 'paused', 'playing'); s.card._slot = null; s.card = null; try { s.v.pause(); } catch (_) {} s.v.remove(); }
+    function pause(s) {
+      s.request++;
+      s.last = null;
+      try { s.v.pause(); } catch (_) {}
+    }
+    function free(s) { if (!s.card) return; pause(s); s.card.classList.remove('live', 'buf', 'paused', 'playing'); s.card._slot = null; s.card = null; s.v.remove(); }
     function give(card, keep) {
       if (card._slot) return card._slot;
       if (card.classList.contains('fd-ach')) return null;   // a shared medal or record: a card, nothing to play
@@ -317,43 +343,62 @@ PD.social = (() => {
         }
         if (!s) { if (slots.length >= AHEAD + 1) return null; s = make(audio); }
       }
-      s.card = card; card._slot = s; card.classList.remove('broken');
-      s.v.muted = needTap; s.v.src = card._src; card._stage.appendChild(s.v);
-      try { s.v.load(); } catch (_) {}
+      s.card = card; s.elapsed = 0; s.last = null; card._slot = s; card.classList.remove('broken');
+      s.v.muted = needTap || !!card._muted; s.v.src = card._src; card._stage.appendChild(s.v);
+      try { s.v.load(); s.v.playbackRate = card._speed || 1; s.v.volume = card._volume ?? 1; } catch (_) {}
       return s;
     }
     async function start(s) {
-      const v = s.v; v.muted = needTap;
+      const v = s.v, card = s.card;
+      if (!card || card !== cur || suspended || document.hidden) return;
+      const request = ++s.request;
+      const active = () => s.request === request && s.card === card && cur === card && !suspended && !document.hidden;
+      v.muted = needTap || !!card._muted;
       try { await v.play(); }
-      catch (e) {   // the browser wants a tap before any sound: play silently and say so
-        if (e && e.name === 'NotAllowedError' && !v.muted) { needTap = true; v.muted = true; scroll.parentNode.classList.add('need-tap'); try { await v.play(); } catch (_) {} }
+      catch (e) {
+        if (!active()) return;
+        if (e?.name === 'NotAllowedError' && !v.muted) {
+          needTap = true;
+          v.muted = true;
+          scroll.parentNode.classList.add('need-tap');
+          try { await v.play(); } catch (_) {}
+        }
       }
     }
     /** `card` is on screen now */
     function show(card) {
       const all = [...scroll.querySelectorAll('.fd-card[data-id]')], i = all.indexOf(card), was = cur ? all.indexOf(cur) : -1;
       if (was >= 0 && was !== i) dir = i > was ? 1 : -1;
-      if (cur && cur !== card) { cur.classList.remove('paused'); if (cur._slot) { try { cur._slot.v.pause(); cur._slot.v.currentTime = 0; } catch (_) {} } }
+      if (cur && cur !== card) { cur.classList.remove('paused'); if (cur._slot) { pause(cur._slot); try { cur._slot.v.currentTime = 0; } catch (_) {} } }
+      if (cur?._seek) cur._seek.tabIndex = -1;
       cur = card;
+      if (card._seek) card._seek.tabIndex = 0;
       const next = (dir > 0 ? [i + 1, i + 2] : [i - 1, i + 1]).slice(0, AHEAD).map(k => all[k]).filter(Boolean), keep = [card].concat(next);
       const s = give(card, keep); if (s && !card.classList.contains('paused')) start(s);
-      next.forEach(c => { const n = give(c, keep); if (n) { try { n.v.pause(); } catch (_) {} } });
+      next.forEach(c => { const n = give(c, keep); if (n) pause(n); });
     }
-    function hide(card) { if (card._slot) { try { card._slot.v.pause(); } catch (_) {} } if (cur === card) cur = null; }
+    function hide(card) { if (card._seek) card._seek.tabIndex = -1; if (card._slot) pause(card._slot); if (cur === card) cur = null; }
     /** a tap on the picture: the first one gives the sound back if the browser withheld it; after that it pauses */
     function tap(card) {
-      const s = card._slot; if (!s) return;
+      const s = card._slot; if (!s || card !== cur || suspended || document.hidden) return;
+      if (card.classList.contains('broken')) {
+        card.classList.remove('broken', 'paused');
+        card.classList.add('buf');
+        s.v.load();
+        start(s);
+        return;
+      }
       if (needTap) {
         needTap = false; scroll.parentNode.classList.remove('need-tap');
-        slots.forEach(x => { x.v.muted = false; if (x !== s && x.card) { const p = x.v.play(); if (p && p.then) p.then(() => x.v.pause()).catch(() => {}); } });
+        s.v.muted = !!card._muted;
         if (s.v.paused) start(s);
         return;
       }
-      if (s.v.paused) { card.classList.remove('paused'); start(s); } else { s.v.pause(); card.classList.add('paused'); if (s.v.duration) card._time.textContent = PD.fmtTime(s.v.currentTime) + ' / ' + PD.fmtTime(s.v.duration); }
+      if (s.v.paused) { card.classList.remove('paused'); start(s); } else { pause(s); card.classList.add('paused'); if (s.v.duration) card._time.textContent = PD.fmtTime(s.v.currentTime) + ' / ' + PD.fmtTime(s.v.duration); }
     }
     function stop() { slots.forEach(s => { free(s); s.v.removeAttribute('src'); try { s.v.load(); } catch (_) {} }); slots.length = 0; cur = null; }
-    function pauseAll() { slots.forEach(s => { try { s.v.pause(); } catch (_) {} }); }
-    function resume() { if (cur && cur._slot && !cur.classList.contains('paused')) start(cur._slot); }
+    function pauseAll() { suspended = true; slots.forEach(pause); }
+    function resume() { suspended = false; if (cur && cur._slot && !cur.classList.contains('paused')) start(cur._slot); }
     return { show, hide, tap, stop, pauseAll, resume, drop: card => { if (card._slot) free(card._slot); if (cur === card) cur = null; } };
   }
 
@@ -387,25 +432,143 @@ PD.social = (() => {
       text: t('mc.discover'), onclick: () => PD.app.go('community', 's') });
     const hint = h('div', { class: 'fd-hint', 'aria-hidden': 'true' }, [h('span', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>' }), h('b', { 'data-t': 'fd.swipeHint' })]);
     const stage = h('div', { class: 'fd-stage' }, [scroll, top, discover, hint, h('button', { class: 'fd-tapsnd', type: 'button', html: IC.mute + '<span data-t="fd.tapSound"></span>', onclick: () => { const c = scroll.querySelector('.fd-card.act'); if (c) P.tap(c); } })]);
-    box.append(stage); PD.i18n.apply(stage);
+    const routeButton = (key, icon, action) => h('button', { type: 'button', title: t(key), 'aria-label': t(key), onclick: action }, [
+      h('span', { html: icon, 'aria-hidden': 'true' }), h('b', { text: t(key) })
+    ]);
+    const place = param => () => PD.app.go('community', param);
+    const compact = h('details', { class: 'fd-compact' });
+    const summary = h('summary', { 'aria-label': t('cm.title'), title: t('cm.title'), html: I('<path d="M4 6h16M4 12h16M4 18h16"/>') });
+    const quick = h('nav', { 'aria-label': t('cm.title') });
+    compact.append(summary, quick);
+    const quickLink = (key, icon, action) => routeButton(key, icon, () => {
+      compact.open = false;
+      action();
+    });
+    quick.append(
+      quickLink('fd.saved', IC.save, place('saved')),
+      quickLink('mc.discover', IC.music, place('s'))
+    );
+    if (PD.records) quick.append(
+      quickLink('rk.challenges', PD.records.ICON.swords, () => PD.records.go('challenges')),
+      quickLink('rk.title', PD.records.ICON.trophy, () => PD.records.go('board'))
+    );
+    compact.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !compact.open) return;
+      e.stopPropagation();
+      compact.open = false;
+      summary.focus();
+    });
+    const hiddenKey = 'fd.hidden.' + C.uid;
+    const hidden = new Set(PD.store.get(hiddenKey, []));
+    const restore = routeButton('fd.resetHidden', IC.music, () => {
+      hidden.clear();
+      PD.store.set(hiddenKey, []);
+      compact.open = false;
+      updateRestore();
+      reset();
+    });
+    const restoreWide = routeButton('fd.resetHidden', IC.music, () => restore.click());
+    const updateRestore = () => { restore.hidden = restoreWide.hidden = tab !== 'foryou' || !hidden.size; };
+    quick.append(restore);
+    const header = h('header', { class: 'fd-banner' }, [
+      h('strong', { text: 'PANDURI · ' + t('cm.title') }),
+      routeButton('cn.search', ic.search, place('s')), routeButton('cp.act', IC.comment, place('activity')),
+      routeButton('cn.me', PD.cmp.IC.me[0], place('me')), compact
+    ]);
+    const menu = h('nav', { class: 'fd-menu', 'aria-label': t('cm.title') }, [
+      routeButton('cn.home', PD.cmp.IC.home[0], place('')), routeButton('cn.friends', IC.users, place('friends')),
+      routeButton('cn.inbox', IC.dm, place('chats')), routeButton('fd.saved', IC.save, place('saved'))
+    ]);
+    const feedLinks = fixed ? [] : [['foryou', 'mc.recommended', IC.music], ['following', 'cp.following', IC.addUser]];
+    const destinations = feedLinks.map(([id, key, icon]) =>
+      routeButton(key, icon, () => switchTab(id)));
+    menu.children[0].after(...destinations);
+    const paintDestinations = () => destinations.forEach((button, i) => {
+      if (feedLinks[i][0] === tab) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+    paintDestinations();
+    if (PD.records) menu.append(routeButton('rk.title', PD.records.ICON.trophy, () => PD.records.go('board')));
+    menu.append(restoreWide);
+    updateRestore();
+    menu.append(routeButton('fd.post', PD.cmp.IC.plus, () => PD.cmp.newVideo()));
+    const extra = h('aside', { class: 'fd-extra' }, [routeButton('mc.discover', IC.music, place('s'))]);
+    if (PD.records) extra.append(routeButton('rk.challenges', PD.records.ICON.swords, () => PD.records.go('challenges')));
+    box.append(header, menu, stage, extra);
+    const wide = matchMedia('(min-width: 1024px)');
+    let sidebarLoaded = false;
+    const loadSidebar = () => {
+      if (!wide.matches || getComputedStyle(extra).display === 'none' || sidebarLoaded) return;
+      sidebarLoaded = true;
+      const account = C.uid;
+      const tags = h('section', { class: 'fd-sidebar-section', hidden: true });
+      const friends = h('section', { class: 'fd-sidebar-section', hidden: true });
+      extra.append(tags, friends);
+      const panel = PD.records?.communityBlock();
+      if (panel) extra.append(panel);
+      C.social.tags('').then(rows => {
+        if (!extra.isConnected || C.uid !== account || !rows?.length) return;
+        tags.append(h('h2', { text: t('cp.trending') }), h('div', { class: 'fd-sidebar-tags' },
+          rows.slice(0, 6).map(row => h('button', { type: 'button', class: 'btn small', text: '#' + row.tag, onclick: place('t:' + row.tag) }))));
+        tags.hidden = false;
+      }).catch(() => {});
+      C.social.friends().then(rows => {
+        if (!extra.isConnected || C.uid !== account) return;
+        const online = (rows || []).filter(row => row.relation === 'friend' && Date.now() - Date.parse(row.last_seen) < 5 * 60000).slice(0, 5);
+        if (!online.length) return;
+        friends.append(h('h2', { text: t('fd.onlineFriends') }), ...online.map(row => {
+          const name = row.display_name || '@' + row.nickname;
+          return h('button', { type: 'button', class: 'fd-sidebar-friend', onclick: place('u:' + row.id) }, [PD.cmp.avatar(row.avatar_url, name), h('span', { text: name })]);
+        }));
+        friends.hidden = false;
+      }).catch(() => {});
+    };
+    const onSegments = matchMedia('(horizontal-viewport-segments: 2)');
+    loadSidebar();
+    wide.addEventListener('change', loadSidebar);
+    onSegments.addEventListener('change', loadSidebar);
+    own(() => { wide.removeEventListener('change', loadSidebar); onSegments.removeEventListener('change', loadSidebar); });
+    PD.i18n.apply(stage);
     document.documentElement.classList.add('fd-on'); own(() => document.documentElement.classList.remove('fd-on'));   // Sima's button would cover the rail
     // the video runs edge to edge, under the glass dock; the caption, the rail and the seek line stay above it (--fd-under)
-    const fit = () => { const r = stage.getBoundingClientRect(), nav = document.querySelector('.cnav.in') || document.querySelector('.dock'), nh = nav && nav.offsetHeight && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : innerHeight, hh = Math.max(320, innerHeight - r.top); stage.style.height = hh + 'px'; stage.style.setProperty('--fdh', hh + 'px'); stage.style.setProperty('--fd-under', Math.max(0, innerHeight - Math.min(nh, innerHeight)) + 'px'); };
+    const fit = () => {
+      const r = stage.getBoundingClientRect();
+      const nav = document.querySelector('.cnav.in') || document.querySelector('.dock');
+      const dock = nav?.getBoundingClientRect();
+      const overlaps = dock?.width > 0 && dock.left < r.right && dock.right > r.left;
+      const height = Math.max(1, innerHeight - r.top);
+      stage.style.height = height + 'px';
+      stage.style.setProperty('--fdh', height + 'px');
+      stage.style.setProperty('--fd-under', Math.max(0, innerHeight - (overlaps ? dock.top : innerHeight)) + 'px');
+    };
     fit(); requestAnimationFrame(fit); addEventListener('resize', fit); own(() => removeEventListener('resize', fit));
-    const P = players(scroll);
     const st = { ids: new Set(), n: 0, done: false, busy: false, before: null, off: list ? list.off : 0 };
-    const seen = new Set(), queue = new Set(); let viewT = null;
-    const flushSeen = () => { const ids = [...queue]; queue.clear(); if (ids.length) C.social.seen(ids).catch(() => {}); };
-    const iv = setInterval(flushSeen, 5000); own(() => { clearInterval(iv); flushSeen(); });
+    const seen = new Set(), queue = new Set(), viewer = C.uid;
+    const P = players(scroll, card => {
+      const id = +card.dataset.id;
+      if (card.dataset.mine === '1' || seen.has(id) || C.uid !== viewer) return;
+      seen.add(id);
+      queue.add(id);
+    });
+    let sending = false, closed = false;
+    const flushSeen = async () => {
+      if (sending || !queue.size || C.uid !== viewer) return;
+      sending = true;
+      const ids = [...queue].slice(0, 50);
+      try { await C.social.seen(ids); ids.forEach(id => queue.delete(id)); }
+      catch (_) { /* Try again on the next interval while the feed is open. */ }
+      finally { sending = false; }
+    };
+    const iv = setInterval(flushSeen, 5000); own(() => { closed = true; clearInterval(iv); flushSeen(); });
     const io = new IntersectionObserver(es => es.forEach(e => {
       const card = e.target; if (!card.dataset.id) return;
       if (e.isIntersecting && e.intersectionRatio >= .6) {
         card.classList.add('act'); P.show(card);
-        clearTimeout(viewT); viewT = setTimeout(() => { const id = +card.dataset.id; if (!seen.has(id) && card.dataset.mine !== '1') { seen.add(id); queue.add(id); } }, 1500);
         const all = scroll.children, i = [...all].indexOf(card); if (i >= all.length - 3) more();
       } else if (card.classList.contains('act')) { card.classList.remove('act'); P.hide(card); }
     }), { root: scroll, threshold: [0, .6] });
-    const vis = () => { if (document.hidden) P.pauseAll(); else P.resume(); };
+    let composerOpen = false;
+    const vis = () => { if (document.hidden || composerOpen) P.pauseAll(); else P.resume(); };
     document.addEventListener('visibilitychange', vis);
     // the first time: an arrow that says „swipe up", gone after the first swipe
     let hinted = PD.store.get('fd.hinted', false);
@@ -479,7 +642,7 @@ PD.social = (() => {
     /** the switch at the top: the line slides to it, the videos slide sideways (friends to the left of everyone) */
     function switchTab(k) {
       if (k === tab) { scroll.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      const ORD = ['following', 'foryou'], dir = ORD.indexOf(k) > ORD.indexOf(tab) ? 1 : -1; tab = k; discover.hidden = k !== 'foryou'; PD.store.set('fd.tab', k); buzz('select');
+      const ORD = ['following', 'foryou'], dir = ORD.indexOf(k) > ORD.indexOf(tab) ? 1 : -1; tab = k; paintDestinations(); updateRestore(); discover.hidden = k !== 'foryou'; PD.store.set('fd.tab', k); buzz('select');
       top.querySelectorAll('.fd-seg button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
       placeInd();
       if (!moves()) { reset(); return; }
@@ -488,11 +651,12 @@ PD.social = (() => {
     }
     const newVideo = () => PD.cmp.newVideo();   // the bar's + : the feed hears of the new video below
     own(PD.bus.on('cm:posted', p => { if (fixed) return; prepend(p); }));
-    own(PD.bus.on('cm:cam', open => { if (open) P.pauseAll(); else P.resume(); }));
+    own(PD.bus.on('cm:cam', open => { composerOpen = open; vis(); }));
     own(PD.bus.on('cm:top', () => scroll.scrollTo({ top: 0, behavior: moves() ? 'smooth' : 'auto' })));
     const skel = () => h('div', { class: 'fd-card fd-skel', 'aria-hidden': 'true' }, [h('i', { class: 'fd-shim' }),
       h('div', { class: 'fd-rail' }, [1, 2, 3, 4].map(() => h('i', { class: 'sk-dot' }))), h('div', { class: 'fd-info' }, [h('i', { class: 'sk-line w40' }), h('i', { class: 'sk-line w80' }), h('i', { class: 'sk-line w60' })])]);
-    function reset(keepHead) { [...scroll.querySelectorAll('.fd-card')].forEach(c => { io.unobserve(c); P.drop(c); }); st.ids.clear(); st.n = 0; st.done = false; st.before = null; scroll.innerHTML = ''; scroll.scrollTop = 0; if (!keepHead) head(); more(); }
+    let generation = 0;
+    function reset(keepHead) { generation++; st.busy = false; [...scroll.querySelectorAll('.fd-card')].forEach(c => { io.unobserve(c); P.drop(c); }); st.ids.clear(); st.n = 0; st.done = false; st.before = null; scroll.innerHTML = ''; scroll.scrollTop = 0; if (!keepHead) head(); more(); }
     function empty() {
       const f = tab === 'friends', fo = tab === 'following';
       const e = h('div', { class: 'fd-empty' }, [h('span', { class: 'cm-big', html: tab === 'saved' ? IC.save : f || fo ? IC.users : ic.video }), h('p', { 'data-t': one || list ? 'fd.unavailable' : tab === 'saved' ? 'fd.emptyS' : fo ? 'fd.emptyFo' : f ? 'fd.emptyF' : 'mc.empty' }),
@@ -501,31 +665,49 @@ PD.social = (() => {
     }
     function add(p, first) {
       st.ids.add(p.id); st.n++;
-      const c = card(p, P, () => {
-        const gone = () => { io.unobserve(c); P.drop(c); c.remove(); st.n--; if (!scroll.querySelector('.fd-card[data-id]')) { scroll.innerHTML = ''; empty(); } };
-        if (moves()) c.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.9)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = gone; else gone();
-      });
+      const removeCard = () => {
+        if (c.parentNode !== scroll) return;
+        io.unobserve(c);
+        P.drop(c);
+        c.remove();
+        st.n--;
+        if (!st.n) {
+          scroll.replaceChildren();
+          if (st.done) empty();
+          else more();
+        }
+      };
+      const hideCard = tab === 'foryou' && p.author !== viewer ? () => {
+        hidden.add(p.id);
+        PD.store.set(hiddenKey, [...hidden].slice(-150));
+        updateRestore();
+        removeCard();
+      } : null;
+      const c = card(p, P, removeCard, hideCard);
       if (first) scroll.prepend(c); else scroll.appendChild(c);
       io.observe(c);
     }
     async function more() {
-      if (st.busy || st.done) return; st.busy = true;
-      const mine = tab;
+      if (st.busy || st.done || closed) return; st.busy = true;
+      const mine = tab, run = generation;
+      const current = () => !closed && run === generation && mine === tab && C.uid === viewer;
+      scroll.querySelector('.fd-err')?.remove();
       const sk = st.n ? null : skel(); if (sk) { scroll.querySelectorAll('.fd-skel').forEach(x => x.remove()); scroll.appendChild(sk); }
       try {
         for (let turn = 0; turn < 6; turn++) {   // a server that has not been updated may still answer photos and text: they are passed over
           const byList = tab === 'foryou' || tab === 'saved';
-          const rows = (one ? await C.social.feed('one', { before: one }) : list ? await C.social.list(list.tab, { target: list.target, term: list.term, off: st.off, lim: 6 }) : await C.social.feed(tab, byList ? { skip: [...st.ids], lim: 6 } : { before: st.before, lim: 6 })) || [];
-          if (mine !== tab) return;
+          const skip = tab === 'foryou' ? [...new Set([...st.ids].slice(-150).concat([...hidden].slice(-150)))] : [...st.ids];
+          const rows = (one ? await C.social.feed('one', { before: one }) : list ? await C.social.list(list.tab, { target: list.target, term: list.term, off: st.off, lim: 6 }) : await C.social.feed(tab, byList ? { skip, lim: 6 } : { before: st.before, lim: 6 })) || [];
+          if (!current()) return;
           const fresh = rows.filter(r => !st.ids.has(r.id));
           fresh.forEach(r => { st.before = st.before == null ? r.id : Math.min(st.before, r.id); });
-          const vids = fresh.filter(r => M.mediums(r) && r.media_path);
+          const vids = fresh.filter(r => M.mediums(r) && r.media_path && (tab !== 'foryou' || !hidden.has(r.id)));
           fresh.filter(r => vids.indexOf(r) < 0).forEach(r => st.ids.add(r.id));
           if (vids.length) {
             await urls(vids);
-            if (mine !== tab || !stage.isConnected) return;
+            if (!current() || !stage.isConnected) return;
             if (sk) sk.remove();
-            vids.forEach(p => add(p));
+            vids.forEach(p => { if (!st.ids.has(p.id)) add(p); });
             if (one && opt.comments && !document.querySelector('.fd-comments-sheet')) scroll.querySelector('.fd-cm')?.click();
           }
           if (list) { st.off += rows.length; if (rows.length < 6) { st.done = true; break; } if (vids.length) break; continue; }
@@ -533,12 +715,21 @@ PD.social = (() => {
           if (vids.length) break;
         }
         if (sk) sk.remove();
+        if (!st.n && !st.done) st.done = true;
         if (st.done) { if (!st.n) { if (!scroll.querySelector('.fd-empty')) empty(); } else if (!fixed && !scroll.querySelector('.fd-endnote')) scroll.appendChild(h('div', { class: 'fd-card fd-endnote' }, [h('p', { class: 'muted', text: t('fd.end') })])); }
         if (!hinted && !fixed && st.n > 1) stage.classList.add('hinting');
-      } catch (e) { if (sk) sk.remove(); if (!st.n) { scroll.innerHTML = ''; scroll.appendChild(h('p', { class: 'muted fd-err', text: U().err(e) })); } }
-      finally { st.busy = false; }
+      } catch (e) {
+        if (!current()) return;
+        if (sk) sk.remove();
+        scroll.append(h('div', { class: 'fd-card fd-err' }, [
+          h('p', { text: U().err(e) }),
+          h('button', { type: 'button', class: 'btn', text: t('fd.retry'), onclick: more })
+        ]));
+      } finally {
+        if (run === generation) st.busy = false;
+      }
     }
-    async function prepend(p) { await urls([p]); if (st.ids.has(p.id)) return; scroll.querySelectorAll('.fd-empty,.fd-err').forEach(x => x.remove()); add(p, true); scroll.scrollTo({ top: 0 }); const c = scroll.querySelector('.fd-card[data-id]'); if (c && moves()) c.animate([{ transform: 'translateY(30%) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: OUTQ }); }
+    async function prepend(p) { await urls([p]); if (closed || C.uid !== viewer || st.ids.has(p.id)) return; scroll.querySelectorAll('.fd-empty,.fd-err').forEach(x => x.remove()); add(p, true); scroll.scrollTo({ top: 0 }); const c = scroll.querySelector('.fd-card[data-id]'); if (c && moves()) c.animate([{ transform: 'translateY(30%) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: OUTQ }); }
     head(); more(); badges();
     // the top bar arrives from above
     if (moves()) [...top.children].forEach((x, i) => x.animate([{ transform: 'translateY(-14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 60 + i * 50, easing: OUTQ, fill: 'backwards' }));
@@ -547,14 +738,14 @@ PD.social = (() => {
       if (e.target !== scroll) return;
       const c = scroll.querySelector('.fd-card.act');
       if (e.key === ' ') { e.preventDefault(); if (c) P.tap(c); return; }
-      if (e.key === 'l' && c) { e.preventDefault(); c.querySelector('.fd-rx').click(); return; }
+      if (e.key === 'l' && c) { e.preventDefault(); c.querySelector('.fd-rx')?.click(); return; }
       if (!/^(ArrowDown|ArrowUp|j|k|PageDown|PageUp)$/.test(e.key)) return;
       e.preventDefault(); scroll.scrollBy({ top: (/Down|j/.test(e.key) ? 1 : -1) * scroll.clientHeight, behavior: 'smooth' });
     });
   }
 
   /** one video, one screen. The player comes from the feed's small pool when the card is on screen or next in line. */
-  function card(p, P, onGone) {
+  function card(p, P, onGone, onHide) {
     const mine = p.author === C.uid, meta0 = p.media_meta || {};
     const audio = p.kind === 'audio', ach = p.kind === 'achievement';
     const tall = ach || !meta0.w || !meta0.h || meta0.h / meta0.w >= 1.2;   // a video held upright fills the screen; one held sideways is shown whole, on its own blurred picture
@@ -614,18 +805,24 @@ PD.social = (() => {
     const likeB = h('button', { class: 'fd-act fd-rx', html: RAIL.pan }), likeN = h('small', {});
     const paint = () => { likeB.classList.toggle('on', !!p.my_reaction); likeB.setAttribute('aria-pressed', String(!!p.my_reaction)); likeB.setAttribute('aria-label', t('fd.like')); setNum(likeN, nf(p.reactions)); };
     async function like(on, quiet) {
-      const prev = p.my_reaction, before = p.reactions;
+      if (likeB.disabled) return;
+      likeB.disabled = true;
+      const prev = p.my_reaction, before = Number(p.reactions) || 0;
       p.my_reaction = on ? 'panduri' : null; p.reactions = Math.max(0, before + (on && !prev ? 1 : !on && prev ? -1 : 0)); paint();
       if (on) { pop(likeB, 1.28); if (!quiet) buzz('toggle'); }
       try { await C.social.react(p.id, p.my_reaction); } catch (e) { p.my_reaction = prev; p.reactions = before; paint(); PD.ui.toast(U().err(e)); }
+      finally { likeB.disabled = false; }
     }
     likeB.onclick = () => like(!p.my_reaction); paint();
     const cmN = h('small', { text: nf(p.comments) }), shN = h('small', { text: p.shares ? nf(p.shares) : '' }), svN = h('small', { text: '' });
     const saveB = h('button', { class: 'fd-act fd-save', html: RAIL.save });
     const paintSave = () => { saveB.classList.toggle('on', !!p.saved); saveB.setAttribute('aria-pressed', String(!!p.saved)); saveB.setAttribute('aria-label', t(p.saved ? 'fd.unsave' : 'fd.save')); };
     saveB.onclick = async () => {
+      if (saveB.disabled) return;
+      saveB.disabled = true;
       const prev = !!p.saved; p.saved = !prev; paintSave(); if (p.saved) { pop(saveB, 1.22); buzz('toggle'); }
       try { await C.social.save(p.id, p.saved); if (p.saved) PD.ui.toast(t('fd.savedT')); } catch (e) { p.saved = prev; paintSave(); PD.ui.toast(U().err(e), 4000); }
+      finally { saveB.disabled = false; }
     };
     paintSave();
     const act = (cls, key, icon, fn, n) => h('div', { class: 'fd-col' }, [h('button', { class: 'fd-act ' + cls, 'aria-label': t(key), html: icon, onclick: () => fn() }), n].filter(Boolean));
@@ -634,11 +831,13 @@ PD.social = (() => {
       act('fd-cm', 'fd.comments', RAIL.comment, () => comments(p, n => { p.comments = n; setNum(cmN, nf(n)); }), cmN),
       h('div', { class: 'fd-col' }, [saveB, svN]),
       act('fd-sh', 'fd.share', RAIL.share, () => PD.cmp.share(p, () => { setNum(shN, nf(p.shares)); }), shN),
-      act('fd-morebtn', 'md.more', RAIL.more, () => postMenu(p, onGone))]);
+      act('fd-morebtn', 'md.more', RAIL.more, () => postMenu(p, el, onGone, onHide))]);
     // the line at the bottom: drag it to go to another place in the video
-    const progw = h('div', { class: 'fd-progw', role: 'slider', 'aria-label': t('fd.seek'), tabindex: '-1' }, [h('i', { class: 'fd-track' }, [bar]), time]);
-    scrubber(el, progw);
-    el.append(h('div', { class: 'fd-shade' }), info, rail, h('span', { class: 'fd-spin', 'aria-hidden': 'true' }), h('p', { class: 'fd-broken', 'data-t': 'fd.cantPlay' }), progw);
+    const progw = ach ? null : h('div', { class: 'fd-progw', role: 'slider', 'aria-label': t('fd.seek'),
+      'aria-valuemin': '0', 'aria-valuemax': '0', 'aria-valuenow': '0', tabindex: '-1' }, [h('i', { class: 'fd-track' }, [bar]), time]);
+    if (progw) { el._seek = progw; scrubber(el, progw); }
+    el.append(h('div', { class: 'fd-shade' }), info, rail, h('span', { class: 'fd-spin', 'aria-hidden': 'true' }), h('div', { class: 'fd-broken' }, [h('p', { 'data-t': 'fd.cantPlay' }), h('button', { type: 'button', class: 'btn', 'data-t': 'fd.retry', onclick: () => P.tap(el) })]));
+    if (progw) el.append(progw);
     PD.i18n.apply(el);
     return el;
   }
@@ -651,6 +850,15 @@ PD.social = (() => {
   function scrubber(card, w) {
     let on = false;
     const at = e => { const v = card._slot && card._slot.v; if (!v || !v.duration) return; const r = w.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); v.currentTime = k * v.duration; card._bar.style.transform = 'scaleX(' + k + ')'; card._time.textContent = PD.fmtTime(v.currentTime) + ' / ' + PD.fmtTime(v.duration); };
+    w.addEventListener('keydown', e => {
+      const v = card._slot?.v;
+      if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
+      const offsets = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5 };
+      if (!(e.key in offsets) && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      const time = e.key === 'Home' ? 0 : e.key === 'End' ? v.duration : v.currentTime + offsets[e.key];
+      v.currentTime = Math.min(v.duration, Math.max(0, time));
+    });
     w.addEventListener('pointerdown', e => { if (!card._slot) return; e.stopPropagation(); on = true; card.classList.add('scrub'); try { w.setPointerCapture(e.pointerId); } catch (_) {} at(e); });
     w.addEventListener('pointermove', e => { if (on) at(e); });
     const end = () => { if (!on) return; on = false; setTimeout(() => card.classList.remove('scrub'), 600); };
@@ -743,16 +951,46 @@ PD.social = (() => {
   /* ---------------- share: into a chat, or out of the app ---------------- */
   const linkOf = p => location.origin + location.pathname + '?go=' + encodeURIComponent('community:p:' + p.id);
   function share(p, onShared) { return PD.cmp.share(p, onShared); }
-  function postMenu(p, onGone) {
+  function postMenu(p, card, onGone, onHide) {
     PD.ui.sheet((b, close) => {
       const mine = p.author === C.uid;
+      const media = card._slot?.v;
+      const controls = media ? h('div', { class: 'fd-play-options' }, [
+        h('label', {}, [h('span', { 'data-t': 'fd.playbackSpeed' }),
+          h('select', { class: 'input', onchange: e => {
+            const speed = Number(e.target.value);
+            if (card._slot?.v === media) { media.playbackRate = speed; card._speed = speed; }
+          } }, [.5, .75, 1, 1.25, 1.5, 2].map(speed =>
+            h('option', { value: speed, selected: speed === media.playbackRate, text: speed + '×' })))
+        ]),
+        h('label', {}, [
+          h('span', { 'data-t': 'fd.muteVideo' }),
+          h('input', { type: 'checkbox', checked: !!card._muted, onchange: e => {
+            if (card._slot?.v === media) { card._muted = e.target.checked; media.muted = card._muted; }
+          } })
+        ]),
+        matchMedia('(pointer: fine)').matches ? h('label', {}, [h('span', { 'data-t': 'fd.volume' }),
+          h('input', { type: 'range', min: 0, max: 1, step: .05, value: media.volume, oninput: e => {
+            if (card._slot?.v === media) { card._volume = Number(e.target.value); media.volume = card._volume; }
+          } })]) : null,
+        media.tagName === 'VIDEO' && (media.requestFullscreen || media.webkitEnterFullscreen)
+          ? h('button', { class: 'btn', type: 'button', 'data-t': 'fd.fullscreen', onclick: async () => {
+            if (card._slot?.v !== media) return;
+            try {
+              if (media.webkitEnterFullscreen && !document.fullscreenEnabled) media.webkitEnterFullscreen();
+              else await media.requestFullscreen();
+              close();
+            } catch (_) { PD.ui.toast(t('fd.fullscreenFail')); }
+          } }) : null
+      ].filter(Boolean)) : null;
       b.append(h('h2', { text: label(p) }), h('div', { class: 'cm-list' }, [
+        controls,
+        onHide ? h('button', { class: 'btn', type: 'button', 'data-t': 'fd.notInterested', onclick: () => { close(); onHide(); } }) : null,
         // a post is deleted by its author, or by the app's owner (the server checks: feed_posts "own or owner posts remove")
         mine || C.isOwner ? h('button', { class: 'btn', html: IC.trash + '<span data-t="fd.delete"></span>', onclick: () => { close(); PD.ui.confirm(t('fd.deleteQ'), async () => {
           try {
-            if (mine) await C.storage.remove([p.media_path, p.thumb_path].filter(Boolean)).catch(() => {});
-            // no row deleted: someone else's post the server refused (it stays), or one of mine already gone
-            if (!(await C.social.remove(p.id)) && !mine) { PD.ui.toast(t('fd.noDelete')); return; }
+            if (!(await C.social.remove(p.id))) { PD.ui.toast(t('fd.noDelete')); return; }
+            if (mine) C.storage.remove([p.media_path, p.thumb_path].filter(Boolean)).catch(() => {});
             PD.ui.toast(t('fd.deleted')); onGone && onGone();
           } catch (e) { PD.ui.toast(U().err(e)); } }); } }) : null,
         !mine ? h('button', { class: 'btn', html: IC.flag + '<span data-t="md.report"></span>', onclick: () => { close(); U().reportSheet('feed', p.id); } }) : null,

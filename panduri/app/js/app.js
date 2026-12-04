@@ -550,6 +550,10 @@ PD.app = (() => {
      the library on three shelves (songs · melodies · solos), the next lesson to play along with, and what
      was practised last. Every number on it is measured; an empty shelf says so. On a wide screen the
      day, the tools and the recent list move into a column beside the hero and the shelves. */
+  PD.bus.on('panduri.release', () => {
+    const banner = document.querySelector('.hm-update');
+    if (banner) banner.replaceWith(PD.notify.updateBanner());
+  });
   function home(w) {
     w.classList.add('hm');
     const prof = PD.account.profile, goal = PD.store.get('goalMin', 15), tm = todayMin(), sk = streaks();
@@ -564,6 +568,7 @@ PD.app = (() => {
         h('button', { class: 'hm-ib', 'aria-label': t('nt.title') + (n ? ' (' + n + ')' : ''), onclick: () => go('inbox'), html: I('<path d="M18 10a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16S18 15 18 10"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/>', 21) + (n ? '<i>' + (n > 9 ? '9+' : n) + '</i>' : '') }),
         h('button', { class: 'hm-ib', 'aria-label': t('cm.chats'), onclick: () => go('community', 'chats'), html: ic.chat }),
         h('button', { class: 'hm-ib', 'aria-label': t('nav.profile'), onclick: () => go('profile'), html: prof.avatar ? '<img alt="" src="' + PD.esc(prof.avatar) + '">' : I('<circle cx="12" cy="8.4" r="3.9"/><path d="M4.6 20.2c.9-3.7 3.8-5.7 7.4-5.7s6.5 2 7.4 5.7"/>', 21) })])]));
+    w.append(PD.notify.updateBanner());
     // continue learning
     const pa = primaryAction(), hasResume = pa && pa.kicker === t('hm.resume'), ts = !hasResume && nextTheoryStep();
     const hero = (art, kicker, title, sub, pct, label, prog, open, second) => h('section', { class: 'hm-hero', onclick: e => { if (!e.target.closest('button')) open(); } }, [

@@ -473,6 +473,16 @@ PD.sima = (() => {
   function paintDot() { const b = fab(), n = unreadN(); if (b && b.classList) { b.classList.toggle('sm-new', n > 0); b.setAttribute('aria-label', n > 0 ? t('sm.newMsg', { n: name() }) : name()); } }
   function setUnread(n) { if (unreadN() !== n) S.set('sima.unread', n); paintDot(); }
 
+  function releaseNotice(version) {
+    if (!S.get('sima.on', true) || S.get(TK() + '.lastRelease', null) === version) return;
+    const text = t('up.availableBody', { v: version }) + ' ' + t('up.available');
+    const meta = { acts: [[t('up.download'), ['home']]] };
+    S.set(TK() + '.lastRelease', version);
+    keep({ who: 'her', text, meta, note: true });
+    if (box) bubble(text, meta, 'her');
+    else setUnread(unreadN() + 1);
+  }
+
   /* ---------------- the panel ---------------- */
   let box = null;
   function dismissOnEscape(e) {
@@ -665,7 +675,7 @@ PD.sima = (() => {
   PD.bus.on('route', stopPlay);
   // a new song from the AI studio, a teacher package, a lesson saved: she reads the list again
   ['lessons', 'curriculum', 'rhythms'].forEach(e => PD.bus.on(e, () => { api._ix = null; }));   // what she searches is the text in the chosen language
-  const api = { get NAME() { return name(); }, open, close, answer, say, listen, wakeOn, once, canHear, kaVoice, mount, refresh, nudge, index, daily, stopPlay,
+  const api = { get NAME() { return name(); }, open, close, answer, say, listen, wakeOn, once, releaseNotice, canHear, kaVoice, mount, refresh, nudge, index, daily, stopPlay,
     dayMessage: d => EXT.dayMessage ? EXT.dayMessage(d) : [], dayTip: d => EXT.dayTip ? EXT.dayTip(d) : null, use: o => Object.assign(EXT, o), get hearing() { return !!W.rec; } };
   // for simaplus.js: what it builds on
   api._in = { h, S, L, name, norm, has, KW, canon, chordsIn, chordList, libShape, songs, songInfo, nextStep, keep, pack, open, setUnread, unreadN, popTip, TH,

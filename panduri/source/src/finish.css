@@ -204,3 +204,7 @@
 }
 :root.rm :is(.settings-nav button,.cp-tabind,.sm-card) { transition: none; animation: none; }
 }
+
+.hm .hm-update { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+.hm .hm-update[hidden] { display:none; }
+.hm-update p { margin:.3rem 0 0; }

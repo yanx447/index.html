@@ -5,7 +5,7 @@
 - Read `CLAUDE.md` and check this handoff before editing. When both agents are working, agree on the `main` commit, app version, owned paths, and integration owner before implementation.
 - Start concurrent worktrees at that same commit. Track uncommitted work in the handoff and preserve it when updating the shared checkout. Separate worktrees share the same app version.
 - Edit hand-written source in `panduri/source/`. The integration owner combines the changes, verifies them together, and generates `panduri/app/` and installers from that source. Record the source commit, app version, and `PD.BUILD` with the handoff.
-- Confirm ownership before editing a shared path. Preserve the other agent's work. The owner authorized publishing verified Panduri updates to the existing GitHub and StudioPlus.ge channels on 2026-12-03.
+- Confirm ownership before editing a shared path. Preserve the other agent's work. The owner requires a public release for every completed update, including updated installer copies on Yanx's Mac and on StudioPlus.ge. App Store and Google Play submissions and releases require the owner's separate authorization and participation.
 - Record the agreement and handoff here so both agents can read it across sessions.
 
 ## Ownership guidance

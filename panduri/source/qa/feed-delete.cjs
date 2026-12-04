@@ -25,7 +25,7 @@ const REPORTS = [
 
 async function run(b, who) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-  const pg = await ctx.newPage(), errs = [], deletes = [];
+  const pg = await ctx.newPage(), errs = [], deletes = [], mutationOrder = [];
   let refuse = false;   // the server's policy answers a DELETE: no row (refused) or the deleted row
   pg.on('pageerror', e => errs.push(e.message));
   await pg.route(BASE + '**', r => { let f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname)); if (f.endsWith('/')) f += 'index.html';
@@ -45,10 +45,11 @@ async function run(b, who) {
     if (p === '/rest/v1/feed_comments' && m === 'DELETE') { const id = +u.searchParams.get('id').replace('eq.', ''); deletes.push({ comment: id, select: u.searchParams.get('select'), prefer: r.request().headers().prefer });
       return json(refuse ? [] : [{ id }]); }
     if (p === '/rest/v1/rpc/admin_open_reports') return who.owner ? json(REPORTS) : json({ code: 'P0001', message: 'not-allowed' }, 400);
-    if (p === '/rest/v1/feed_posts' && m === 'DELETE') { const id = +u.searchParams.get('id').replace('eq.', ''); deletes.push({ id, select: u.searchParams.get('select'), prefer: r.request().headers().prefer });
+    if (p === '/rest/v1/feed_posts' && m === 'DELETE') { mutationOrder.push('post'); const id = +u.searchParams.get('id').replace('eq.', ''); deletes.push({ id, select: u.searchParams.get('select'), prefer: r.request().headers().prefer });
       return json(refuse ? [] : [{ id }]); }
     if (p === '/storage/v1/object/sign/social') return json(body.paths.map(x => ({ path: x, signedURL: '/object/sign/social/' + x + '?token=t', error: null })));
     if (p.startsWith('/storage/v1/object/sign/social/')) return r.fulfill({ status: 200, contentType: 'image/jpeg', body: JPG });   // the poster; the video itself need not play here
+    if (p.startsWith('/storage/v1/object/') && m === 'DELETE') mutationOrder.push('file');
     if (p.startsWith('/storage/v1/object/')) return json([]);
     return json([]);
   });
@@ -60,7 +61,7 @@ async function run(b, who) {
     if (stale) S('cloud.profile', stale);
   }, [ME, who.stale || null]);
   await pg.goto(BASE + 'index.html'); await pg.waitForTimeout(1500);
-  const out = { errs, deletes };
+  const out = { errs, deletes, mutationOrder };
   if (who.hangProfile) { out.flags = await pg.evaluate(() => ({ admin: PD.cloud.isAdmin, owner: PD.cloud.isOwner })); await ctx.close(); return out; }
   await pg.evaluate(() => { document.querySelectorAll('.ob,.lf,.ag').forEach(x => x.remove()); PD.app.go('community'); });
   await pg.waitForSelector('.fd-card[data-id="40"]', { state: 'attached', timeout: 15000 });
@@ -91,7 +92,25 @@ async function run(b, who) {
   out.mineMenu = await menu(50); await closeSheet();
   out.otherMenu = await menu(40); await closeSheet();
   if (who.owner) { out.refused = await del(40, true); out.allowed = await del(40, false); }
-  else out.own = await del(50, false);
+  else {
+    if (who.role === 'user') {
+      out.refusedOwn = await del(50, true);
+      for (const [width, height, columns] of [
+        [320, 568, 1], [375, 667, 1], [390, 844, 1], [430, 932, 1], [844, 390, 2],
+        [768, 1024, 2], [1024, 768, 3], [1440, 900, 3], [1920, 1080, 3]
+      ]) {
+        await pg.setViewportSize({ width, height });
+        await pg.waitForFunction(({ columns, width, height }) => {
+          const visible = sel => !!document.querySelector(sel)?.getClientRects().length;
+          const stage = document.querySelector('.fd-stage')?.getBoundingClientRect();
+          return visible('.fd-banner') && 1 + +visible('.fd-menu') + +visible('.fd-extra') === columns &&
+            stage?.bottom <= height + 1 && stage?.right <= width + 1 && document.documentElement.scrollWidth <= width;
+        }, { columns, width, height }, { timeout: 3000 });
+      }
+      await pg.setViewportSize({ width: 390, height: 844 });
+    }
+    out.own = await del(50, false);
+  }
   await ctx.close();
   return out;
 }
@@ -104,7 +123,9 @@ async function run(b, who) {
     assert.ok(member.mineMenu.includes(T.del), 'a member can delete their own post');
     assert.ok(!member.otherMenu.includes(T.del), 'a member gets no delete on someone else\'s post');
     assert.deepEqual(member.own, { toast: T.deleted, stays: false });
-    assert.deepEqual(member.deletes, [{ id: 50, select: 'id', prefer: 'return=representation' }], 'the delete asks the server which rows it removed');
+    assert.deepEqual(member.refusedOwn, { toast: T.noDelete, stays: true });
+    assert.deepEqual(member.mutationOrder, ['post', 'post', 'file'], 'files are touched only after the post delete is confirmed');
+    assert.deepEqual(member.deletes, [50, 50].map(id => ({ id, select: 'id', prefer: 'return=representation' })), 'the delete asks the server which rows it removed');
     assert.deepEqual(member.mineComments, [false, true], 'under my own video I delete only my own comment, not Giorgi\'s');
     assert.deepEqual(member.otherComments, [false]);
     assert.equal(member.reportLink, null, 'a member has no reports link');
