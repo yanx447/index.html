@@ -15,6 +15,9 @@ PD.i18n.add({
   'cpro.c.audio.import': ['აუდიოს იმპორტი…', 'Import audio…'], 'cpro.c.audio.record': ['მიკროფონით ჩაწერა', 'Record audio'], 'cpro.c.audio.relink': ['დაკარგული ფაილების მიბმა', 'Relink missing files'], 'cpro.c.audio.settings': ['აუდიოს პარამეტრები', 'Audio settings'],
   'cpro.c.midi.connect': ['MIDI-ს დაკავშირება', 'Connect MIDI'], 'cpro.c.midi.typing': ['მუსიკალური ბეჭდვა', 'Musical typing'], 'cpro.c.midi.modeRhythm': ['MIDI: რითმის რეჟიმი', 'MIDI: rhythm mode'], 'cpro.c.midi.modeChord': ['MIDI: აკორდის რეჟიმი', 'MIDI: chord mode'], 'cpro.c.midi.modeMelody': ['MIDI: მელოდიის რეჟიმი', 'MIDI: melody mode'],
   'cpro.c.midi.step': ['Step ჩაწერა', 'Step recording'], 'cpro.c.midi.capture': ['Capture MIDI', 'Capture MIDI'], 'cpro.c.midi.monitor': ['MIDI Event Monitor', 'MIDI event monitor'], 'cpro.c.midi.import': ['MIDI-ს იმპორტი…', 'Import MIDI…'], 'cpro.c.midi.export': ['MIDI-ს ექსპორტი', 'Export MIDI'],
+  'cpro.guide.title': ['მარჯვენა ხელის ნიშანი', 'Right-hand cue'],
+  'cpro.guide.down': ['↓ ჩაკვრა', '↓ Downstroke'], 'cpro.guide.up': ['↑ ამოკვრა', '↑ Upstroke'],
+  'cpro.guide.at': ['ნიშანი ზუსტად მიმდინარე წამზე', 'Mark the exact playhead time'],
   'cpro.c.rhythm.down': ['↓ ჩაკვრა Playhead-ზე', 'Insert downstroke'], 'cpro.c.rhythm.up': ['↑ ამოკვრა Playhead-ზე', 'Insert upstroke'], 'cpro.c.rhythm.downAcc': ['↓! აქცენტი', 'Insert accented downstroke'], 'cpro.c.rhythm.upAcc': ['↑! აქცენტი', 'Insert accented upstroke'], 'cpro.c.rhythm.rest': ['— პაუზა', 'Insert pause'], 'cpro.c.rhythm.triplet': ['↕ ტრიოლი', 'Insert triplet'], 'cpro.c.rhythm.mute': ['× ჩახშობილი', 'Insert muted stroke'],
   'cpro.c.rhythm.library': ['რითმების ბიბლიოთეკა', 'Rhythm library'], 'cpro.c.rhythm.expand': ['Pattern-ის დაშლა დარტყმებად', 'Expand pattern into strokes'], 'cpro.c.rhythm.insert': ['Pattern-ის ჩასმა', 'Insert pattern'], 'cpro.c.chord.add': ['აკორდის დამატება', 'Add chord'], 'cpro.c.chord.library': ['აკორდების ბიბლიოთეკა', 'Chord library'],
   'cpro.c.tempo.add': ['ტემპის წერტილი', 'Add tempo point'], 'cpro.c.tempo.tap': ['Tap Tempo', 'Tap tempo'], 'cpro.c.tempo.setAtPlayhead': ['BPM Playhead-ზე', 'Set BPM at playhead'], 'cpro.c.tempo.setSig': ['მუსიკალური ზომა…', 'Time signature…'], 'cpro.c.beat.anchorPlayhead': ['Beat Anchor Playhead-ზე', 'Beat anchor at playhead'], 'cpro.c.beat.reset': ['Tempo Map-ის განულება', 'Reset tempo map'],
@@ -76,7 +79,17 @@ PD.cpro = PD.cpro || {};
   add('midi.capture', 'midi', () => { const n = C.midi.captureTake(); U().toast('Capture · ' + n); }); add('midi.monitor', 'midi', () => C.openSettings('midi'));
   add('midi.import', 'midi', async () => { const [f] = await U().pickFile('.mid,.midi'); if (f) C.project.openFiles([f]); }); add('midi.export', 'midi', () => C.exp.midi());
   /* ---- rhythm ---- */
-  const stroke = k => () => { const tr = (curT() && curT().kind === 'rhythm' ? curT() : P().tracks.find(x => x.kind === 'rhythm')); if (!tr) return U().toast(t('cpro.rh.noTrack')); const s = A().snap ? A().snap(E().position()) : E().position(), e = S().tx('Stroke', () => S().add({ type: 'rhythm', trackId: tr.id, tb: 'abs', s, d: .12, k, vel: /[DU]/.test(k) ? 112 : 90, src: 'manual' })); C.sel.set([e.id]); C.ed.audition(e); };
+  const stroke = k => () => { const tr = (curT() && curT().kind === 'rhythm' ? curT() : P().tracks.find(x => x.kind === 'rhythm')); if (!tr) return U().toast(t('cpro.rh.noTrack'));
+    if (tr.lock) return U().toast(t('cpro.a.locked'));
+    if (C.guideKinds.includes(k)) {
+      const guide = C.putGuide(tr, E().position(), k);
+      if (guide) {
+        C.sel.set([guide.id]);
+        A().scrollTo(C.ev.s(guide));
+      }
+      return;
+    }
+    const s = A().snap ? A().snap(E().position()) : E().position(), e = S().tx('Stroke', () => S().add({ type: 'rhythm', trackId: tr.id, tb: 'abs', s, d: .12, k, vel: /[DU]/.test(k) ? 112 : 90, src: 'manual' })); C.sel.set([e.id]); C.ed.audition(e); };
   [['down', 'd'], ['up', 'u'], ['downAcc', 'D'], ['upAcc', 'U'], ['rest', 'r'], ['triplet', 't'], ['mute', 'x']].forEach(([id, k]) => add('rhythm.' + id, 'rhythm', stroke(k)));
   add('rhythm.library', 'rhythm', () => U().go('rhythm')); add('rhythm.insert', 'rhythm', id => C.rhythmLib.insert(id || 'lib:kazbeguri', E().position()));
   add('rhythm.expand', 'rhythm', () => { const g = new Set(C.sel.events().map(e => e.grp).filter(Boolean)); S().tx('Expand pattern', () => P().events.filter(e => g.has(e.grp)).forEach(e => S().set(e.id, { grp: undefined, edited: true }))); }, { when: sel });

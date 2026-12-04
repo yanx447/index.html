@@ -225,12 +225,14 @@ let prev=a0,ps=64;for(const spp of L.slice(1)){const f=spp/ps,n=Math.ceil(prev.l
 postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
   let pw = null; const pwWait = new Map();
   function peakWorker() { if (pw) return pw; pw = new Worker(URL.createObjectURL(new Blob([PEAK_WORKER], { type: 'text/javascript' }))); pw.onmessage = e => { const r = e.data, w = pwWait.get(r.id); peaks.set(r.id, { levels: r.out, peak: r.peak, rms: r.rms }); if (w) { pwWait.delete(r.id); w(peaks.get(r.id)); } emit('peaks'); }; return pw; }
-  function makePeaks(id, b) { return new Promise(res => { pwWait.set(id, res); const ch = []; for (let i = 0; i < b.numberOfChannels; i++) ch.push(b.getChannelData(i).slice()); peakWorker().postMessage({ id, ch, len: b.length }); }); }
+  function makePeaks(id, b) { return new Promise(res => { pwWait.set(id, res); const ch = []; for (let i = 0; i < b.numberOfChannels; i++) ch.push(b.getChannelData(i).slice()); peakWorker().postMessage({ id, ch, len: b.length }, ch.map(channel => channel.buffer)); }); }
   /** WAV / FLAC / MP3 / M4A / OGG through the browser's decoder; AIFF through crdsp's reader */
   async function decode(blob, name) {
     const ab = await blob.arrayBuffer(), c = ensure();
-    if (/\.(aif|aiff|aifc)$/i.test(name || '') || /aiff/.test(blob.type)) { const A = PD.crdsp.aiff(ab.slice(0)), b = c.createBuffer(A.ch.length, A.ch[0].length, A.sr); A.ch.forEach((d, i) => b.copyToChannel(d, i)); return { buf: b, bits: A.bits || null, sr: A.sr, ch: A.ch.length }; }
-    const buf = await c.decodeAudioData(ab.slice(0)); return Object.assign({ buf }, headerInfo(new DataView(ab)));
+    if (/\.(aif|aiff|aifc)$/i.test(name || '') || /aiff/.test(blob.type)) { const A = PD.crdsp.aiff(ab), b = c.createBuffer(A.ch.length, A.ch[0].length, A.sr); A.ch.forEach((d, i) => b.copyToChannel(d, i)); return { buf: b, bits: A.bits || null, sr: A.sr, ch: A.ch.length }; }
+    const info = headerInfo(new DataView(ab));
+    const buf = await c.decodeAudioData(ab);
+    return Object.assign({ buf }, info);
   }
   /** what the file itself says — sample rate, channels, bit depth — read from its header (WAV, FLAC, MP3, M4A/AAC, OGG);
       the browser's decoder resamples to the context's rate, so the decoded buffer cannot tell the file's own rate */
@@ -433,7 +435,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
       if (t.kind === 'rhythm') {
         const ct = chordTrack(t.id);
         C.store.of(t.id).forEach(e => {
-          if (e.type !== 'rhythm' || e.muted) return; const s0 = startOf(e, o), s1 = s0 + C.ev.d(e); if (s1 < seg.p0 - .001 || s0 >= seg.p1) return;
+          if (e.type !== 'rhythm' || e.muted || e.guide) return; const s0 = startOf(e, o), s1 = s0 + C.ev.d(e); if (s1 < seg.p0 - .001 || s0 >= seg.p1) return;
           C.expandStroke(e, s0, s1).forEach(x => {
             if (x.s < seg.p0 || x.s >= seg.p1) return; const when = at(x.s);
             if (x.rest) return C.vi.damp(c, st.input, when);

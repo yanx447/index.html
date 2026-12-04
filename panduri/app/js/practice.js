@@ -355,9 +355,24 @@ PD.practice = (() => {
         so the screen stays still while the strokes run — strokes and accents live in the stroke guide */
     function runStart(i) { const st = S.steps[i]; while (i > 0 && S.steps[i - 1].name === st.name && S.steps[i - 1].kind === st.kind && S.steps[i - 1].t + S.steps[i - 1].d >= S.steps[i].t - 1e-6) i--; return i; }
     function stepSig() { const st = S.steps[S.cur]; const k = !st ? 'end' : lesson.song && st.kind === 'chord' ? 'r' + runStart(S.cur) : S.cur; return k + ':' + PD.i18n.lang + ':' + E.assist() + ':' + PD.fingers.on + PD.fingers.symbols + ':' + (S.playing ? 1 : 0) + (S.ci ? 'c' : ''); }
-    function strokeSig() { const st = S.steps[S.cur]; return st ? S.cur + ':' + PD.i18n.lang : 'end'; }
+    const guides = lesson.strokeGuides;
+    function guideIndex() {
+      if (S.ci) return -1;
+      const seconds = LS.timeOf(lesson, E.visualNow());
+      const i = PD.musicLib.strokeIndex(guides, seconds);
+      return i >= 0 && seconds - guides[i].t <= .25 ? i : -1;
+    }
+    function strokeSig() {
+      if (guides && guides.length) return guideIndex() + ':' + PD.i18n.lang;
+      return S.steps[S.cur] ? S.cur + ':' + PD.i18n.lang : 'end';
+    }
     function drawStroke() {
-      const st = S.steps[S.cur]; if (!st) { stroke.innerHTML = ''; return; }
+      let st = S.steps[S.cur];
+      if (guides && guides.length) {
+        const guide = guides[guideIndex()];
+        st = guide && { st: /[uU]/.test(guide.k) ? 'up' : 'down', acc: /[DU]/.test(guide.k) };
+      }
+      if (!st) { stroke.innerHTML = ''; return; }
       const up = st.st === 'up', acc = !!st.acc;
       stroke.className = 'pz-stroke' + (up ? ' up' : ' down') + (acc ? ' acc' : '');
       stroke.innerHTML = PD.practice.strokeSVG(up) + '<span class="pz-sa">' + (up ? '↑' : '↓') + '</span><span class="pz-sl">' + PD.esc(t(up ? 'w.up' : 'w.down')) + (acc ? ' · ' + PD.esc(t('p.accent')) : '') + '</span>';

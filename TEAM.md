@@ -32,6 +32,13 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - Live database: the owner ran `202612030001_leaderboards.sql` in the SQL Editor on 2026-12-04; verified read-only: 207 user_stats, XP total 17,187 = profiles, nobody below their profile XP, 52 records, 60 practice days, 42 medals, feed patched, xp guard and cron job present. One member's backup holds 55 XP more (earned by the old app after the migration) — the capped top-up brings it on their first visit. Still to deploy: the `push` function (game notifications arrive under "news" until then).
 - Unresolved: nothing played on a real fanduri; Apple/Google push of the new kinds unverified on devices; a modified client can still invent a plausible round (the microphone is analysed on the device by design) — the server bounds it by its own clock, the chart size and the score range.
 
+## Handoff — Creator Pro stroke cues and offline lessons (Codex, 2026-12-05)
+
+- Based on shared `main` `447260a` (1.1.11). Candidate 1.1.12, PD.BUILD `8e3e3066e0`, combines the Creator changes with the 1.1.11 Community feed.
+- Arrangement and Rhythm Editor place silent hand-direction cues at absolute times. The lesson chart carries them independently of sounding MIDI and audio. Student preview opens at the current playhead with the project's local reference audio.
+- **Check & publish → Export offline lesson** creates a bundle for `panduri/source/bundle_lesson.py`. No production recording was supplied for bundling in this update.
+- Checks passed for 69 Creator Pro browser assertions, 55 core checks, 4 logo checks and byte-for-byte registration of a 58.7 MB test recording. The older P4 rhythm-count assertion still expects four presets and fails on the baseline too. The single artifact is 16,553,633 bytes.
+
 ## Handoff — community feed 1.1.10–1.1.11 (Claude, 2026-12-05)
 - Task: owner asked for the feed to work and look "like TikTok, only better". 1.1.10 `0e1723f`: new videos reach an open feed (pill, pull to refresh, tab/Home again). 1.1.11 `e7d6639`: colour panduri like and double-tap burst, bare rail, one play sign on sound posts (record + equaliser), comments sheet redesign, GIF suggestions for the typed word (`:gif:<GIPHY id>:` prefix, like stickers).
 - Changed paths: `source/src/social.js`, new `source/src/feed2.css` (appended last in `build.py`, after market.css), `source/src/cmprofile.css` (pill/pull), `source/i18n/*.json` (+9 strings). Codex: this touches UI you own — the feed's look now lives in feed2.css; please extend it there rather than in app.css/v2.css.

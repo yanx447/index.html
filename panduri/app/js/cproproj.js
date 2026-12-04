@@ -289,41 +289,108 @@ PD.cpro = PD.cpro || {};
   };
 
   /* ================= .panduri: a ZIP (store; deflate is read too) ================= */
-  const CRC = (() => { const T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; } return d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+  const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+    for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1;
+    return n;
+  });
+  function crcUpdate(crc, bytes) {
+    for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 255] ^ (crc >>> 8);
+    return crc;
+  }
+  async function zipFile(name, blob) {
+    let crc = 0xFFFFFFFF;
+    const reader = blob.stream().getReader();
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return { name, data: blob, crc: (crc ^ 0xFFFFFFFF) >>> 0 };
+        crc = crcUpdate(crc, value);
+      }
+    } finally { reader.releaseLock(); }
+  }
+  C.zipFile = zipFile;
   C.zip = files => {
     const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
-    files.forEach(f => { const nm = enc.encode(f.name), d = f.data, crc = CRC(d), lh = new DataView(new ArrayBuffer(30));
-      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint32(14, crc, true); lh.setUint32(18, d.length, true); lh.setUint32(22, d.length, true); lh.setUint16(26, nm.length, true);
+    if (files.length >= 0xFFFF) throw new Error('ZIP entry limit');
+    files.forEach(f => {
+      const nm = enc.encode(f.name), d = f.data, size = d instanceof Blob ? d.size : d.length;
+      const crc = f.crc ?? ((crcUpdate(0xFFFFFFFF, d) ^ 0xFFFFFFFF) >>> 0);
+      if (nm.length > 0xFFFF || off + 30 + nm.length + size >= 0xFFFFFFFF) throw new Error('ZIP size limit (4 GB)');
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, nm.length, true);
       parts.push(new Uint8Array(lh.buffer), nm, d);
-      const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint32(16, crc, true); ch.setUint32(20, d.length, true); ch.setUint32(24, d.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
-      cen.push(new Uint8Array(ch.buffer), nm); off += 30 + nm.length + d.length; });
-    const csz = cen.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csz, true); end.setUint32(16, off, true);
+      const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+      cen.push(new Uint8Array(ch.buffer), nm); off += 30 + nm.length + size;
+    });
+    const csz = cen.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+    if (off + csz + 22 >= 0xFFFFFFFF) throw new Error('ZIP size limit (4 GB)');
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csz, true); end.setUint32(16, off, true);
     return new Blob(parts.concat(cen, [new Uint8Array(end.buffer)]), { type: 'application/zip' });
   };
+  async function readZip(file) {
+    const view = async (offset, size) => new DataView(await file.slice(offset, offset + size).arrayBuffer());
+    const tail = await view(Math.max(0, file.size - 65557), 65557), dec = new TextDecoder(), entries = [];
+    let end = tail.byteLength - 22;
+    while (end >= 0 && (tail.getUint32(end, true) !== 0x06054b50 || end + 22 + tail.getUint16(end + 20, true) !== tail.byteLength)) end--;
+    if (end < 0) throw new Error('ZIP directory missing');
+    const start = tail.getUint32(end + 16, true), size = tail.getUint32(end + 12, true), count = tail.getUint16(end + 10, true);
+    if (start + size > file.size - 22 || count === 0xFFFF) throw new Error('ZIP directory size');
+    const dir = await view(start, size);
+    let at = 0;
+    for (let i = 0; i < count; i++) {
+      if (at + 46 > size || dir.getUint32(at, true) !== 0x02014b50) throw new Error('ZIP directory entry');
+      const method = dir.getUint16(at + 10, true), packed = dir.getUint32(at + 20, true);
+      const nameLen = dir.getUint16(at + 28, true), extraLen = dir.getUint16(at + 30, true), commentLen = dir.getUint16(at + 32, true);
+      const local = dir.getUint32(at + 42, true), name = dec.decode(new Uint8Array(dir.buffer, at + 46, nameLen));
+      if (local + 30 > start) throw new Error('ZIP local offset');
+      const header = await view(local, 30);
+      if (header.getUint32(0, true) !== 0x04034b50) throw new Error('ZIP local entry');
+      const body = local + 30 + header.getUint16(26, true) + header.getUint16(28, true);
+      if (body + packed > start) throw new Error('ZIP file size');
+      const blob = file.slice(body, body + packed);
+      if (method !== 0 && method !== 8) throw new Error('ZIP compression ' + method);
+      entries.push({ name, read: () => method === 0 ? blob : new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() });
+      at += 46 + nameLen + extraLen + commentLen;
+    }
+    if (at !== size) throw new Error('ZIP directory length');
+    return entries;
+  }
   C.unzip = async buf => {
-    const v = new DataView(buf), dec = new TextDecoder(), out = []; let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('zip');
-    let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
-    for (let i = 0; i < n; i++) { const method = v.getUint16(p + 10, true), csz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true), name = dec.decode(new Uint8Array(buf, p + 46, nl));
-      const lnl = v.getUint16(lo + 26, true), lxl = v.getUint16(lo + 28, true), raw = new Uint8Array(buf, lo + 30 + lnl + lxl, csz);
-      let data = raw; if (method === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); else if (method !== 0) throw new Error('zip method ' + method);
-      out.push({ name, data }); p += 46 + nl + xl + cl; }
+    const entries = await readZip(new Blob([buf])), out = [];
+    for (const entry of entries) out.push({ name: entry.name, data: new Uint8Array(await (await entry.read()).arrayBuffer()) });
     return out;
   };
   project.exportPackage = async (what) => {
     const P = S().P; if (!P) return; what = what || 'full'; const enc = new TextEncoder(), files = [], man = { app: 'PANDURI Creator Pro', schema: C.SCHEMA, version: C.VERSION, created: new Date().toISOString(), project: P.id, contents: what, assets: [], samples: [] };
-    if (what === 'audio' || what === 'full') for (const a of P.assets) { const b = await PD.blobs.get(C.eng.blobKey(P.id, a.id)).catch(() => null) || await PD.blobs.get(C.eng.blobKey(P.id, a.id) + '.play').catch(() => null); if (!b) { man.assets.push({ id: a.id, name: a.name, missing: true }); continue; } const nm = 'audio/' + a.id + '.' + (a.ext || 'wav'); files.push({ name: nm, data: new Uint8Array(await b.arrayBuffer()) }); man.assets.push({ id: a.id, name: a.name, file: nm, size: b.size }); }
-    if (what === 'samples' || what === 'full') { for (const it of (PD.samples ? PD.samples.list : [])) { const b = await PD.blobs.get(it.blobId).catch(() => null); if (!b) continue; const nm = 'samples/' + it.id + '-' + it.name; files.push({ name: nm, data: new Uint8Array(await b.arrayBuffer()) }); man.samples.push(Object.assign({}, it, { file: nm })); } files.push({ name: 'samples/manifest.json', data: enc.encode(JSON.stringify(C.vi.manifest(), null, 2)) }); }
+    if (what === 'audio' || what === 'full') for (const a of P.assets) { const b = await PD.blobs.get(C.eng.blobKey(P.id, a.id)).catch(() => null) || await PD.blobs.get(C.eng.blobKey(P.id, a.id) + '.play').catch(() => null); if (!b) { man.assets.push({ id: a.id, name: a.name, missing: true }); continue; } const nm = 'audio/' + a.id + '.' + (a.ext || 'wav'); files.push(await zipFile(nm, b)); man.assets.push({ id: a.id, name: a.name, file: nm, size: b.size }); }
+    if (what === 'samples' || what === 'full') { for (const it of (PD.samples ? PD.samples.list : [])) { const b = await PD.blobs.get(it.blobId).catch(() => null); if (!b) continue; const nm = 'samples/' + it.id + '-' + it.name; files.push(await zipFile(nm, b)); man.samples.push(Object.assign({}, it, { file: nm })); } files.push({ name: 'samples/manifest.json', data: enc.encode(JSON.stringify(C.vi.manifest(), null, 2)) }); }
     files.unshift({ name: 'manifest.json', data: enc.encode(JSON.stringify(man, null, 2)) }, { name: 'project.json', data: enc.encode(JSON.stringify(P)) });
     C.ui.download(C.zip(files), (titleOf(P) || 'project').replace(/[\\/:*?"<>|]+/g, '_') + '.panduri');
   };
   project.importPackage = async f => {
-    const buf = await f.arrayBuffer(), u8 = new Uint8Array(buf); let P, files = [];
-    try { if (u8[0] === 0x50 && u8[1] === 0x4B) { files = await C.unzip(buf); const pj = files.find(x => x.name === 'project.json'); P = JSON.parse(new TextDecoder().decode(pj.data)); } else P = JSON.parse(new TextDecoder().decode(u8)); if (P.schema !== C.SCHEMA) throw 0; }
-    catch (_) { C.ui.toast(t('cpro.pkg.bad')); return false; }
+    let P, M = { assets: [], samples: [] };
+    const files = new Map();
+    try {
+      const magic = new Uint8Array(await f.slice(0, 2).arrayBuffer());
+      if (magic[0] === 0x50 && magic[1] === 0x4B) {
+        for (const entry of await readZip(f)) files.set(entry.name, entry);
+        const readJSON = async name => JSON.parse(await (await files.get(name).read()).text());
+        P = await readJSON('project.json');
+        if (files.has('manifest.json')) M = await readJSON('manifest.json');
+      } else P = JSON.parse(await f.text());
+      if (P.schema !== C.SCHEMA) throw new Error('Project schema');
+    } catch (_) { C.ui.toast(t('cpro.pkg.bad')); return false; }
     const I = index(); if (I[P.id]) P.id = P.id + '-' + Math.random().toString(36).slice(2, 5);
-    const man = files.find(x => x.name === 'manifest.json'), M = man ? JSON.parse(new TextDecoder().decode(man.data)) : { assets: [], samples: [] };
-    for (const a of M.assets || []) { const fz = a.file && files.find(x => x.name === a.file); if (fz) await PD.blobs.put(C.eng.blobKey(P.id, a.id), new Blob([fz.data])); }
-    for (const sm of M.samples || []) { const fz = files.find(x => x.name === sm.file); if (fz && PD.samples && !PD.samples.list.some(x => x.id === sm.id)) { const meta = Object.assign({}, sm); delete meta.file; delete meta.id; delete meta.blobId; await PD.samples.add(new File([fz.data], sm.name), meta); } }
+    for (const a of M.assets || []) {
+      const entry = files.get(a.file);
+      if (entry) await PD.blobs.put(C.eng.blobKey(P.id, a.id), await entry.read());
+    }
+    for (const sm of M.samples || []) {
+      const entry = files.get(sm.file);
+      if (!entry || !PD.samples || PD.samples.list.some(x => x.id === sm.id)) continue;
+      const meta = Object.assign({}, sm); delete meta.file; delete meta.id; delete meta.blobId;
+      await PD.samples.add(new File([await entry.read()], sm.name), meta);
+    }
     P.assets.forEach(a => { delete a.path; delete a.playPath; });
     await PD.blobs.put('cpro.p.' + P.id, JSON.stringify(P)); putIndex(P.id, { title: P.meta.title, updated: Date.now(), type: P.meta.type, local: true });
     await project.open(P.id, { noRecover: true }); C.ui.toast(t('cpro.pkg.opened', { t: titleOf(P) })); return true;

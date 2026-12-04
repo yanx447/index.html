@@ -894,7 +894,13 @@ PD.app = (() => {
     if (PD.author()) chips.append(h('button', { class: 'btn small', html: ic.edit + '<span data-t="les.edit"></span>', onclick: () => PD.studio.open(l.id) }));
     // a lesson the learner made in the AI studio is theirs to delete, right here
     if (l.ai && l.sid && PD.aiLessons) chips.append(h('button', { class: 'btn small ghost danger', 'data-t': 'al.del', onclick: () => PD.ui.confirm(t(PD.aiLessons.songListed(l.sid) ? 'al.delQ' : 'al.delQGone', { s: PD.i18n.pick(l.title) }), () => { PD.aiLessons.remove(l.sid); PD.ui.toast(t('al.deleted')); go('songs'); }) }));
-    if (!has) { w.append(chips); if (!l.pending) w.append(h('div', { class: 'empty', text: t('les.noNotes') })); return; }
+    if (!has) {
+      w.append(chips);
+      const guideSheet = l.strokeGuides?.length && PD.musicLib?.sheet(l);
+      if (guideSheet) w.append(guideSheet);
+      else if (!l.pending) w.append(h('div', { class: 'empty', text: t('les.noNotes') }));
+      return;
+    }
     if (l.song) return songPage(w, l, p, chips);
     const firstUndone = stages.find(s => !(stagePct(p, s) >= 80)) || 'wait';
     w.append(h('div', { class: 'ls-actions lx-actions' }, [

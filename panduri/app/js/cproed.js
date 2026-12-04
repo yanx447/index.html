@@ -34,7 +34,7 @@ PD.cpro = PD.cpro || {};
   ed.timeIn = (s, on) => { const i = h('input', { type: 'text', class: 'mono', value: C.fmt(s), spellcheck: 'false' }); i.onchange = () => { const v = /^\s*-?\d+[.:]\d+[.:]\d+\s*$/.test(i.value) && i.value.split(/[.:]/).length === 3 && !/^\d{1,2}:\d{2}\.\d+$/.test(i.value) ? tm().parseBBT(i.value) : C.parseTime(i.value); if (v == null) { i.value = C.fmt(s); U().toast('00:06.125 · 3.2.480'); return; } on(v); }; return i; };
   const mark = p => Object.assign({ edited: true }, p);
   const setE = (e, label, p) => S().tx(label, () => S().set(e.id, mark(p)));
-  ed.audition = e => { if (!e) return; const c = E().ctx, dest = E().dest(e.trackId); if (e.type === 'rhythm') { const tr = S().track(e.trackId), ct = (tr && tr.chords) || (P().tracks.find(x => x.kind === 'chords') || {}).id, ca = ct && C.chordAt(ct, C.ev.s(e)), fr = ca ? (ca.ev.voicing || (C.voicingsOf(ca.ev.name)[0] || {}).frets) : (P().prefs.defaultVoicing || [0, 0, 0]); C.expandStroke(e, 0, C.ev.d(e)).forEach(x => x.rest ? C.vi.damp(c, dest, c.currentTime) : fr && C.vi.strum(c, dest, { frets: fr, dir: x.dir, vel: x.vel, acc: x.acc, art: x.art, str: x.str, when: c.currentTime + x.s + .01, dur: 1.2 })); }
+  ed.audition = e => { if (!e || e.guide) return; const c = E().ctx, dest = E().dest(e.trackId); if (e.type === 'rhythm') { const tr = S().track(e.trackId), ct = (tr && tr.chords) || (P().tracks.find(x => x.kind === 'chords') || {}).id, ca = ct && C.chordAt(ct, C.ev.s(e)), fr = ca ? (ca.ev.voicing || (C.voicingsOf(ca.ev.name)[0] || {}).frets) : (P().prefs.defaultVoicing || [0, 0, 0]); C.expandStroke(e, 0, C.ev.d(e)).forEach(x => x.rest ? C.vi.damp(c, dest, c.currentTime) : fr && C.vi.strum(c, dest, { frets: fr, dir: x.dir, vel: x.vel, acc: x.acc, art: x.art, str: x.str, when: c.currentTime + x.s + .01, dur: 1.2 })); }
     else if (e.type === 'note') C.vi.note(c, dest, Object.assign(e.str && e.fret != null ? { s: e.str, f: e.fret } : { m: e.m }, { vel: (e.vel || 90) / 127, dur: Math.min(1.5, C.ev.d(e)) }));
     else if (e.type === 'chord') { const fr = e.voicing || (C.voicingsOf(e.name)[0] || {}).frets; if (fr) C.vi.strum(c, E().dest((P().tracks.find(x => x.kind === 'rhythm') || { id: e.trackId }).id), { frets: fr, dir: 'down', vel: .8, dur: 2 }); } };
   /** a pitch → the panduri position the tab uses (the lowest comfortable fret), or nothing when it is out of range */
@@ -79,6 +79,14 @@ PD.cpro = PD.cpro || {};
       timeRow(e); F(t('cpro.i.tb'), tbSel(e)); wrap.append(lockCb(e));
       if (e.alts && e.alts.length) F(t('cpro.i.alts'), h('div', { class: 'row', style: 'flex-wrap:wrap' }, e.alts.map(n => h('button', { text: n, onclick: () => { const q2 = C.parseChord(n) || {}; setE(e, 'Chord', { name: n, root: q2.root, q: q2.q, voicing: null }); } }))));
       wrap.append(h('button', { text: '▶ ' + (ka() ? 'მოსმენა' : 'Audition'), onclick: () => ed.audition(e) }));
+    } else if (e.type === 'rhythm' && e.guide) {
+      head(t('cpro.guide.title'), [srcLine(e)]);
+      F(t('cpro.i.kind'), U().sel(C.guideKinds.map(k => {
+        const stroke = C.STROKES[k];
+        return [k, stroke.sym + ' ' + (ka() ? stroke.ka : stroke.en)];
+      }), e.k, k => setE(e, 'Stroke guide', { k })));
+      F(t('cpro.tr.time'), ed.timeIn(C.ev.s(e), s => setE(e, 'Stroke guide time', { s: Math.max(0, Math.round(s * 1000) / 1000) })));
+      wrap.append(lockCb(e));
     } else if (e.type === 'rhythm') {
       const K = C.STROKES[e.k] || C.STROKES.d; head(ka() ? 'დარტყმა' : 'Stroke', [srcLine(e)]);
       F(t('cpro.i.kind'), U().sel(Object.keys(C.STROKES).map(k => [k, C.STROKES[k].sym + '  ' + (ka() ? C.STROKES[k].ka : C.STROKES[k].en)]), e.k, v => setE(e, 'Stroke', { k: v, sug: false })));

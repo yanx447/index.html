@@ -215,7 +215,18 @@ PD.cpro = PD.cpro || {};
     }
     function toggle(tr, k, i, steps, at) {
       const s = steps[i], e = at.get(i), sw = P().prefs.seqSwing || 0, tk = s.tk + (i % 2 ? sw * s.len / 3 : 0);
-      if (e && e.k === k) { S().tx('Step off', () => S().del(e.id)); return; }
+      if (tr.lock || (e && e.lock)) return;
+      const guide = C.guideKinds.includes(k);
+      if (e && e.k === k && !!e.guide === guide) { S().tx('Step off', () => S().del(e.id)); return; }
+      if (guide) {
+        S().tx('Stroke guide', () => {
+          if (e) {
+            const s = C.ev.s(e);
+            S().set(e.id, { k, tb: 'abs', s, d: .12, guide: true, edited: true, sug: false, unconfirmed: false });
+          } else S().add(C.guideEvent(tr.id, tm().ticksToSeconds(steps[i].tk), k));
+        });
+        return;
+      }
       S().tx('Step', () => { if (e) { S().del(e.id); U().toast(t('cpro.rh.replaced', { n: i + 1, a: C.STROKES[e.k].sym, b: C.STROKES[k].sym })); } const ne = S().add({ type: 'rhythm', trackId: tr.id, tb: 'mus', tk, dk: Math.round(s.len), k, vel: /[DU]/.test(k) ? Math.max(RW.vel, 110) : k === 'g' ? 40 : RW.vel, src: 'manual' }); C.ed.audition(ne); });
     }
     const un = S().on(f => { if (f.ev || f.tempo || f.all) paint(); }); paint();
@@ -226,8 +237,8 @@ PD.cpro = PD.cpro || {};
     const tr = () => firstOf(['rhythm']);
     const keysW = (() => { const g = document.createElement('canvas').getContext('2d'); g.font = '11px system-ui,-apple-system,sans-serif'; return C.clamp(Math.ceil(Math.max(...lanes().map(l => g.measureText(l.label).width))) + 20, 150, 260); })();   // the whole Georgian name of every stroke, never cut
     return Roll(host, { keysW, laneH: 20, velocity: true, minW: 8, lanes, events: () => tr() ? S().of(tr().id).filter(e => e.type === 'rhythm') : [], laneOf: e => lanes().findIndex(l => l.key === e.k), color: e => (C.STROKES[e.k] || {}).acc || e.acc ? '#FF6B61' : KC[e.k] || '#8BC7A9', text: e => (C.STROKES[e.k] || C.STROKES.d).sym,
-      create: (ln, s) => { const T = tr(); if (!T) return null; const d = tm().ticksToSeconds(tm().secondsToTicks(s) + C.PPQ / 4) - s; return S().tx('Add stroke', () => S().add(Object.assign(T.tb === 'abs' ? { tb: 'abs', s, d } : { tb: 'mus', tk: tm().secondsToTicks(s), dk: C.PPQ / 4 }, { type: 'rhythm', trackId: T.id, k: ln.key, vel: /[DU]/.test(ln.key) ? 112 : 90, src: 'manual' }))); },
-      move: (e, s, li) => S().set(e.id, Object.assign(C.ev.at(e, s), { k: lanes()[li].key, edited: true })), resize: (e, end) => S().set(e.id, Object.assign(C.ev.span(e, C.ev.s(e), end), { edited: true })), preview: (ln, e) => C.ed.audition(e || { type: 'rhythm', k: ln.key, tb: 'abs', s: 0, d: .2, trackId: (tr() || {}).id, vel: 100 }) });
+      create: (ln, s) => { const T = tr(); if (!T || T.lock) return null; if (C.guideKinds.includes(ln.key)) return C.putGuide(T, s, ln.key); const d = tm().ticksToSeconds(tm().secondsToTicks(s) + C.PPQ / 4) - s; return S().tx('Add stroke', () => S().add(Object.assign(T.tb === 'abs' ? { tb: 'abs', s, d } : { tb: 'mus', tk: tm().secondsToTicks(s), dk: C.PPQ / 4 }, { type: 'rhythm', trackId: T.id, k: ln.key, vel: /[DU]/.test(ln.key) ? 112 : 90, src: 'manual' }))); },
+      move: (e, s, li) => S().set(e.id, Object.assign(C.ev.at(e, s), { k: e.guide && !C.guideKinds.includes(lanes()[li].key) ? e.k : lanes()[li].key, edited: true })), resize: (e, end) => S().set(e.id, Object.assign(C.ev.span(e, C.ev.s(e), end), { edited: true })), preview: (ln, e) => { if (e || !C.guideKinds.includes(ln.key)) C.ed.audition(e || { type: 'rhythm', k: ln.key, tb: 'abs', s: 0, d: .2, trackId: (tr() || {}).id, vel: 100 }); } });
   }
   function quantPanel() {
     const q = Object.assign({ grid: '1/16', strength: 100, swing: 0, offset: 0, human: 0, len: false, vel: false, scope: 'sel', rel: false }, PD.store.get('cpro.q', {})), sv = () => PD.store.set('cpro.q', q);

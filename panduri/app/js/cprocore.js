@@ -206,6 +206,21 @@ PD.cpro = PD.cpro || {};
     g: { sym: '·↓', ka: 'Ghost დარტყმა', en: 'Ghost stroke', dir: 'down' }, tr: { sym: '≋', ka: 'ტრემოლო', en: 'Tremolo', dir: 'down' },
     s: { sym: '↓¹', ka: 'ერთ სიმზე', en: 'Single string', dir: 'down' }, c: { sym: '✳', ka: 'სხვა არტიკულაცია', en: 'Custom articulation', dir: 'down' }
   };
+  C.guideKinds = ['d', 'u', 'D', 'U'];
+  C.guideEvent = (trackId, s, k) => ({
+    type: 'rhythm', trackId, tb: 'abs', s: Math.round(s * 1000) / 1000, d: .12, k, guide: true
+  });
+  C.putGuide = (track, s, k) => {
+    if (!track || track.lock || !C.guideKinds.includes(k)) return null;
+    const S = C.store, guide = C.guideEvent(track.id, s, k);
+    return S.tx('Stroke guide', () => {
+      const prev = S.of(track.id).find(e => e.guide && Math.abs(C.ev.s(e) - guide.s) < .0005);
+      if (!prev) return S.add(guide);
+      if (prev.lock) return null;
+      S.set(prev.id, { k, edited: true });
+      return S.ev(prev.id);
+    });
+  };
   /** one rhythm event → the strokes the instrument plays: { s, dir, acc, art, vel, str } — a triplet is three even strokes,
       a fast alternation is n strokes that are not a musical triplet, a tremolo fills its length */
   C.expandStroke = (e, startS, endS) => {
@@ -431,6 +446,9 @@ PD.cpro = PD.cpro || {};
     const KD = { d: 'd', D: 'D', u: 'u', U: 'U', m: 'x', r: 'r', s: 's', c: 'd' };
     const st = (D.strokes || []).slice().sort((a, b) => a.t - b.t);
     st.forEach((s, i) => { const nx = st[i + 1]; P.events.push(C.ev.make({ type: 'rhythm', trackId: tr.id, tb: 'abs', s: s.t, d: Math.max(.04, Math.min(.5, (nx ? nx.t : s.t + .25) - s.t)), k: KD[s.k] || 'd', vel: /[DU]/.test(s.k) ? 112 : 88, str: s.s || null, src: s.sug ? 'ai' : src('strokes'), conf: null, sug: !!s.sug })); });
+    (D.strokeGuides || []).forEach(g => {
+      if (C.guideKinds.includes(g.k) && Number.isFinite(g.t)) P.events.push(C.ev.make(C.guideEvent(tr.id, g.t, g.k)));
+    });
     (D.notes || []).forEach(n => P.events.push(C.ev.make({ type: 'note', trackId: tm2.id, tb: 'abs', s: n[0], d: n[1], m: n[2], vel: 90, str: n[3] || null, fret: n[4] != null ? n[4] : null, fi: n[5] != null ? n[5] : null, art: n[6] || null, src: src('notes') })));
     (D.lyrics || []).forEach((l, li) => { const t0 = l.t != null ? l.t : (l.syl && l.syl[0] && l.syl[0].t); if (t0 == null) return; const t1 = l.syl && l.syl.length ? (l.syl[l.syl.length - 1].t || t0) + .6 : t0 + 2;
       P.events.push(C.ev.make({ type: 'lyric', trackId: tl.id, tb: 'abs', s: t0, d: Math.max(.2, t1 - t0), text: l.text, kind: 'line', syl: l.syl || null, src: src('lyrics') })); });
@@ -448,11 +466,14 @@ PD.cpro = PD.cpro || {};
       const audio = ev.filter(e => e.type === 'audio'), mainA = P.assets.find(a => a.main) || P.assets.find(a => a.kind === 'audio');
       const end = Math.max(1, mainA ? mainA.dur || 0 : 0, ...ev.map(e => C.ev.e(e)).filter(isFinite));
       const sg = T.sigs[0], G = T.groups(sg), compound = sg.den === 8 && G.every(g => g === 3), beatTk = compound ? T.beatTicks(sg) * 3 : T.beatTicks(sg);
-      const beats = []; for (let tk = 0; beats.length < 20000; tk += beatTk) { const s = T.ticksToSeconds(tk); if (s > end + 1e-6) { beats.push(+s.toFixed(4)); break; } beats.push(+s.toFixed(4)); }
+      const beats = []; for (let tk = 0; beats.length < 20000; tk += beatTk) { const s = T.ticksToSeconds(tk); if (s > end + 1e-6 && beats.length >= 2) { beats.push(+s.toFixed(4)); break; } beats.push(+s.toFixed(4)); }
       const bAt = s => { let lo = 0, hi = beats.length - 1; while (lo < hi) { const m2 = (lo + hi + 1) >> 1; if (beats[m2] <= s + 1e-4) lo = m2; else hi = m2 - 1; } return lo; };
       const chords = on(kind('chords'), 'chord').map(e => Object.assign({ t: +C.ev.s(e).toFixed(3), chord: e.name || null }, e.voicing ? { v: e.voicing } : {}));
-      const SK = { d: 'd', D: 'D', u: 'u', U: 'U', x: 'm', r: 'r', s: 's', g: 'd', c: 'd' }, strokes = [];
-      on(kind('rhythm'), 'rhythm').forEach(e => C.expandStroke(e).forEach(x => { if (x.rest) return strokes.push({ t: +x.s.toFixed(3), k: 'r' }); const k = x.art === 'mute' ? 'm' : x.str ? 's' : x.dir === 'up' ? (x.acc ? 'U' : 'u') : (x.acc ? 'D' : 'd'); strokes.push(Object.assign({ t: +x.s.toFixed(3), k }, x.str ? { s: x.str } : {})); }));
+      const rhythmEvents = on(kind('rhythm'), 'rhythm');
+      const strokeGuides = rhythmEvents.filter(e => e.guide && C.guideKinds.includes(e.k))
+        .map(e => ({ t: +C.ev.s(e).toFixed(3), k: e.k }));
+      const strokes = [];
+      rhythmEvents.filter(e => !e.guide).forEach(e => C.expandStroke(e).forEach(x => { if (x.rest) return strokes.push({ t: +x.s.toFixed(3), k: 'r' }); const k = x.art === 'mute' ? 'm' : x.str ? 's' : x.dir === 'up' ? (x.acc ? 'U' : 'u') : (x.acc ? 'D' : 'd'); strokes.push(Object.assign({ t: +x.s.toFixed(3), k }, x.str ? { s: x.str } : {})); }));
       const notes = on(kind('melody').concat(kind('solo')), 'note').map(e => { const r = [+C.ev.s(e).toFixed(3), +C.ev.d(e).toFixed(3), e.m]; if (e.str) r.push(e.str, e.fret, e.fi != null ? e.fi : null, e.art || null); return r; });
       const lyrics = on(kind('lyrics'), 'lyric').filter(e => e.kind !== 'word' && e.kind !== 'syl').map(e => ({ text: e.text || '', t: +C.ev.s(e).toFixed(3), syl: e.syl || null }));
       const sections = ev.filter(e => e.type === 'section').sort((a, b) => C.ev.s(a) - C.ev.s(b)).map(e => ({ kind: e.kind || 'custom', name: e.name || '', from: bAt(C.ev.s(e)), to: Math.max(bAt(C.ev.s(e)) + 1, bAt(C.ev.e(e))), hard: !!e.hard, practice: e.practice || null, instr: e.instr || null }));
@@ -464,6 +485,7 @@ PD.cpro = PD.cpro || {};
         assets: P.assets.filter(a => a.kind === 'audio').map(a => Object.assign({ id: a.id, kind: 'audio', role: a.role === 'original' ? 'mix' : a.role, name: a.name, size: a.size, ext: a.ext, dur: a.dur, sr: a.sr, ch: a.ch, mime: a.mime }, a.main ? { main: true } : {}, a.path ? { path: a.path } : {}, a.playPath ? { playPath: a.playPath } : {}, a.derived ? { derived: true } : {})),
         noFold: true, octave: 0, status: P.lesson.status === 'published' ? 'published' : 'manually-edited', stages: P.lesson.stages || null, edited: { chords: true, strokes: true, notes: true, beats: true, lyrics: true, sections: true } };
       if (!audio.length) D.duration = +end.toFixed(3);
+      if (strokeGuides.length) D.strokeGuides = strokeGuides;
       if (!o.public) D.pro = P;
       return D;
     } finally { C.tm = keep; }
