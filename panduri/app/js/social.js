@@ -2,6 +2,7 @@
    An unchanged recording is posted as captured when it fits the server limit. */
 PD.i18n.add({
   'fd.global': ['ყველა', 'Global'], 'fd.friendsV': ['მეგობრების ვიდეოები', 'Friends\' videos'], 'fd.friends': ['მეგობრები', 'Friends'], 'fd.new': ['ახალი ვიდეო', 'New video'],
+  'fd.cmAuthor': ['ავტორი', 'Creator'], 'fd.removeGif': ['GIF-ის მოცილება', 'Remove GIF'], 'fd.firstC': ['დაწერე პირველი', 'Write the first one'], 'fd.quickEmoji': ['სწრაფი ემოჯი', 'Quick emoji'], 'fd.gifSugg': ['GIF-ები სიტყვაზე „{q}“', 'GIFs for “{q}”'],
   'fd.freshN': ['{n} ახალი ვიდეო', '{n} new videos'], 'fd.fresh1': ['ახალი ვიდეო', 'A new video'], 'fd.pull': ['ჩამოწიე განსაახლებლად', 'Pull to refresh'], 'fd.release': ['გაუშვი — განახლდება', 'Release to refresh'],
   'fd.emptyG': ['ჯერ არავის დაუდია ვიდეო — იყავი პირველი!', 'Nobody has posted a video yet — be the first!'],
   'fd.emptyF': ['აქ შენი მეგობრების მუსიკალური პოსტები გამოჩნდება.', 'Your friends’ music posts will show here.'], 'fd.emptyS': ['რასაც შეინახავ, აქ გამოჩნდება.', 'What you save will show here.'],
@@ -92,7 +93,19 @@ PD.social = (() => {
   const F = d => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d + '</svg>';
   const RAIL = {
     /* the panduri, filled: pear-shaped body with its sound hole, the neck, the head with three pegs */
-    pan: F('<g transform="rotate(-28 12 12)"><path fill-rule="evenodd" d="M12 8.6c3.9 1.7 6.4 4.9 6.4 8.3 0 3.5-2.8 5.9-6.4 5.9s-6.4-2.4-6.4-5.9c0-3.4 2.5-6.6 6.4-8.3zm0 5.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5z"/><path d="M10.9 3.4h2.2v6.4h-2.2z"/><path d="M10.3 1h3.4l.3 3h-4z"/><circle cx="9.3" cy="2" r=".9"/><circle cx="14.7" cy="2" r=".9"/><circle cx="14.8" cy="3.6" r=".9"/></g>'),
+    /* the like: a panduri drawn in colour — warm wood body with a shine, the rosette round the sound hole, the dark neck
+       with frets, three strings and gold pegs (its gradients are defined once for the page: panDefs()) */
+    pan: '<svg class="pd-pan" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-30 24 24)">'
+      + '<rect x="20.4" y="1.6" width="7.2" height="8.6" rx="2.6" fill="url(#pdN)" stroke="#2b1206" stroke-width=".8"/>'
+      + '<circle cx="18.6" cy="4.4" r="1.7" fill="url(#pdG)" stroke="#6b3a10" stroke-width=".5"/><circle cx="18.6" cy="8" r="1.7" fill="url(#pdG)" stroke="#6b3a10" stroke-width=".5"/><circle cx="29.4" cy="6.2" r="1.7" fill="url(#pdG)" stroke="#6b3a10" stroke-width=".5"/>'
+      + '<rect x="21.5" y="9.4" width="5" height="15" fill="url(#pdN)" stroke="#2b1206" stroke-width=".6"/>'
+      + '<path d="M21.6 12.6h4.8M21.6 15.6h4.8M21.6 18.6h4.8M21.6 21.6h4.8" stroke="#f1cf96" stroke-width=".55" opacity=".75"/>'
+      + '<path d="M24 20.2c7.6 3 12.2 9.4 12.2 15.4 0 6.5-5.3 10.6-12.2 10.6s-12.2-4.1-12.2-10.6c0-6 4.6-12.4 12.2-15.4z" fill="url(#pdW)" stroke="#5a250b" stroke-width="1"/>'
+      + '<path d="M24 20.2c7.6 3 12.2 9.4 12.2 15.4 0 6.5-5.3 10.6-12.2 10.6s-12.2-4.1-12.2-10.6c0-6 4.6-12.4 12.2-15.4z" fill="url(#pdS)"/>'
+      + '<circle cx="24" cy="33" r="6.7" fill="none" stroke="#fff6e0" stroke-opacity=".35" stroke-width=".6" stroke-dasharray=".9 1.5"/>'
+      + '<circle cx="24" cy="33" r="5.3" fill="none" stroke="url(#pdG)" stroke-width="1.2"/><circle cx="24" cy="33" r="4.1" fill="#2a1207"/>'
+      + '<rect x="18.8" y="39.4" width="10.4" height="2.3" rx="1.1" fill="#3a1806"/>'
+      + '<path class="pd-str" d="M22.6 5.4V40.4M24 5.4V40.4M25.4 5.4V40.4" stroke="var(--pd-str,#fff4dc)" stroke-width=".55"/></g></svg>',
     comment: F('<path d="M12 3.2c5.1 0 9.2 3.5 9.2 7.9s-4.1 7.9-9.2 7.9c-1 0-2-.1-2.9-.4L4.6 20.9c-.5.2-1-.2-.9-.7l.9-3.7C3.5 15.1 2.8 13.2 2.8 11.1 2.8 6.7 6.9 3.2 12 3.2z"/><circle cx="7.9" cy="11.1" r="1.25" fill="#000" fill-opacity=".28"/><circle cx="12" cy="11.1" r="1.25" fill="#000" fill-opacity=".28"/><circle cx="16.1" cy="11.1" r="1.25" fill="#000" fill-opacity=".28"/>'),
     save: F('<path d="M6.6 2.8h10.8c.9 0 1.6.7 1.6 1.6v16.1c0 .7-.8 1.1-1.4.7L12 17.4l-5.6 3.8c-.6.4-1.4 0-1.4-.7V4.4c0-.9.7-1.6 1.6-1.6z"/>'),
     share: F('<path d="M13.2 3.6c0-.7.8-1 1.3-.5l7.6 7.5c.4.4.4 1 0 1.4l-7.6 7.5c-.5.5-1.3.2-1.3-.5v-3.6c-5.4 0-8.6 1.7-10.6 5.3-.3.5-1.1.3-1-.3.8-6.6 4.7-11 11.6-11.6z"/>'),
@@ -409,15 +422,44 @@ PD.social = (() => {
   const SPRING = 'cubic-bezier(.34,1.56,.64,1)', OUTQ = 'cubic-bezier(.22,1,.36,1)';
   /** a quick bounce of one element */
   function pop(el, k) { if (!moves() || !el || !el.animate) return; k = k || 1.32; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + k + ')' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 420, easing: OUTQ }); }
-  /** the double tap: one big copper panduri where the finger was, tilted a little; it lands, then floats up and fades */
+  /** the colourful panduri's gradients, once for the whole page */
+  function panDefs() {
+    if (document.getElementById('pd-pan-defs')) return;
+    const d = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    d.id = 'pd-pan-defs'; d.setAttribute('aria-hidden', 'true'); d.setAttribute('width', '0'); d.setAttribute('height', '0'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML = '<defs><linearGradient id="pdW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".42" stop-color="#e38b3e"/><stop offset="1" stop-color="#8a3b12"/></linearGradient>'
+      + '<radialGradient id="pdS" cx=".34" cy=".3" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="pdN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#40190a"/><stop offset=".5" stop-color="#94512a"/><stop offset="1" stop-color="#40190a"/></linearGradient>'
+      + '<linearGradient id="pdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset="1" stop-color="#e3a234"/></linearGradient></defs>';
+    document.body.appendChild(d);
+  }
+  const SPARKS = ['♪', '♫', '✦', '♬', '✧', '♪', '✦', '♫'], SPARK_C = ['#ffd27a', '#ff9d5c', '#ff6f91', '#ffe6a8', '#f7b267', '#ffc0cb'];
+  /** notes and stars flying out of a point (x, y inside host) */
+  function sparks(host, x, y, n, reach, size) {
+    if (!moves()) return;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + (Math.random() - .5) * .6, d = reach * (.7 + Math.random() * .5);
+      const sp = h('i', { class: 'fd-spark', text: SPARKS[i % SPARKS.length] });
+      sp.style.cssText = 'left:' + x + 'px;top:' + y + 'px;color:' + SPARK_C[i % SPARK_C.length] + ';font-size:' + Math.round(size * (.75 + Math.random() * .5)) + 'px';
+      host.appendChild(sp);
+      const dx = Math.cos(a) * d, dy = Math.sin(a) * d - reach * .25, rot = ((Math.random() - .5) * 120).toFixed(0);
+      sp.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: .2 },
+        { transform: 'translate(calc(-50% + ' + dx.toFixed(0) + 'px), calc(-50% + ' + dy.toFixed(0) + 'px)) rotate(' + rot + 'deg) scale(.8)', opacity: 0 }],
+        { duration: 760 + Math.random() * 260, easing: OUTQ, fill: 'forwards' }).onfinish = () => sp.remove();
+    }
+  }
+  /** the double tap: the colourful panduri lands where the finger was with a ring and a spray of notes, strums, then floats up */
   function burstAt(card, x, y) {
     buzz('toggle');
     const r = card.getBoundingClientRect(), px = x - r.left, py = y - r.top;
     const b = h('span', { class: 'fd-burst', html: RAIL.pan }); b.style.left = px + 'px'; b.style.top = py + 'px'; card.appendChild(b);
-    if (!moves()) { setTimeout(() => b.remove(), 500); return; }
-    const tl = ((Math.random() - .5) * 30).toFixed(0), T = k => 'translate(-50%,-50%) rotate(' + tl + 'deg) scale(' + k + ')';
-    b.animate([{ transform: T(1.6), opacity: 0 }, { transform: T(.92), opacity: 1, offset: .16 }, { transform: T(1), opacity: 1, offset: .28 }, { transform: T(1), opacity: 1, offset: .62 },
-      { transform: 'translate(-50%,-210%) rotate(' + tl + 'deg) scale(1.25)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' }).onfinish = () => b.remove();
+    if (!moves()) { setTimeout(() => b.remove(), 600); return; }
+    const ring = h('i', { class: 'fd-ring' }); ring.style.left = px + 'px'; ring.style.top = py + 'px'; card.appendChild(ring);
+    ring.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(1.9)', opacity: 0 }], { duration: 620, easing: OUTQ, fill: 'forwards' }).onfinish = () => ring.remove();
+    sparks(card, px, py, 9, 120, 26);
+    const tl = ((Math.random() - .5) * 34).toFixed(0), T = (k, rr) => 'translate(-50%,-50%) rotate(' + (+tl + (rr || 0)) + 'deg) scale(' + k + ')';
+    b.animate([{ transform: T(.2, -25), opacity: 0 }, { transform: T(1.22, 8), opacity: 1, offset: .14 }, { transform: T(.94, -6), opacity: 1, offset: .26 }, { transform: T(1.04, 4), opacity: 1, offset: .38 },
+      { transform: T(1, 0), opacity: 1, offset: .62 }, { transform: 'translate(-50%,-240%) rotate(' + tl + 'deg) scale(.7)', opacity: 0 }], { duration: 1050, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }).onfinish = () => b.remove();
   }
   /** a number that changes rolls instead of snapping */
   function setNum(el, text) { if (el.textContent === text) return; el.textContent = text; if (moves() && el.animate) el.animate([{ transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: OUTQ }); }
@@ -799,6 +841,7 @@ PD.social = (() => {
 
   /** one video, one screen. The player comes from the feed's small pool when the card is on screen or next in line. */
   function card(p, P, onGone, onHide) {
+    panDefs();
     const mine = p.author === C.uid, meta0 = p.media_meta || {};
     const audio = p.kind === 'audio', ach = p.kind === 'achievement';
     const tall = ach || !meta0.w || !meta0.h || meta0.h / meta0.w >= 1.2;   // a video held upright fills the screen; one held sideways is shown whole, on its own blurred picture
@@ -806,7 +849,13 @@ PD.social = (() => {
     const still = p.thumb_path && C.storage.url(p.thumb_path);
     const kids = [];
     if (still && !tall) { const bg = h('div', { class: 'fd-bg' }); bg.style.backgroundImage = 'url("' + still.replace(/"/g, '%22') + '")'; kids.push(bg); }
-    if (still) kids.push(h('img', { class: 'fd-poster', alt: '', src: still, decoding: 'async' }));
+    if (still && !audio) kids.push(h('img', { class: 'fd-poster', alt: '', src: still, decoding: 'async' }));
+    if (audio) {
+      const lbl = h('span', { class: 'fd-rec-lbl' });
+      if (still) lbl.style.backgroundImage = 'url("' + still.replace(/"/g, '%22') + '")'; else if (p.author_avatar) lbl.style.backgroundImage = 'url("' + String(p.author_avatar).replace(/"/g, '%22') + '")'; else lbl.textContent = (label(p) || '♪').replace(/^@/, '').slice(0, 1).toUpperCase();
+      kids.push(h('div', { class: 'fd-aglow', 'aria-hidden': 'true' }), h('div', { class: 'fd-rec', 'aria-hidden': 'true' }, [h('span', { class: 'fd-rec-v' }, [lbl, h('i', { class: 'fd-rec-hole' })]), h('i', { class: 'fd-rec-shine' })]),
+        h('div', { class: 'fd-eq', 'aria-hidden': 'true' }, Array.from({ length: 28 }, (_, i) => { const b = h('i'); b.style.setProperty('--d', ((i * 137) % 900) + 'ms'); b.style.setProperty('--hh', (30 + ((i * 53) % 70)) + '%'); return b; })));
+    }
     if (ach) kids.push(PD.records ? PD.records.feedCard(p) : h('p', { class: 'fd-achtxt', text: p.caption || '' }));
     if (audio) kids.push(h('button', { class: 'fd-audio-play', type: 'button', html: ic.play, 'aria-label': t('ve.play'), onclick: e => { e.stopPropagation(); P.tap(el); } }));
     const stage = h('div', { class: 'fd-media' }, kids);
@@ -814,10 +863,10 @@ PD.social = (() => {
     el._stage = stage; el._bar = bar; el._time = time; el._src = ach ? null : C.storage.url(p.media_path); el._slot = null;
     el.appendChild(stage);
     // one tap: pause or play. Two quick taps: the panduri, where the finger was.
-    let lastTap = 0, tapT = 0;
+    let lastTap = 0, tapT = 0, lastBurst = 0;
     stage.addEventListener('click', e => {
       const now = Date.now(); clearTimeout(tapT);
-      if (now - lastTap < 300) { lastTap = 0; if (!p.my_reaction) like(true, true); burstAt(el, e.clientX, e.clientY); return; }
+      if (now - lastTap < 300 || now - lastBurst < 450) { lastTap = 0; lastBurst = now; if (!p.my_reaction) like(true, true); burstAt(el, e.clientX, e.clientY); return; }
       lastTap = now; tapT = setTimeout(() => { lastTap = 0; const was = el.classList.contains('paused'); P.tap(el); if (was && !el.classList.contains('paused')) flash(el); }, 300);
     });
     // who, what, which song
@@ -862,7 +911,7 @@ PD.social = (() => {
       likeB.disabled = true;
       const prev = p.my_reaction, before = Number(p.reactions) || 0;
       p.my_reaction = on ? 'panduri' : null; p.reactions = Math.max(0, before + (on && !prev ? 1 : !on && prev ? -1 : 0)); paint();
-      if (on) { pop(likeB, 1.28); if (!quiet) buzz('toggle'); }
+      if (on) { pop(likeB, 1.34); if (!quiet) buzz('toggle'); likeB.classList.remove('strum'); void likeB.offsetWidth; likeB.classList.add('strum'); const col = likeB.parentNode; if (col && !quiet) sparks(col, col.clientWidth / 2, likeB.offsetTop + likeB.offsetHeight / 2, 7, 44, 14); }
       try { await C.social.react(p.id, p.my_reaction); } catch (e) { p.my_reaction = prev; p.reactions = before; paint(); PD.ui.toast(U().err(e)); }
       finally { likeB.disabled = false; }
     }
@@ -920,59 +969,112 @@ PD.social = (() => {
   }
 
   /* ---------------- comments ---------------- */
-  // A sticker prefix keeps comments compatible with the existing moderated text API.
+  // A sticker or GIF prefix keeps comments compatible with the existing moderated text API:
+  // ":sticker:<id>:" or ":gif:<GIPHY id>:", then on the next line the words, if any.
   function readComment(body) {
-    const match = /^:sticker:([a-z0-9_-]{1,32}):(?:\n|$)/.exec(body);
-    return match && PD.stickers.resolve(match[1]) ? { sticker: match[1], text: body.slice(match[0].length) } : { text: body };
+    const st = /^:sticker:([a-z0-9_-]{1,32}):(?:\n|$)/.exec(body);
+    if (st && PD.stickers.resolve(st[1])) return { sticker: st[1], text: body.slice(st[0].length) };
+    const g = /^:gif:([A-Za-z0-9]{4,40}):(?:\n|$)/.exec(body);
+    if (g) return { gif: g[1], text: body.slice(g[0].length) };
+    return { text: body };
   }
+  /** a GIPHY GIF by its id: the small animated WebP, the GIF itself if that fails; GIPHY named under it */
+  function gifEl(id, small) {
+    const img = h('img', { alt: 'GIF', loading: 'lazy', decoding: 'async', src: 'https://media.giphy.com/media/' + id + '/200w.webp' });
+    img.onerror = () => { if (!img.dataset.f) { img.dataset.f = '1'; img.src = 'https://media.giphy.com/media/' + id + '/giphy.gif'; } };
+    img.onload = () => fig.classList.add('in');
+    const fig = h('span', { class: 'fd-gif' + (small ? ' small' : '') }, [img, h('b', { text: 'GIPHY' })]);
+    return fig;
+  }
+  const QUICK = ['🔥', '😍', '👏', '🎶', '😂', '💯', '🙌', '❤️'];
   function comments(p, onCount) {
     PD.ui.sheet((b, close) => {
       b.classList.add('fd-comments-sheet');
       const list = h('div', { class: 'cm-replies fd-cms' });
-      const inp = h('textarea', { class: 'input', rows: '2', maxlength: '1000', placeholder: t('fd.writeC'), 'aria-label': t('fd.writeC') });
+      const inp = h('textarea', { class: 'fd-cinput', rows: '2', maxlength: '1000', placeholder: t('fd.writeC'), 'aria-label': t('fd.writeC') });
       const draft = h('div', { class: 'fd-sticker-draft', hidden: true });
       const tray = h('div', { class: 'fd-sticker-tray', hidden: true });
       const open = h('button', { type: 'button', class: 'ck-eb fd-comment-stickers', 'aria-label': t('ck.stickers'), 'aria-expanded': 'false', html: PD.chatkit.stickerIcon, onclick: () => showTray(tray.hidden) });
-      const remove = h('button', { type: 'button', class: 'btn small', 'aria-label': t('fd.removeSticker'), text: '×', onclick: () => { pick(null); open.focus(); } });
-      const submit = h('button', { type: 'button', class: 'btn primary icon', 'aria-label': t('cm.send'), html: ic.send, onclick: send });
-      let selected = null, sending = false, alive = true;
+      const remove = h('button', { type: 'button', class: 'fd-draft-x', 'aria-label': t('fd.removeSticker'), html: PD.ic.close, onclick: () => { pick(null); open.focus(); } });
+      const submit = h('button', { type: 'button', class: 'fd-send', 'aria-label': t('cm.send'), html: ic.send, onclick: send });
+      // TikTok's GIFs for the word being typed: a strip above the box, from GIPHY through the server
+      const gifRow = h('div', { class: 'fd-gifrow', hidden: true, role: 'listbox' }), gifHead = h('small', { class: 'fd-gifhead' });
+      const gifBox = h('div', { class: 'fd-gifbox', hidden: true }, [gifHead, gifRow]);
+      const quick = h('div', { class: 'fd-quick', role: 'group', 'aria-label': t('fd.quickEmoji') }, QUICK.map(e => h('button', { type: 'button', text: e, 'aria-label': e, onclick: ev => { insertAt(e); pop(ev.currentTarget, 1.4); buzz('select'); } })));
+      let selected = null, gifSel = null, sending = false, alive = true, gq = '', gT = 0, gSeq = 0;
+      function insertAt(txt) { const a0 = inp.selectionStart ?? inp.value.length, a1 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + txt + inp.value.slice(a1); inp.selectionStart = inp.selectionEnd = a0 + txt.length; inp.focus(); grow(); paintSend(); }
       function showTray(visible) {
         tray.hidden = !visible;
         list.hidden = visible;
         open.setAttribute('aria-expanded', String(visible));
         if (visible && !tray.firstChild) tray.append(PD.stickers.picker(id => { pick(id); showTray(false); submit.focus(); }));
-        if (visible) tray.querySelector('[role=tab][aria-selected=true]').focus({ preventScroll: true });
+        if (visible) tray.querySelector('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
       }
-      function pick(id) {
-        selected = id;
-        draft.hidden = !id;
-        draft.replaceChildren(...(id ? [PD.chatkit.sticker(id, true), remove] : []));
+      function pick(id, gif) {
+        selected = id || null; gifSel = gif || null;
+        const on = !!(selected || gifSel);
+        draft.hidden = !on;
+        remove.setAttribute('aria-label', t(gifSel ? 'fd.removeGif' : 'fd.removeSticker'));
+        draft.replaceChildren(...(selected ? [PD.chatkit.sticker(selected, true), remove] : gifSel ? [gifEl(gifSel, true), remove] : []));
+        if (on && moves()) draft.animate([{ transform: 'translateY(10px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: SPRING });
+        paintSend();
+      }
+      const paintSend = () => submit.classList.toggle('ready', !!(inp.value.trim() || selected || gifSel));
+      /** the last word typed (two letters or more) asks GIPHY, a little after the typing stops */
+      function suggest() {
+        clearTimeout(gT);
+        const words = inp.value.toLowerCase().match(/[\p{L}\p{N}']{2,}/gu) || [], w = words.length ? words[words.length - 1] : '';
+        if (!w || w === gq) { if (!w) { gq = ''; gifBox.hidden = true; } return; }
+        gT = setTimeout(async () => {
+          const my = ++gSeq; gq = w;
+          try {
+            if (!(await PD.chatkit.gifsAvailable())) return;
+            const rows = await C.gifs.search(w, PD.i18n.lang, 'chat', 0);
+            if (!alive || my !== gSeq) return;
+            const ok = (Array.isArray(rows) ? rows : []).filter(r => r && /^[A-Za-z0-9]{4,40}$/.test(r.id || '')).slice(0, 14);
+            if (!ok.length) { gifBox.hidden = true; return; }
+            gifHead.textContent = t('fd.gifSugg', { q: w });
+            gifRow.replaceChildren(...ok.map((r, i) => {
+              const ratio = r.pw && r.ph ? r.pw / r.ph : 1;
+              const bt = h('button', { type: 'button', class: 'fd-gifopt', role: 'option', 'aria-label': r.title || 'GIF', style: 'aspect-ratio:' + Math.max(.6, Math.min(1.9, ratio)).toFixed(3) + ';--i:' + i },
+                [h('img', { alt: '', src: r.preview || r.url, loading: 'lazy', decoding: 'async', onload: e => e.target.parentNode.classList.add('in') })]);
+              bt.onclick = () => { pick(null, r.id); gifBox.hidden = true; gq = w; buzz('select'); inp.focus(); };
+              return bt;
+            }));
+            gifBox.hidden = false; gifRow.hidden = false; gifRow.scrollLeft = 0;
+          } catch (_) { if (my === gSeq) gifBox.hidden = true; }
+        }, 420);
       }
       async function send() {
         const text = inp.value.trim();
-        if (sending || (!text && !selected)) return;
-        const body = selected ? ':sticker:' + selected + ':' + (text ? '\n' + text : '') : text;
+        if (sending || (!text && !selected && !gifSel)) return;
+        const body = selected ? ':sticker:' + selected + ':' + (text ? '\n' + text : '') : gifSel ? ':gif:' + gifSel + ':' + (text ? '\n' + text : '') : text;
         if ([...body].length > 1000) { PD.ui.toast(t('fd.longStickerComment')); inp.focus(); return; }
-        sending = true;
+        sending = true; submit.classList.add('busy');
         inp.disabled = open.disabled = submit.disabled = remove.disabled = true;
-        showTray(false);
+        showTray(false); gifBox.hidden = true;
         try {
           await C.social.comment(p.id, body);
-          if (alive) { inp.value = ''; pick(null); await load(); }
+          if (alive) { inp.value = ''; grow(); pick(null); gq = ''; buzz('toggle'); await load(true); }
         } catch (e) { if (alive) PD.ui.toast(U().err(e)); }
-        finally { sending = false; inp.disabled = open.disabled = submit.disabled = remove.disabled = false; }
+        finally { sending = false; submit.classList.remove('busy'); inp.disabled = open.disabled = submit.disabled = remove.disabled = false; paintSend(); }
       }
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
       // one line to start with, growing as the comment does (up to about five lines)
       const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 132) + 'px'; };
-      inp.rows = 1; inp.addEventListener('input', grow);
+      inp.rows = 1; inp.addEventListener('input', () => { grow(); paintSend(); suggest(); });
       const count = h('span', { class: 'fd-cmh-n' });
       b.append(h('div', { class: 'fd-cmh' }, [h('h2', { 'data-t': 'fd.comments' }), count, h('button', { type: 'button', class: 'fd-cmh-x', 'aria-label': t('close'), html: PD.ic.close, onclick: () => close() })]),
-        list, tray, draft, h('div', { class: 'cm-bar fd-comment-bar' }, [PD.chatkit.emojiButton(inp), open, inp, submit]));
-      list.append(...[0, 1, 2].map(() => h('div', { class: 'fd-cmt-sk', 'aria-hidden': 'true' }, [h('i'), h('span', {}, [h('b'), h('b')])])));   // while the comments arrive
-      const state = (key, retry) => { list.replaceChildren(h('div', { class: 'fd-cm-state' }, [h('span', { html: ic.chat }), h('p', { 'data-t': key }), retry ? h('button', { type: 'button', class: 'btn small', 'data-t': 'fd.retry', onclick: () => load() }) : null].filter(Boolean))); PD.i18n.apply(list); };
+        list, tray, h('div', { class: 'fd-cfoot' }, [gifBox, draft, quick, h('div', { class: 'cm-bar fd-comment-bar' }, [PD.chatkit.emojiButton(inp), open, inp, submit])]));
+      list.append(...[0, 1, 2, 3].map(() => h('div', { class: 'fd-cmt-sk', 'aria-hidden': 'true' }, [h('i'), h('span', {}, [h('b'), h('b')])])));   // while the comments arrive
+      const state = (key, retry, icon) => {
+        list.replaceChildren(h('div', { class: 'fd-cm-state' + (retry ? ' err' : '') }, [h('span', { class: 'fd-cm-art', html: icon || RAIL.pan }), h('p', { 'data-t': key }),
+          retry ? h('button', { type: 'button', class: 'fd-cm-btn', 'data-t': 'fd.retry', onclick: () => { state('fd.comments', false); load(); } })
+            : h('button', { type: 'button', class: 'fd-cm-btn', 'data-t': 'fd.firstC', onclick: () => inp.focus() })]));
+        PD.i18n.apply(list);
+      };
       const del = r => PD.ui.confirm(t('fd.deleteCQ'), async () => { try { if (!(await C.social.uncomment(r.id)) && r.author !== C.uid) PD.ui.toast(t('fd.noDeleteC')); load(); } catch (e) { PD.ui.toast(U().err(e)); } });
-      async function load() {
+      async function load(justSent) {
         try {
           const rows = await C.social.comments(p.id) || [];
           if (!alive) return;
@@ -980,24 +1082,30 @@ PD.social = (() => {
           if (!rows.length) return state('fd.noComments');
           const who = await faces(rows.map(r => r.author)); if (!alive) return;
           list.replaceChildren();
-          rows.forEach(r => {
+          rows.forEach((r, i) => {
             const f = who.get(r.author), nm = (f && (f.name || (f.nick && '@' + f.nick))) || r.author_name || '—';
-            const { sticker, text } = readComment(r.body);
+            const { sticker, gif, text } = readComment(r.body);
             const caption = text ? h('p') : null;
             if (caption) PD.chatkit.appendEmoji(caption, text);
             const go = () => { close(); PD.app.go('community', 'u:' + r.author); };
-            list.append(h('div', { class: 'fd-cmt' + (r.author === p.author ? ' op' : '') }, [h('button', { type: 'button', class: 'fd-cmtface', 'aria-label': nm, onclick: go }, [avatar(f && f.avatar, nm)]),
-              h('div', { class: 'fd-cmt-body' }, [h('small', {}, [h('button', { type: 'button', class: 'fd-cmtname', text: nm, onclick: go }), h('span', { class: 'fd-cmt-at', text: U().ago(r.created_at) })]), sticker ? PD.chatkit.sticker(sticker) : null, caption].filter(Boolean)),
+            const op = r.author === p.author;
+            const row = h('div', { class: 'fd-cmt' + (op ? ' op' : '') + (r.author === C.uid ? ' me' : '') }, [h('button', { type: 'button', class: 'fd-cmtface', 'aria-label': nm, onclick: go }, [avatar(f && f.avatar, nm)]),
+              h('div', { class: 'fd-cmt-body' }, [h('small', {}, [h('button', { type: 'button', class: 'fd-cmtname', text: nm, onclick: go }), op ? h('span', { class: 'fd-opb', 'data-t': 'fd.cmAuthor' }) : null, h('span', { class: 'fd-cmt-at', text: U().ago(r.created_at) })].filter(Boolean)),
+                caption, sticker ? PD.chatkit.sticker(sticker) : null, gif ? gifEl(gif) : null].filter(Boolean)),
               h('div', { class: 'fd-cmt-acts' }, [
                 // a comment is deleted by its author or by the app's owner — not by the video's author (feed_comments "own or owner comments remove")
                 (r.author === C.uid || C.isOwner) ? h('button', { class: 'cm-flag', 'aria-label': t('cm.delete'), title: t('cm.delete'), html: IC.trash, onclick: () => del(r) }) : null,
-                r.author !== C.uid ? h('button', { class: 'cm-flag', 'aria-label': t('md.report'), title: t('md.report'), html: IC.flag, onclick: () => U().reportSheet('comment', r.id) }) : null].filter(Boolean))]));
+                r.author !== C.uid ? h('button', { class: 'cm-flag', 'aria-label': t('md.report'), title: t('md.report'), html: IC.flag, onclick: () => U().reportSheet('comment', r.id) }) : null].filter(Boolean))]);
+            row.style.setProperty('--i', Math.min(i, 12));
+            if (justSent && i === rows.length - 1 && r.author === C.uid) row.classList.add('fresh');
+            list.append(row);
           });
+          PD.i18n.apply(list);
           list.scrollTop = list.scrollHeight;
-        } catch (e) { if (alive) { console.warn('comments:', e); state('fd.cmFail', true); } }   // loading, not sending: never „this cannot be sent"
+        } catch (e) { if (alive) { console.warn('comments:', e); state('fd.cmFail', true, ic.chat); } }   // loading, not sending: never „this cannot be sent"
       }
       load();
-      return () => { alive = false; };
+      return () => { alive = false; clearTimeout(gT); };
     });
   }
 

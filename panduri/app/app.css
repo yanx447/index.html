@@ -7123,3 +7123,176 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
 .mk-sale-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; }
 .mk-plan-day { font-size: var(--t-caption); color: var(--ok); font-weight: 600; }
 
+/* ============================================================================================================
+   The community feed, second pass (owner, 2026-12-05): "like TikTok, only better".
+   Loaded last (build.py), so it settles the older layers (app.css · design.css · v2.css · cmprofile.css ·
+   messenger.css) without !important. Everything that moves is transform / opacity; :root.rm turns it off.
+   ============================================================================================================ */
+
+/* ---------------- the rail: bare icons with depth, no grey discs ---------------- */
+:root .fd-card .fd-rail { right: 6px; gap: 14px; }
+:root .fd-card .fd-rail .fd-act {
+  width: 52px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.45));
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1);
+}
+:root .fd-card .fd-rail .fd-act svg { width: 34px; height: 34px; }
+:root .fd-card .fd-rail .fd-act:active { transform: scale(.84); }
+@media (hover: hover) { :root .fd-card .fd-rail .fd-act:hover { transform: scale(1.1); background: none; } }
+:root .fd-card .fd-rail .fd-act.on { background: none; box-shadow: none; }
+:root .fd-card .fd-col small { margin-top: 2px; font-size: 13px; font-weight: 750; letter-spacing: .01em; text-shadow: 0 1px 3px rgba(0,0,0,.8), 0 0 10px rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
+
+/* the like: the colourful panduri; liked, it glows, its strings turn gold and the count with them */
+:root .fd-card .fd-rail .fd-rx svg.pd-pan { width: 50px; height: 50px; margin: -4px; filter: saturate(.78) brightness(1.02); transition: filter .25s; }
+:root .fd-card .fd-rail .fd-rx.on svg.pd-pan { --pd-str: #ffd36b; filter: saturate(1.2) brightness(1.06) drop-shadow(0 0 7px rgba(255,186,92,.85)) drop-shadow(0 0 16px rgba(255,120,60,.45)); }
+:root .fd-card .fd-col:has(.fd-rx.on) small { color: #ffcf7d; }
+.fd-rx.strum svg.pd-pan { animation: pdStrum .62s cubic-bezier(.3,1.6,.5,1); transform-origin: 50% 70%; }
+@keyframes pdStrum { 0% { transform: scale(.6) rotate(-14deg); } 35% { transform: scale(1.22) rotate(9deg); } 55% { transform: scale(.94) rotate(-5deg); } 75% { transform: scale(1.04) rotate(2deg); } 100% { transform: none; } }
+:root .fd-card .fd-rail .fd-save.on { color: #ffc65c; filter: drop-shadow(0 0 8px rgba(255,190,80,.6)) drop-shadow(0 2px 5px rgba(0,0,0,.5)); }
+:root .fd-card .fd-rail .fd-col { position: relative; overflow: visible; }
+
+/* the author: a ring in the panduri's colours, the + under it */
+:root .fd-card .fd-facebtn { padding: 2.5px; border: 0; border-radius: 50%; background: conic-gradient(from 210deg, #ffd59a, #e38b3e, #ff6f91, #ffd59a); box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+:root .fd-card .fd-face { width: 48px; height: 48px; border: 2px solid #0d0b0a; font-size: 18px; }
+:root .fd-card .fd-plus { width: 22px; height: 22px; margin-top: -11px; border: 2px solid #0d0b0a; background: linear-gradient(135deg, #ffb35c, #ff6f61); color: #fff; box-shadow: 0 2px 8px rgba(255,111,97,.5); }
+:root .fd-card .fd-plus.done { background: #fff; color: #e8603c; }
+
+/* notes and stars, and the ring of the double tap */
+.fd-spark { position: absolute; z-index: 6; pointer-events: none; font-weight: 800; line-height: 1; text-shadow: 0 0 10px currentColor, 0 2px 6px rgba(0,0,0,.4); will-change: transform, opacity; }
+.fd-ring { position: absolute; z-index: 5; width: 150px; height: 150px; border-radius: 50%; pointer-events: none; border: 3px solid rgba(255,205,120,.9); box-shadow: 0 0 24px rgba(255,170,80,.6), inset 0 0 18px rgba(255,170,80,.35); }
+:root .fd-card .fd-burst { position: absolute; z-index: 6; width: 132px; height: 132px; pointer-events: none; transform: translate(-50%,-50%); color: inherit; filter: drop-shadow(0 8px 22px rgba(0,0,0,.45)) drop-shadow(0 0 22px rgba(255,170,80,.55)); }
+:root .fd-card .fd-burst svg { width: 100%; height: 100%; --pd-str: #ffe08a; }
+
+/* ---------------- one play sign, made of glass ---------------- */
+:root .fd-card.paused::after {
+  width: 86px; height: 86px; margin: -43px 0 0 -43px;
+  background: rgba(20,16,14,.34) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.2v11.6c0 .8.9 1.3 1.6.8l8.6-5.8c.6-.4.6-1.2 0-1.6l-8.6-5.8C9.9 4.9 9 5.4 9 6.2z' fill='white'/%3E%3C/svg%3E") 54% 50%/40px no-repeat;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 10px 30px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.25);
+}
+:root .fd-card .fd-flash { width: 86px; height: 86px; background: rgba(20,16,14,.34); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(255,255,255,.22); }
+/* a sound has its own control on the record: never a second sign over it */
+:root .fd-card.fd-audio.paused::after, :root .fd-card.fd-audio .fd-flash { display: none; }
+
+/* ---------------- a sound: a turning record with the cover (or the author), a glow that breathes, a moving equaliser ---------------- */
+:root .fd-audio .fd-media { background: radial-gradient(120% 80% at 50% 28%, #4a2a17 0%, #1d120c 46%, #070605 80%); overflow: hidden; }
+.fd-aglow { position: absolute; left: 50%; top: 38%; width: min(92vw, 520px); aspect-ratio: 1; transform: translate(-50%,-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,160,80,.38), rgba(255,111,145,.16) 42%, transparent 68%); filter: blur(10px); opacity: .55; transition: opacity .6s; }
+.fd-card.playing .fd-aglow { opacity: 1; animation: fdBreath 3.2s ease-in-out infinite; }
+@keyframes fdBreath { 50% { transform: translate(-50%,-50%) scale(1.09); } }
+.fd-rec { position: absolute; left: 50%; top: 38%; width: min(64vw, 300px); aspect-ratio: 1; transform: translate(-50%,-50%); border-radius: 50%; pointer-events: none;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); }
+.fd-rec-v { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle, transparent 0 31%, rgba(0,0,0,.0) 31.5%), repeating-radial-gradient(circle, #161210 0 1.6px, #221b17 1.6px 3.2px);
+  animation: fdTurn 7s linear infinite; animation-play-state: paused; }
+.fd-card.playing .fd-rec-v { animation-play-state: running; }
+.fd-rec-lbl { width: 42%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #ffcf91, #e2783a 55%, #a2421a) center/cover no-repeat;
+  color: #2a1207; font-size: clamp(26px, 8vw, 46px); font-weight: 800; box-shadow: 0 0 0 4px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.25); }
+.fd-rec-hole { position: absolute; width: 4.5%; aspect-ratio: 1; border-radius: 50%; background: #070605; box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
+.fd-rec-shine { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 12%, rgba(255,255,255,.13) 17%, transparent 24% 60%, rgba(255,255,255,.09) 66%, transparent 72%); mix-blend-mode: screen; }
+@keyframes fdTurn { to { transform: rotate(360deg); } }
+.fd-eq { position: absolute; left: 50%; top: calc(38% + min(32vw, 150px) + 26px); transform: translateX(-50%); width: min(70vw, 320px); height: 42px; display: flex; align-items: flex-end; gap: 3px; pointer-events: none; }
+.fd-eq i { flex: 1; height: var(--hh); border-radius: 3px; background: linear-gradient(#ffd59a, #e38b3e 60%, #ff6f91); opacity: .35; transform-origin: bottom; transform: scaleY(.18); transition: transform .4s, opacity .4s; }
+.fd-card.playing .fd-eq i { opacity: .95; animation: fdEq .9s ease-in-out infinite alternate; animation-delay: var(--d); }
+@keyframes fdEq { 0% { transform: scaleY(.2); } 50% { transform: scaleY(1); } 100% { transform: scaleY(.45); } }
+:root .fd-audio .fd-audio-play { top: 38%; width: 78px; height: 78px; padding: 0; border: 0; color: #fff; background: rgba(20,16,14,.42); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.25), 0 10px 26px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.25); transition: opacity .3s, transform .3s cubic-bezier(.34,1.56,.64,1); }
+:root .fd-audio .fd-audio-play svg { width: 34px; height: 34px; margin-left: 4px; }
+:root .fd-audio.playing .fd-audio-play { opacity: 0; transform: translate(-50%,-50%) scale(.6); pointer-events: none; }
+
+/* ---------------- who, what, which song ---------------- */
+:root .fd-card .fd-name b { font-size: 17px; font-weight: 800; letter-spacing: .005em; text-shadow: 0 1px 6px rgba(0,0,0,.55); }
+:root .fd-card .fd-meta { color: rgba(255,255,255,.78); text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+:root .fd-card .fd-song { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-radius: 999px; }
+:root .fd-card.playing .fd-note svg { animation: fdNote 1.4s ease-in-out infinite; }
+@keyframes fdNote { 50% { transform: translateY(-2px) rotate(-10deg); } }
+:root .fd-card .fd-genres { gap: 6px; }
+:root .fd-card .fd-genres > * { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 650; color: #ffe3c4; background: rgba(255,170,90,.12); border: 1px solid rgba(255,190,120,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* the time shows while the line is dragged, in its own pill above it — never on top of the words */
+:root .fd-card .fd-time, :root .fd-card.paused .fd-time:not(:empty) { opacity: 0; }
+:root .fd-card.scrub .fd-time:not(:empty) { opacity: 1; }
+:root .fd-card .fd-time { bottom: 26px; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 15px; z-index: 4; }
+:root .fd-card .fd-prog { background: linear-gradient(90deg, #ffd59a, #e38b3e, #ff6f91); }
+
+/* ---------------- the comments ---------------- */
+.sheet.fd-comments-sheet { height: min(78dvh, 700px); background: linear-gradient(180deg, #1b1715, #121011 40%); border: 1px solid rgba(255,255,255,.07); box-shadow: 0 -20px 60px rgba(0,0,0,.55); }
+.fd-comments-sheet .fd-cmh { padding: 4px 2px 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.fd-comments-sheet .fd-cmh h2 { font-size: 19px; letter-spacing: .01em; }
+.fd-comments-sheet .fd-cmh-n:not(:empty) { padding: 2px 9px; border-radius: 999px; background: rgba(255,170,90,.16); color: #ffc98f; font-size: 13px; font-weight: 750; }
+.fd-comments-sheet .fd-cmh-x { width: 36px; height: 36px; background: rgba(255,255,255,.07); color: #fff; box-shadow: none; outline: none; }
+.fd-comments-sheet .fd-cms { padding: 6px 2px 10px; }
+.fd-comments-sheet .fd-cmt { grid-template-columns: 40px minmax(0,1fr) auto; column-gap: 11px; padding: 11px 4px; border-radius: 16px; animation: fdCmIn .42s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 32ms); }
+.fd-comments-sheet .fd-cmt + .fd-cmt { border-top: 0; }
+.fd-comments-sheet .fd-cmt.fresh { animation: fdCmFresh 1.6s cubic-bezier(.22,1,.36,1) both; }
+@keyframes fdCmIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fdCmFresh { 0% { opacity: 0; transform: translateY(16px) scale(.97); background: rgba(255,170,90,.18); } 30% { opacity: 1; transform: none; background: rgba(255,170,90,.16); } 100% { background: transparent; } }
+.fd-comments-sheet .fd-cmtface .avatar { width: 40px; height: 40px; font-size: 15px; }
+.fd-comments-sheet .fd-cmt.op .fd-cmtface { padding: 2px; background: conic-gradient(from 210deg, #ffd59a, #e38b3e, #ff6f91, #ffd59a); }
+.fd-comments-sheet .fd-cmt.op .fd-cmtface .avatar { width: 36px; height: 36px; border: 2px solid #171314; }
+.fd-comments-sheet .fd-cmt-body small { font-size: 12.5px; color: rgba(255,255,255,.5); }
+.fd-comments-sheet .fd-cmtname { font-size: 13.5px; color: rgba(255,255,255,.72); font-weight: 700; }
+.fd-comments-sheet .fd-cmt.op .fd-cmtname { color: #ffc98f; }
+.fd-opb { padding: 1px 7px; border-radius: 999px; background: linear-gradient(135deg, #ffb35c, #ff6f61); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
+.fd-comments-sheet .fd-cmt-body p { font-size: 15.5px; line-height: 1.45; color: #f6f1ec; }
+.fd-comments-sheet .fd-cmt-acts .cm-flag { opacity: .32; transition: opacity .2s; }
+.fd-comments-sheet .fd-cmt:hover .fd-cmt-acts .cm-flag { opacity: .7; }
+.fd-gif { position: relative; display: inline-block; width: min(220px, 100%); margin-top: 4px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.06); aspect-ratio: 1.3; }
+.fd-gif.small { width: 84px; margin: 0; }
+.fd-gif img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s; }
+.fd-gif.in img { opacity: 1; }
+.fd-gif b { position: absolute; right: 6px; bottom: 5px; padding: 1px 5px; border-radius: 5px; background: rgba(0,0,0,.55); color: #fff; font-size: 8.5px; font-weight: 800; letter-spacing: .08em; }
+/* the skeleton while they arrive */
+.fd-comments-sheet .fd-cmt-sk { display: flex; gap: 11px; padding: 12px 4px; }
+.fd-comments-sheet .fd-cmt-sk i { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.07); animation: fdShim 1.2s ease-in-out infinite; }
+.fd-comments-sheet .fd-cmt-sk span { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.fd-comments-sheet .fd-cmt-sk b { height: 10px; width: 40%; border-radius: 6px; background: rgba(255,255,255,.07); animation: fdShim 1.2s ease-in-out infinite; }
+.fd-comments-sheet .fd-cmt-sk b + b { width: 78%; }
+@keyframes fdShim { 50% { opacity: .45; } }
+/* nothing yet, or a failure: the panduri floating, one clear button */
+.fd-comments-sheet .fd-cm-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 100%; padding: 30px 20px; text-align: center; }
+.fd-cm-art { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(255,170,90,.22), rgba(255,170,90,0) 70%); animation: fdFloat 3s ease-in-out infinite; }
+.fd-comments-sheet .fd-cm-state .fd-cm-art svg { width: 66px; height: 66px; }
+.fd-cm-state.err .fd-cm-art { color: #ffb37a; background: radial-gradient(circle, rgba(255,120,90,.18), transparent 70%); }
+.fd-comments-sheet .fd-cm-state.err .fd-cm-art svg { width: 40px; height: 40px; }
+@keyframes fdFloat { 50% { transform: translateY(-7px) rotate(-4deg); } }
+.fd-cm-state p { margin: 0; max-width: 28ch; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.45; }
+.fd-cm-btn { padding: 10px 18px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #ffb35c, #ff6f61); color: #fff; font: inherit; font-weight: 750; box-shadow: 0 8px 22px rgba(255,111,97,.35); cursor: pointer; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+.fd-cm-btn:active { transform: scale(.94); }
+/* the foot: GIFs for the word, the chosen sticker or GIF, quick emoji, the box */
+.fd-cfoot { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.07); }
+.fd-gifbox[hidden], .fd-gifrow[hidden] { display: none; }
+.fd-gifbox { display: flex; flex-direction: column; gap: 6px; animation: fdCmIn .3s cubic-bezier(.22,1,.36,1) both; }
+.fd-gifhead { color: rgba(255,255,255,.5); font-size: 12px; font-weight: 650; }
+.fd-gifrow { display: flex; gap: 6px; height: 92px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+.fd-gifrow::-webkit-scrollbar { display: none; }
+.fd-gifopt { flex: none; height: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.06); cursor: pointer; scroll-snap-align: start; animation: fdCmIn .35s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 25ms); transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+.fd-gifopt img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .25s; }
+.fd-gifopt.in img { opacity: 1; }
+.fd-gifopt:active { transform: scale(.92); }
+.fd-comments-sheet .fd-sticker-draft { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,.05); width: max-content; max-width: 100%; }
+.fd-draft-x { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.fd-draft-x svg { width: 14px; height: 14px; }
+.fd-quick { display: flex; justify-content: space-between; gap: 4px; padding: 0 4px; }
+.fd-quick button { flex: 1; max-width: 46px; height: 38px; padding: 0; border: 0; border-radius: 12px; background: none; font-size: 24px; line-height: 1; cursor: pointer; transition: transform .16s cubic-bezier(.34,1.56,.64,1), background .2s; }
+.fd-quick button:active { transform: scale(.82); }
+@media (hover: hover) { .fd-quick button:hover { background: rgba(255,255,255,.07); transform: translateY(-2px) scale(1.12); } }
+.fd-comments-sheet .fd-comment-bar { align-items: flex-end; gap: 6px; padding: 5px 5px 5px 8px; border-radius: 26px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); }
+.fd-comments-sheet .fd-comment-bar:focus-within { border-color: rgba(255,180,100,.45); box-shadow: 0 0 0 3px rgba(255,170,90,.12); }
+.fd-cinput { flex: 1; min-width: 0; min-height: 40px; max-height: 132px; margin: 0; padding: 9px 4px; border: 0; outline: none; background: none; box-shadow: none; resize: none; color: var(--fg, #fff); font: inherit; font-size: 15.5px; line-height: 1.4; }
+/* the box shows its focus on the whole bar (:focus-within); ds-imp is the first layer, so its !important settles the global ring */
+@layer ds-imp { :root .fd-comments-sheet .fd-cinput:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; } }
+.fd-cinput::placeholder { color: rgba(255,255,255,.42); }
+.fd-comments-sheet .fd-cmh-x:focus:not(:focus-visible) { box-shadow: none; }
+.fd-comments-sheet .fd-cmh-x:focus-visible { box-shadow: 0 0 0 2px rgba(255,190,120,.55); }
+.fd-send { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: rgba(255,255,255,.55); background: rgba(255,255,255,.08); cursor: pointer; transition: transform .2s cubic-bezier(.34,1.56,.64,1), background .2s, color .2s; }
+.fd-send svg { width: 19px; height: 19px; }
+.fd-send.ready { color: #fff; background: linear-gradient(135deg, #ffb35c, #ff6f61); box-shadow: 0 6px 18px rgba(255,111,97,.4); transform: scale(1.04); }
+.fd-send.busy { opacity: .6; }
+
+/* ---------------- no motion when the system asks for none ---------------- */
+:root.rm :is(.fd-rx.strum svg.pd-pan, .fd-card.playing .fd-rec-v, .fd-card.playing .fd-aglow, .fd-card.playing .fd-eq i, .fd-card.playing .fd-note svg, .fd-cm-art, .fd-comments-sheet .fd-cmt, .fd-gifbox, .fd-gifopt) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.fd-rx.strum svg.pd-pan, .fd-card.playing .fd-rec-v, .fd-card.playing .fd-aglow, .fd-card.playing .fd-eq i, .fd-cm-art, .fd-comments-sheet .fd-cmt, .fd-gifbox, .fd-gifopt) { animation: none; }
+}
+

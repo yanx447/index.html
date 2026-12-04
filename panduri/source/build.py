@@ -105,6 +105,7 @@ css_single = re.sub(
     lambda m: next((g for g in m.groups() if g), ' '), css).strip()
 
 css = css + src('market.css') + '\n'
+css = css + src('feed2.css') + '\n'   # the community feed's second pass: last, so it settles the older layers
 for n in ORDER: assert '</script' not in src(n + '.js'), n
 TITLE = 'ფანდური — PANDURI'
 DESC = 'Learn the Georgian three-string panduri: lessons that wait for you, teacher video, tuner, chords, 3D instrument and a studio for teachers.'
