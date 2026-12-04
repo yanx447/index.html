@@ -225,7 +225,7 @@ PD.cmp = (() => {
   }
   function topBar(card, self) {
     const back = !self || (PD.app.route === 'community' && PD.app.param !== 'me');
-    return h('div', { class: 'cp-top' }, [
+    return h('div', { class: 'cp-top cp-ptop' }, [
       back ? h('button', { class: 'cp-ib', 'aria-label': t('back'), html: IC.exit, onclick: () => PD.app.back('community') }) : h('button', { class: 'cp-ib', 'aria-label': t('cp.addFriend'), title: t('cp.addFriend'), html: IC.addUser, onclick: () => PD.app.go('community', 'friends') }),
       h('b', { class: 'cp-toptitle', text: card ? (card.nickname ? '@' + card.nickname : nameOf(card)) : '' }),
       h('div', { class: 'cp-topr' }, card ? (self
