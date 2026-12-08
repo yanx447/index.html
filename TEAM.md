@@ -23,6 +23,12 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - The local `main` working tree combines that baseline with the doli, folk rhythms, performance recordings, and tuner changes. The integrated PWA and desktop installer build is `89199ae9b8` (1.1.4).
 - The integration owner publishes from shared `main` once checks pass. Wait for the current integration to finish before pushing overlapping changes. Record the starting commit and app version before the next joint task.
 
+## Handoff — home rhythm cards fit their frame (Claude, 2026-12-08)
+- Task: on Home, „რითმები ნამდვილ ფანდურზე" — the stroke arrows ran out of the card and under the play button (Mtiuluri 2, Khorumi, Khorumi 2).
+- Based on shared `main` `cebac5f` (1.1.14 shipped). Version 1.1.15, PD.BUILD `69df4d451e`.
+- Path: `source/src/v2.css` (`.hm-rh-*` only) — Codex, this is UI you own: the play button now sits in the card's top corner, the strokes wrap across the full card width, cards are at least 160 px wide.
+- Checks: a browser fixture at 320/390/1100/1440 px in ka/en — no stroke or name outside its card or under the play button, no console errors; logo-lock 4/4, games-core 38/38. artifact 16,599,334 B.
+
 ## Handoff — calls history, lock-screen calls, notification center (Claude, 2026-12-08)
 - Task: the owner asked for persistent call history in chats (cards like his sketch), a calls page, real native push for calls (PushKit + CallKit on iOS, FCM CallStyle on Android), an in-app notification center with categories, and calls staying free.
 - Based on shared `main` `3690a5d` (1.1.13 shipped). Version 1.1.14.
