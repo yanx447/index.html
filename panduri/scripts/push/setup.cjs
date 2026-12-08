@@ -21,6 +21,12 @@ if (platform === 'android') {
   change('android/variables.gradle', text => text.replace(/(compileSdkVersion|targetSdkVersion) = 35/g, '$1 = 36')
     .replace('minSdkVersion = 23', 'minSdkVersion = 24'));
   copy('PanduriMessagingService.java', base + '/java/com/yanx/panduri/PanduriMessagingService.java');
+  // incoming calls: the CallStyle notification, its Decline receiver, and the page's plugin (registered in MainActivity)
+  copy('PanduriCalls.java', base + '/java/com/yanx/panduri/PanduriCalls.java');
+  copy('PanduriCallsPlugin.java', base + '/java/com/yanx/panduri/PanduriCallsPlugin.java');
+  change(base + '/java/com/yanx/panduri/MainActivity.java', text => text.includes('PanduriCallsPlugin') ? text :
+    text.includes('public void onCreate(') ? text.replace(/super\.onCreate\(([^)]*)\);/, 'registerPlugin(PanduriCallsPlugin.class);\n        super.onCreate($1);')
+      : text.replace(/public class MainActivity extends BridgeActivity \{\s*\}/, 'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(PanduriCallsPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}'));
   fs.mkdirSync(base + '/res/drawable', { recursive: true });
   copy('panduri_notification.xml', base + '/res/drawable/panduri_notification.xml');
   change('android/app/build.gradle', text => text.includes('com.google.firebase:firebase-messaging:') ? text :
@@ -28,6 +34,9 @@ if (platform === 'android') {
   change(base + '/AndroidManifest.xml', text => {
     if (!text.includes('xmlns:tools=')) text = text.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ');
     if (!text.includes('POST_NOTIFICATIONS')) text = text.replace('</manifest>', '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>');
+    if (!text.includes('USE_FULL_SCREEN_INTENT')) text = text.replace('</manifest>', '    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>');
+    if (!text.includes('PanduriCalls$Receiver')) text = text.replace('</application>', '    <receiver android:name=".PanduriCalls$Receiver" android:exported="false" />\n    </application>');
+    if (!text.includes('android:showWhenLocked')) text = text.replace(/(<activity[^>]*android:name="\.MainActivity")/, '$1 android:showWhenLocked="true" android:turnScreenOn="true"');
     if (!text.includes('.PanduriMessagingService')) text = text.replace('</application>', `    <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
         <service android:name=".PanduriMessagingService" android:exported="false">
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>

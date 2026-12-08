@@ -52,6 +52,17 @@ PD.i18n.add({
   'sn.lb_champion.t': ['სიმა · ჩემპიონი', 'Sima · Champion'], 'sn.lb_championW': ['კვირის საუკეთესო მოთამაშე გახდი!', 'You were the best player of the week!'], 'sn.lb_championM': ['თვის საუკეთესო მოთამაშე გახდი!', 'You were the best player of the month!'],
   'sn.lb_rank.t': ['სიმა · ახალი ადგილი', 'Sima · New place'], 'sn.lb_rank': ['საერთო რეიტინგში ახლა #{n} ხარ.', 'You are #{n} in the overall ranking now.'],
   'nt.k.recordsD': ['როცა შენი პოსტი რეკორდს ხსნის ან დღის საუკეთესოა', 'When your post sets a record or is the day’s best'],
+  'nt.k.call_audio': ['აუდიოზარები', 'Audio calls'], 'nt.k.call_audioD': ['შემომავალი და გამოტოვებული აუდიოზარი — დახურულ აპზეც', 'Incoming and missed audio calls — even with the app closed'],
+  'nt.k.call_video': ['ვიდეოზარები', 'Video calls'], 'nt.k.call_videoD': ['შემომავალი და გამოტოვებული ვიდეოზარი — დახურულ აპზეც', 'Incoming and missed video calls — even with the app closed'],
+  'nt.preview': ['ტექსტის ჩვენება შეტყობინებაში', 'Show message text'], 'nt.previewD': ['გამორთვისას დაბლოკილ ეკრანზე მხოლოდ „ახალი შეტყობინება“ გამოჩნდება, პირადი მიმოწერის ტექსტის გარეშე', 'When off, the lock screen shows only “New message”, never the text of a private chat'],
+  'nt.dnd': ['არ შემაწუხო', 'Do not disturb'], 'nt.dndD': ['ამ დროს არცერთი შეტყობინება და ზარი არ მოვა', 'No notification or call arrives during this time'],
+  'nt.dndOff': ['გამორთული', 'Off'], 'nt.dnd15': ['15 წუთით', 'For 15 minutes'], 'nt.dnd60': ['1 საათით', 'For 1 hour'], 'nt.dnd480': ['8 საათით', 'For 8 hours'], 'nt.dnd1440': ['24 საათით', 'For 24 hours'], 'nt.dndEver': ['სანამ არ გამოვრთავ', 'Until I turn it off'],
+  'nt.dndUntil': ['არ შემაწუხო — {t}-მდე', 'Do not disturb — until {t}'],
+  'nt.devIos': ['ეს iPhone/iPad: შეტყობინებები და ზარები მოვა დახურულ აპზე და დაბლოკილ ეკრანზეც.', 'This iPhone/iPad: notifications and calls arrive even when the app is closed and the phone is locked.'],
+  'nt.askNow': ['ჩართე შეტყობინებები, რომ ზარები და წერილები დახურულ აპზეც მოგივიდეს.', 'Turn on notifications so calls and messages reach you even when the app is closed.'],
+  'nt.c.all': ['ყველა', 'All'], 'nt.c.msg': ['შეტყობინებები', 'Messages'], 'nt.c.calls': ['ზარები', 'Calls'], 'nt.c.likes': ['მოწონებები', 'Likes'], 'nt.c.comments': ['კომენტარები', 'Comments'],
+  'nt.c.friends': ['მეგობრები', 'Friends'], 'nt.c.community': ['საზოგადოება', 'Community'], 'nt.c.system': ['სისტემური', 'System'],
+  'nt.del': ['წაშლა', 'Delete'], 'nt.now': ['ახლა', 'now'], 'nt.minAgo': ['{n} წთ წინ', '{n} min ago'], 'nt.noneCat': ['ამ კატეგორიაში შეტყობინება არ არის.', 'Nothing in this category.'],
   'nt.k.news': ['ახალი აპში', 'What is new in the app'],
   'nt.k.newsD': ['ახალი ვერსია და სიახლეები', 'A new version, and what is new'],
   'nt.hour': ['ვარჯიშის შეხსენების დრო', 'Time of the practice reminder'],
@@ -128,6 +139,8 @@ PD.i18n.add({
   'sn.update.t': ['სიმა · აპი განახლდა ✨', 'Sima · The app has been updated ✨'], 'sn.update': ['ვერსია {v}: {s}', 'Version {v}: {s}'], 'sn.update0': ['ვერსია {v}: გახსენი და ნახე, რა შეიცვალა.', 'Version {v}: open it to see what is new.'],
   'sn.test.t': ['სიმა · შეტყობინებები მუშაობს ✓', 'Sima · Notifications work ✓'], 'sn.test': ['ასე მოგივა ჩემი შეტყობინებები ყველა მოწყობილობაზე, სადაც შესული ხარ.', 'This is how my notifications reach every device you are signed in on.'],
   'sn.waiting': ['გელოდება: {s}', 'Waiting for you: {s}'],
+  'sn.call.t': ['{n}', '{n}'], 'sn.callA': ['დაგირეკათ აუდიოზარით.', 'Is calling you (audio).'], 'sn.callV': ['დაგირეკათ ვიდეოზარით.', 'Is calling you (video).'],
+  'sn.call_missed.t': ['{n}', '{n}'], 'sn.missedA': ['გამოტოვებული აუდიოზარი.', 'Missed audio call.'], 'sn.missedV': ['გამოტოვებული ვიდეოზარი.', 'Missed video call.'], 'sn.missedK': ['{k} გამოტოვებული ზარი.', '{k} missed calls.'],
   'sn.report.t': ['სიმა · ახალი საჩივარი', 'Sima · A new report'], 'sn.report': ['გაასაჩივრეს: {w} — {r}. ნახე და გადაწყვიტე.', 'Reported: {w} — {r}. Take a look and decide.'],
   'sn.todo.exam': ['გამოცდა „{s}“', 'exam “{s}”'], 'sn.todo.song': ['სიმღერა „{s}“', 'song “{s}”'], 'sn.todo.theory': ['თეორიის გამეორება: „{s}“', 'theory review: “{s}”'], 'sn.todo.chapter': ['თეორია „{s}“', 'theory “{s}”'], 'sn.todo.lesson': ['გაკვეთილი „{s}“', 'lesson “{s}”'],
   'sn.on.photo': ['ფოტოზე', 'photo'], 'sn.on.video': ['ვიდეოზე', 'video'], 'sn.on.audio': ['მუსიკაზე', 'music'], 'sn.on.audioC': ['აუდიოზე', 'audio'], 'sn.on.text': ['პოსტზე', 'post'], 'sn.on.message': ['შეტყობინებაზე', 'message'],
@@ -139,7 +152,7 @@ PD.i18n.add({
 
 PD.notify = (() => {
   const h = PD.h, t = PD.i18n.t, ic = PD.ic;
-  const KINDS = ['sima', 'practice', 'idle', 'exam', 'premium', 'social', 'feed', 'records', 'news', 'market', 'lb_passed', 'lb_rank', 'lb_level', 'lb_ach', 'lb_challenge', 'lb_champion'];
+  const KINDS = ['sima', 'practice', 'idle', 'exam', 'premium', 'social', 'feed', 'records', 'news', 'market', 'lb_passed', 'lb_rank', 'lb_level', 'lb_ach', 'lb_challenge', 'lb_champion', 'call_audio', 'call_video'];
   const K = 'notify', LOG = 'notify.log';
   const prefs = () => Object.assign({ on: false, hour: 19, quiet: true, kinds: {} }, PD.store.get(K, {}));
   const save = p => { PD.store.set(K, p); PD.bus.emit('notify', p); };
@@ -150,7 +163,7 @@ PD.notify = (() => {
   const PN = () => { const P = window.Capacitor && window.Capacitor.Plugins; return P && P.PushNotifications ? P.PushNotifications : null; };
   const canSystem = () => !!LN() || ('Notification' in window && 'serviceWorker' in navigator);
   const perm = () => { try { return LN() ? 'native' : (window.Notification ? Notification.permission : 'unsupported'); } catch (_) { return 'unsupported'; } };
-  const quietNow = () => { const p = prefs(); if (!p.quiet) return false; const hh = new Date().getHours(); return hh >= 23 || hh < 8; };
+  const quietNow = () => { const p = prefs(); if ((+p.kinds.dnd_until || 0) > Date.now()) return true; if (!p.quiet) return false; const hh = new Date().getHours(); return hh >= 23 || hh < 8; };
   const C = () => PD.cloud;
   const uid = () => C() && C().uid;
 
@@ -222,9 +235,11 @@ PD.notify = (() => {
   /** Sima, in the app: a small card at the top that opens what it is about */
   function pop(x) {
     document.querySelectorAll('.sn-pop').forEach(e => e.remove());
+    const av = h('span', { class: 'sn-av', 'aria-hidden': 'true', text: t('sn.sima')[0] });
+    if (x.actor && PD.social && PD.social.faces) PD.social.faces([x.actor]).then(m => { const f = m.get(x.actor); if (f && f.avatar) { av.textContent = ''; av.classList.add('pic'); av.append(h('img', { src: f.avatar, alt: '' })); } else if (f) av.textContent = [...(f.name || f.nick || '?')][0]; }).catch(() => {});
     const box = h('button', { class: 'sn-pop', role: 'status', 'aria-live': 'polite', onclick: () => { box.remove(); markRead(x.id); openFrom(x.go); } }, [
-      h('span', { class: 'sn-av', 'aria-hidden': 'true', text: t('sn.sima')[0] }),
-      h('span', { class: 'grow' }, [h('b', { text: x.title }), x.body ? h('small', { text: x.body }) : null].filter(Boolean))]);
+      av,
+      h('span', { class: 'grow' }, [h('b', { text: x.actor ? noSima(x.title) : x.title }), x.body ? h('small', { text: x.body }) : null].filter(Boolean))]);
     document.body.appendChild(box);
     setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 300); }, 6000);
   }
@@ -251,6 +266,7 @@ PD.notify = (() => {
     follow: 'feed', repost: 'feed', record: 'records', record_app: 'records', record_top: 'records', reminder: 'practice', streak: 'practice', weekly: 'practice', idle: 'idle', update: 'news', test: 'news',
     lb_passed: 'lb_passed', lb_rank: 'lb_rank', lb_level: 'lb_level', lb_ach: 'lb_ach', lb_challenge: 'lb_challenge', lb_challenge_done: 'lb_challenge', lb_champion: 'lb_champion',
     market_active: 'market', market_extended: 'market', market_expiring: 'market', market_expired: 'market', market_pending: 'market', market_rejected: 'market', market_removed: 'market', market_message: 'market' };
+  const catOf = r => r.kind === 'call' || r.kind === 'call_missed' ? (r.params && r.params.video ? 'call_video' : 'call_audio') : CAT[r.kind] || 'news';
   const srv = { ok: false, push: false, tried: false };
   const pulls = new Set();
   let readyRes; const ready = new Promise(r => { readyRes = r; }); setTimeout(() => readyRes(), 9000);
@@ -287,6 +303,8 @@ PD.notify = (() => {
       case 'lb_passed': body = t('sn.lb_passed', { n, s: p.s }); break;
       case 'lb_challenge': case 'lb_challenge_done': body = t('sn.' + k, { n }); break;
       case 'lb_champion': body = t(p.k === 'month' ? 'sn.lb_championM' : 'sn.lb_championW'); break;
+      case 'call': return { title: n, body: t(p.video ? 'sn.callV' : 'sn.callA') };
+      case 'call_missed': return { title: n, body: +p.more ? t('sn.missedK', { k: +p.more + 1 }) : t(p.video ? 'sn.missedV' : 'sn.missedA') };
       default: return { title: r.title, body: r.body };
     }
     return { title: t('sn.' + k + '.t', { num: p.n }), body };
@@ -317,8 +335,9 @@ PD.notify = (() => {
       if (uid() !== me || !rows.length) return;
       rows.sort((a, b) => a.id - b.id);
       const first = !last, all = raw(), have = new Set(all.filter(x => x.uid === me && x.srv).map(x => x.srv)), add = [];
-      rows.forEach(r => { if (have.has(r.id)) return; const w = words(r);
-        add.push({ id: 'n' + r.id, srv: r.id, uid: me, kind: CAT[r.kind] || 'news', sk: r.kind, title: w.title, body: w.body, go: r.go, tag: r.tag, actor: r.actor || null, at: Date.parse(r.created_at) || Date.now(), read: !!r.read_at }); });
+      // a ring is not kept in the inbox: the call screen shows it, and a missed call follows if nobody answered
+      rows.forEach(r => { if (have.has(r.id) || r.kind === 'call') return; const w = words(r);
+        add.push({ id: 'n' + r.id, srv: r.id, uid: me, kind: catOf(r), sk: r.kind, title: w.title, body: w.body, go: r.go, tag: r.tag, actor: r.actor || null, at: Date.parse(r.created_at) || Date.now(), read: !!r.read_at }); });
       // a newer one with the same tag replaces the older unread one, as on the server (one row per chat, per post)
       const tags = new Set(); const next = add.slice().reverse().concat(all).filter(x => { if (!x.srv || !x.tag || x.read) return true; const key = x.uid + '|' + x.tag; if (tags.has(key)) return false; tags.add(key); return true; });
       PD.store.set(LOG, next.slice(0, 150));
@@ -373,6 +392,45 @@ PD.notify = (() => {
       srv.push = true;
       return 'web';
     } catch (e) { console.warn('push:', e && e.message || e); return null; }
+  }
+
+  /* ---------------- the phone's own call screen (CallKit on iOS, the call notification on Android) ----------------
+     The native plugin PanduriCalls (scripts/push/ios, scripts/push/android) registers for VoIP pushes, shows the ring
+     on the lock screen and tells the app when it was answered or declined — also when the app was not running. */
+  const nativeCall = (() => {
+    const P = () => { const x = window.Capacitor && window.Capacitor.Plugins; return x && x.PanduriCalls ? x.PanduriCalls : null; };
+    let hooked = false;
+    const keep = token => { const c = C(); if (!c || !c.session || !token) return; c.notes.register('voip', token, null, null, PD.i18n.lang, deviceLabel() + ' · VoIP').then(() => PD.store.set('push.voip', token)).catch(() => {}); };
+    async function init() {
+      const p = P(); if (!p || !native() || electron()) return;
+      if (hooked) { keep(PD.store.get('push.voip.token', null)); return; }   // another account on this phone: the token moves to it
+      hooked = true;
+      try {
+        await p.addListener('voipToken', e => { if (!e || !e.token) return; PD.store.set('push.voip.token', e.token); keep(e.token); });
+        await p.addListener('callAction', e => { if (e && e.call && PD.call) PD.call.fromNative(e.call, e.action); });
+        const pend = await p.pending().catch(() => null);
+        if (pend && pend.call) setTimeout(() => PD.call && PD.call.fromNative(pend.call, pend.action), 900);   // answered before the app was running
+        await p.register();
+      } catch (e) { console.warn('calls:', e && e.message || e); }
+    }
+    return { init, ended: id => { const p = P(); if (p && id) p.end({ call: String(id) }).catch(() => {}); } };
+  })();
+  PD.nativeCall = nativeCall;
+  /** once on each device after signing in: offer to turn notifications on (without them a closed app cannot ring) */
+  function offerOnce() {
+    const c = C(); if (!c || !c.session) return;
+    const key = 'nt.offered.' + c.uid;
+    setTimeout(async () => {
+      if (!C() || C().uid !== c.uid) return;
+      const p = prefs();
+      if (native() && !electron()) {
+        const pn = PN(); const st = pn ? await pn.checkPermissions().catch(() => null) : null;
+        if (st && st.receive === 'granted') { if (!p.on) { p.on = true; KINDS.forEach(k => { if (p.kinds[k] == null) p.kinds[k] = true; }); save(p); syncServer(true); } subscribePush(); return; }
+        if (!st || st.receive === 'denied' || PD.store.get(key, false)) return;
+      } else if (p.on || !window.Notification || Notification.permission !== 'default' || PD.store.get(key, false)) return;
+      PD.store.set(key, true);
+      PD.ui.confirm(t('nt.askNow'), async () => { const ok = await ask(); if (!ok) PD.ui.toast(t(canSystem() ? 'nt.denied' : 'nt.unsupported'), 5000); });
+    }, 6000);
   }
 
   /* ---------------- what the server needs for the reminder at my hour ---------------- */
@@ -522,7 +580,7 @@ PD.notify = (() => {
   PD.bus.on('cloud', e => { const id = e && e.session && e.session.user && e.session.user.id; if (id === account) return; account = id || null; srv.ok = srv.push = srv.tried = false;
     document.querySelectorAll('.sn-pop').forEach(el => el.remove());
     PD.bus.emit('notify.read', null);
-    if (!id) return; pull(); subscribePush(); syncServer(); });
+    if (!id) return; pull(); subscribePush(); syncServer(); nativeCall.init(); offerOnce(); });
   PD.bus.on('session', () => syncServer());
   PD.bus.on('lang', () => syncServer());
 
@@ -618,13 +676,19 @@ PD.notify = (() => {
   try {
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
       const d = e.data || {};
+      if (d.type === 'notification' && d.call && PD.call) { setTimeout(() => PD.call.fromNative(d.call, 'answer'), 300); return; }   // Accept on a browser's ring
       if (d.type === 'notification') { if (d.id) { const x = raw().find(y => y.srv === d.id); if (x) markRead(x.id); else if (C() && C().session) C().notes.read([d.id]).catch(() => {}); } if (d.go) openFrom(d.go); }
       if (d.type === 'push') pull();   // a push arrived while the app is open: the inbox catches up at once
     });
-    const q = new URLSearchParams(location.search), go = q.get('go'), nid = +q.get('nid');
+    const q = new URLSearchParams(location.search), go = q.get('go'), nid = +q.get('nid'), ring = q.get('call');
     if (go) setTimeout(() => { openFrom(go); if (nid && C() && C().session) C().notes.read([nid]).catch(() => {}); }, 600);
+    // opened from a ring: answer it once the account is there (cold start)
+    if (ring) { const go2 = () => { if (C() && C().session && PD.call) PD.call.fromNative(ring, 'answer'); else setTimeout(go2, 700); }; setTimeout(go2, 900); }
   } catch (_) {}
 
+  /** Do Not Disturb, kept with the switches so the server holds back pushes too */
+  const dndLeft = () => { const u = +prefs().kinds.dnd_until || 0; return u > Date.now() ? u : 0; };
+  const dndText = () => { const u = dndLeft(); return u > 1e12 * 4 ? t('nt.dndEver') : new Date(u).toLocaleString(PD.i18n.locale, { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }); };
   /* ---------------- the settings section ---------------- */
   function settingsSection(mk) {
     const { sect, row } = mk, p = prefs();
@@ -640,8 +704,15 @@ PD.notify = (() => {
       const hour = h('input', { type: 'time', class: 'input', value: String(p.hour || 19).padStart(2, '0') + ':00', style: 'max-width:120px' });
       hour.onchange = () => { const q2 = prefs(); q2.hour = Math.max(0, Math.min(23, parseInt(hour.value, 10) || 19)); save(q2); schedule(); syncServer(true); };
       rows.push(row('nt.hour', null, hour));
+      rows.push(row('nt.preview', t('nt.previewD'), (() => { const c = h('input', { type: 'checkbox', 'aria-label': t('nt.preview') }); c.checked = p.kinds.preview !== false; c.onchange = () => { const q2 = prefs(); q2.kinds.preview = c.checked; save(q2); syncServer(true); }; return c; })()));
+      rows.push(row('nt.dnd', dndLeft() ? t('nt.dndUntil', { t: dndText() }) : t('nt.dndD'), (() => {
+        const sel = h('select', { class: 'input', 'aria-label': t('nt.dnd'), style: 'max-width:180px' }, [['0', 'nt.dndOff'], ['15', 'nt.dnd15'], ['60', 'nt.dnd60'], ['480', 'nt.dnd480'], ['1440', 'nt.dnd1440'], ['ever', 'nt.dndEver']].map(([v, k]) => h('option', { value: v, text: t(k) })));
+        const left = dndLeft(); if (left && left < 4e12) sel.append(h('option', { value: '__', text: dndText() }));
+        sel.value = !left ? '0' : left >= 4e12 ? 'ever' : '__';
+        sel.onchange = () => { const q2 = prefs(), v = sel.value; if (v === '__') return; q2.kinds.dnd_until = v === '0' ? 0 : v === 'ever' ? 4102444800000 : Date.now() + (+v) * 60000; save(q2); syncServer(true); PD.app.render(); }; return sel; })()));
       rows.push(row('nt.quiet', t('nt.quietD'), (() => { const c = h('input', { type: 'checkbox', 'aria-label': t('nt.quiet') }); c.checked = p.quiet !== false; c.onchange = () => { const q2 = prefs(); q2.quiet = c.checked; save(q2); syncServer(true); }; return c; })()));
-      const status = h('small', { class: 'muted', 'data-t': srv.push ? 'nt.devPush' : native() && !electron() ? 'nt.devNative' : 'nt.devOpen' });
+      const ios = native() && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';
+      const status = h('small', { class: 'muted', 'data-t': srv.push ? (ios ? 'nt.devIos' : 'nt.devPush') : native() && !electron() && !ios ? 'nt.devNative' : 'nt.devOpen' });
       rows.push(h('div', { class: 'li' }, [h('div', { class: 'grow' }, [status]),
         h('span', { class: 'row', style: 'gap:6px' }, [h('button', { class: 'btn small', 'data-t': 'nt.test', onclick: async () => {
           if (srv.ok) { try { await C().notes.test(); PD.ui.toast(t('nt.sentAll'), 4000); setTimeout(pull, 1500); return; } catch (e) { if (/slow-down/.test(e && e.message)) return; } }
@@ -680,25 +751,44 @@ PD.notify = (() => {
   const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const noSima = v => String(v || '').replace(new RegExp('^(?:' + ['სიმა', 'Sima', t('sn.sima')].map(esc).join('|') + ')\\s*[·:—-]\\s*'), '');
   const cmIcon = sk => CMI[sk] || CMI[{ friend_request: 'friend', friend_accept: 'friend', friend_post: 'video', record_app: 'record', record_top: 'record' }[sk]] || CMI.video;
+  /** the inbox's groups, as the owner listed them */
+  const GROUPS = { all: 1, msg: 1, calls: 1, likes: 1, comments: 1, friends: 1, community: 1, system: 1 };
+  function groupOf(x) { const k = x.sk || '';
+    if (k === 'message' || k === 'chat_reaction') return 'msg'; if (k === 'call' || k === 'call_missed') return 'calls'; if (k === 'post_reaction') return 'likes';
+    if (k === 'comment') return 'comments'; if (k === 'friend_request' || k === 'friend_accept' || k === 'follow') return 'friends';
+    if (k === 'friend_post' || k === 'repost' || k === 'share' || /^record/.test(k) || /^lb_/.test(k)) return 'community'; return 'system'; }
+  /** one row gone: here and on the server */
+  function remove(x) { const all = raw().filter(y => y.id !== x.id); PD.store.set(LOG, all); PD.bus.emit('notify.read', null);
+    if (x.srv && C() && C().session) C().db.rpc('notifications_delete', { ids: [x.srv] }).catch(() => C().notes.read([x.srv]).catch(() => {})); }
+  /** now · 5 min ago · 21:45 · 3 Dec */
+  function when(at) { const s = (Date.now() - at) / 1000; if (s < 60) return t('nt.now'); if (s < 3600) return t('nt.minAgo', { n: Math.floor(s / 60) });
+    const d = new Date(at); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString(PD.i18n.locale, { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString(PD.i18n.locale, { day: 'numeric', month: 'short' }); }
   /** the inbox. opt.only: show just the rows it accepts (the community's activity: no Sima, each row its own icon) */
   function page(w, opt) {
     opt = opt || {};
     const only = opt.only || null, cm = !!only;
     if (!cm) w.append(h('div', { class: 'row pg-head' }, [h('button', { class: 'btn small backbtn', html: ic.back + '<span class="sr" data-t="back"></span>', onclick: () => PD.app.back('profile') }), h('h1', { 'data-t': 'nt.title', style: 'margin:0' })]));
     pull();
-    const all = log().filter(x => !only || only(x));
-    if (!all.length) { w.append(h('p', { class: 'muted' + (cm ? ' nt-empty' : ''), 'data-t': cm ? 'nt.noneCm' : 'nt.none' })); PD.i18n.apply(w); return; }
+    const every = log().filter(x => !only || only(x));
+    if (!every.length) { w.append(h('p', { class: 'muted' + (cm ? ' nt-empty' : ''), 'data-t': cm ? 'nt.noneCm' : 'nt.none' })); PD.i18n.apply(w); return; }
     w.append(h('div', { class: 'row', style: 'gap:8px' }, [h('button', { class: 'btn small', 'data-t': 'nt.readAll', onclick: () => { markRead(null, only); PD.app.render(); } }),
-      h('button', { class: 'btn small ghost', 'data-t': 'nt.clear', onclick: () => { clear(only); PD.app.render(); } })]));
+      h('button', { class: 'btn small ghost', 'data-t': 'nt.clear', onclick: () => PD.ui.confirm(t('nt.clear') + '?', () => { clear(only); PD.app.render(); }) })]));
+    // the full inbox: one chip per kind of activity, each with its unread count
+    const cat = cm ? 'all' : (PD.store.get('nt.cat', 'all') || 'all');
+    if (!cm) w.append(h('div', { class: 'nt-cats', role: 'tablist' }, Object.keys(GROUPS).map(k => { const n = k === 'all' ? every.filter(x => !x.read).length : every.filter(x => !x.read && groupOf(x) === k).length;
+      return h('button', { role: 'tab', type: 'button', class: 'nt-cat' + (k === cat ? ' on' : ''), 'aria-selected': String(k === cat), onclick: () => { PD.store.set('nt.cat', k); PD.app.render(); } }, [h('span', { 'data-t': 'nt.c.' + k }), n ? h('i', { text: String(n > 99 ? '99+' : n) }) : null].filter(Boolean)); })));
+    const all = every.filter(x => cat === 'all' || groupOf(x) === cat);
+    if (!all.length) w.append(h('p', { class: 'muted', 'data-t': 'nt.noneCat' }));
     const list = h('div', { class: 'nt-list' }), faces = [];
     // who did it: their current photo over the kind's icon; the photo opens their profile
-    const who = x => { if (!cm || !x.srv || x.actor === null || (x.actor && x.actor === C().uid)) return null;
+    const who = x => { if (!x.srv || x.actor === null || (x.actor && x.actor === C().uid) || (!cm && !x.actor)) return null;
       const el = h('span', { class: 'nt-who', title: t('ms.viewProfile'), onclick: e => { if (!el.dataset.u) return; e.stopPropagation(); PD.app.go('community', 'u:' + el.dataset.u); } });
       faces.push([x, el]); return el; };
-    all.forEach(x => list.append(h('button', { class: 'nt-row' + (x.read ? '' : ' new') + (cm ? ' cm k-' + (x.sk || '') : ''), onclick: () => { markRead(x.id); if (x.go) openFrom(x.go); else PD.app.render(); } }, [
+    const del = x => h('button', { class: 'nt-del', type: 'button', 'aria-label': t('nt.del'), title: t('nt.del'), html: ic.close, onclick: e => { e.stopPropagation(); remove(x); e.currentTarget.closest('.nt-item')?.remove(); } });
+    all.forEach(x => list.append(h('div', { class: 'nt-item' }, [h('button', { class: 'nt-row' + (x.read ? '' : ' new') + (cm ? ' cm k-' + (x.sk || '') : ' k-' + (x.sk || '')), onclick: () => { markRead(x.id); if (x.go) openFrom(x.go); else PD.app.render(); } }, [
       who(x), cm ? h('span', { class: 'nt-ic', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + cmIcon(x.sk) + '</svg>' })
         : x.srv ? h('span', { class: 'sn-av', 'aria-hidden': 'true', text: t('sn.sima')[0] }) : h('span', { class: 'nt-dot', 'aria-hidden': 'true' }),
-      h('span', { class: 'grow' }, [h('b', { text: cm ? noSima(x.title) : x.title }), x.body ? h('small', { text: x.body }) : null, h('small', { class: 'muted', text: PD.ui.daysAgo(x.at) })].filter(Boolean))])));
+      h('span', { class: 'grow' }, [h('b', { text: cm || x.actor ? noSima(x.title) : x.title }), x.body ? h('small', { text: x.body }) : null, h('small', { class: 'muted', text: when(x.at) })].filter(Boolean))]), del(x)])));
     w.append(list);
     if (faces.length && PD.social && PD.social.faces) (async () => {
       const need = faces.filter(([x]) => x.actor === undefined).map(([x]) => x.srv);   // kept from before actors were saved: asked once
@@ -711,7 +801,7 @@ PD.notify = (() => {
       faces.forEach(([x, el]) => { if (!x.actor || x.actor === C().uid) { el.remove(); return; } const f = got.get(x.actor), nm = (f && (f.name || f.nick)) || '?';
         el.dataset.u = x.actor; el.classList.add('on'); const ic = el.nextElementSibling;
         el.append(h('span', { class: 'nt-whopic' }, [f && f.avatar ? h('img', { alt: '', src: f.avatar }) : document.createTextNode([...nm][0] || '?')]));
-        if (ic && ic.classList.contains('nt-ic')) el.append(ic); });
+        if (ic && ic.classList.contains('nt-ic')) el.append(ic); else if (ic && ic.classList.contains('sn-av')) ic.remove(); });
     })();
     markRead(null, only);   // seen: the badge goes, on every device
     PD.i18n.apply(w);

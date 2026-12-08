@@ -358,7 +358,11 @@ PD.messenger = (() => {
       },{center:true});
     }
     function dateLabel(iso){return new Date(iso).toLocaleDateString(PD.i18n.locale,{month:'short',day:'numeric'});}
-    function appendRows(rows){for(const m of rows){last=Math.max(last,Number(m.id));if(nodes.has(m.id))continue;const d=dateLabel(m.created_at);if(d!==day){msgs.append(h('div',{class:'ms-day',text:d}));day=d;}msgs.append(bubble(m));first=first?Math.min(first,Number(m.id)):Number(m.id);}}
+    // each row carries its time (data-at): the calls of this chat are placed among the messages by it
+    function appendRows(rows){for(const m of rows){last=Math.max(last,Number(m.id));if(nodes.has(m.id))continue;const at=Date.parse(m.created_at),d=dateLabel(m.created_at);if(d!==day){const midnight=new Date(at);midnight.setHours(0,0,0,0);msgs.append(h('div',{class:'ms-day',text:d,'data-at':String(midnight.getTime())}));day=d;}const el=bubble(m);el.dataset.at=String(at);msgs.append(el);first=first?Math.min(first,Number(m.id)):Number(m.id);}}
+    let callsAt=0,callsBusy=false;
+    async function paintCalls(force){if(!PD.calls||!alive||callsBusy||state?.group_name||(!force&&Date.now()-callsAt<6000))return;callsBusy=true;callsAt=Date.now();try{const rows=await PD.calls.inChat(id);if(!alive)return;const bottom=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<100;PD.calls.place(msgs,rows,C.uid,name);if(rows?.length){empty.hidden=true;if(bottom)msgs.scrollTop=msgs.scrollHeight;}}catch(_){}finally{callsBusy=false;}}
+    const callOff=PD.bus.on('call.end',e=>{if(e?.conv===id)setTimeout(()=>paintCalls(true),1200);});
     async function poll(){if(polling||!alive)return;polling=true;try{
       const rows=await C.chat.messages(id,last)||[];if(!alive)return;
       if(rows.some(m=>m.media_path))await PD.social.urls(rows.filter(m=>m.media_path));if(!alive)return;
@@ -367,9 +371,9 @@ PD.messenger = (() => {
       rxs=await C.chat.reactions(id).catch(()=>rxs)||[];if(!alive)return;paintRx();
       if(rows.length&&(bottom||!wasReady||rows.some(m=>m.sender===C.uid))){msgs.scrollTop=msgs.scrollHeight;rows.forEach(m=>nodes.get(m.id)?.el.querySelectorAll('img').forEach(i=>i.addEventListener('load',()=>{if(alive&&msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<400)msgs.scrollTop=msgs.scrollHeight;},{once:true})));}
       if(wasReady&&rows.some(m=>m.sender!==C.uid))sound();
-      if(!document.hidden&&msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<100){await C.chat.read(id).catch(()=>{});PD.notify.readTag?.(['c:'+id,'cr:'+id]);}await refreshState();
+      if(!document.hidden&&msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<100){await C.chat.read(id).catch(()=>{});PD.notify.readTag?.(['c:'+id,'cr:'+id,'callm:'+id]);}await refreshState();paintCalls(false);
     }catch(e){if(alive&&!ready){empty.textContent=err(e);showError(e,poll);}}finally{polling=false;}}
-    async function loadOlder(){older.disabled=true;try{const rows=await C.chat.history(id,first);if(!alive)return;await PD.social.urls(rows);if(!alive)return;const height=msgs.scrollHeight,frag=document.createDocumentFragment();for(const m of [...rows].reverse()){if(nodes.has(m.id))continue;frag.append(bubble(m));first=Math.min(first,Number(m.id));}older.after(frag);msgs.scrollTop+=msgs.scrollHeight-height;older.hidden=rows.length<100;paintRx();hydrateQuotes();paintFaces();}catch(e){showError(e,loadOlder);}finally{older.disabled=false;}}
+    async function loadOlder(){older.disabled=true;try{const rows=await C.chat.history(id,first);if(!alive)return;await PD.social.urls(rows);if(!alive)return;const height=msgs.scrollHeight,frag=document.createDocumentFragment();for(const m of [...rows].reverse()){if(nodes.has(m.id))continue;const el=bubble(m);el.dataset.at=String(Date.parse(m.created_at));frag.append(el);first=Math.min(first,Number(m.id));}older.after(frag);msgs.scrollTop+=msgs.scrollHeight-height;older.hidden=rows.length<100;paintRx();hydrateQuotes();paintFaces();}catch(e){showError(e,loadOlder);}finally{older.disabled=false;}}
     async function refreshState(){if(stateBusy||!alive)return;stateBusy=true;try{const s=await C.chat.state(id);if(!alive)return;state=s;prefs={...defaults,...s.preferences};appearance();
       audioCall.hidden=videoCall.hidden=!!s.group_name;audioCall.disabled=videoCall.disabled=!!prefs.restricted;
       info.textContent=s.typing?.length?t('ms.typingNow'):s.group_name?t('ms.members',{n:s.members?.length||0}):t('ms.conversation');info.classList.toggle('is-typing',!!s.typing?.length);
@@ -385,10 +389,16 @@ PD.messenger = (() => {
         if(!f){f=h('button',{type:'button',class:'ms-from',onclick:e=>{e.stopPropagation();PD.app.go('community','u:'+sid);}});el.prepend(f);}
         if(f.dataset.k===key)continue;f.dataset.k=key;
         f.replaceChildren(h('span',{class:'ms-fromav',html:mem?.avatar?'<img alt="" src="'+PD.esc(mem.avatar)+'">':PD.esc([...nm.replace(/^@/,'')][0]||'?')}),h('b',{text:nm}));}}
-    function call(video){if(voice.active)return;PD.premium.require('call',()=>PD.call.start(id,name,video));}
+    function call(video){if(voice.active)return;PD.call.start(id,name,video);}
     async function update(patch){try{const saved=await C.chat.settings(id,patch);if(!alive)return false;prefs={...defaults,...saved};appearance();await refreshState();return true;}catch(e){PD.ui.toast(err(e));return false;}}
     function action(key,icon,fn,cls=''){return h('button',{class:'ms-setting '+cls,type:'button',onclick:fn},[h('span',{class:'ms-setting-icon','aria-hidden':'true',html:icon}),h('span',{text:t(key)}),h('span',{class:'ms-chevron',text:'›','aria-hidden':'true'})]);}
     function toggle(key,prop,hint){const input=h('input',{type:'checkbox',role:'switch','aria-label':t(key),checked:!!prefs[prop]});input.checked=!!prefs[prop];input.onchange=async()=>{const before=!input.checked;input.disabled=true;if(!await update({[prop]:input.checked}))input.checked=before;input.disabled=false;};return h('label',{class:'ms-setting ms-switch'},[h('span',{class:'grow'},[h('span',{text:t(key)}),...(hint?[h('small',{text:t(hint)})]:[])]),input]);}
+    // mute for a while (15 min · 1 h · 8 h · 24 h) or until switched back on; the server unmutes when the while is over
+    function muteRow(){const sel=h('select',{class:'input ms-mute-sel','aria-label':t('ms.mute')},[['0','nt.dndOff'],['15','nt.dnd15'],['60','nt.dnd60'],['480','nt.dnd480'],['1440','nt.dnd1440'],['ever','nt.dndEver']].map(([v,k])=>h('option',{value:v,text:t(k)})));
+      const until=prefs.muted_until?Date.parse(prefs.muted_until):0;if(prefs.muted&&until>Date.now())sel.append(h('option',{value:'__',text:new Date(until).toLocaleTimeString(PD.i18n.locale,{hour:'2-digit',minute:'2-digit'})}));
+      sel.value=!prefs.muted||(until&&until<=Date.now())?'0':until?'__':'ever';
+      sel.onchange=async()=>{const v=sel.value;if(v==='__')return;sel.disabled=true;try{const saved=await C.db.rpc('chat_mute',{conv:id,minutes:v==='ever'?null:+v});prefs={...defaults,...saved};appearance();}catch(_){await update({muted:v!=='0'});}finally{sel.disabled=false;}};
+      return h('label',{class:'ms-setting ms-switch'},[h('span',{text:t('ms.mute')}),sel]);}
     function details(){kit.close();sheet((b,close)=>{b.classList.add('ms-sheet');const toProfile=uid=>{close();PD.app.go('community','u:'+uid);};
       const intro=h('div',{class:'ms-details-person'},[avatar.cloneNode(true),h('h2',{text:name||t('ms.details')}),h('small',{text:state?.group_name?t('ms.members',{n:state.members?.length||0}):t('ms.conversation')}),
         ...(state?.other?[h('button',{type:'button',class:'btn small ms-viewprof',text:t('ms.viewProfile'),onclick:()=>toProfile(state.other)})]:[])]);
@@ -398,7 +408,7 @@ PD.messenger = (() => {
         h('h3',{class:'ms-section-title',text:t('ms.personalize')}),h('div',{class:'ms-setting-list'},[
           action('ms.theme',icons.emoji,()=>choose('theme',UI.themes)),action('ms.font',icons.file,()=>choose('font',UI.fonts)),action('ms.quick',UI.glyph(prefs.quick_reaction),quick)]),
         h('div',{class:'ms-setting-list'},[action('ms.find',icons.search,searchChat),action('ms.shared',PD.social.IC.photo,()=>library('media')),action('ms.pins',icons.pin,()=>library('pins')),action('ms.group',icons.group,()=>createGroup(state?.other)),...(!state?.group_name?[action('ms.share',icons.link,shareContact)]:[])]),
-        h('h3',{class:'ms-section-title',text:t('ms.notifications')}),h('div',{class:'ms-setting-list'},[toggle('ms.mute','muted'),toggle('ms.notifications','notifications'),toggle('ms.sounds','sounds')]),
+        h('h3',{class:'ms-section-title',text:t('ms.notifications')}),h('div',{class:'ms-setting-list'},[muteRow(),toggle('ms.notifications','notifications'),toggle('ms.sounds','sounds')]),
         h('h3',{class:'ms-section-title',text:t('ms.privacy')}),h('div',{class:'ms-setting-list'},[toggle('ms.receipts','read_receipts'),toggle('ms.typing','typing_indicator'),...(!state?.group_name?[toggle('ms.restrict','restricted','ms.restrictHint')]:[])]),
         h('div',{class:'ms-setting-list ms-danger'},[
           ...(!state?.group_name?[action('md.block',icons.shield,async()=>{try{const other=state?.other||await C.chat.other(id);close();PD.community.util.confirmBlock(other,name,()=>PD.app.go('community','chats',true));}catch(e){PD.ui.toast(err(e));}}),action('md.report',icons.shield,async()=>{try{const other=state?.other||await C.chat.other(id);PD.community.util.reportSheet('user',other);}catch(e){PD.ui.toast(err(e));}})]:[]),
@@ -418,7 +428,7 @@ PD.messenger = (() => {
     PD.chatkit.gifsAvailable().then(ok=>{if(alive)gif.classList.toggle('is-unavailable',!ok);});
     refreshState().finally(()=>{if(alive){poll();tick=setInterval(()=>{if(!document.hidden)poll();},2500);}});
     const visibility=()=>{if(document.hidden){C.chat.typing(id,false).catch(()=>{});if(voice.recording)voice.stop();}else poll();};document.addEventListener('visibilitychange',visibility);
-    own(()=>{disposeGestures();alive=false;clearInterval(tick);clearTimeout(typingTimer);C.chat.typing(id,false).catch(()=>{});kit.destroy();voice.destroy();sheets.forEach(close=>close());document.removeEventListener('visibilitychange',visibility);document.documentElement.classList.remove('chat-on');w.classList.remove('ms-chat');});
+    own(()=>{disposeGestures();alive=false;callOff();clearInterval(tick);clearTimeout(typingTimer);C.chat.typing(id,false).catch(()=>{});kit.destroy();voice.destroy();sheets.forEach(close=>close());document.removeEventListener('visibilitychange',visibility);document.documentElement.classList.remove('chat-on');w.classList.remove('ms-chat');});
   }
   function recorder(box,onSend,canStart){
     let stream=null,rec=null,chunks=[],file=null,timer=0,started=0,duration=0,token=0,pending=false,discard=false,disposed=false,ctx=null,analyser=null,elapsed=0,samples=[],wave=[];

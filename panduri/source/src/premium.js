@@ -133,10 +133,10 @@ PD.levels = (() => {
 PD.premium = (() => {
   const h = PD.h, C = PD.cloud;
   /** what premium unlocks (edit here) */
-  const FEATURES = { 'paths.advanced': 'pm.f1', 'trainer.pro': 'pm.f2', 'coach': 'pm.f3', 'call': 'pm.f4', 'songs.more': 'pm.f5',
+  const FEATURES = { 'paths.advanced': 'pm.f1', 'trainer.pro': 'pm.f2', 'coach': 'pm.f3', 'songs.more': 'pm.f5',
     'ai.trans': 'pm.f7', 'ai.export': 'pm.f9', 'ai.edit': 'pm.f10', 'ai.video': 'pm.f11', 'ai.stems': 'pm.f12', 'ai.more': 'pm.f13', 'ai.learn': 'pm.f14' };
   /** what the paywall lists, in this order (f8 comes with f7, f6 is the badge) */
-  const LIST = ['pm.f1', 'pm.f2', 'pm.f3', 'pm.f5', 'pm.f7', 'pm.f8', 'pm.f9', 'pm.f10', 'pm.f11', 'pm.f12', 'pm.f13', 'pm.f14', 'pm.f4', 'pm.f6'];
+  const LIST = ['pm.f1', 'pm.f2', 'pm.f3', 'pm.f5', 'pm.f7', 'pm.f8', 'pm.f9', 'pm.f10', 'pm.f11', 'pm.f12', 'pm.f13', 'pm.f14', 'pm.f6'];   // calls are free for everyone (the owner, 2026-12-07): pm.f4 is no longer sold
   const FREE_AI_HOURS = 4;   // the free studio session: one song, open for this many hours, once a day
   const PRICE = { monthly: '14.99 ₾', yearly: '119.99 ₾' };
   const FREE_SONGS = new Set(['bani-acharuli']);   // the first song stays free

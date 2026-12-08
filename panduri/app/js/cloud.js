@@ -118,12 +118,13 @@ PD.cloud = (() => {
     },
     /** sign out on this device at once; the server is told in the background (a slow network can't keep you signed in) */
     async signOut() {
-      const tok = S && S.access_token, c = conf(), ep = PD.store.get('push.endpoint', null);
-      setSession(null); PD.store.set('account.mode', 'local'); refreshing = null; PD.store.del('push.endpoint');
+      const tok = S && S.access_token, c = conf(), ep = PD.store.get('push.endpoint', null), voip = PD.store.get('push.voip', null);
+      setSession(null); PD.store.set('account.mode', 'local'); refreshing = null; PD.store.del('push.endpoint'); PD.store.del('push.voip');
       if (tok && c.url && c.key) {
         // first this device leaves the account's notification list, then the session ends (the token is still good for that one call)
         const H = { apikey: c.key, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
-        const off = ep ? tfetch(c.url + '/rest/v1/rpc/push_unregister', { method: 'POST', headers: H, body: JSON.stringify({ device_endpoint: ep }) }, 6000).catch(() => {}) : Promise.resolve();
+        const leave = x => x ? tfetch(c.url + '/rest/v1/rpc/push_unregister', { method: 'POST', headers: H, body: JSON.stringify({ device_endpoint: x }) }, 6000).catch(() => {}) : Promise.resolve();
+        const off = Promise.all([leave(ep), leave(voip)]);   // this phone's ordinary and VoIP tokens both leave the account
         off.finally(() => tfetch(c.url + '/auth/v1/logout', { method: 'POST', headers: { apikey: c.key, Authorization: 'Bearer ' + tok } }, 6000).catch(() => {}));
       }
       return true;

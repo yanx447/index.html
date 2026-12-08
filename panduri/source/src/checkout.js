@@ -105,7 +105,7 @@ PD.checkout = (() => {
   }
 
   // what Premium adds — premium.js's own list, the first five open, the rest behind "more"
-  const FEAT = ['pm.f1', 'pm.f2', 'pm.f3', 'pm.f13', 'pm.f5'], FEAT_MORE = ['pm.f7', 'pm.f8', 'pm.f9', 'pm.f10', 'pm.f11', 'pm.f12', 'pm.f14', 'pm.f4', 'pm.f6'];
+  const FEAT = ['pm.f1', 'pm.f2', 'pm.f3', 'pm.f13', 'pm.f5'], FEAT_MORE = ['pm.f7', 'pm.f8', 'pm.f9', 'pm.f10', 'pm.f11', 'pm.f12', 'pm.f14', 'pm.f6'];
   function hero() {
     const li = k => h('li', {}, [h('span', { class: 'pay-ck', html: IC.check }), h('span', { 'data-t': k })]);
     return h('section', { class: 'pay-hero' }, [

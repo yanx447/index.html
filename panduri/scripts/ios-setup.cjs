@@ -12,7 +12,7 @@ process.chdir(path.join(__dirname, '..'));
 const TEAM = process.env.PANDURI_TEAM_ID || '63LGA5CZBM';
 const base = 'ios/App';
 
-for (const file of ['PanduriAppleSignInPlugin.swift', 'MainViewController.swift'])
+for (const file of ['PanduriAppleSignInPlugin.swift', 'PanduriCallsPlugin.swift', 'MainViewController.swift'])
   fs.copyFileSync(path.join(__dirname, 'ios', file), path.join(base, 'App', file));
 
 // the storyboard's web view controller becomes ours, so the plugin is registered when the bridge loads
@@ -55,7 +55,14 @@ for (const [key, t] of Object.entries(project.pbxNativeTargetSection())) {
 // the two Swift files in the App target
 const group = project.findPBXGroupKey({ path: 'App' });
 const known = new Set(Object.values(project.pbxFileReferenceSection()).filter(f => f && typeof f === 'object').map(f => String(f.path).replace(/"/g, '')));
-for (const file of ['PanduriAppleSignInPlugin.swift', 'MainViewController.swift'])
+for (const file of ['PanduriAppleSignInPlugin.swift', 'PanduriCallsPlugin.swift', 'MainViewController.swift'])
   if (!known.has(file)) project.addSourceFile(file, { target: project.getFirstTarget().uuid }, group);
 fs.writeFileSync(base + '/App.xcodeproj/project.pbxproj', project.writeSync());
+// incoming calls (PushKit + CallKit, PanduriCallsPlugin.swift): the VoIP background mode, and the call center started at
+// launch, because a VoIP push may launch the app before any page exists
+const info = base + '/App/Info.plist', ip = plist.parse(fs.readFileSync(info, 'utf8'));
+ip.UIBackgroundModes = [...new Set([...(ip.UIBackgroundModes || []), 'voip', 'audio', 'remote-notification'])];
+fs.writeFileSync(info, plist.build(ip) + '\n');
+const delegate = base + '/App/AppDelegate.swift';
+fs.writeFileSync(delegate, fs.readFileSync(delegate, 'utf8').replace(/\n(\s*)\/\/ Override point for customization after application launch\.\n/, '\n$1PanduriCallCenter.shared.start()   // incoming calls: PushKit + CallKit\n'));
 console.log('ios: Sign in with Apple plugin, entitlements and automatic signing for team ' + TEAM + ' (' + [...appEntitlements].join(', ') + ')');

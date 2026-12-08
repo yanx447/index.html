@@ -63,12 +63,24 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: e.data ? e.data.text() : '' }; }
-  const title = d.title || 'სიმა · ფანდური';
   e.waitUntil((async () => {
+    // a ring is over (answered elsewhere, declined, cancelled): its notification goes
+    if (d.type === 'call_end') {
+      for (const n of await self.registration.getNotifications({ tag: d.tag || ('call:' + d.call) })) n.close();
+      const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      open.forEach(c => c.postMessage({ type: 'push', id: null }));
+      return;
+    }
+    const title = d.title || 'სიმა · ფანდური', ring = d.kind === 'call';
+    // a ring that arrives late (the phone was offline) is not shown as a ring
+    if (ring && d.at && Date.now() / 1000 - d.at > 45) return;
+    const ka = (d.lang || 'ka') === 'ka';
     await self.registration.showNotification(title, {
-      body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+      body: d.body || '', icon: d.icon || 'icons/icon-192.png', badge: 'icons/icon-192.png', image: d.image || undefined,
       tag: d.tag || d.kind || 'pd', renotify: !!d.tag, timestamp: Date.now(),
-      data: { go: d.go || null, kind: d.kind || null, id: d.id || null }
+      requireInteraction: ring, vibrate: ring ? [400, 200, 400, 200, 400] : undefined,
+      actions: ring && d.tk ? [{ action: 'accept', title: ka ? 'მიღება' : 'Accept' }, { action: 'decline', title: ka ? 'უარყოფა' : 'Decline' }] : undefined,
+      data: { go: d.go || null, kind: d.kind || null, id: d.id || null, call: d.call || null, tk: d.tk || null, api: d.api || null, key: d.key || null }
     });
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     all.forEach(c => c.postMessage({ type: 'push', id: d.id || null }));
@@ -77,10 +89,17 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data || {}, go = d.go || null, id = d.id || null;
+  // Decline on the notification itself: the server ends the ring with this call's own token, the app stays closed
+  if (e.action === 'decline' && d.call && d.tk && d.api) {
+    e.waitUntil(fetch(d.api + '/rest/v1/rpc/call_decline', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: d.key || '', Authorization: 'Bearer ' + (d.key || '') },
+      body: JSON.stringify({ call_ref: d.call, secret: d.tk }) }).catch(() => {}));
+    return;
+  }
+  const answer = d.kind === 'call' && d.call && e.action !== 'decline' ? '&call=' + encodeURIComponent(d.call) : '';
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of all) { if ('focus' in c) { await c.focus(); c.postMessage({ type: 'notification', go, id }); return; } }
-    await self.clients.openWindow(go ? 'index.html?go=' + encodeURIComponent(go) + (id ? '&nid=' + encodeURIComponent(id) : '') : 'index.html');
+    for (const c of all) { if ('focus' in c) { await c.focus(); c.postMessage({ type: 'notification', go, id, call: answer ? d.call : null }); return; } }
+    await self.clients.openWindow(go ? 'index.html?go=' + encodeURIComponent(go) + (id ? '&nid=' + encodeURIComponent(id) : '') + answer : 'index.html');
   })());
 });
 self.addEventListener('periodicsync', e => {

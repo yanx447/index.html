@@ -107,3 +107,22 @@ test('apns.send signs an ES256 provider token and posts an alert to the device (
     assert.equal(calls.length, 1);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('a ring carries its call, the caller’s own photo and the decline token; a missed call takes the ring’s place', () => {
+  const base = 'https://x.supabase.co', actor = '11111111-1111-1111-1111-111111111111';
+  const face = { display_name: 'მარი', avatar_url: base + '/storage/v1/object/public/avatars/' + actor + '/a1.gif', avatar_poster: base + '/storage/v1/object/public/avatars/' + actor + '/a1.jpg' };
+  const ring = notificationPayload({ id: 9, user_id: 'u', actor, kind: 'call', title: 'მარი', body: 'შემომავალი ვიდეოზარი…', go: 'community:c:x:მარი', tag: 'call:abc-12345',
+    params: { call: 'abc-12345', conv: 'x', video: true, tk: 't'.repeat(64), at: 1765000000 } }, face, base, 'ka');
+  assert.equal(ring.title, 'მარი');
+  assert.equal(ring.call, 'abc-12345'); assert.equal(ring.video, 1); assert.equal(ring.tk.length, 64);
+  assert.equal(ring.tag, 'call:abc-12345');
+  assert.equal(ring.icon, face.avatar_poster, 'a GIF avatar is shown by its still poster where the system cannot animate');
+  assert.equal(ring.avatar, face.avatar_url);
+  const missed = notificationPayload({ id: 10, user_id: 'u', actor, kind: 'call_missed', title: 'მარი', body: 'გამოტოვებული ვიდეოზარი', go: 'community:c:x', tag: 'callm:x',
+    params: { call: 'abc-12345', video: true, more: 1, tk: 'secret' } }, face, base, 'ka');
+  assert.equal(missed.collapse, 'call:abc-12345');
+  assert.equal(missed.tk, undefined, 'the decline token rides only on the ring');
+  assert.match(missed.body, /\(2\)$/);
+  const hidden = notificationPayload({ id: 11, user_id: 'u', actor, kind: 'message', title: 'x', body: 'secret text', go: null, tag: 'c:x', params: { s: 'secret text' } }, face, base, 'en', { preview: false });
+  assert.equal(hidden.body, 'New message', 'previews off: no message text on the lock screen');
+});

@@ -8,7 +8,7 @@ for _mode in ('--write', '--check'):
         raise SystemExit('build stopped: the PANDURI logo does not match assets/brand/logo-lock.json')
 from io import BytesIO
 from PIL import Image
-ORDER = ['core','instrument','theory','geom','songdata','sounddata','pianodata','curriculum','lessons','audio','samples','media','music-community','detector','engine','coach','ui','motion','fx','cloud','devices','auth','billing','premium','paywallet','checkout','tv','rhythms','doli','neck','lanes','trainers','three3d','practice','camera','community','guard','social','cmprofile','market','mixrack','vedit','stickers','chatkit','chatui','voicewave','messenger','tools','notesart','simple','notes','fig','tips','solfege','exam','notify','shapes','circle','genres','mtheory','advdata','advjazz','advtheory','pstcore','pstudio','book','install','simatheory','sima','simaplus','aiworker','aispl','aideck','aiscore','aipiano','airoll','aitab3d','aimus','ailesson','aistage','songbook','musiclib','lessoned','crdsp','creator','cprocore','cproaudio','cprovi','cproneck','cpromidi','cproui','cproproj','cproarr','cproed','cprowsmus','cprows','cprolesson','cprocmds','ai','s3core','studio-sync','studio3','samisimi','studio','authortools','onboard','intro','pwa','practice-streak','gamecore','gameaudio','gameplay','games','records','app','boot']
+ORDER = ['core','instrument','theory','geom','songdata','sounddata','pianodata','curriculum','lessons','audio','samples','media','music-community','detector','engine','coach','ui','motion','fx','cloud','devices','auth','billing','premium','paywallet','checkout','tv','rhythms','doli','neck','lanes','trainers','three3d','practice','camera','community','guard','social','cmprofile','market','mixrack','vedit','stickers','chatkit','chatui','voicewave','messenger','calls','tools','notesart','simple','notes','fig','tips','solfege','exam','notify','shapes','circle','genres','mtheory','advdata','advjazz','advtheory','pstcore','pstudio','book','install','simatheory','sima','simaplus','aiworker','aispl','aideck','aiscore','aipiano','airoll','aitab3d','aimus','ailesson','aistage','songbook','musiclib','lessoned','crdsp','creator','cprocore','cproaudio','cprovi','cproneck','cpromidi','cproui','cproproj','cproarr','cproed','cprowsmus','cprows','cprolesson','cprocmds','ai','s3core','studio-sync','studio3','samisimi','studio','authortools','onboard','intro','pwa','practice-streak','gamecore','gameaudio','gameplay','games','records','app','boot']
 LAZY = {'three3d'}
 # in the installable app only, never in the single files: the marketplace needs the server and payments anyway, and the
 # single file must stay under 16 MiB (it is within a few KB of it). The app hides its entrances when PD.market is absent.
@@ -105,7 +105,7 @@ css_single = re.sub(
     lambda m: next((g for g in m.groups() if g), ' '), css).strip()
 
 css = css + src('market.css') + '\n'
-css = css + src('feed2.css') + '\n'   # the community feed's second pass: last, so it settles the older layers
+css = css + src('feed2.css') + '\n' + src('calls.css') + '\n'   # the community feed's second pass: last, so it settles the older layers
 for n in ORDER: assert '</script' not in src(n + '.js'), n
 TITLE = 'ფანდური — PANDURI'
 DESC = 'Learn the Georgian three-string panduri: lessons that wait for you, teacher video, tuner, chords, 3D instrument and a studio for teachers.'

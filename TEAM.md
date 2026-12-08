@@ -23,6 +23,14 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - The local `main` working tree combines that baseline with the doli, folk rhythms, performance recordings, and tuner changes. The integrated PWA and desktop installer build is `89199ae9b8` (1.1.4).
 - The integration owner publishes from shared `main` once checks pass. Wait for the current integration to finish before pushing overlapping changes. Record the starting commit and app version before the next joint task.
 
+## Handoff — calls history, lock-screen calls, notification center (Claude, 2026-12-08)
+- Task: the owner asked for persistent call history in chats (cards like his sketch), a calls page, real native push for calls (PushKit + CallKit on iOS, FCM CallStyle on Android), an in-app notification center with categories, and calls staying free.
+- Based on shared `main` `3690a5d` (1.1.13 shipped). Version 1.1.14.
+- Paths: new `source/src/calls.js` + `calls.css` (prefix `zr.*`), `community.js` (PD.call reports connect/heartbeat/end reasons, `fromNative`), `messenger.js` (call cards among messages, mute durations), `notify.js` (inbox categories/delete, DND, preview privacy, PD.nativeCall), `cloud.js`, `premium.js`/`checkout.js` (calls removed from Premium), `pwa/sw.js` (Accept/Decline, call_end), `scripts/ios/PanduriCallsPlugin.swift`, `scripts/push/android/PanduriCalls*.java`, `scripts/ios-setup.cjs`, `scripts/push/setup.cjs`, backend `push` function + `_shared/{apns,fcm,notification-payload}.js`, migration `202612070001_calls.sql`, 14 packs (+66 strings).
+- Server: push function v13 deployed 2026-12-08 (safe without the migration: it reads `calls` only for a ring). Migration `202612070001_calls.sql` is NOT applied live — the owner has to run it in the SQL Editor; until then call history stays empty and the calls page says it is unavailable.
+- Checks: backend 84/84 (new PGlite calls test: 10 scenarios), calls-shots + messenger browser QA (ka/en, 390/1440), notify-account 4/4, logo-lock 4/4, games-core; iOS Debug xcodebuild and Android compileDebugJavaWithJavac pass. artifact 16,599,290 B.
+- Not tested: real phones, VoIP push to a device, CallKit audio with WKWebView, Android FCM (no Firebase project / FCM_SERVICE_ACCOUNT). Native code ships only in the next native builds; no store submission was made.
+
 ## Handoff — leaderboards, records, medals (Claude, 2026-12-04)
 - Task: global leaderboards, server-counted XP/levels/streaks, medals, friend challenges, sharing a medal or record to the Community (owner's request of 2026-12-03).
 - Agent / branch: Claude Code · integrated on `main` as app version 1.1.8 (1.1.7 was being released by the other agent at the same time); `claude/leaderboards` keeps the source-only commit. PD.BUILD `9c10773a34`.

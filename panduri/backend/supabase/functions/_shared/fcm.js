@@ -24,14 +24,14 @@ export async function accessToken(sa, now = Date.now()) {
 }
 
 /** 200 sent; 404 / UNREGISTERED: the app was removed from that phone */
-export async function send(sa, deviceToken, n) {
+export async function send(sa, deviceToken, n, ttl = '3600s') {
   const token = await accessToken(sa);
   const r = await fetch('https://fcm.googleapis.com/v1/projects/' + encodeURIComponent(sa.project_id) + '/messages:send', {
     method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
     body: JSON.stringify({ message: {
       token: deviceToken,
       data: Object.fromEntries(Object.entries(n).filter(([, value]) => value != null).map(([key, value]) => [key, String(value)])),
-      android: { priority: 'HIGH', ttl: '3600s' }
+      android: { priority: 'HIGH', ttl }
     } })
   });
   if (r.status === 404) return 410;

@@ -30,6 +30,15 @@ public class PanduriMessagingService extends MessagingService {
     public void onMessageReceived(RemoteMessage message) {
         super.onMessageReceived(message);
         Map<String, String> data = message.getData();
+        // calls: a ring rings like a phone call (PanduriCalls); its end takes the ring away on this phone too
+        if ("call_end".equals(data.get("type"))) { PanduriCalls.stop(this, data.get("call")); return; }
+        if ("call".equals(data.get("kind"))) {
+            CompletableFuture<Bitmap> face = CompletableFuture.supplyAsync(() -> image(data.get("icon"), 160));
+            Bitmap got = null;
+            try { got = face.get(1500, TimeUnit.MILLISECONDS); } catch (Exception ignored) {}
+            PanduriCalls.ring(this, data, got);
+            return;
+        }
         String title = data.get("title");
         String tag = data.get("tag");
         if (title == null || tag == null) return;

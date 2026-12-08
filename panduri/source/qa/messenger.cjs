@@ -30,14 +30,14 @@ async function mount(page,lang='en'){
   });
   await page.locator('.ms-messages .cm-msg').first().waitFor();await page.waitForTimeout(600);
 }
-if(require.main===module)(async()=>{const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});try{
+if(require.main===module)(async()=>{const browser=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});try{
   const errors=[];
   for(const [width,height]of [[320,740],[390,844],[820,1180],[1440,900]]){
     const page=await browser.newPage({viewport:{width,height},permissions:['microphone','camera'],serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));await mount(page);
     const bounds=await page.evaluate(()=>{const c=document.querySelector('.ms-composer').getBoundingClientRect(),tools=[...document.querySelectorAll('.ms-tool')].map(b=>b.getBoundingClientRect());return{c:{x:c.x,y:c.y,bottom:c.bottom,right:c.right},toolsFit:tools.every(r=>r.left>=0&&r.right<=innerWidth),overflow:document.documentElement.scrollWidth>innerWidth,dock:getComputedStyle(document.querySelector('.dock')).display};});
     assert.equal(bounds.toolsFit,true,JSON.stringify(bounds));assert.equal(bounds.overflow,false);assert.equal(bounds.dock,'none');assert.ok(bounds.c.bottom<=height);assert.equal(await page.locator('.ms-tool').count(),7);
     await page.screenshot({path:path.join(out,`chat-${width}.png`)});
-    await page.getByRole('button',{name:'Chat details',exact:true}).click();await page.locator('.ms-details-person').waitFor();await page.waitForTimeout(300);assert.equal(await page.getByRole('switch').count(),6);
+    await page.getByRole('button',{name:'Chat details',exact:true}).click();await page.locator('.ms-details-person').waitFor();await page.waitForTimeout(300);assert.equal(await page.getByRole('switch').count(),5);assert.equal(await page.locator('.ms-mute-sel').count()===1,true);
     await page.screenshot({path:path.join(out,`details-${width}.png`)});
     if(width!==390){await page.close();continue;}
     await page.getByRole('button',{name:'Theme',exact:true}).click();await page.getByRole('button',{name:'Ocean',exact:true}).click();assert.equal(await page.locator('.ms-chat').getAttribute('data-chat-theme'),'ocean');
