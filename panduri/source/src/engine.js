@@ -118,7 +118,7 @@ PD.engine = (() => {
     stop(); S.rec = null;
     S.lesson = lesson; S.steps = LS.steps(lesson);
     S.res = S.steps.map(() => ({ attempts: 0, ok: false, first: false, pitchOk: false, partial: 0, off: null, missed: false, dir: null, heard: [] }));
-    S.loop = { a: null, b: null, on: false }; S.passes = []; S.pass = null; S.drill = null; S.suggestedBars = {}; S.bpmOverride = 0; S.lastWrong = -1; S.almostDir = [];
+    S.loop = { a: null, b: null, on: false }; S.passes = []; S.pass = null; S.drill = null; S.lastLoopBars = []; S.suggestedBars = {}; S.bpmOverride = 0; S.lastWrong = -1; S.almostDir = [];
     S.finished = false; S.now = 0; S.cur = 0; S.waiting = false; S.ci = null; S.autoplay = false; S.startedAt = 0; S.loadingRef = 0; S.stepMode = false; S.heatBars = {}; S.streak = 0; S.bestStreak = 0; S.extra = 0; S.onStr = [];
     if (opts) configure(opts);
     reanchor(); PD.audio.ref.unload(); PD.media.load(lesson); PD.samples.preload(lesson); S.tempoDowns = {};
@@ -170,7 +170,7 @@ PD.engine = (() => {
   function stop() { S.playing = false; S.ci = null; if (S.loadingRef) { S.loadingRef = 0; emit('loadingRef', false); } emit('state'); }
   function endCountIn() { if (!S.ci) return; S.anchorTime = S.ci.t0 + S.ci.n * S.ci.sp; S.anchorBeat = S.now; S.nextClick = Math.ceil(S.now - 1e-6); S.gi = S.ci.gi != null ? S.ci.gi : null; S.ci = null; emit('count', 0); }
   function toggle() { S.playing ? stop() : play(); }
-  function restart() { seek(S.loop.on ? S.loop.a : 0); S.passes = []; S.pass = { first: 0, total: 0, wrong: 0 }; S.extra = 0; S.streak = 0; S.bestStreak = 0; S.heatBars = {}; S.onStr = []; S.startedAt = 0; if (!S.playing) play(); }
+  function restart() { seek(S.loop.on ? S.loop.a : 0); S.passes = []; S.lastLoopBars = []; S.pass = { first: 0, total: 0, wrong: 0 }; S.extra = 0; S.streak = 0; S.bestStreak = 0; S.heatBars = {}; S.onStr = []; S.startedAt = 0; if (!S.playing) play(); }
 
   /* ---------- transport tick (timer-driven) ---------- */
   function tick() {
@@ -211,7 +211,7 @@ PD.engine = (() => {
     if (!S.metro && !S.rec) return;
     const sp = S.stepMode ? 2.5 : 1, ahead = .12, limit = beatOf(clock() + ahead, sp);
     const st = S.steps[S.cur], stop = waitEff() && st ? st.t + 1e-6 : 1e9, times = [];
-    while (S.nextClick != null && S.nextClick <= limit && S.nextClick <= stop) {
+    while (S.nextClick != null && S.nextClick <= limit && S.nextClick <= stop && (!S.drill?.focus || S.nextClick < S.loop.b - 1e-6)) {
       const at = timeOf(S.nextClick, sp);
       if (at >= clock() - .01) { PD.audio.click(at, S.nextClick % bpb() === 0); times.push(at); }
       S.nextClick++;
@@ -256,7 +256,7 @@ PD.engine = (() => {
   }
   function missPass() {
     let st = S.steps[S.cur];
-    while (st && secs(st.t, S.now) > LATE + MISS_GRACE) {
+    while (st && (!S.drill?.focus || st.t < S.loop.b - 1e-6) && secs(st.t, S.now) > LATE + MISS_GRACE) {
       if (S.autoPause) { S.now = st.t; S.waiting = true; S.anchorBeat = S.now; S.anchorTime = clock(); hint('h.missed', { e: label(st) }, 'fix', 4000); return; }
       missOne(st); st = S.steps[S.cur];
     }
@@ -284,6 +284,7 @@ PD.engine = (() => {
     const tb = inp && inp.t ? beatOf(inp.t) : S.now;
     let best = -1, bd = 1e9;
     for (let i = S.cur; i < S.steps.length; i++) {
+      if (S.drill?.focus && S.steps[i].t >= S.loop.b - 1e-6) break;
       const dt = secs(tb, S.steps[i].t);           // > 0: the step is still ahead of the sound
       if (dt > EARLY) break;
       if (dt >= -LATE && Math.abs(dt) < bd) { bd = Math.abs(dt); best = i; }
@@ -442,19 +443,28 @@ PD.engine = (() => {
 
   /* ---------- passes, drills, results ---------- */
   function endPass() {
-    if (!S.pass || !S.pass.total) return;
-    const p = Math.round(100 * S.pass.first / S.pass.total);
+    const focus = S.drill?.focus;
+    if (!focus && S.loop.on) {
+      const rows = barFeedback().filter(b => b.b > S.loop.a + 1e-6 && b.a < S.loop.b - 1e-6);
+      if (rows.length) S.lastLoopBars = rows;
+    }
+    if (!focus && (!S.pass || !S.pass.total)) return;
+    // A retry needs accurate timing, not just first-attempt note recognition.
+    const attempt = focus && barFeedback(true).find(b => b.bar === focus.bar);
+    const p = attempt ? Math.round(100 * attempt.clean / attempt.total) : Math.round(100 * (S.pass?.first || 0) / (S.pass?.total || 1));
+    const passBpm = attempt ? bpm() : null;
     S.passes.push(p); S.passes = S.passes.slice(-8); emit('pass', p);
     if (S.drill && S.drill.ladder) {
       const L = S.drill.ladder, n = S.passes.length;
       if (n >= 2 && S.passes[n - 1] >= L.thr && S.passes[n - 2] >= L.thr) {
         if (L.bpm < L.to) { L.bpm = Math.min(L.to, L.bpm + L.step); S.bpmOverride = L.bpm; reanchor(); S.passes = []; hint('h.ladderUp', { b: L.bpm }, 'ok', 2600); emit('ladder', L); emit('state'); }
-        else endDrill(true);
+        else if (!focus) endDrill(true);
       } else if (p < L.low) {
         const nb = Math.max(L.from, L.bpm - L.step);
         if (nb < L.bpm) { L.bpm = nb; S.bpmOverride = nb; reanchor(); S.passes = []; hint('h.ladderDown', { b: nb }, 'info', 2600); emit('ladder', L); emit('state'); }
         else hint('h.ladderHold', { b: L.bpm }, 'info', 1800);
       } else hint('h.ladderHold', { b: L.bpm }, 'info', 1600);
+      if (attempt) emit('barPass', { baseline: focus, attempt, bpm: passBpm });
       return;
     }
     // smart tempo while looping a section: three clean passes → +5 BPM; two weak ones → −5 BPM
@@ -472,7 +482,11 @@ PD.engine = (() => {
     }
   }
   function drill(a, b, opts) {
-    S.drill = { prev: { tempo: S.tempo, wait: S.wait, mode: S.mode, loop: Object.assign({}, S.loop), bpmOverride: S.bpmOverride }, goalTempo: S.tempo, a, b };
+    S.lastLoopBars = [];
+    S.drill = { prev: { tempo: S.tempo, wait: S.wait, mode: S.mode, loop: Object.assign({}, S.loop), bpmOverride: S.bpmOverride, stepMode: S.stepMode, autoPause: S.autoPause }, goalTempo: S.tempo, a, b };
+    if (opts?.focus) {
+      S.drill.focus = opts.focus; S.mode = 'practice'; S.wait = false; S.stepMode = false; S.autoPause = false;
+    }
     if (S.mode === 'perform') S.mode = opts && opts.wait ? 'learn' : 'practice';   // a drill is practice: waiting, help and a count-in
     if (opts && opts.ladder) { const L = opts.ladder; S.drill.ladder = { from: L.from, bpm: L.from, step: L.step || 6, to: L.to, thr: L.thr || 90, low: L.low || 70 }; S.bpmOverride = L.from; }
     else { S.tempo = opts && opts.tempo || Math.max(.4, S.tempo - .2); }
@@ -483,15 +497,54 @@ PD.engine = (() => {
   function endDrill(done) {
     const d = S.drill; if (!d) return; S.drill = null;
     S.tempo = d.prev.tempo; S.wait = d.prev.wait; if (d.prev.mode) S.mode = d.prev.mode; S.loop = d.prev.loop; S.bpmOverride = d.prev.bpmOverride || 0; if (!S.loop.on) S.loop = { a: null, b: null, on: false };
+    if (d.focus) { S.stepMode = d.prev.stepMode; S.autoPause = d.prev.autoPause; }
     if (done) hint('h.drillDone', null, 'ok', 3000);
     seek(0); emit('drill', null); emit('state');
   }
-  function loopBars(a, b) { S.loop = { a, b, on: true }; S.passes = []; seek(a); S.pass = { first: 0, total: 0, wrong: 0 }; emit('state'); if (!S.playing) play(); }
+  function loopBars(a, b) { S.loop = { a, b, on: true }; S.passes = []; S.lastLoopBars = []; seek(a); S.pass = { first: 0, total: 0, wrong: 0 }; emit('state'); if (!S.playing) play(); }
   function repeatMeasure() { const b = Math.floor(S.now / bpb()); loopBars(b * bpb(), (b + 1) * bpb()); }
   function repeatPhrase() { const s = sectionAt(S.now); loopBars(s.from, s.to); }
   function repeatMistake() { if (S.lastWrong < 0) return false; const b = Math.floor(S.steps[S.lastWrong].t / bpb()); loopBars(b * bpb(), (b + 1) * bpb()); return true; }
   function sectionAt(b) { const ss = S.lesson.sections; return ss.find(x => b >= x.from && b < x.to) || ss[ss.length - 1] || { from: 0, to: endBeat(), name: { ka: '', en: '' } }; }
 
+  /** Per-measure feedback from judged events. Ambiguous microphone reads are not wrong notes. */
+  function barFeedback(completeFocus = false) {
+    const width = bpb(), end = endBeat();
+    if (!(width > 0)) return [];
+    const data = new Map(), focus = completeFocus && S.drill?.focus;
+    for (const step of S.steps) {
+      const bar = Math.floor((step.t + 1e-6) / width) + 1;
+      if (focus && focus.bar !== bar) continue;
+      const r = S.res[step.i];
+      if (!r || r.unsure || (!r.ok && !r.attempts && !r.missed && !focus)) continue;
+      if (!data.has(bar)) data.set(bar, { bar, a: (bar - 1) * width, b: Math.min(bar * width, end), total: 0, clean: 0, late: 0, early: 0, missed: 0, retry: 0, bpm: bpm() });
+      const summary = data.get(bar);
+      summary.total++;
+      if (r.missed || (!r.ok && !r.attempts)) summary.missed++;
+      else if (r.grade === 'late' && Number.isFinite(r.off)) summary.late++;
+      else if (r.grade === 'early' && Number.isFinite(r.off)) summary.early++;
+      else if (!r.ok || !r.first) summary.retry++;
+      else summary.clean++;
+    }
+    return [...data.values()].filter(bar => bar.b > bar.a);
+  }
+
+  function reviewBars() {
+    return S.loop.on && !S.drill?.focus && S.lastLoopBars?.length ? S.lastLoopBars : barFeedback();
+  }
+
+  function retryBar(bar) {
+    if (!S.lesson || S.autoplay || S.rec || !Number.isInteger(bar) || bar < 1) return false;
+    const baseline = reviewBars().find(b => b.bar === bar);
+    if (!baseline || baseline.clean === baseline.total) return false;
+    const target = Math.max(20, Math.round(S.lesson.bpm));
+    const tried = Math.max(20, Math.min(target, baseline.bpm));
+    const from = Math.min(target, Math.max(20, Math.round(tried * .75)));
+    if (S.drill) endDrill();
+    S.finished = false;
+    drill(baseline.a, baseline.b, { focus: baseline, ladder: { from, to: target, step: 5, thr: 90, low: 60 } });
+    return true;
+  }
   function results() {
     const steps = S.steps, res = S.res, n = Math.max(1, res.filter(r => r.attempts > 0 || r.missed || r.ok).length);   // only steps that were reached
     const judged = res.filter(r => r.attempts > 0 || r.missed);
@@ -543,7 +596,8 @@ PD.engine = (() => {
     const shifts = []; for (let i = 1; i < steps.length; i++) { const a = steps[i - 1], b = steps[i], rb = res[i]; if (a.kind === 'note' && b.kind === 'note' && a.notes[0].f !== b.notes[0].f && (rb.missed || rb.attempts > 1 || (rb.off != null && rb.off > GOOD))) shifts.push(a.notes[0].f + '→' + b.notes[0].f); }
     if (shifts.length) { const c = {}; shifts.forEach(x => c[x] = (c[x] || 0) + 1); const top = Object.keys(c).sort((x, y) => c[y] - c[x])[0]; areas.push({ key: 'r.aShift', vars: { t: top } }); }
     const offsets = steps.map(s => ({ t: s.t, off: res[s.i].off, missed: !!res[s.i].missed }));
-    return { offsets, grades, correct, bestStreak: S.bestStreak || 0, accAcc, extra: S.extra || 0, errors, areas, unsure, pitchSpread, firstTry, pitchAcc, timing, rhythm, consistency, median, early, late, missed, repeated, chordComp, dirAcc, heat, best, worst, tempo: bpm(), tempoPct: Math.round(bpm() / S.lesson.bpm * 100), waited: waitEff() && offs.length < 2, notes: steps.length, attempts, input: S.input };
+    const barIssues = reviewBars().filter(b => b.clean < b.total).sort((a, b) => (b.total - b.clean) - (a.total - a.clean) || b.missed - a.missed || a.bar - b.bar);
+    return { barIssues, offsets, grades, correct, bestStreak: S.bestStreak || 0, accAcc, extra: S.extra || 0, errors, areas, unsure, pitchSpread, firstTry, pitchAcc, timing, rhythm, consistency, median, early, late, missed, repeated, chordComp, dirAcc, heat, best, worst, tempo: bpm(), tempoPct: Math.round(bpm() / S.lesson.bpm * 100), waited: waitEff() && offs.length < 2, notes: steps.length, attempts, input: S.input };
   }
   function finish() {
     stop(); S.finished = true;
@@ -631,7 +685,7 @@ PD.engine = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.playing && !S.rec) { stop(); emit('autopause'); } });
 
   return {
-    S, ASSIST, flags, load, configure, play, stop, toggle, restart, seek, input, showMe, drill, endDrill, repeatMeasure, repeatPhrase, repeatMistake, loopBars,
+    S, ASSIST, flags, load, configure, play, stop, toggle, restart, seek, input, showMe, drill, endDrill, repeatMeasure, repeatPhrase, repeatMistake, loopBars, retryBar,
     results, record, undoRecord, stopRecord, quantize, sectionAt, label, assist, bpm, bps, bpb, endBeat, waitEff, tick,
     beatAt, clock, W, Wi, rf, secs, saveRun,
     /** leave the lesson completely: nothing keeps running in the background */
@@ -657,7 +711,7 @@ PD.engine = (() => {
     setAutoDemo(v) { S.autoDemo = v; PD.store.set('autoDemo', v); },
     setLoopA() { S.loop.a = Math.floor(S.now); if (S.loop.b != null && S.loop.b <= S.loop.a) S.loop.b = null; emit('state'); },
     setLoopB() { S.loop.b = Math.ceil(S.now + .01); if (S.loop.a == null || S.loop.a >= S.loop.b) S.loop.a = Math.max(0, S.loop.b - bpb()); emit('state'); },
-    clearLoop() { S.loop = { a: null, b: null, on: false }; emit('state'); },
-    toggleLoop() { if (S.loop.a == null || S.loop.b == null) { const s = sectionAt(S.now); S.loop.a = s.from; S.loop.b = s.to; } S.loop.on = !S.loop.on; if (S.loop.on) { S.passes = []; seek(S.loop.a); } emit('state'); }
+    clearLoop() { S.loop = { a: null, b: null, on: false }; S.lastLoopBars = []; emit('state'); },
+    toggleLoop() { if (S.loop.a == null || S.loop.b == null) { const s = sectionAt(S.now); S.loop.a = s.from; S.loop.b = s.to; } S.loop.on = !S.loop.on; if (S.loop.on) { S.passes = []; S.lastLoopBars = []; seek(S.loop.a); } emit('state'); }
   };
 })();

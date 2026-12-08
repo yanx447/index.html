@@ -124,7 +124,7 @@ PD.community = (() => {
     if (param === 'calls') return PD.calls.page(w);
     if (!(C.profile && C.profile.display_name)) {
       const nm = h('input', { class: 'input', autocomplete: 'name', placeholder: t('cm.yourName'), 'aria-label': t('cm.yourName'), value: PD.account.profile.name || '' });
-      return gate(h('div', { class: 'cm-name' }, [h('p', { 'data-t': 'cm.needName' }), h('div', { class: 'row' }, [nm, h('button', { class: 'btn primary', 'data-t': 'cm.save', onclick: async () => { const v = nm.value.trim(); if (!v) return nm.focus(); try { await C.db.update('profiles', { id: 'eq.' + C.uid }, { display_name: v }); await C.loadProfile(); PD.app.render(); } catch (e) { PD.ui.toast(err(e)); } } })])]));
+      return gate(h('div', { class: 'cm-name' }, [h('p', { 'data-t': 'cm.needName' }), h('div', { class: 'row' }, [nm, h('button', { class: 'btn primary', 'data-t': 'cm.save', onclick: async () => { const v = nm.value.trim(); if (!v) return nm.focus(); try { await C.db.update('profiles', { id: 'eq.' + C.uid }, { display_name: v }); await C.loadProfile(); PD.app.render(); } catch (e) { PD.ui.toast(PD.staff.reserved(e) ? t('adm.reserved') : err(e)); } } })])]));
     }
     if (param === 'reports') {   // the owner's open reports; a „new report" notification opens here
       const box = h('div', { class: 'cm-body' });
@@ -196,7 +196,7 @@ PD.community = (() => {
         const what = r.last_body || (r.last_kind ? t({ file:'ms.file', photo: 'cm.mPhoto', video: 'cm.mVideo', audio: 'cm.mAudio', post: 'cm.mPost', sticker: 'cm.mSticker', gif: 'cm.mGif' }[r.last_kind] || 'cm.mPost') : '');
         list.appendChild(h('button', { class: 'cm-crow' + (r.unread ? ' new' : ''), role: 'listitem', onclick: () => PD.app.go('community', 'c:' + r.id + ':' + (r.other_name || r.other_nick || '')) }, [
           r.other ? h('span', { class: 'cm-toprof', title: t('ms.viewProfile'), onclick: e => { e.stopPropagation(); PD.app.go('community', 'u:' + r.other); } }, [face(r.other_avatar, r.other_name || r.other_nick, online(seen.get(r.other)))]) : face(r.other_avatar, r.other_name || r.other_nick, online(seen.get(r.other))),   // the photo opens the profile, the row the chat
-          h('span', { class: 'grow' }, [h('b', { text: r.other_name || (r.other_nick ? '@' + r.other_nick : '—') }), h('small', {}, [h('span', { class: 'cm-last', text: (r.last_sender === C.uid ? t('cm.you') + ': ' : '') + what.replace(/:(panduri|doli|salamuri):/g, (_, name) => t('ck.' + name)) }), h('span', { class: 'cm-ago', text: ' · ' + ago(r.last_at) })])]),
+          h('span', { class: 'grow' }, [h('b', {}, [r.other_name || (r.other_nick ? '@' + r.other_nick : '—'), PD.staff.tag(r.other)]), h('small', {}, [h('span', { class: 'cm-last', text: (r.last_sender === C.uid ? t('cm.you') + ': ' : '') + what.replace(/:(panduri|doli|salamuri):/g, (_, name) => t('ck.' + name)) }), h('span', { class: 'cm-ago', text: ' · ' + ago(r.last_at) })])]),
           r.unread ? h('i', { class: 'cm-udot', 'aria-label': t('cm.unread', { n: r.unread }) }) : h('span', { class: 'cm-cam', 'aria-hidden': 'true', html: ic.chevron })]));
         holdToPeek(list.lastChild, () => peekRow(r));
       });
@@ -218,7 +218,7 @@ PD.community = (() => {
       PD.ui.sheet((b, close) => {
         b.append(h('h2', { 'data-t': 'cm.newChat' }), h('button', {class:'btn small',text:t('ms.group'),onclick:()=>{close();PD.messenger.createGroup();}}));
         if (!fr.length) { b.append(h('p', { class: 'muted', 'data-t': 'fd.noFriendsYet' }), h('button', { class: 'btn primary', 'data-t': 'cm.addFriends', onclick: () => { close(); PD.app.go('community', 'friends'); } })); return; }
-        b.append(h('div', { class: 'cm-clist' }, fr.map(x => { const nm = x.display_name || '@' + x.nickname; return h('button', { class: 'cm-crow', onclick: () => { close(); openChat(x.id, nm); } }, [face(x.avatar_url, nm, online(x.last_seen)), h('span', { class: 'grow' }, [h('b', { text: nm }), h('small', { text: '@' + (x.nickname || '') })])]); })));
+        b.append(h('div', { class: 'cm-clist' }, fr.map(x => { const nm = x.display_name || '@' + x.nickname; return h('button', { class: 'cm-crow', onclick: () => { close(); openChat(x.id, nm); } }, [face(x.avatar_url, nm, online(x.last_seen)), h('span', { class: 'grow' }, [h('b', {}, [nm, PD.staff.tag(x.id)]), h('small', { text: '@' + (x.nickname || '') })])]); })));
       });
     }
     q.addEventListener('input', paint);
@@ -328,13 +328,36 @@ PD.call = (() => {
   async function start(conv,name,video=true){if(cur||starting)return;if(!window.RTCPeerConnection||!navigator.mediaDevices?.getUserMedia){PD.ui.toast(t('cl.unavailable'));return;}starting=true;let s;try{if(PD.practice.active)PD.practice.close(true);const rows=await C.signal.since(conv,0);const call=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);s=session(conv,name,'caller',rows.at(-1)?.id||0,video,call);if(!await s.open())return;await s.send('ring',{name:PD.account.profile.name||'',video});if(s.ended)return;s.ring();const offer=await s.pc.createOffer();await s.pc.setLocalDescription(offer);await s.send('offer',{type:offer.type,sdp:offer.sdp});s.flush();s.noAnswer=setTimeout(()=>{if(!s.ended&&!s.pc.currentRemoteDescription){s.fail('timeout');PD.ui.toast(t('cl.noAnswer'));}},45000);s.poll();}catch(e){if(!s?.ended)PD.ui.toast(e.name==='NotAllowedError'?t('cl.permission'):PD.community.util.err(e));s?.end(true);}finally{starting=false;}}
   async function accept(conv,name,ringId,video=true,callId){if(cur||starting)return;if(!window.RTCPeerConnection||!navigator.mediaDevices?.getUserMedia){PD.ui.toast(t('cl.unavailable'));return;}starting=true;let s;try{if(PD.practice.active)PD.practice.close(true);s=session(conv,name,'callee',ringId-1,video,callId);if(!await s.open())return;s.noAnswer=setTimeout(()=>{if(!s.ended&&s.pc.connectionState!=='connected')s.fail();},45000);s.poll();}catch(e){if(!s?.ended)PD.ui.toast(e.name==='NotAllowedError'?t('cl.permission'):PD.community.util.err(e));s?.end(true);}finally{starting=false;}}
   function dismissRing(){if(!incoming)return;clearTimeout(incoming.timer);incoming.silence?.();incoming.box.remove();incoming=null;}
+  const sameViewer = uid => !!C.session && C.uid === uid;
+  // An answer from this account can come from any of its devices. An unrelated call must not dismiss this ring.
+  function ringSettled(r, rows, uid) {
+    const id = r.payload?.call;
+    return rows.some(s => {
+      const signalId = s.payload?.call;
+      if (signalId && signalId !== id) return false;
+      return s.kind === 'end' || s.kind === 'busy' ||
+        (s.kind === 'answer' && s.sender === uid && (!id || signalId === id));
+    });
+  }
   async function checkRing(){if(!C.configured||!C.session||document.hidden||checkingRing)return;checkingRing=true;const checkingUid=C.uid;try{
-    if(incoming){const rows=await C.signal.since(incoming.r.conversation_id,incoming.r.id);if(rows.some(r=>['end','busy'].includes(r.kind)&&(!r.payload?.call||r.payload.call===incoming.r.payload?.call)))dismissRing();}
-    const q={kind:'eq.ring',sender:'neq.'+C.uid,select:'id,conversation_id,payload,created_at',order:'id.desc',limit:'1'};if(ringMark!=null)q.id='gt.'+ringMark;
-    const rows=await C.db.select('call_signals',q),r=rows?.[0];if(C.uid!==checkingUid)return;if(ringMark==null)ringMark=0;if(!r)return;ringMark=r.id;if(Date.now()-new Date(r.created_at).getTime()>45000)return;
-    if(cur||starting||incoming){C.signal.send(r.conversation_id,'busy',{call:r.payload?.call,reason:'busy'}).catch(()=>{});return;}
-    // Also ignore an ended call that arrived between the two polling ticks.
-    const pref=await C.chat.state(r.conversation_id).catch(()=>null);if(C.uid!==checkingUid||!C.session)return;if(cur||starting||incoming){C.signal.send(r.conversation_id,'busy',{call:r.payload?.call,reason:'busy'}).catch(()=>{});return;}const signals=await C.signal.since(r.conversation_id,r.id);if(signals.some(s=>['end','busy'].includes(s.kind)&&(!s.payload?.call||s.payload.call===r.payload?.call)))return;
+    const current = incoming;
+    if(current){
+      const rows = await C.signal.since(current.r.conversation_id,current.r.id);
+      if(!sameViewer(checkingUid))return;
+      if(incoming === current && ringSettled(current.r,rows,checkingUid))dismissRing();
+    }
+    const q={kind:'eq.ring',sender:'neq.'+checkingUid,select:'id,conversation_id,payload,created_at',order:'id.desc',limit:'1'};if(ringMark!=null)q.id='gt.'+ringMark;
+    const rows=await C.db.select('call_signals',q),r=rows?.[0];if(!sameViewer(checkingUid))return;if(ringMark==null)ringMark=0;if(!r)return;
+    if(Date.now()-new Date(r.created_at).getTime()>45000){ringMark=r.id;return;}
+    const id = r.payload?.call;
+    if(incoming?.r.id === r.id || (id && cur?.callId === id)){ringMark=r.id;return;}
+    const pref=cur||starting||incoming?null:await C.chat.state(r.conversation_id).catch(()=>null);
+    if(!sameViewer(checkingUid)||document.hidden)return;
+    const signals=await C.signal.since(r.conversation_id,r.id);
+    if(!sameViewer(checkingUid)||document.hidden)return;
+    ringMark=r.id;
+    if(ringSettled(r,signals,checkingUid))return;
+    if(cur||starting||incoming){C.signal.send(r.conversation_id,'busy',{call:id,reason:'busy'}).catch(()=>{});return;}
     const name=r.payload?.name||'—',video=r.payload?.video!==false;
     const box=h('div',{class:'ring',role:'dialog','aria-label':t('cl.incoming',{n:name})},[h('span',{class:'ring-ic',html:video?ic.video:PD.messenger.icons.phone}),h('b',{text:t('cl.incoming',{n:name})}),h('div',{class:'row'},[
       h('button',{class:'btn primary',text:t('cl.accept'),onclick:()=>{dismissRing();accept(r.conversation_id,name,r.id,video,r.payload?.call);}}),
@@ -343,12 +366,15 @@ PD.call = (() => {
   /** the phone's own call screen answered or declined: find the ring and go on as if it was answered here */
   async function fromNative(callId,action){if(!C.session||!/^[A-Za-z0-9-]{8,64}$/.test(callId||''))return;
     if(action==='end'){if(cur&&cur.callId===callId)cur.end(true);return;}   // hung up on the phone's own call screen
+    const viewer = C.uid;
     try{
-    const r=(await C.db.select('call_signals',{kind:'eq.ring','payload->>call':'eq.'+callId,select:'id,conversation_id,sender,payload,created_at',limit:'1'}))?.[0];if(!r||r.sender===C.uid)return;
+    const r=(await C.db.select('call_signals',{kind:'eq.ring','payload->>call':'eq.'+callId,select:'id,conversation_id,sender,payload,created_at',limit:'1'}))?.[0];if(!sameViewer(viewer)||!r||r.sender===viewer)return;
+    if(action==='show'){PD.app.go('community','c:'+r.conversation_id+':'+(r.payload?.name||''));if(incoming?.r.id!==r.id)ringMark=null;checkRing();return;}   // Android's full-screen notification opens the in-app answer controls
     if(incoming?.r?.payload?.call===callId)dismissRing();
     if(action==='decline'){C.signal.send(r.conversation_id,'busy',{call:callId,reason:'decline'}).catch(()=>{});return;}
-    if(action==='show'){PD.app.go('community','c:'+r.conversation_id+':'+(r.payload?.name||''));ringMark=null;checkRing();return;}   // the locked phone's full-screen ring: the app's own Answer / Decline
-    const st=await C.db.rpc('call_status',{call_ref:callId}).catch(()=>'ringing');if(st&&st!=='ringing'){PD.nativeCall?.ended(callId);PD.ui.toast(t('cl.ended'));return;}
+    const st=await C.db.rpc('call_status',{call_ref:callId}).catch(()=>'ringing');
+    if(!sameViewer(viewer)||(cur&&cur.callId===callId))return;
+    if(st&&st!=='ringing'){PD.nativeCall?.ended(callId);PD.ui.toast(t('cl.ended'));return;}
     PD.app.go('community','c:'+r.conversation_id+':'+(r.payload?.name||''));accept(r.conversation_id,r.payload?.name||'—',r.id,r.payload?.video!==false,callId);
   }catch(_){}}
   function watch(){clearInterval(ringPoll);dismissRing();ringMark=null;if(!C.session){cur?.end(false);return;}ringPoll=setInterval(checkRing,2500);checkRing();}

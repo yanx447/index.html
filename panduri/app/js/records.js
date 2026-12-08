@@ -428,7 +428,7 @@ PD.records = (() => {
       podium.append(h('button', { class: 'rk-pcol p' + n + (r.me ? ' me' : ''), type: 'button', role: 'listitem', onclick: () => openProfile(r.user_id), 'aria-label': '#' + r.rank + ' ' + nameOf(r) + ' · ' + unit(cat, r.value) }, [
         r.rank === 1 ? h('span', { class: 'rk-crown', html: ICON.crown.replace(/20/g, '30') }) : null,
         h('span', { class: 'rk-pav' }, [face(r.avatar_url, nameOf(r), 'big'), r.medal ? h('span', { class: 'rk-pmed', html: medal(r.medal, rarityOf(r.medal), true, 22) }) : null].filter(Boolean)),
-        h('b', { class: 'rk-pname', text: nameOf(r) }),
+        h('b', { class: 'rk-pname' }, [nameOf(r), PD.staff.tag(r.user_id)]),
         h('small', { class: 'rk-pmeta', text: [r.nickname ? '@' + r.nickname : '', t('rk.u.lv', { n: r.level || 0 })].filter(Boolean).join(' · ') }),
         h('span', { class: 'rk-pval', text: unit(cat, r.value) }),
         h('div', { class: 'rk-ped' }, [h('b', { text: String(r.rank) })])].filter(Boolean)));
@@ -454,7 +454,7 @@ PD.records = (() => {
     return h('button', { class: 'rk-row' + (r.me ? ' me' : ''), type: 'button', role: 'listitem', onclick: () => openProfile(r.user_id) }, [
       h('span', { class: 'rk-rank', text: String(r.rank) }),
       face(r.avatar_url, nameOf(r)),
-      h('span', { class: 'rk-who' }, [h('span', { class: 'rk-nm' }, [h('b', { text: nameOf(r) }), r.vip ? h('i', { class: 'rk-vip', text: t('rk.vip') }) : null, r.medal ? h('span', { class: 'rk-mm', title: t('rk.a.' + r.medal), html: medal(r.medal, rarityOf(r.medal), true, 18) }) : null].filter(Boolean)),
+      h('span', { class: 'rk-who' }, [h('span', { class: 'rk-nm' }, [h('b', { text: nameOf(r) }), PD.staff.tag(r.user_id), r.vip ? h('i', { class: 'rk-vip', text: t('rk.vip') }) : null, r.medal ? h('span', { class: 'rk-mm', title: t('rk.a.' + r.medal), html: medal(r.medal, rarityOf(r.medal), true, 18) }) : null].filter(Boolean)),
         h('small', { text: [r.nickname ? '@' + r.nickname : '', t('rk.u.lv', { n: r.level || 0 })].filter(Boolean).join(' · ') })]),
       changeEl(r.change),
       h('span', { class: 'rk-val', text: unit(cat, r.value) })].filter(Boolean));
@@ -603,7 +603,7 @@ PD.records = (() => {
           e.currentTarget.disabled = true;
           try { await rpc('challenge_send', { p_to: f.id, p_session: sessionId }); PD.ui.toast(t('rk.ch.sent')); close(); }
           catch (er) { e.currentTarget.disabled = false; PD.ui.toast(/already-sent/.test(er.message || '') ? t('rk.sh.already') : /slow-down/.test(er.message || '') ? t('rk.sh.slow') : t('rk.err')); }
-        } }, [face(f.avatar_url, f.display_name), h('span', { class: 'rk-who' }, [h('b', { text: f.display_name || '@' + f.nickname }), h('small', { text: (f.nickname ? '@' + f.nickname + ' · ' : '') + t('rk.u.lv', { n: f.level || 0 }) })])])));
+        } }, [face(f.avatar_url, f.display_name), h('span', { class: 'rk-who' }, [h('b', {}, [f.display_name || '@' + f.nickname, PD.staff.tag(f.id)]), h('small', { text: (f.nickname ? '@' + f.nickname + ' · ' : '') + t('rk.u.lv', { n: f.level || 0 }) })])])));
       } catch (e) { list.innerHTML = ''; list.append(h('p', { text: t('rk.err') })); }
     });
   }
@@ -684,7 +684,7 @@ PD.records = (() => {
     if (!signed()) return null;
     rpc('lb_community').then(d => {
       box.lastChild.remove();
-      const person = (r, sub) => h('button', { class: 'rk-cp', type: 'button', onclick: () => openProfile(r.user_id) }, [face(r.avatar_url || r.avatar, r.display_name || r.name), h('b', { text: r.display_name || r.name || (r.nickname || r.nick ? '@' + (r.nickname || r.nick) : '—') }), h('small', { text: sub })]);
+      const person = (r, sub) => h('button', { class: 'rk-cp', type: 'button', onclick: () => openProfile(r.user_id) }, [face(r.avatar_url || r.avatar, r.display_name || r.name), h('b', {}, [r.display_name || r.name || (r.nickname || r.nick ? '@' + (r.nickname || r.nick) : '—'), PD.staff.tag(r.user_id)]), h('small', { text: sub })]);
       const strip = (key, items) => { if (!items.length) return; box.append(h('h3', { text: t(key) }), h('div', { class: 'rk-strip' }, items)); };
       strip('rk.cm.week', (d.week || []).map(r => person(r, '#' + r.rank + ' · ' + unit('xp', r.value))));
       strip('rk.cm.champs', (d.champions || []).map(r => person(r, t(r.kind === 'month' ? 'rk.cm.champM' : 'rk.cm.champW'))));

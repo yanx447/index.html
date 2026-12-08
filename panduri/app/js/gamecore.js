@@ -79,17 +79,18 @@ PD.gameCore = (() => {
       s,
       hit(g, off, cents, bonus) { s[g]++; s.combo++; if (s.combo > s.maxCombo) s.maxCombo = s.combo; if (off != null) s.offs.push(off); if (cents != null) s.cents.push(cents); const p = Math.round(((POINTS[g] || 0) + (bonus || 0)) * mult(s.combo)); s.score += p; return p; },
       miss(wrong) { s.miss++; s.combo = 0; if (wrong) s.wrong++; },
-      unsure() { s.unsure++; },
+      unsure() { s.unsure++; s.combo = 0; },
       extra() { s.extra++; },
       accent(ok) { if (ok == null) return; s.acc.n++; if (ok) s.acc.ok++; }
     };
   }
-  /** the result of a round. total = notes in the chart. Accuracy leaves out notes not heard clearly; when most
-      notes were not heard the round earns no stars and is not called failed (the microphone was the problem) */
+  /** Every chart target is worth the same, including missed and uncertain targets. An uncertain sound
+      isn't called wrong, but cannot inflate accuracy, stars, or a streak. */
   function result(s, total, D) {
     const judged = s.perfect + s.great + s.good + s.miss, hits = s.perfect + s.great + s.good;
-    const acc = judged ? (s.perfect * WEIGHT.perfect + s.great * WEIGHT.great + s.good * WEIGHT.good) / judged : null;
-    const heard = total ? judged / total : 0;
+    const denominator = Math.max(total || 0, judged);
+    const acc = denominator ? (s.perfect * WEIGHT.perfect + s.great * WEIGHT.great + s.good * WEIGHT.good) / denominator : null;
+    const heard = total ? Math.min(1, judged / total) : 0;
     const lowHeard = total > 0 && heard < .5;
     const stars = lowHeard || acc == null ? 0 : acc >= .9 ? 3 : acc >= .75 ? 2 : acc >= .5 ? 1 : 0;
     const mean = s.offs.length ? s.offs.reduce((a, b) => a + b, 0) / s.offs.length : null;
@@ -98,7 +99,7 @@ PD.gameCore = (() => {
     return {
       score: s.score, acc, stars, hits, judged, total, heard, lowHeard, passed: stars >= 1,
       perfect: s.perfect, great: s.great, good: s.good, miss: s.miss, unsure: s.unsure, extra: s.extra, wrong: s.wrong, maxCombo: s.maxCombo,
-      pitchAcc: judged ? hits / judged : null, timing, meanOff: mean, sdOff: sd,
+      pitchAcc: denominator ? hits / denominator : null, timing, meanOff: mean, sdOff: sd,
       accentAcc: s.acc.n ? s.acc.ok / s.acc.n : null, accentN: s.acc.n,
       centsMean: s.cents.length ? s.cents.reduce((a, b) => a + Math.abs(b), 0) / s.cents.length : null
     };
@@ -109,9 +110,10 @@ PD.gameCore = (() => {
      pitch it matches; failing that, a confident wrong pitch counts against the nearest note. A note becomes a miss once
      its window has passed — after a grace for the detector, which reports a pitch ~0.13–0.28 s after the stroke. */
   const GRACE = .32;
-  function noteMatcher(chart, D, sc) {
+  function noteMatcher(chart, D, sc, options = {}) {
     const st = chart.map(() => ({ res: null, uns: false }));
-    let first = 0, pend = [], rung = [];   // strokes heard whose pitch is still on its way; right notes still ringing
+    let first = 0, pend = [], rung = [];
+    const resolved = []; // one detector timestamp can settle at most one target
     /* a confident reading of a note played right a moment ago is most likely that string still ringing under a softer new
        one (three notes 180 ms apart on three strings: the detector hears the chord they make) — not heard clearly, not wrong */
     const ringing = (midi, t) => rung.some(x => t - x.t < 1.5 && t >= x.t && Math.abs(midi - x.midi) < .4);
@@ -122,6 +124,7 @@ PD.gameCore = (() => {
       onset(t) { pend.push(t); },
       /** ev: { t (song s), midi, conf, unsure } → { i, grade, off, cents, pts } | { i, miss, kind } | { unsure, i } | { extra } */
       input(ev) {
+        if (!Number.isFinite(ev?.t) || resolved.some(t => Math.abs(t - ev.t) <= .002)) return { extra: true, same: true };
         pend = pend.filter(p => Math.abs(p - ev.t) > .002);
         const cand = live(ev.t);
         if (!cand.length) { sc.extra(); return { extra: true }; }
@@ -130,6 +133,7 @@ PD.gameCore = (() => {
           const sh = sharpAt(D, chart[i].f), p = judgePitch(chart[i].midi, ev, D.cents, sh);
           if (!p.ok) continue;
           const off = ev.t - chart[i].t, tg = timingGrade(off, D);
+          resolved.push(ev.t); if (resolved.length > 32) resolved.shift();
           if (!tg) { st[i].res = 'miss'; sc.miss(false); return { i, miss: true, kind: off < 0 ? 'early' : 'late', off }; }
           const g = gradeOf(tg, p.cents, D.cents, sh);
           st[i].res = g; st[i].off = off; st[i].cents = p.cents; rung.push({ midi: chart[i].midi, t: ev.t }); if (rung.length > 6) rung.shift();
@@ -137,6 +141,7 @@ PD.gameCore = (() => {
         }
         const i = near[0], p = judgePitch(chart[i].midi, ev, D.cents, sharpAt(D, chart[i].f));
         if (p.kind === 'unsure' || ringing(ev.midi, ev.t)) { st[i].uns = true; return { unsure: true, i, ring: p.kind !== 'unsure' }; }
+        resolved.push(ev.t); if (resolved.length > 32) resolved.shift();
         st[i].res = 'miss'; st[i].kind = p.kind; st[i].heard = ev.midi; sc.miss(true);
         return { i, miss: true, kind: p.kind, cents: p.cents, heard: ev.midi };
       },
@@ -146,7 +151,8 @@ PD.gameCore = (() => {
         const out = [];
         pend = pend.filter(p => t - p < GRACE + .1);
         for (let i = first; i < chart.length; i++) {
-          const n = chart[i], wait = pend.some(p => Math.abs(p - n.t) <= D.win) ? GRACE : .06;
+          // A guarded metronome onset can itself be delayed until the pitch arrives.
+          const n = chart[i], wait = options.deferredOnsets || pend.some(p => Math.abs(p - n.t) <= D.win) ? GRACE : .06;
           if (t - n.t <= D.win + wait) break;
           if (!st[i].res) { if (st[i].uns) { st[i].res = 'unsure'; sc.unsure(); out.push({ i, unsure: true }); } else { st[i].res = 'miss'; st[i].kind = 'none'; sc.miss(false); out.push({ i, miss: true, kind: 'none' }); } }
           first = i + 1;
@@ -165,8 +171,35 @@ PD.gameCore = (() => {
     const so = hist.slice().sort((a, b) => a - b), lo = so[Math.floor(so.length * .2)], hi = so[Math.ceil(so.length * .8) - 1];
     return str > Math.max(lo * 1.35, Math.sqrt(lo * hi));
   }
-  function rhythmMatcher(chart, D, sc) {
-    const st = chart.map(() => ({ res: null })), hist = [];
+  // Chord evidence is irrevocably tied to the same attack and the exact expected frequencies.
+  // A detector frame without those expectations cannot confirm a chord.
+  function chordEvidence(expected, ev) {
+    if (!expected?.length || !Array.isArray(ev?.exp) || !Array.isArray(ev.present) ||
+        ev.exp.length !== expected.length || ev.present.length !== expected.length ||
+        !expected.every((f, i) => Number.isFinite(ev.exp[i]) && Math.round(f) === Math.round(ev.exp[i]))) return null;
+    const count = ev.present.filter(x => x === true).length;
+    return { count, full: count === expected.length };
+  }
+
+  function rhythmMatcher(chart, D, sc, options = {}) {
+    const st = chart.map(() => ({ res: null })), hist = [], evidence = [], attacks = [];
+    const expected = options.chord ? chart.map(options.chord) : null;
+    function settle(i, ev) {
+      const row = st[i], p = row.pending, proof = chordEvidence(expected[i], ev);
+      if (!p || !proof) return null;
+      delete row.pending;
+      row.tones = proof.count;
+      if (!proof.full) {
+        row.res = 'miss'; row.kind = 'chord'; sc.miss(true);
+        return { i, miss: true, kind: 'chord', off: p.off, tones: proof.count };
+      }
+      return hit(i, p, proof.count);
+    }
+    function hit(i, { tg, off, accOk }, tones) {
+      sc.accent(accOk);
+      st[i].res = tg; st[i].off = off; st[i].accOk = accOk;
+      return { i, grade: tg, off, accOk, tones, pts: sc.hit(tg, off, null, (accOk ? 15 : 0) + (tones == null ? 0 : options.chordBonus || 0)) };
+    }
     let first = 0, lastOn = -9, groupT = -9;
     // two strokes closer than two windows: each keeps half the gap, so a stroke can never be claimed by its neighbour
     const win = chart.map((x, i) => Math.min(D.win, i ? (x.t - chart[i - 1].t) / 2 : D.win, i < chart.length - 1 ? (chart[i + 1].t - x.t) / 2 : D.win));
@@ -179,19 +212,34 @@ PD.gameCore = (() => {
       st,
       /** ev: { t, strength } → { i, grade, off, accOk, pts } | { i, miss, kind } | { extra } | { same } (the rest of a strum) */
       input(ev) {
-        if (ev.t - lastOn < SPREAD && ev.t - groupT < GROUP) { lastOn = ev.t; return { same: true }; }
-        lastOn = groupT = ev.t;
+        if (!Number.isFinite(ev?.t) || attacks.some(t => Math.abs(t - ev.t) <= .002)) return { same: true };
+        attacks.push(ev.t); if (attacks.length > 32) attacks.shift();
+        if (ev.t < lastOn) { if (lastOn - ev.t < SPREAD) return { same: true }; } // click-guarded attacks can arrive out of order
+        else if (ev.t - lastOn < SPREAD && ev.t - groupT < GROUP) { lastOn = ev.t; return { same: true }; }
+        else lastOn = groupT = ev.t;
         let best = -1, bd = 1e9;
-        for (let i = first; i < chart.length; i++) { const dt = ev.t - chart[i].t; if (-dt > D.win) break; if (!st[i].res && Math.abs(dt) <= win[i] && Math.abs(dt) < bd) { bd = Math.abs(dt); best = i; } }
+        for (let i = first; i < chart.length; i++) { const dt = ev.t - chart[i].t; if (-dt > D.win) break; if (!st[i].res && !st[i].pending && Math.abs(dt) <= win[i] && Math.abs(dt) < bd) { bd = Math.abs(dt); best = i; } }
         const str = ev.strength || 0, heardAcc = accentOf(hist, str);
         if (str) { hist.push(str); if (hist.length > 10) hist.shift(); }
         if (best < 0) { sc.extra(); return { extra: true }; }
         const off = ev.t - chart[best].t, tg = timingGrade(off, D);
         if (!tg) { st[best].res = 'miss'; sc.miss(false); return { i: best, miss: true, kind: off < 0 ? 'early' : 'late', off }; }
         const accOk = heardAcc == null ? null : heardAcc === !!chart[best].acc;
-        sc.accent(accOk);
-        st[best].res = tg; st[best].off = off; st[best].accOk = accOk;
-        return { i: best, grade: tg, off, accOk, pts: sc.hit(tg, off, null, accOk ? 15 : 0) };
+        const p = { t: ev.t, tg, off, accOk };
+        if (!expected) return hit(best, p);
+        st[best].pending = p;
+        const k = evidence.findIndex(x => Math.abs(x.t - ev.t) <= .008 && chordEvidence(expected[best], x));
+        if (k >= 0) return settle(best, evidence.splice(k, 1)[0]);
+        return { i: best, pending: true };
+      },
+      chord(ev) {
+        if (!expected || !Number.isFinite(ev?.t)) return null;
+        const i = st.findIndex(x => x.pending && Math.abs(x.pending.t - ev.t) <= .008);
+        if (i >= 0) return settle(i, ev);
+        // A metronome-guarded onset can arrive after the chord check. Keep a bounded buffer for this case only.
+        if (ev.t < lastOn - .008) return null;
+        evidence.push(ev); if (evidence.length > 16) evidence.shift();
+        return null;
       },
       /* a stroke played exactly on a metronome click is held by the detector until pitched sound follows it
          (so the click itself never counts): its onset arrives up to ~0.28 s late, hence the wait before a miss */
@@ -199,7 +247,11 @@ PD.gameCore = (() => {
         const out = [];
         for (let i = first; i < chart.length; i++) {
           if (t - chart[i].t <= win[i] + .3) break;
-          if (!st[i].res) { st[i].res = 'miss'; sc.miss(false); out.push({ i, miss: true, kind: 'none' }); }
+          if (!st[i].res) {
+            const kind = st[i].pending ? 'chord' : 'none';
+            delete st[i].pending; st[i].res = 'miss'; st[i].kind = kind;
+            sc.miss(false); out.push({ i, miss: true, kind });
+          }
           first = i + 1;
         }
         return out;
@@ -533,7 +585,7 @@ PD.gameCore = (() => {
 
   return {
     hash, rng, DIFF, DIFFS, diff, widen, GRADES, WEIGHT, POINTS, timingGrade, pitchGrade, worse, gradeOf, mult, judgePitch, scorer, result,
-    noteMatcher, rhythmMatcher, accentOf, GRACE, fretSharp, sharpAt, pool, A_ROOT, HOME, CHART_V, phrases, RUSH, rushChart, RB_BPM, RB_CYCLES, measuredTiming, rhythmTiming, rhythmChart,
+    noteMatcher, rhythmMatcher, chordEvidence, accentOf, GRACE, fretSharp, sharpAt, pool, A_ROOT, HOME, CHART_V, phrases, RUSH, rushChart, RB_BPM, RB_CYCLES, measuredTiming, rhythmTiming, rhythmChart,
     MEMORY, MEM_ROUNDS, melody, rhythmMatch, HUNT, HUNT_MODE, huntTargets, CHORD_SETS, chordSet, GAMES,
     KEYS, lkey, empty, norm, record, merge, ACH, stats, newAchievements, dayNum, daily, dailyMet,
     encodeChallenge, decodeChallenge, compare, FLOW, machine, clock, sessionXP, bonusXP

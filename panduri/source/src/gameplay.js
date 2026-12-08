@@ -163,7 +163,7 @@ PD.gameModes = (() => {
     nextOf(S) { return +S.l < G.RUSH.length ? { l: +S.l + 1, d: S.d } : null; },
     create(S) {
       const L = G.RUSH.find(x => x.id === +S.l) || G.RUSH[0], seed = S.opts.seed != null ? S.opts.seed >>> 0 : G.hash('rush:' + L.id);
-      const C = G.rushChart(L.id, S.d, seed), chart = C.chart, D = S.D, M = G.noteMatcher(chart, D, S.sc);
+      const C = G.rushChart(L.id, S.d, seed), chart = C.chart, D = S.D, M = G.noteMatcher(chart, D, S.sc, { deferredOnsets: true });
       const lefty = !!PD.store.get('lefty', false), metro = PD.store.get('gm.metro', true) !== false, order = lefty ? [3, 2, 1] : [1, 2, 3], listen = !!S.opts.listen;
       let pi = 0;
       const res = chart.map(() => null), fx = sparks(S.fx);
@@ -684,7 +684,7 @@ PD.gameModes = (() => {
       const rows = h('div', { style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,460px)' }), skip = h('button', { class: 'btn small quiet', type: 'button', 'data-t': 'gm.cm.skip' });
       const dia = h('div', { class: 'gm-cdia', 'aria-hidden': 'true' });
       wrap.append(h('div', { style: 'display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:0 16px' }, [kick, name, long, dia, rows, skip]));
-      let lastOk = null, nk = null, ci = -1, cur = null, step = 0, wrongStep = 0, busy = false, firstNotes = 0, notesOk = 0, mistakes = 0, chordMist = 0, attempts = 0, okList = [], strumW = 0;
+      let lastOk = null, lastChordT = -Infinity, nk = null, ci = -1, cur = null, step = 0, wrongStep = 0, busy = false, firstNotes = 0, notesOk = 0, firstInChord = 0, mistakes = 0, chordMist = 0, attempts = 0, okList = [], strumW = 0;
       function drawRows() {
         rows.innerHTML = '';
         cur.midis.forEach((m, k) => {
@@ -695,7 +695,7 @@ PD.gameModes = (() => {
       }
       function next() {
         ci++; if (ci >= set.length) { S.finish(); return; }
-        cur = set[ci]; step = 0; wrongStep = 0; chordMist = 0; busy = false; attempts = 0;
+        cur = set[ci]; step = 0; wrongStep = 0; firstInChord = 0; chordMist = 0; busy = false; attempts = 0;
         kick.textContent = t('gm.cm.chordN', { a: ci + 1, b: set.length }); name.textContent = cur.name;
         const lib = TH.chordLibrary().find(x => x.name === cur.name); long.textContent = lib ? TH.chordLong(lib) : '';
         dia.innerHTML = PD.tools && PD.tools.chordDiagram ? PD.tools.chordDiagram({ name: cur.name, frets: cur.frets, fingers: cur.fingers }) : '';
@@ -704,7 +704,7 @@ PD.gameModes = (() => {
         drawRows();
       }
       function chordOk(g) {
-        busy = true; okList.push(cur.name); nk.view.confirm(); S.sc.hit(g); S.hud.score(S.sc.s.score); S.hud.combo(S.sc.s.combo);
+        busy = true; okList.push(cur.name); if (!strum) { notesOk += 3; firstNotes += firstInChord; } nk.view.confirm(); S.sc.hit(g); S.hud.score(S.sc.s.score); S.hud.combo(S.sc.s.combo);
         S.pop(g, t('gm.cm.ok'), null, 60); drawRows(); S.after(1100, next);
       }
       skip.onclick = () => { if (busy || !cur) return; busy = true; S.sc.miss(false); S.hud.combo(0); S.after(200, next); };
@@ -714,20 +714,22 @@ PD.gameModes = (() => {
         start() { next(); },
         frame() { if (nk) nk.view.draw(); S.hud.progress((ci + (busy ? 1 : strum ? 0 : step / 3)) / set.length); },
         onNote(ev) {
-          if (strum || busy || !cur || S.state !== 'playing') return;
+          if (strum || busy || !cur || S.state !== 'playing' || !Number.isFinite(ev?.t) || (lastOk && ev.t <= lastOk.t + .002)) return;
           const p = G.judgePitch(cur.midis[step], ev, tol, G.sharpAt(S.D, cur.frets[step], tol));
           if (!p.ok && p.kind !== 'unsure' && lastOk && ev.t - lastOk.t < 1.5 && ev.t >= lastOk.t && Math.abs(ev.midi - lastOk.midi) < .4) return;   // the last tone still ringing
-          if (p.ok) { lastOk = { midi: cur.midis[step], t: ev.t }; notesOk++; if (!wrongStep) firstNotes++; nk.view.pluck(step + 1, cur.frets[step]); step++; wrongStep = 0; if (step >= 3) chordOk(chordMist ? 'great' : 'perfect'); else { drawRows(); S.hud.say(''); } return; }
+          if (p.ok) { lastOk = { midi: cur.midis[step], t: ev.t }; if (!wrongStep) firstInChord++; nk.view.pluck(step + 1, cur.frets[step]); step++; wrongStep = 0; if (step >= 3) chordOk(chordMist ? 'great' : 'perfect'); else { drawRows(); S.hud.say(''); } return; }
           if (p.kind === 'unsure') { S.say('h.unsure', null, '', 1400); return; }
           wrongStep++; mistakes++; chordMist++; nk.view.wrong(); S.hud.say(t('gm.fh.heard', { p: TH.name(ev.midi) }) + ' · ' + TH.stringName(step + 1) + ': ' + TH.name(cur.midis[step]), 'bad', 1800);
         },
         onChord(ev) {
           if (!strum || busy || !cur || S.state !== 'playing') return;
-          const want = cur.midis.map(m => Math.round(TH.freq(m))).join(','), got = (ev.exp || []).map(Math.round).join(',');
-          if (ev.exp && want !== got) return;   // measured against another chord's notes
-          const pr = ev.present || [], n = pr.filter(Boolean).length; attempts++;
-          if (n >= 3) { strumW += attempts === 1 ? 1 : attempts === 2 ? .75 : .5; chordOk(attempts === 1 ? 'perfect' : attempts === 2 ? 'great' : 'good'); return; }
-          const miss = pr.map((x, k) => x ? null : TH.stringName(k + 1)).filter(Boolean).join(', ');
+          if (!Number.isFinite(ev?.t) || ev.t <= lastChordT + .002) return;
+          const proof = G.chordEvidence(cur.midis.map(m => TH.freq(m)), ev);
+          if (!proof) return;
+          lastChordT = ev.t;
+          const pr = ev.present, n = proof.count; attempts++;
+          if (proof.full) { strumW += attempts === 1 ? 1 : attempts === 2 ? .75 : .5; chordOk(attempts === 1 ? 'perfect' : attempts === 2 ? 'great' : 'good'); return; }
+          const miss = pr.map((x, k) => x === true ? null : TH.stringName(k + 1)).filter(Boolean).join(', ');
           S.hud.say(t('gm.cm.heardN', { k: n }) + (miss ? ' · ' + t('gm.cm.missing', { s: miss }) : ''), 'cu', 2200);
           if (attempts >= 4) { busy = true; S.sc.miss(false); S.hud.combo(0); S.after(900, next); }
         },
@@ -757,6 +759,16 @@ PD.gameModes = (() => {
         : { kind: 'note', b: e0.t, d: e0.d, s: e0.s, f: e0.f, midi: TH.midi(e0.s, e0.f) };
     });
   }
+  function nearestChartTarget(steps, at, win) {
+    if (!Number.isFinite(at)) return null;
+    let lo = 0, hi = steps.length;
+    while (lo < hi) { const k = (lo + hi) >> 1; if (steps[k].t < at) lo = k + 1; else hi = k; }
+    const a = steps[lo - 1], b = steps[lo], n = a && (!b || at - a.t <= b.t - at) ? a : b;
+    return n && Math.abs(n.t - at) <= win ? n : null;
+  }
+  // Estimate the timestamp of the next input quantum as the matcher sees it. Detector timestamps
+  // already remove input calibration before toSong applies output latency and the play-along offset.
+  const expectedAt = S => S.toSong(S.now() + .012 - (PD.detector.calib?.latencyMs || 0) / 1000);
   const songs = () => PD.lessons.all.filter(l => l.events && l.events.length && !l.song && !l.beatMap && !l.stems && l.id !== 'bani-acharuli');
   /** what a piece is: the teacher's own (or his checked chart), made by this user, an AI estimate, or a draft (the demo and
       spec material nobody has confirmed). Only the teacher's counts officially — stars, records, achievements, XP */
@@ -802,7 +814,11 @@ PD.gameModes = (() => {
       const base = stepsOf(l, from, to), steps = [];
       for (let p = 0; p < passes; p++) base.forEach(x => steps.push(Object.assign({}, x, { p, t: (ci + p * len + (x.b - from)) * spb })));
       const notes = steps.filter(x => x.kind === 'note'), strums = steps.filter(x => x.kind === 'strum');
-      const MN = G.noteMatcher(notes, D, S.sc), MR = G.rhythmMatcher(strums, D, S.sc), res = new Map(), chk = new Map();
+      const MN = G.noteMatcher(notes, D, S.sc, { deferredOnsets: true }), MR = G.rhythmMatcher(strums, D, S.sc, { chord: x => x.notes.map(n => TH.freq(n.midi)) }), res = new Map(), chk = new Map();
+      // Decide which *type* owns an attack using the combined chart and its original timestamp;
+      // whether its target already settled cannot redirect it to a second target.
+      const targetAt = at => nearestChartTarget(steps, at, D.win);
+      const attackKind = at => targetAt(at)?.kind || '';
       const endT = (ci + passes * len) * spb + .5, metro = PD.store.get('gm.metro', true) !== false || listen, fx = sparks(S.fx);
       const beats = []; for (let k = 0; k < ci + passes * len; k++) beats.push({ t: k * spb, acc: k % bpb === 0 });
       let g = null, geo = {}, bg = null, bi = 0, pi = 0, first = 0, lastT = performance.now(), expKey = '';
@@ -840,49 +856,55 @@ PD.gameModes = (() => {
         }
         fx.draw(c, dt);
       }
-      function mark(x0, grade) { res.set(x0, grade); if (grade !== 'miss') { const y = x0.kind === 'note' ? geo.y(x0.s) : geo.y(2); fx.burst(geo.px, y, grade === 'perfect' ? 12 : 7, COL[grade]); } }
+      function mark(x0, grade) { res.set(x0, grade); if (grade !== 'miss' && grade !== 'unsure') { const y = x0.kind === 'note' ? geo.y(x0.s) : geo.y(2); fx.burst(geo.px, y, grade === 'perfect' ? 12 : 7, COL[grade]); } }
+      function paintStroke(r) {
+        if (!r || r.extra || r.same || r.pending) return;
+        const x0 = strums[r.i]; if (r.tones != null) chk.set(x0, r.tones);
+        mark(x0, r.grade || 'miss'); S.pop(r.grade || 'miss', t('gm.j.' + (r.grade || (r.kind === 'early' || r.kind === 'late' ? r.kind : 'miss'))), geo.px, geo.top - geo.gap * .4);
+        S.hud.score(S.sc.s.score); S.hud.combo(S.sc.s.combo);
+      }
       return {
         seed: null, total: listen ? 0 : steps.length, countIn: true, practice: listen || !official,
         mount() { g = canvasIn(S, layout); },
         schedule(hz) {
           if (metro) while (bi < beats.length) { const a = S.clock.audio(beats[bi].t); if (!(a < hz)) break; if (a > S.now() - .005) GA.click(a, beats[bi].acc); bi++; }
           if (listen) while (pi < steps.length) { const x0 = steps[pi], a = S.clock.audio(x0.t); if (!(a < hz)) break; if (a > S.now() - .005) { if (x0.kind === 'note') PD.audio.note(x0.s, x0.f, { when: a, vel: .75, dur: Math.max(.25, x0.d * spb) }); else { const fr = [null, null, null]; x0.notes.forEach(n => { fr[n.s - 1] = n.f; }); PD.audio.strum(fr, x0.dir, { when: a, vel: x0.acc ? .9 : .7 }); } } pi++; }
-          else {   // the chord check listens for the notes of the stroke that comes next (beta)
-            const nx = strums.find(x0 => !MR.st[strums.indexOf(x0)].res && x0.t > S.songNow() - .05);
-            const key = nx && nx.t - S.songNow() < .4 ? nx.notes.map(n => n.midi).join(',') : '';
+          else {
+            const nx = targetAt(expectedAt(S));
+            const key = nx?.kind === 'strum' ? nx.notes.map(n => n.midi).join(',') : '';
             if (key !== expKey) { expKey = key; PD.detector.expect(key ? nx.notes.map(n => TH.freq(n.midi)) : null); }
           }
         },
         pause() { const at = S.clock.at(S.now()); bi = beats.findIndex(b => b.t >= at - 1e-6); if (bi < 0) bi = beats.length; pi = steps.findIndex(x0 => x0.t >= at - 1e-6); if (pi < 0) pi = steps.length; },
         frame(st, state) {
           if (state === 'playing' && !listen) {
-            MN.advance(st).forEach(r => { mark(notes[r.i], r.unsure ? 'unsure' : 'miss'); if (!r.unsure) { S.pop('miss', t('gm.j.miss'), geo.px, geo.y(notes[r.i].s) - 30); S.hud.combo(0); } });
+            MN.advance(st).forEach(r => { mark(notes[r.i], r.unsure ? 'unsure' : 'miss'); if (!r.unsure) S.pop('miss', t('gm.j.miss'), geo.px, geo.y(notes[r.i].s) - 30); S.hud.combo(0); });
             MR.advance(st).forEach(r => { mark(strums[r.i], 'miss'); S.pop('miss', t('gm.j.miss'), geo.px, geo.top - geo.gap * .4); S.hud.combo(0); });
           }
           S.hud.progress(st / endT); draw(st);
         },
         onOnset(ev) {
           if (listen) return; const tt = S.toSong(ev.t); if (tt == null) return;
-          MN.onset(tt); if (!strums.length) return;
-          const r = MR.input({ t: tt, strength: ev.strength }); if (r.extra || r.same) return;
-          const x0 = strums[r.i]; mark(x0, r.grade || 'miss'); S.pop(r.grade || 'miss', t('gm.j.' + (r.grade || (r.kind === 'early' ? 'early' : 'late'))), geo.px, geo.top - geo.gap * .4); S.hud.score(S.sc.s.score); S.hud.combo(S.sc.s.combo);
+          const kind = attackKind(tt);
+          if (kind === 'note') MN.onset(tt);
+          else if (kind === 'strum') paintStroke(MR.input({ t: tt, strength: ev.strength }));
         },
         onNote(ev) {
-          if (listen || !notes.length) return; const tt = S.toSong(ev.t); if (tt == null) return;
+          if (listen || !notes.length) return; const tt = S.toSong(ev.t); if (tt == null || attackKind(tt) !== 'note') return;
           const r = MN.input({ t: tt, midi: ev.midi, conf: ev.conf, unsure: ev.unsure }); if (r.extra || r.unsure) return;
           const x0 = notes[r.i]; mark(x0, r.grade || 'miss'); S.pop(r.grade || 'miss', t('gm.j.' + (r.grade || 'miss')), geo.px, geo.y(x0.s) - 30); S.hud.score(S.sc.s.score); S.hud.combo(S.sc.s.combo);
           if (r.miss && r.kind && t('gm.k.' + r.kind) !== 'gm.k.' + r.kind) S.hud.say(t('gm.k.' + r.kind) + (r.heard != null ? ' · ' + TH.name(r.heard) : ''), 'bad', 1400);
         },
         onChord(ev) {
           if (listen) return; const tt = S.toSong(ev.t); if (tt == null) return;
-          let best = null, bd = .2; strums.forEach(x0 => { const d = Math.abs(x0.t - tt); if (d < bd) { bd = d; best = x0; } });
-          if (best && (!ev.exp || ev.exp.map(Math.round).join(',') === best.notes.map(n => Math.round(TH.freq(n.midi))).join(','))) chk.set(best, (ev.present || []).filter(Boolean).length);
+          if (attackKind(tt) === 'strum') paintStroke(MR.chord({ ...ev, t: tt }));
         },
-        done: st => st > endT,
+        done: st => st > endT && (listen || (MN.done(st) && MR.done(st))),
         result() {
           if (listen) return { total: 0, grid: false, stars: 0, acc: null, lowHeard: false, rows: [] };
-          const n = [...chk.values()], full = [...chk.entries()].filter(([x0, k]) => k >= x0.notes.length).length;
-          return { total: steps.length, rows: (n.length ? [[t('gm.sq.chordCk'), Math.round(full / n.length * 100) + '%']] : []).concat([[t({ teacher: 'gm.sq.stT', mine: 'gm.sq.stU', ai: 'gm.sq.stA' }[srcOf(l)] || 'gm.sq.stD'), official ? '✓' : t('gm.d.practice')]]) };
+          MN.advance(Infinity); MR.advance(Infinity);
+          const full = [...chk.entries()].filter(([x0, k]) => k >= x0.notes.length).length;
+          return { total: steps.length, rows: (strums.length ? [[t('gm.sq.chordCk'), Math.round(full / strums.length * 100) + '%']] : []).concat([[t({ teacher: 'gm.sq.stT', mine: 'gm.sq.stU', ai: 'gm.sq.stA' }[srcOf(l)] || 'gm.sq.stD'), official ? '✓' : t('gm.d.practice')]]) };
         },
         dbg() { return { exp: steps[first] ? (steps[first].kind === 'note' ? TH.name(steps[first].midi) : steps[first].name) : '—', level: Math.round(GA.db(S.level || 0)) + ' dBFS' }; },
         qa: () => ({ steps, notes, strums, nst: MN.st, sst: MR.st }),
@@ -927,10 +949,11 @@ PD.gameModes = (() => {
       const x0 = Math.max(0, B[from] - 2 * per(from)), passes = sc0 && o.loop ? 3 : 1, passRec = B[to] - x0 + .4, passLen = passRec / rate;
       const chart = [];
       for (let p = 0; p < passes; p++) for (let k = from; k < to; k++) R.strokes.forEach((s, j) => chart.push({ t: p * passLen + (B[k] + j / R.strokes.length * per(k) - x0) / rate, acc: !!s.accent, dir: s.direction, k, j, chord: S0.cycle[k % S0.cycle.length] }));
-      const D = S.D, M = G.rhythmMatcher(chart, D, S.sc), res = chart.map(() => null), tones = chart.map(() => null);
-      let practice = S.d === 'practice', leakN = null;
       const shapes = S0.chords, endT = passes * passLen, fx = sparks(S.fx);
-      let g = null, geo = {}, bg = null, ci = 0, first = 0, lastT = performance.now(), expKey = '', live = o.mix !== 'off', toneOk = 0, toneN = 0;
+      const expected = name => shapes[name]?.frets.map((f, i) => TH.freq(TH.midi(i + 1, f)));
+      const D = S.D, M = G.rhythmMatcher(chart, D, S.sc, { chord: x => expected(x.chord), chordBonus: 10 }), res = chart.map(() => null), tones = chart.map(() => null);
+      let practice = S.d === 'practice', leakN = null;
+      let g = null, geo = {}, bg = null, ci = 0, first = 0, lastT = performance.now(), expKey = '', live = o.mix !== 'off';
       const xOf = tau => x0 + (tau - Math.floor(tau / passLen) * passLen) * rate;
       S.hud.sub(PD.i18n.pick(les.title) + ' · ' + (o.tempo || 80) + '%' + (sc0 ? ' · ' + PD.i18n.pick(sc0.name) : ''));
       function layout(g0) {
@@ -984,10 +1007,18 @@ PD.gameModes = (() => {
           h('div', { class: 'gm-btns' }, [h('button', { class: 'btn', type: 'button', 'data-t': 'gm.bj.leakPractice', onclick: () => res('practice') }), h('button', { class: 'btn', type: 'button', 'data-t': 'gm.bj.leakMetro', onclick: () => res('metro') })]),
           h('button', { class: 'btn quiet', type: 'button', 'data-t': 'gm.exit', onclick: () => { res('exit'); S.exit(); } })]));
       }
-      function setExp(st) {   // the chord check listens for the chord of the next stroke
-        const nx = chart.find((s, i) => i >= first && !res[i] && s.t > st - .05);
-        const key = nx && nx.t - st < .4 ? nx.chord : '';
-        if (key !== expKey) { expKey = key; const sh = key && shapes[key]; PD.detector.expect(sh ? sh.frets.map((f, i) => TH.freq(TH.midi(i + 1, f))) : null); }
+      function setExp() {
+        const nx = nearestChartTarget(chart, expectedAt(S), D.win);
+        const key = nx?.chord || '';
+        if (key !== expKey) { expKey = key; PD.detector.expect(expected(key) || null); }
+      }
+      function paintStroke(x) {
+        if (!x || x.extra || x.same || x.pending) return;
+        if (x.tones != null) tones[x.i] = x.tones;
+        res[x.i] = x.grade || 'miss';
+        if (x.grade) { fx.burst(geo.cx, geo.cy, x.grade === 'perfect' ? 12 : 7, COL[x.grade]); S.pop(x.grade, t('gm.j.' + x.grade) + offSide(x.off), geo.cx, geo.cy - geo.sz * 1.3); }
+        else S.pop('miss', t('gm.j.' + (x.kind === 'early' || x.kind === 'late' ? x.kind : 'miss')), geo.cx, geo.cy - geo.sz * 1.3);
+        S.hud.score(S.sc.s.score); S.hud.combo(S.sc.s.combo);
       }
       return {
         seed: null, get total() { return practice ? 0 : chart.length; }, get practice() { return practice; },
@@ -1018,7 +1049,7 @@ PD.gameModes = (() => {
           const a = S.now() + .03, tau = S.clock.song(a);
           if (live) { if (tau != null && tau >= 0 && tau < endT) ref.sync(xOf(tau), a, rate, true); else if (tau != null && tau >= endT) ref.sync(0, 0, rate, false); }
           if (o.metro || !live) while (ci < chart.length) { const s = chart[ci], at = S.clock.audio(s.t); if (!(at < hz)) break; if (s.j === 0 && at > S.now() - .005) GA.click(at, s.k % 4 === 0); ci++; }
-          setExp(S.songNow());
+          setExp();
         },
         pause() { if (live) ref.sync(0, 0, rate, false); const at = S.clock.at(S.now()); ci = chart.findIndex(s => s.t >= at - 1e-6); if (ci < 0) ci = chart.length; },
         frame(st, state) {
@@ -1027,23 +1058,17 @@ PD.gameModes = (() => {
         },
         onOnset(ev) {
           const tt = S.toSong(ev.t); if (tt == null) return;
-          const x = M.input({ t: tt, strength: ev.strength }); if (x.extra || x.same) return;
-          res[x.i] = x.grade || 'miss';
-          if (x.grade) { fx.burst(geo.cx, geo.cy, x.grade === 'perfect' ? 12 : 7, COL[x.grade]); S.pop(x.grade, t('gm.j.' + x.grade) + offSide(x.off), geo.cx, geo.cy - geo.sz * 1.3); }
-          else S.pop('miss', t(x.kind === 'early' ? 'gm.j.early' : 'gm.j.late'), geo.cx, geo.cy - geo.sz * 1.3);
-          S.hud.score(S.sc.s.score); S.hud.combo(S.sc.s.combo);
+          paintStroke(M.input({ t: tt, strength: ev.strength }));
         },
         onChord(ev) {
           const tt = S.toSong(ev.t); if (tt == null) return;
-          let bi = -1, bd = .2; for (let i = first; i < chart.length; i++) { const d = Math.abs(chart[i].t - tt); if (chart[i].t - tt > .3) break; if (d < bd) { bd = d; bi = i; } }
-          if (bi < 0 || tones[bi] != null) return;
-          const sh = shapes[chart[bi].chord], want = sh ? sh.frets.map((f, i) => Math.round(TH.freq(TH.midi(i + 1, f)))).join(',') : '';
-          if (ev.exp && ev.exp.map(Math.round).join(',') !== want) return;
-          const n = (ev.present || []).filter(Boolean).length; tones[bi] = n; toneN++; if (n >= 3) { toneOk++; S.sc.s.score += 10 * G.mult(S.sc.s.combo); S.hud.score(S.sc.s.score); }
+          paintStroke(M.chord({ ...ev, t: tt }));
         },
-        done: st => st > endT + .3,
+        done: st => st > endT + .3 && M.done(st),
         result() {
-          const r = { total: practice ? 0 : chart.length, rows: toneN ? [[t('gm.bj.chordOk'), Math.round(toneOk / toneN * 100) + '%']] : [] }; if (practice) r.grid = false;
+          M.advance(Infinity);
+          const toneOk = tones.filter((n, i) => n != null && n === expected(chart[i].chord)?.length).length;
+          const r = { total: practice ? 0 : chart.length, rows: chart.length ? [[t('gm.bj.chordOk'), Math.round(toneOk / chart.length * 100) + '%']] : [] }; if (practice) r.grid = false;
           if (leakN != null) r.rows.push([t('gm.bj.leakRow'), leakN < 3 ? '✓ ' + t('gm.bj.leakRowN', { n: leakN }) : t('gm.bj.leakRowN', { n: leakN })]);
           return r;
         },

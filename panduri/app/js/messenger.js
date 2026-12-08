@@ -377,7 +377,7 @@ PD.messenger = (() => {
     async function refreshState(){if(stateBusy||!alive)return;stateBusy=true;try{const s=await C.chat.state(id);if(!alive)return;state=s;prefs={...defaults,...s.preferences};appearance();
       audioCall.hidden=videoCall.hidden=!!s.group_name;audioCall.disabled=videoCall.disabled=!!prefs.restricted;
       info.textContent=s.typing?.length?t('ms.typingNow'):s.group_name?t('ms.members',{n:s.members?.length||0}):t('ms.conversation');info.classList.toggle('is-typing',!!s.typing?.length);
-      const other=s.members?.find(m=>m.id===s.other);if(other){const nm=other.name||(other.nickname?'@'+other.nickname:name);if(other.avatar){if(avatar.firstChild?.src!==other.avatar)avatar.replaceChildren(h('img',{src:other.avatar,alt:''}));}else avatar.textContent=[...(nm||'?').replace(/^@/,'')][0];if(nm)title.firstChild.textContent=nm;}paintFaces();
+      const other=s.members?.find(m=>m.id===s.other);if(other){const nm=other.name||(other.nickname?'@'+other.nickname:name);if(other.avatar){if(avatar.firstChild?.src!==other.avatar)avatar.replaceChildren(h('img',{src:other.avatar,alt:''}));}else avatar.textContent=[...(nm||'?').replace(/^@/,'')][0];if(nm)title.firstChild.textContent=nm;if(!title.querySelector('.adm-tag')){const b=PD.staff.tag(s.other);if(b)title.firstChild.after(b);}}paintFaces();
       for(const n of nodes.values()){const read=prefs.read_receipts&&n.m.id<=s.read;n.receipt.textContent=read?'✓✓':'✓';n.receipt.classList.toggle('is-read',read);n.receipt.setAttribute('aria-label',t(read?'ms.read':'ms.sent'));}
       pinbar.hidden=!s.pins?.length;pinbar.innerHTML=icons.pin+'<span>'+PD.esc(t('ms.pins'))+' · '+(s.pins?.length||0)+'</span>';
     }catch(_){}finally{stateBusy=false;}}

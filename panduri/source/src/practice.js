@@ -86,6 +86,15 @@ PD.i18n.add({
   'p.loopPhrase': ['ეს ფრაზა', 'This phrase'], 'p.loopBar': ['ეს ტაქტი', 'This bar'], 'p.loopMistake': ['ბოლო შეცდომა', 'Last mistake'], 'p.loopOff': ['გამეორების გამორთვა', 'Stop repeating'],
   'p.showMe': ['მომასმენინე ეს ნოტი', 'Let me hear this note'], 'p.names': ['ნოტების სახელები', 'Note names'], 'p.mic': ['მიკროფონი და ოთახი', 'Microphone and room'], 'p.video': ['მასწავლებლის ვიდეო', 'Teacher video'],
   'p.lefty': ['მარცხენა ხელისთვის', 'Left-handed'], 'p.sound': ['ხმები', 'Sounds'], 'p.accent': ['აქცენტი', 'accent'], 'p.dev': ['DEV · შეხებით ტესტი', 'DEV · touch test'],
+  'rb.title': ['ტაქტები გასამეორებლად', 'Bars to repeat'],
+  'rb.bar': ['ტაქტი {n}', 'Bar {n}'],
+  'rb.late': ['გვიან: {n}', 'Late: {n}'],
+  'rb.early': ['ადრე: {n}', 'Early: {n}'],
+  'rb.missed': ['გამოტოვებული: {n}', 'Missed: {n}'],
+  'rb.retry': ['ხელახალი ცდა დასჭირდა: {n}', 'Needed another try: {n}'],
+  'rb.repeat': ['გაიმეორე ტაქტი {n}', 'Repeat bar {n}'],
+  'rb.now': ['ტაქტი {n} · {b} BPM', 'Bar {n} · {b} BPM'],
+  'rb.beforeAfter': ['ტაქტი {n}: მანამდე {a}/{at} ზუსტი ({ab} BPM) · ახლა {b}/{bt} ({bb} BPM)', 'Bar {n}: before {a}/{at} clean ({ab} BPM) · now {b}/{bt} ({bb} BPM)'],
   'p.loopOn': ['მეორდება', 'Repeating'], 'p.barre': ['ბარე · თითი {n}', 'barre · finger {n}'], 'p.listenPart': ['მოუსმინე', 'Listen'], 'p.noRec': ['ჩანაწერი ამ ვერსიაში არ არის ჩატვირთული — მეტრონომით დაუკარი.', 'The recording is not included in this build — play with the metronome.'], 'p.drill': ['ვარჯიში', 'Drill']
 });
 PD.practice = (() => {
@@ -219,7 +228,7 @@ PD.practice = (() => {
     } else { E.load(lesson, { mode: 'learn', wait: false, tempo: .7 }); S.steps = []; S.res = []; }
     S.input = 'mic';
     w.guideKey = opts.guideKey || 'guide'; S.guide = !!PD.store.get(w.guideKey, opts.guide != null ? !!opts.guide : false); S.gi = null;
-    S.mayPlay = () => W !== w || !needGate();
+    S.mayPlay = () => W !== w || (!w.takesClose && !needGate());
 
     /* ---------- microphone gate: the real panduri is the input ---------- */
     function needGate() { return !w.rec && !w.watch && !PD.detector.active && !devTouch(); }
@@ -289,6 +298,8 @@ PD.practice = (() => {
       pauseEl = h('div', { class: 'pz-over' }, [h('div', { class: 'pz-card' }, [h('h2', { 'data-t': 'p.paused' }), why ? h('p', { class: 'muted', 'data-t': why }) : null,
         h('button', { class: 'btn primary big', 'data-t': 'p.resume', onclick: () => { closePause(); E.play(); } }),
         h('button', { class: 'btn', 'data-t': 'p.restart', onclick: () => { closePause(); lanes.reset(); E.restart(); } }),
+        !w.rec && !w.watch && !S.drill?.focus && (S.lastLoopBars?.length || S.res.some(r => r.attempts || r.ok || r.missed))
+          ? h('button', { class: 'btn', 'data-t': 'r.title', onclick: () => results(E.results(), true) }) : null,
         h('button', { class: 'btn quiet', 'data-t': 'p.exit', onclick: () => close() })].filter(Boolean))]);
       stage0.appendChild(pauseEl); PD.i18n.apply(pauseEl);
     }
@@ -340,6 +351,9 @@ PD.practice = (() => {
     }));
     offs.push(E.on('demo', st => { if (st.kind === 'note') neck.pluck(st.notes[0].s, st.notes[0].f); }));
     offs.push(E.on('end', r => onEnd(r)));
+    offs.push(E.on('barPass', ({ baseline: a, attempt: b, bpm }) => {
+      say(t('rb.beforeAfter', { n: a.bar, a: a.clean, at: a.total, ab: a.bpm, b: b.clean, bt: b.total, bb: bpm }), 'info', 2700);
+    }));
     offs.push(E.on('autopause', () => { if (gateEl.hidden) pauseCard('ws.autopause'); }));
     // the song recording is being decoded (or stretched for this tempo): say so instead of an unexplained pause
     const recMsg = () => { const R = PD.audio.ref, on = S.loadingRef && R.state !== 'ready' && R.state !== 'error'; recPill.hidden = !on; if (on) recPill.textContent = '♪ ' + (R.state === 'stretching' ? t('p.recStretch', { p: Math.round(R.progress * 100) }) : t('p.recLoad')); };
@@ -423,7 +437,7 @@ PD.practice = (() => {
       bTurn.hidden = !w.watch || !!w.rec; micRow.hidden = !bTurn.hidden;
       bPause.innerHTML = S.playing ? ic.pause : ic.play; bPause.setAttribute('aria-label', t(S.playing ? 'ws.pause' : 'ws.play'));
       frameOn();
-      const md = modeOf(); chip.hidden = !w.watch && md === 'wait' && !S.loop.on && !S.drill; chip.textContent = w.watch ? t('p.listenPart') : S.drill ? t('p.drill') : S.loop.on ? t('p.loopOn') : t('pm.' + md);
+      const md = modeOf(); chip.hidden = !w.watch && md === 'wait' && !S.loop.on && !S.drill; chip.textContent = w.watch ? t('p.listenPart') : S.drill?.focus ? t('rb.now', { n: S.drill.focus.bar, b: E.bpm() }) : S.drill ? t('p.drill') : S.loop.on ? t('p.loopOn') : t('pm.' + md);
       micState();
       if (force) w.sig = '';
     }
@@ -482,6 +496,17 @@ PD.practice = (() => {
         if (S.loop.on || S.loop.a != null || S.drill) box.append(b('p.loopOff', () => S.drill ? E.endDrill() : E.clearLoop()));   // a drill ends completely (its tempo, WAIT and mode come back)
       });
     }
+    const canCompareTakes = !w.rec && !!w.srcId && !!PD.practiceTakes;
+    function takesSheet() {
+      if (!canCompareTakes || W !== w || w.takesClose) return;
+      hold();
+      w.takesClose = PD.ui.sheet((box, close) => {
+        const takes = PD.practiceTakes.mount(w.srcId);
+        box.append(h('h2', { 'data-t': 'ptk.title' }), takes.element,
+          h('button', { class: 'btn quiet', 'data-t': 'done', onclick: close }));
+        return () => { w.takesClose = null; takes.destroy(); };
+      });
+    }
     function more() {
       hold(); PD.ui.sheet((box, close) => {
         const row = (k, val, fn) => h('button', { class: 'li pz-li', onclick: () => { close(); fn(); } }, [h('span', { class: 'grow', 'data-t': k }), val ? h('span', { class: 'muted', text: val }) : null, h('span', { class: 'chev', html: ic.chevron })]);
@@ -493,6 +518,7 @@ PD.practice = (() => {
           SOUND ? row('sg.mix', mixLabel(), () => w.mixSheet()) : tg('snd.guideOn', () => S.guide, v => { E.setGuide(v, w.guideKey); PD.detector.setAEC(v); }),
           row('p.showMe', null, () => { PD.audio.ensure(); E.showMe(); }),
           row('p.mic', PD.detector.active ? t('mic.on') : t('mic.off'), micSheet),
+          canCompareTakes ? row('ptk.title', null, takesSheet) : null,
           lesson.media && lesson.media.length ? row('p.video', null, () => toggleVideo()) : null,
           camV ? tg('cam.toggleFrame', () => PD.store.get('cam.frame', false), v => { PD.store.set('cam.frame', v); sync(); }) : null,
           camV ? row('cam.flip', null, () => PD.camera.flip(camV).then(() => camV.classList.toggle('mirror', PD.camera.facing === 'user'))) : null,
@@ -524,7 +550,7 @@ PD.practice = (() => {
       results(r);
       if (PD.fx) setTimeout(() => { if (r.input === 'mic' && r.firstTry >= .8) PD.fx.celebrate({ y: innerHeight * .3 }); else PD.fx.sound('success'); }, 380);   // a real pass earns the confetti
     }
-    function results(r) {
+    function results(r, review = false) {
       PD.ui.sheet((box, close) => {
         const tile = (k, v, note) => h('div', { class: 'stat' }, [h('b', { text: v }), h('span', { text: t(k) + (note ? ' · ' + note : '') })]);
         const tiles = [tile('r.accuracy', pct(r.firstTry)), tile('r.timing', r.waited ? '—' : pct(r.timing), r.waited ? t('r.waited') : ''), tile('r.correct', r.correct + ' / ' + r.notes), tile('r.missed', String(r.missed)),
@@ -557,10 +583,21 @@ PD.practice = (() => {
         const areas = h('div', { class: 'list' }, r.areas.length ? r.areas.map(a => h('div', { class: 'li' }, [h('span', { text: t(a.key, a.vars) })])) : [h('div', { class: 'li muted', 'data-t': 'r.none' })]);
         const btns = h('div', { class: 'row' });
         const worstSc = r.areas.find(a => a.sc);
-        if (worstSc) btns.append(h('button', { class: 'btn primary', text: t('r.retry'), onclick: () => { close(); E.drill(worstSc.sc.from, worstSc.sc.to, { tempo: Math.max(.4, S.tempo - .1), wait: true }); } }));
-        btns.append(h('button', { class: 'btn' + (worstSc ? '' : ' primary'), text: t('r.continue'), onclick: () => { close(); WClose(); } }), h('button', { class: 'btn quiet', text: t('r.again'), onclick: () => { close(); E.restart(); } }));
+        const issues = (r.barIssues || []).slice(0, 3);
+        const barList = issues.length ? h('div', { class: 'list' }, issues.map(bar =>
+          h('div', { class: 'li' }, [
+            h('div', { class: 'grow' }, [
+              h('b', { text: t('rb.bar', { n: bar.bar }) }),
+              h('small', { class: 'muted', style: 'display:block', text: ['missed', 'late', 'early', 'retry'].filter(key => bar[key]).map(key => t('rb.' + key, { n: bar[key] })).join(' · ') })
+            ]),
+            h('button', { class: 'btn small primary', text: t('rb.repeat', { n: bar.bar }), onclick: () => { close(); closePause(); if (E.retryBar(bar.bar) && needGate()) gate(); } })
+          ])
+        )) : null;
+        if (worstSc && !barList) btns.append(h('button', { class: 'btn primary', text: t('r.retry'), onclick: () => { close(); E.drill(worstSc.sc.from, worstSc.sc.to, { tempo: Math.max(.4, S.tempo - .1), wait: true }); } }));
+        btns.append(h('button', { class: 'btn' + (worstSc ? '' : ' primary'), text: t('r.continue'), onclick: () => { close(); if (review) { closePause(); E.play(); } else WClose(); } }), h('button', { class: 'btn quiet', text: t('r.again'), onclick: () => { close(); closePause(); E.restart(); } }));
+        if (canCompareTakes) btns.append(h('button', { class: 'btn', 'data-t': 'ptk.title', onclick: takesSheet }));
         requestAnimationFrame(() => box.querySelectorAll('.res-grid .stat b').forEach((b, i) => setTimeout(() => PD.ui.countUp(b, 650), i * 60)));   // the numbers count up as the sheet arrives
-        box.append(...[h('h2', { 'data-t': 'r.title' }), h('div', { class: 'res-grid' }, tiles), grades, tgraph ? h('span', { class: 'kicker', 'data-t': 'r.tgraph' }) : null, tgraph, h('span', { class: 'kicker', 'data-t': 'r.errors' }), line, h('span', { class: 'kicker', 'data-t': 'r.areas' }), areas, btns].filter(Boolean));
+        box.append(...[h('h2', { 'data-t': 'r.title' }), h('div', { class: 'res-grid' }, tiles), grades, tgraph ? h('span', { class: 'kicker', 'data-t': 'r.tgraph' }) : null, tgraph, h('span', { class: 'kicker', 'data-t': 'r.errors' }), line, barList ? h('span', { class: 'kicker', 'data-t': 'rb.title' }) : null, barList, h('span', { class: 'kicker', 'data-t': 'r.areas' }), areas, btns].filter(Boolean));
       });
     }
     const WClose = () => close();
@@ -604,6 +641,7 @@ PD.practice = (() => {
       }
     }
     w.cleanup = () => {
+      if (w.takesClose) w.takesClose();
       if (w.cam) PD.camera.stop();
       cancelAnimationFrame(w.raf); document.removeEventListener('keydown', onKey); ro.disconnect();
       offs.forEach(f => { try { f && f(); } catch (_) {} }); neck.destroy();

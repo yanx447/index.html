@@ -328,13 +328,36 @@ PD.call = (() => {
   async function start(conv,name,video=true){if(cur||starting)return;if(!window.RTCPeerConnection||!navigator.mediaDevices?.getUserMedia){PD.ui.toast(t('cl.unavailable'));return;}starting=true;let s;try{if(PD.practice.active)PD.practice.close(true);const rows=await C.signal.since(conv,0);const call=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);s=session(conv,name,'caller',rows.at(-1)?.id||0,video,call);if(!await s.open())return;await s.send('ring',{name:PD.account.profile.name||'',video});if(s.ended)return;s.ring();const offer=await s.pc.createOffer();await s.pc.setLocalDescription(offer);await s.send('offer',{type:offer.type,sdp:offer.sdp});s.flush();s.noAnswer=setTimeout(()=>{if(!s.ended&&!s.pc.currentRemoteDescription){s.fail('timeout');PD.ui.toast(t('cl.noAnswer'));}},45000);s.poll();}catch(e){if(!s?.ended)PD.ui.toast(e.name==='NotAllowedError'?t('cl.permission'):PD.community.util.err(e));s?.end(true);}finally{starting=false;}}
   async function accept(conv,name,ringId,video=true,callId){if(cur||starting)return;if(!window.RTCPeerConnection||!navigator.mediaDevices?.getUserMedia){PD.ui.toast(t('cl.unavailable'));return;}starting=true;let s;try{if(PD.practice.active)PD.practice.close(true);s=session(conv,name,'callee',ringId-1,video,callId);if(!await s.open())return;s.noAnswer=setTimeout(()=>{if(!s.ended&&s.pc.connectionState!=='connected')s.fail();},45000);s.poll();}catch(e){if(!s?.ended)PD.ui.toast(e.name==='NotAllowedError'?t('cl.permission'):PD.community.util.err(e));s?.end(true);}finally{starting=false;}}
   function dismissRing(){if(!incoming)return;clearTimeout(incoming.timer);incoming.silence?.();incoming.box.remove();incoming=null;}
+  const sameViewer = uid => !!C.session && C.uid === uid;
+  // An answer from this account can come from any of its devices. An unrelated call must not dismiss this ring.
+  function ringSettled(r, rows, uid) {
+    const id = r.payload?.call;
+    return rows.some(s => {
+      const signalId = s.payload?.call;
+      if (signalId && signalId !== id) return false;
+      return s.kind === 'end' || s.kind === 'busy' ||
+        (s.kind === 'answer' && s.sender === uid && (!id || signalId === id));
+    });
+  }
   async function checkRing(){if(!C.configured||!C.session||document.hidden||checkingRing)return;checkingRing=true;const checkingUid=C.uid;try{
-    if(incoming){const rows=await C.signal.since(incoming.r.conversation_id,incoming.r.id);if(rows.some(r=>['end','busy'].includes(r.kind)&&(!r.payload?.call||r.payload.call===incoming.r.payload?.call)))dismissRing();}
-    const q={kind:'eq.ring',sender:'neq.'+C.uid,select:'id,conversation_id,payload,created_at',order:'id.desc',limit:'1'};if(ringMark!=null)q.id='gt.'+ringMark;
-    const rows=await C.db.select('call_signals',q),r=rows?.[0];if(C.uid!==checkingUid)return;if(ringMark==null)ringMark=0;if(!r)return;ringMark=r.id;if(Date.now()-new Date(r.created_at).getTime()>45000)return;
-    if(cur||starting||incoming){C.signal.send(r.conversation_id,'busy',{call:r.payload?.call,reason:'busy'}).catch(()=>{});return;}
-    // Also ignore an ended call that arrived between the two polling ticks.
-    const pref=await C.chat.state(r.conversation_id).catch(()=>null);if(C.uid!==checkingUid||!C.session)return;if(cur||starting||incoming){C.signal.send(r.conversation_id,'busy',{call:r.payload?.call,reason:'busy'}).catch(()=>{});return;}const signals=await C.signal.since(r.conversation_id,r.id);if(signals.some(s=>['end','busy'].includes(s.kind)&&(!s.payload?.call||s.payload.call===r.payload?.call)))return;
+    const current = incoming;
+    if(current){
+      const rows = await C.signal.since(current.r.conversation_id,current.r.id);
+      if(!sameViewer(checkingUid))return;
+      if(incoming === current && ringSettled(current.r,rows,checkingUid))dismissRing();
+    }
+    const q={kind:'eq.ring',sender:'neq.'+checkingUid,select:'id,conversation_id,payload,created_at',order:'id.desc',limit:'1'};if(ringMark!=null)q.id='gt.'+ringMark;
+    const rows=await C.db.select('call_signals',q),r=rows?.[0];if(!sameViewer(checkingUid))return;if(ringMark==null)ringMark=0;if(!r)return;
+    if(Date.now()-new Date(r.created_at).getTime()>45000){ringMark=r.id;return;}
+    const id = r.payload?.call;
+    if(incoming?.r.id === r.id || (id && cur?.callId === id)){ringMark=r.id;return;}
+    const pref=cur||starting||incoming?null:await C.chat.state(r.conversation_id).catch(()=>null);
+    if(!sameViewer(checkingUid)||document.hidden)return;
+    const signals=await C.signal.since(r.conversation_id,r.id);
+    if(!sameViewer(checkingUid)||document.hidden)return;
+    ringMark=r.id;
+    if(ringSettled(r,signals,checkingUid))return;
+    if(cur||starting||incoming){C.signal.send(r.conversation_id,'busy',{call:id,reason:'busy'}).catch(()=>{});return;}
     const name=r.payload?.name||'—',video=r.payload?.video!==false;
     const box=h('div',{class:'ring',role:'dialog','aria-label':t('cl.incoming',{n:name})},[h('span',{class:'ring-ic',html:video?ic.video:PD.messenger.icons.phone}),h('b',{text:t('cl.incoming',{n:name})}),h('div',{class:'row'},[
       h('button',{class:'btn primary',text:t('cl.accept'),onclick:()=>{dismissRing();accept(r.conversation_id,name,r.id,video,r.payload?.call);}}),
@@ -343,12 +366,15 @@ PD.call = (() => {
   /** the phone's own call screen answered or declined: find the ring and go on as if it was answered here */
   async function fromNative(callId,action){if(!C.session||!/^[A-Za-z0-9-]{8,64}$/.test(callId||''))return;
     if(action==='end'){if(cur&&cur.callId===callId)cur.end(true);return;}   // hung up on the phone's own call screen
+    const viewer = C.uid;
     try{
-    const r=(await C.db.select('call_signals',{kind:'eq.ring','payload->>call':'eq.'+callId,select:'id,conversation_id,sender,payload,created_at',limit:'1'}))?.[0];if(!r||r.sender===C.uid)return;
+    const r=(await C.db.select('call_signals',{kind:'eq.ring','payload->>call':'eq.'+callId,select:'id,conversation_id,sender,payload,created_at',limit:'1'}))?.[0];if(!sameViewer(viewer)||!r||r.sender===viewer)return;
+    if(action==='show'){PD.app.go('community','c:'+r.conversation_id+':'+(r.payload?.name||''));if(incoming?.r.id!==r.id)ringMark=null;checkRing();return;}   // Android's full-screen notification opens the in-app answer controls
     if(incoming?.r?.payload?.call===callId)dismissRing();
     if(action==='decline'){C.signal.send(r.conversation_id,'busy',{call:callId,reason:'decline'}).catch(()=>{});return;}
-    if(action==='show'){PD.app.go('community','c:'+r.conversation_id+':'+(r.payload?.name||''));ringMark=null;checkRing();return;}   // the locked phone's full-screen ring: the app's own Answer / Decline
-    const st=await C.db.rpc('call_status',{call_ref:callId}).catch(()=>'ringing');if(st&&st!=='ringing'){PD.nativeCall?.ended(callId);PD.ui.toast(t('cl.ended'));return;}
+    const st=await C.db.rpc('call_status',{call_ref:callId}).catch(()=>'ringing');
+    if(!sameViewer(viewer)||(cur&&cur.callId===callId))return;
+    if(st&&st!=='ringing'){PD.nativeCall?.ended(callId);PD.ui.toast(t('cl.ended'));return;}
     PD.app.go('community','c:'+r.conversation_id+':'+(r.payload?.name||''));accept(r.conversation_id,r.payload?.name||'—',r.id,r.payload?.video!==false,callId);
   }catch(_){}}
   function watch(){clearInterval(ringPoll);dismissRing();ringMark=null;if(!C.session){cur?.end(false);return;}ringPoll=setInterval(checkRing,2500);checkRing();}

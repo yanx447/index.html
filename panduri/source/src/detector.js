@@ -18,7 +18,7 @@ class PDCore {
     this.x = new Float32Array(this.W + this.tauMax + 4); this.d = new Float32Array(this.tauMax + 2);
     this.hop = 0; this.acc = 0; this.env = 0; this.floor = 0.003; this.gate = 0.004; this.k = 3.2; this.lastOn = -9; this.fc = 0; this.lv = 0;
     this.prev = 0; this.hf = 0; this.hfEnv = 0; this.peak = 0; this.hrPrev = 0; this.hfEnv1 = 0; this.r5 = new Float32Array(5); this.h5 = new Float32Array(5); this.k5 = 0; this.pend = null; this.sounding = false; this.lowN = 0; this.hfK = 2.4;
-    this.expect = null; this.gz = null; this.chordAt = -1; this.g = new Float32Array(4096); this.hw = new Float32Array(4096); for (let i = 0; i < 4096; i++) this.hw[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / 4095);
+    this.strokeProbe = 0; this.strokeAt = -1; this.expect = null; this.gz = null; this.chordAt = -1; this.g = new Float32Array(4096); this.hw = new Float32Array(4096); for (let i = 0; i < 4096; i++) this.hw[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / 4095);
     // level and onsets are read through a 120 Hz high-pass (2nd-order Butterworth). The lowest fanduri note is
     // A3 = 220 Hz; below that there is only hum and rumble, and a tone whose period is longer than one 256-sample
     // frame makes the frame level swing with its phase - 50 Hz mains hum alone read as a stroke every 80 ms.
@@ -26,7 +26,7 @@ class PDCore {
     { const w0 = 2 * Math.PI * 120 / sr, al = Math.sin(w0) / Math.SQRT2, a0 = 1 + al, c = Math.cos(w0);
       this.hb = [(1 + c) / 2 / a0, -(1 + c) / a0, (1 + c) / 2 / a0, -2 * c / a0, (1 - al) / a0]; this.hz = [0, 0, 0, 0]; }
   }
-  cfg(m) { if (m.hfK != null) this.hfK = m.hfK; if (m.gate != null) this.gate = m.gate; if (m.k != null) this.k = m.k; if (m.expect !== undefined) this.expect = m.expect; if (m.floor != null) this.floor = m.floor; }
+  cfg(m) { if (m.strokeProbe != null) { this.strokeProbe = m.strokeProbe; this.strokeAt = -1; } if (m.hfK != null) this.hfK = m.hfK; if (m.gate != null) this.gate = m.gate; if (m.k != null) this.k = m.k; if (m.expect !== undefined) this.expect = m.expect; if (m.floor != null) this.floor = m.floor; }
   push(ch, t) {
     // one analysis frame per 256 samples, whatever the block size: the AudioWorklet delivers 128, the
     // ScriptProcessor fallback 1024. Every time constant below (onset window, release, YIN rate) is
@@ -69,10 +69,21 @@ class PDCore {
     if (r > thr && (rise || trans) && t - this.lastOn > 0.07) {
       if (this.pend) this.flushOnset();
       this.lastOn = t; this.pend = { t: t, pre: this.env, peak: r, n: 0 }; this.sounding = true; this.lowN = 0;
+      if (this.strokeProbe && this.strokeAt < 0) this.strokeAt = t;
       if (this.expect) { this.chordAt = t + 4096 / this.sr + 0.004; this.chordOn = t; this.chordExp = this.expect; }   // judged against the chord expected at the stroke; the 4096-sample window opens just after it, so the chord before is not in it
     }
     // onset strength = peak level over the first ~48 ms above what was already sounding (accent measure)
     if (this.pend) { if (r > this.pend.peak) this.pend.peak = r; if (++this.pend.n >= 9) this.flushOnset(); }
+    if (this.strokeProbe && this.strokeAt >= 0 && t - this.strokeAt >= .096) {
+      const a = this.strokeAt, stride = 2, count = Math.floor((t - a + .036) * this.sr / stride);
+      this.strokeAt = -1;
+      if (this.filled >= count * stride) {
+        const out = new Float32Array(count), N = this.N;
+        let k = (this.w - count * stride + N * 2) % N;
+        for (let i = 0; i < count; i++) { out[i] = (this.buf[k] + this.buf[(k + 1) % N]) * .5; k = (k + stride) % N; }
+        this.post({ type: 'strokeProbe', token: this.strokeProbe, t: a, sr: this.sr / stride, anchor: count - (t - a) * this.sr / stride, samples: out });
+      } else this.post({ type: 'strokeProbe', token: this.strokeProbe, t: a });
+    }
     // release: the note has decayed into the noise
     if (this.sounding) { if (r < thr * 0.7) { if (++this.lowN >= 4) { this.sounding = false; this.post({ type: 'release', t: t }); } } else this.lowN = 0; }
     this.env = this.env * 0.75 + r * 0.25; this.hfEnv1 = this.hfEnv; this.hfEnv = this.hfEnv * 0.8 + hr * 0.2; this.hrPrev = hr;
@@ -154,6 +165,111 @@ class PDAnalyzer extends AudioWorkletProcessor {
 }
 registerProcessor('pd-analyzer', PDAnalyzer);`;
 
+  // Experimental mono diagnostic: a known open-string shape supplies only the string pitches,
+  // never the direction. The six I/Q components per harmonic are fitted jointly to avoid
+  // interpreting a neighbour string's spectral leakage as an earlier strike.
+  function strokeFit(freqs, sr, includePartials) {
+    const n = Math.round(sr * .028), basis = [], groups = freqs.map(() => []);
+    const window = Float32Array.from({ length: n }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / (n - 1)));
+    freqs.forEach((freq, i) => {
+      const usable = h => !freqs.some((f, j) => j !== i && [1, 2, 3, 4, 5].some(k => Math.abs(freq * h - f * k) < 47));
+      const partials = includePartials && usable(2) ? [1, 2] : [1];
+      for (const h of partials) {
+        groups[i].push(basis.length);
+        const w = 2 * Math.PI * freq * h / sr;
+        basis.push(Float32Array.from(window, (_, k) => Math.cos(w * k)), Float32Array.from(window, (_, k) => Math.sin(w * k)));
+      }
+    });
+    const m = basis.length;
+    const G = basis.map((a, j) => {
+      const row = new Float64Array(m * 2);
+      basis.forEach((b, k) => { for (let i = 0; i < n; i++) row[k] += window[i] * a[i] * b[i]; });
+      row[m + j] = 1;
+      return row;
+    });
+    for (let k = 0; k < m; k++) {
+      let p = k; for (let j = k + 1; j < m; j++) if (Math.abs(G[j][k]) > Math.abs(G[p][k])) p = j;
+      if (Math.abs(G[p][k]) < 1e-7) return null;
+      [G[k], G[p]] = [G[p], G[k]];
+      const scale = G[k][k]; for (let j = k; j < m * 2; j++) G[k][j] /= scale;
+      for (let i = 0; i < m; i++) if (i !== k) {
+        const ratio = G[i][k]; for (let j = k; j < m * 2; j++) G[i][j] -= ratio * G[k][j];
+      }
+    }
+    const projection = G.map((row, j) => {
+      const coeff = new Float32Array(n);
+      for (let b = 0; b < m; b++) for (let i = 0; i < n; i++) coeff[i] += row[m + b] * basis[b][i] * window[i];
+      return coeff;
+    });
+    return { n, groups, projection };
+  }
+  const strokeModels = new Map();
+  function inspectStroke(samples, sr, anchor, freqs) {
+    const unknown = reason => ({ direction: null, order: null, reason });
+    if (!Number.isFinite(sr) || sr < 8000 || sr > 96000 || !freqs || freqs.length !== 3 ||
+        !freqs.every(f => Number.isFinite(f) && f >= 145 && f <= 510) ||
+        freqs.some((f, i) => freqs.some((g, j) => i !== j && Math.abs(f - g) < 42))) return unknown('unsupported-shape');
+    if (!Number.isFinite(anchor) || !samples || samples.length > sr * .25 || anchor < sr * .030 || samples.length - anchor < sr * .088) return unknown('short-window');
+    let clipped = 0;
+    for (const sample of samples) { if (!Number.isFinite(sample)) return unknown('invalid-sound'); if (Math.abs(sample) >= .97) clipped++; }
+    if (clipped > samples.length * .006) return unknown('clipped');
+    const key = sr + ':' + freqs.join(',');
+    if (!strokeModels.has(key)) {
+      if (strokeModels.size >= 8) strokeModels.delete(strokeModels.keys().next().value);
+      strokeModels.set(key, strokeFit(freqs, sr, true));
+    }
+    const model = strokeModels.get(key);
+    if (!model) return unknown('unsupported-shape');
+    const { n, groups, projection } = model, times = [], envs = [[], [], []], values = new Float64Array(projection.length);
+    for (let ms = -16; ms <= 72; ms += 2) {
+      const at = Math.round(anchor + sr * ms / 1000 - n / 2);
+      times.push(ms);
+      projection.forEach((coef, j) => { let a = 0; for (let k = 0; k < n; k++) a += samples[at + k] * coef[k]; values[j] = a; });
+      groups.forEach((partials, j) => { envs[j].push(Math.hypot(...partials.map(k => Math.hypot(values[k], values[k + 1])))); });
+    }
+    const evidence = envs.map(env => {
+      const base = Math.min(...env.slice(0, 4)), peak = Math.max(...env);
+      return { env, base, peak, rise: peak - base };
+    });
+    // Confirm each ringing pitch from a longer post-attack window. Without this check,
+    // harmonics or a nearby fretted chord can masquerade as the three open fundamentals.
+    const start = Math.round(anchor + sr * .041);
+    const length = Math.min(Math.round(sr * .055), samples.length - start);
+    const taper = Float32Array.from({ length }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / (length - 1)));
+    const power = f => {
+      const w = 2 * Math.PI * f / sr, coef = 2 * Math.cos(w);
+      let a = 0, b = 0;
+      for (let i = 0; i < length; i++) { const c = samples[start + i] * taper[i] + coef * a - b; b = a; a = c; }
+      return Math.max(0, a * a + b * b - coef * a * b);
+    };
+    const semi = Math.pow(2, 1 / 12);
+    for (const f of freqs) {
+      const wanted = power(f), other = Math.max(power(f / semi), power(f * semi));
+      if (!(wanted > other * 1.30) || wanted < (length * .00015) ** 2) return unknown('pitch-not-separated');
+    }
+    const tallest = Math.max(...evidence.map(x => x.rise));
+    if (tallest < .003) return unknown('weak-attack');
+    const attacks = [];
+    for (let i = 0; i < 3; i++) {
+      const { env, base, rise } = evidence[i];
+      if (rise < Math.max(.0018, tallest * .068) || base > rise * .45) return unknown('missing-or-ringing-string');
+      // Ignore the brief spectral splash around other strings before a note really builds.
+      const level = base + rise * .48;
+      let k = 1;
+      for (; k < env.length - 2; k++) if (env[k] >= level && env[k + 1] >= level && env[k + 2] >= level) break;
+      if (k >= env.length - 2 || env[0] >= level || !Number.isFinite(env[k])) return unknown('unclear-onset');
+      const measured = times[k - 1] + 2 * (level - env[k - 1]) / Math.max(1e-8, env[k] - env[k - 1]);
+      if (measured < -12 || measured > 52) return unknown('unclear-onset');
+      attacks.push(measured);
+    }
+    const order = [1, 2, 3].sort((a, b) => attacks[a - 1] - attacks[b - 1]);
+    const gaps = order.slice(1).map((s, i) => attacks[s - 1] - attacks[order[i] - 1]);
+    if (gaps.some(g => g < 7 || g > 40) || gaps[0] + gaps[1] > 58) return unknown('unclear-order');
+    const direction = order.join('') === '123' ? 'down' : order.join('') === '321' ? 'up' : null;
+    if (!direction) return unknown('not-a-sweep');
+    return { direction, order, reason: 'measured', offsetsMs: attacks.map(ms => Math.round(ms)) };
+  }
+
   const st = {
     on: false, stream: null, src: null, node: null, sink: null, sp: null, core: null, mode: '', settings: null,
     level: 0, floor: 0, err: '', win: null, guards: [], guardOn: PD.store.get('clickGuard', true) !== false, recent: [], selfPlay: [], lastOnsetT: -9, proc: [], peaks: [], lastClip: 0,
@@ -169,7 +285,8 @@ registerProcessor('pd-analyzer', PDAnalyzer);`;
   }
   const deviceKey = () => 'calib.' + PD.device.key;
   let calib = PD.store.get(deviceKey(), { noise: 0, sens: 60, latencyMs: 0, openCents: null, date: 0, room: 'normal' });
-  const listeners = { note: [], pitch: [], onset: [], level: [], chord: [], state: [], release: [], input: [] };
+  let probe = null, probeToken = 0;
+  const listeners = { note: [], pitch: [], onset: [], level: [], chord: [], state: [], release: [], input: [], strokeOrder: [] };
   const emit = (k, v) => listeners[k].forEach(f => { try { f(v); } catch (e) { console.error(e); } });
 
   /** room presets shift the gate; the sensitivity slider fine-tunes it (users never see these numbers) */
@@ -181,6 +298,14 @@ registerProcessor('pd-analyzer', PDAnalyzer);`;
   function cfg(m) { if (st.node) st.node.port.postMessage(m); else if (st.core) st.core.cfg(m); }
 
   function onMsg(m) {
+    if (m.type === 'strokeProbe') {
+      if (!probe || m.token !== probeToken || ours(m.t)) return;
+      const L = roundTrip();
+      // This is an explicit quiet-mic check; an overlapping app metronome is not usable direction evidence.
+      if (st.guardOn && st.guards.some(g => Math.abs(g + L - m.t) < .05 || Math.abs(g - m.t) < .04)) return;
+      emit('strokeOrder', Object.assign({ t: m.t - calib.latencyMs / 1000 }, m.samples ? inspectStroke(m.samples, m.sr, m.anchor, probe) : { direction: null, order: null, reason: 'short-window' }));
+      return;
+    }
     if (m.type === 'level') {
       st.level = m.rms; st.floor = m.floor;
       if (m.peak > .97) { st.lastClip = m.t; emit('input', { kind: 'clip' }); }
@@ -290,7 +415,7 @@ registerProcessor('pd-analyzer', PDAnalyzer);`;
       st.src.connect(st.sp); st.sp.connect(st.sink); st.mode = 'script';
     }
     if (st.cancel) { st.on = true; st.cancel = false; stop(); return { ok: false, err: 'cancelled' }; }
-    st.on = true; st.err = ''; cfg(Object.assign(gateFor(), calib.noise ? { floor: calib.noise } : {}, { expect: st.expect }));
+    st.on = true; st.err = ''; cfg(Object.assign(gateFor(), calib.noise ? { floor: calib.noise } : {}, { expect: st.expect, strokeProbe: probe ? probeToken : 0 }));
     emit('state', status()); return { ok: true };
   }
   function errName(e) { const n = e && e.name; return n === 'NotAllowedError' || n === 'SecurityError' ? 'denied' : n === 'NotFoundError' ? 'notfound' : n === 'NotReadableError' ? 'busy' : 'failed'; }
@@ -315,6 +440,18 @@ registerProcessor('pd-analyzer', PDAnalyzer);`;
     start, stop, status,
     on(k, f) { listeners[k].push(f); return () => { listeners[k] = listeners[k].filter(x => x !== f); }; },
     get active() { return st.on; },
+    /** Explicit open-strings diagnostic; not a source for competitive scoring. */
+    setStrokeProbe(freqs) {
+      probe = Array.isArray(freqs) && freqs.length === 3 ? freqs.map(Number) : null;
+      probeToken = (probeToken + 1) % 1000000000 || 1;
+      cfg({ strokeProbe: probe ? probeToken : 0 });
+    },
+    inspectStroke,
+    /** The caller owns this recording stream and may stop it without stopping detection. */
+    cloneInput() {
+      const track = st.on && st.stream?.getAudioTracks().find(t => t.readyState === 'live');
+      return track ? new MediaStream([track.clone()]) : null;
+    },
     /** echo cancellation: on while a backing track plays through the speaker, so the microphone hears the panduri, not the recording */
     async setAEC(v, noRestart) { v = !!v; if (!!st.aec === v) return; st.aec = v; if (st.on && !noRestart) { st.swapping = true; stop(); try { await start(); } finally { st.swapping = false; } } },
     /** which microphone ('' = the system's default); a running microphone switches at once */

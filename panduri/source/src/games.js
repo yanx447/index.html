@@ -66,8 +66,18 @@ PD.i18n.add({
   'gm.xp': ['+{n} XP', '+{n} XP'], 'gm.xpD': ['{a} სწორი · {b} წუთი · {c} ბონუსი', '{a} correct · {b} min · {c} bonus'], 'gm.challenge': ['მეგობრის გამოწვევა', 'Challenge a friend'], 'gm.testMode': ['შეხებით ტესტი — შედეგი არ ინახება.', 'Touch test — the result is not saved.'],
   'gm.dailyMet': ['დღის გამოწვევა შესრულებულია!', 'Daily challenge complete!'], 'gm.achNew': ['ახალი მიღწევა', 'New achievement'], 'gm.onTime': ['დროზე', 'on time'],
   'gm.n.pitch': ['მიკროფონი ბგერის სიმაღლეს ცნობს, სიმს — არა ყოველთვის: ერთი და იგივე ბგერა ორ სიმზე ერთნაირად ჟღერს და ორივე ითვლება.', 'The microphone recognises pitch, not always the string: the same pitch on two strings sounds alike, and both count.'],
-  'gm.n.unsure': ['რაც კარგად ვერ გავიგე, შეცდომად არ ითვლება და ქულას არ იძლევა.', 'What was not heard clearly is never a mistake and earns nothing.'],
-  'gm.n.dir': ['↓/↑ მიმართულებას ხმიდან ვერ ვიგებთ — ისრები მითითებაა და არ ფასდება. ფასდება დრო და აქცენტის სიძლიერე.', 'The ↓/↑ direction cannot be heard — the arrows are guidance and are not scored. Timing and accent strength are.'],
+  'gm.n.unsure': ['რაც მკაფიოდ არ ისმის, სწორად არ ჩაითვლება და ქულას არ იძლევა. გაურკვეველი ხმა არ ნიშნავს, რომ არასწორი ნოტი დაუკარი.', 'Unclear sounds do not count as hits or earn points. An unclear sound is not evidence of a wrong note.'],
+  'gm.n.dir': ['↓ ჩაკვრა და ↑ ამოკვრა თამაშში მითითებებია. ქულაში მიმართულება ჯერ არ ითვლება. ცალკე შეგიძლია შეამოწმო, არჩევს თუ არა მათ შენი მიკროფონი.', '↓ Downstroke and ↑ upstroke are playing guides. Direction does not affect your score yet. You can test whether your microphone distinguishes them separately.'],
+  'gm.stroke.title': ['ჩაკვრისა და ამოკვრის შემოწმება', 'Check downstrokes and upstrokes'],
+  'gm.stroke.guide': ['ღია A · C♯ · E სიმებზე ნელა ჩაკარი და ამოკარი. თითო დარტყმას შორის ცოტა მოიცადე. შედეგი საცდელია და ქულას არ ცვლის.', 'Slowly strum down and up across the open A · C♯ · E strings. Leave a short pause between strokes. This check is experimental and never affects your score.'],
+  'gm.stroke.local': ['ხმა მხოლოდ ამ მოწყობილობაზე მუშავდება და არ ინახება.', 'Audio is analysed on this device and is not saved.'],
+  'gm.stroke.start': ['მიკროფონით შემოწმება', 'Start microphone check'],
+  'gm.stroke.stop': ['შემოწმების შეწყვეტა', 'Stop checking'],
+  'gm.stroke.ready': ['გისმენ. სამივე ღია სიმს გადაუსვი.', 'Listening. Strum all three open strings.'],
+  'gm.stroke.down': ['↓ ჩაკვრა', '↓ Downstroke'],
+  'gm.stroke.up': ['↑ ამოკვრა', '↑ Upstroke'],
+  'gm.stroke.unknown': ['მიმართულება ვერ გავარჩიე. ნელა და ცალ-ცალკე სცადე.', 'Direction unclear. Try another slow, separate stroke.'],
+  'gm.stroke.unavailable': ['ამ მოწყობილობაზე მიმართულების საცდელი შემოწმება მიუწვდომელია.', 'This device cannot run the experimental direction check.'],
   'gm.n.timing': ['დარტყმების ხანგრძლივობა მასწავლებელს ჯერ არ მიუთითებია — ჯერჯერობით ყველა დარტყმა თანაბარია.', 'The teacher has not given the stroke lengths yet — for now every stroke is equal.'],
   'gm.n.khorumi': ['ხორუმი 5/8-ზე ითვლება (1-2-3, 1-2).', 'Khorumi is counted in 5/8 (1-2-3, 1-2).'],
   'gm.n.headphones': ['ჩანაწერი დინამიკიდან მიკროფონშიც ხვდება და შეიძლება შენს დაკვრად ჩაითვალოს. საუკეთესოა ყურსასმენი; ექოს ჩახშობა ჩართულია.', 'The recording also reaches the microphone from the speaker and could be taken for your playing. Headphones are best; echo cancellation is on.'],
@@ -102,7 +112,10 @@ PD.i18n.add({
   'gm.tip.unsure': ['{n} ნოტი კარგად ვერ გავიგე — მიუახლოვდი მიკროფონს ან გაიმეორე კალიბრაცია.', '{n} notes were not heard clearly — move closer to the microphone or repeat the calibration.'],
   'gm.tip.wrong': ['{n} ნოტი სხვა ბგერად გაისმა — შეამოწმე ლადი და სიმი, სანამ დაუკრავ.', '{n} notes sounded as a different pitch — check the fret and string before you play.'],
   'gm.tip.octave': ['ბგერა სწორი იყო, ოქტავა — არა: იგივე ნოტი სხვა სიმზე ან ლადზე სცადე.', 'The note was right but in the wrong octave: try the same note on another string or fret.'],
-  'gm.tip.missed': ['{n} ნოტი გამოგრჩა — სირთულე „მარტივზე" სცადე ან დონე გაიმეორე.', '{n} notes were missed — try the Easy difficulty or repeat the level.'],
+  'gm.tip.missed': ['ვერ ჩაითვალა {n} ნოტი. სცადე უფრო მარტივი დონე ან გაიმეორე რაუნდი.', '{n} notes did not count. Try an easier level or repeat the round.'],
+  'gm.tip.missedStroke': ['ვერ ჩაითვალა {n} დარტყმა. გაიმეორე რიტმი ნელ ტემპში.', '{n} strokes did not count. Repeat the rhythm at a slower tempo.'],
+  'gm.tip.missedChord': ['ვერ ჩაითვალა {n} აკორდი. გაიმეორე და თითოეულ სიმს მოუსმინე.', '{n} chords did not count. Try again and listen to each string.'],
+  'gm.tip.missedMixed': ['ვერ ჩაითვალა {n} ნოტი ან დარტყმა. გაიმეორე უფრო ნელ ტემპში.', '{n} notes or strokes did not count. Repeat the part at a slower tempo.'],
   'gm.tip.great': ['ძალიან კარგი — დრო და ბგერა სწორია. სცადე უფრო რთული სირთულე.', 'Very good — timing and pitch are right. Try a harder difficulty.'],
   'gm.tip.greatR': ['ძალიან კარგი — დრო და აქცენტები სწორია. სცადე უფრო სწრაფი ტემპი.', 'Very good — timing and accents are right. Try a faster tempo.'],
   'gm.tip.greatP': ['ძალიან კარგი — ბგერები სწორია. სცადე უფრო რთული სირთულე.', 'Very good — the notes are right. Try a harder difficulty.'],
@@ -576,6 +589,60 @@ html.gm-on .sm-fab{display:none!important}
   }
   const debugOn = () => !!STORE.get('gm.debug', false) && (STORE.get('devTouch', false) || PD.author());
 
+  /* Open-string direction test: prompted directions are never passed to the detector or used for points. */
+  function strokeCheck() {
+    const D = PD.detector;
+    if (!D?.setStrokeProbe) return;
+    PD.ui.sheet((box, close) => {
+      style(); box.classList.add('gm');
+      let closed = false, running = false, waiting = false, acquired = false, off = null;
+      const status = h('p', { class: 'gm-note gm-stroke-result', role: 'status', 'aria-live': 'polite' });
+      function stop() {
+        if (off) off();
+        off = null;
+        if (running) D.setStrokeProbe(null);
+        running = false;
+        if (acquired) GA.release();
+        acquired = false;
+        if (!closed) {
+          button.textContent = t('gm.stroke.start');
+          status.textContent = '';
+        }
+      }
+      const button = h('button', { class: 'btn primary gm-stroke-start', type: 'button', text: t('gm.stroke.start'), onclick: async () => {
+        if (waiting || closed) return;
+        if (running) { stop(); return; }
+        waiting = true;
+        try {
+          const ownMic = !D.active;
+          const r = ownMic ? await GA.acquire() : { ok: true };
+          if (closed) { if (r.ok && ownMic) GA.release(); return; }
+          if (!r.ok) { status.textContent = micErr(r.err); return; }
+          acquired = ownMic;
+          const frequencies = [1, 2, 3].map(s => TH.freq(TH.open(s)));
+          const ready = D.setStrokeProbe(frequencies);
+          if (ready === false) { stop(); status.textContent = t('gm.stroke.unavailable'); return; }
+          running = true;
+          off = D.on('strokeOrder', data => {
+            if (!running || closed) return;
+            const direction = data?.direction;
+            status.textContent = t(direction === 'up' || direction === 'down' ? 'gm.stroke.' + direction : 'gm.stroke.unknown');
+          });
+          button.textContent = t('gm.stroke.stop');
+          status.textContent = t('gm.stroke.ready');
+        } catch (_) {
+          stop(); if (!closed) status.textContent = t('gm.stroke.unavailable');
+        } finally { waiting = false; }
+      } });
+      const offRoute = PD.bus.on('route', close);
+      const offState = D.on('state', event => { if (running && !event.on) { stop(); status.textContent = t('gm.micLost'); } });
+      box.append(h('h2', { 'data-t': 'gm.stroke.title' }), h('p', { class: 'fg2', 'data-t': 'gm.stroke.guide' }),
+        h('small', { class: 'muted', 'data-t': 'gm.stroke.local' }), status,
+        h('div', { class: 'row' }, [button, h('button', { class: 'btn', type: 'button', 'data-t': 'done', onclick: close })]));
+      return () => { closed = true; offRoute(); offState(); stop(); };
+    });
+  }
+
   /* ---------- a game's start page ---------- */
   function pre(w, gid, sel) {
     w.classList.add('gm', 'gm-pre');
@@ -585,6 +652,7 @@ html.gm-on .sm-fab{display:none!important}
     if (gid === 'rhythm' || gid === 'band') tags.append(h('span', { class: 'tp-src teacher', text: PD.ui.srcLabel('tp.src.teacher') }));
     w.append(h('section', { class: 'gm-card gm-hero' }, [h('div', { class: 'gm-art', html: ART[gid]() }), h('div', { class: 'gm-hero-b' }, [h('p', { text: t('gm.gd.' + gid) }), tags])]));
     if (!M || !M.page) return;
+    if (gid === 'rhythm' && PD.detector?.setStrokeProbe) w.append(h('button', { class: 'btn gm-stroke-check', type: 'button', 'data-t': 'gm.stroke.title', onclick: strokeCheck }));
     const st = { g: gid, l: sel.l, d: sel.d, opts: {} };
     const startBtn = h('button', { class: 'btn primary big', type: 'button', html: ic.play + '<span>' + PD.esc(t('gm.start')) + '</span>' });
     const ctx = { st, w, P, h, G, gName, lvName, dName, stars, STAR, pct, micCard, start: () => begin(), refresh: () => upd(), btn: startBtn };
@@ -855,7 +923,10 @@ html.gm-on .sm-fab{display:none!important}
       if (late != null && late < -.035) return t('gm.tip.early', { ms: Math.round(-late * 1000) });
       if (r.accentAcc != null && r.accentN >= 6 && r.accentAcc < .7) return t('gm.tip.accents', { p: Math.round(r.accentAcc * 100) + '%' });
       if (sd != null && sd > .045 && (S.g === 'rhythm' || S.g === 'band')) return t('gm.tip.unsteady', { ms: Math.round(sd * 1000) });
-      if (r.miss >= 3 && judged && r.miss / judged > .25) return t('gm.tip.missed', { n: r.miss });
+      if (r.miss >= 3 && judged && r.miss / judged > .25) {
+        const key = { rhythm: 'missedStroke', band: 'missedStroke', chord: 'missedChord', song: 'missedMixed' }[S.g] || 'missed';
+        return t('gm.tip.' + key, { n: r.miss });
+      }
       // what "right" meant in this game: strokes are judged by time and accent, Melody Memory, Fret Hunter and Chord Master by pitch
       if (r.acc != null && r.acc >= .9 && G.DIFFS.indexOf(S.d) >= 0 && S.d !== 'expert') return t(S.g === 'rhythm' || S.g === 'band' ? 'gm.tip.greatR' : S.g === 'memory' || S.g === 'hunt' || S.g === 'chord' ? 'gm.tip.greatP' : 'gm.tip.great');
       return null;

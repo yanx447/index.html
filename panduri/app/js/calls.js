@@ -154,7 +154,7 @@ PD.calls = (() => {
         const row = h('div', { class: 'zr-row' + (d.missed ? ' missed' : ''), role: 'listitem', 'data-call': r.id }, [
           h('button', { class: 'zr-row-face', type: 'button', 'aria-label': t('zr.profile'), onclick: () => PD.app.go('community', 'u:' + r.other) }, [face(r.other_avatar, name)]),
           h('button', { class: 'zr-row-main', type: 'button', onclick: () => details({ ...r, caller: r.outgoing ? me : r.other, callee: r.outgoing ? r.other : me }, me, name) }, [
-            h('b', { text: name }),
+            h('b', {}, [name, PD.staff.tag(r.other)]),
             h('small', {}, [h('span', { class: 'zr-row-ic', html: ICONS[d.icon] }), h('span', { text: t(d.key) + ' · ' + clock(r.created_at) + (d.talked && r.status !== 'answered' ? ' · ' + duration(r.duration_s) : '') })])]),
           h('button', { class: 'zr-row-call', type: 'button', 'aria-label': t('zr.callBack'), title: t('zr.callBack'), html: r.video ? ICONS.video : ICONS.phone, onclick: () => again(r, name) })]);
         list.append(row);
