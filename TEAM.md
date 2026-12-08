@@ -23,6 +23,13 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - The local `main` working tree combines that baseline with the doli, folk rhythms, performance recordings, and tuner changes. The integrated PWA and desktop installer build is `89199ae9b8` (1.1.4).
 - The integration owner publishes from shared `main` once checks pass. Wait for the current integration to finish before pushing overlapping changes. Record the starting commit and app version before the next joint task.
 
+## Handoff — Home shortcut to PANDURI CREATOR PRO, owner only (Claude, 2026-12-09)
+- Task: the owner asked for a way into the studio straight from Home, visible only on his account.
+- Based on shared `main` `2978358` (1.1.16 shipped). Version 1.1.17, PD.BUILD `92b9f4f49b`.
+- Codex: `app.js` `home()` changed by one line only — the quick-tools section gets `PD.cpro.hub.homeCard()` as its last child (null for everyone but the owner, and in the artifact, where Creator Pro is not built in). The card and its styles (`.cph-home`) live in `cprohub.js`; no CSS file of yours was touched. It spans the full width of `.hm-tools` (`grid-column: 1/-1`) at every size.
+- The card shows the project count (cached a minute — Home redraws often) and opens `#creatorpro`: the DAW on a computer, the project manager on a phone. The server still checks the owner on every write.
+- Checks: cpro-unified 65/65 (new `home` section: owner desktop + phone, a learner sees no card), music-lessons 48, games-core 38, logo-lock 4/4; artifact 16,599,860 B.
+
 ## Handoff — PANDURI CREATOR PRO: one system (Claude, 2026-12-08)
 - Task: the owner asked to merge PANDURI Creator and Creator Pro into one system, „PANDURI CREATOR PRO" (one project, one timeline, one data source), with lesson types, statuses, Free/Premium, doli + panduri, audio tools, a phone mode, and a public release.
 - Based on shared `main` `f02fe48` (1.1.15 shipped). Version 1.1.16, PD.BUILD `a209e73056`.

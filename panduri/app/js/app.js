@@ -604,7 +604,8 @@ PD.app = (() => {
       tool('tuner', I('<path d="M4.4 17.5a7.6 7.6 0 1 1 15.2 0"/><path d="M12 17.5l3.7-5.2"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor" stroke="none"/>'), 'nav.tuner'),
       tool('metronome', I('<path d="M8.5 20.5h7l-2.6-16h-1.8z"/><path d="M12 15l4.8-7.5"/>'), 'hx.metro'),
       tool('chords', I('<rect x="5" y="3.5" width="14" height="17" rx="2.6"/><path d="M5 9h14M5 14.5h14M9.7 3.5v17M14.3 3.5v17"/>'), 'nav.chords'),
-      tool('rhythms', I('<path d="M3 12h3.5l2.5-6 4 12 3-9 1.8 3H21"/>'), 'nav.rhythms')]));
+      tool('rhythms', I('<path d="M3 12h3.5l2.5-6 4 12 3-9 1.8 3H21"/>'), 'nav.rhythms'),
+      PD.cpro && PD.cpro.hub && PD.cpro.hub.homeCard ? PD.cpro.hub.homeCard() : null]));   // the owner's studio: only on the owner's account
     // the teacher's rhythms that have a recording: open the rhythm, or hear it right here
     { const RR = (PD.curriculum.rhythms() || []).filter(r => PD.rhythmsUI.hasRecording(r.id));
       if (RR.length) w.append(h('section', { class: 'hm-rh' }, [h('div', { class: 'hm-sh' }, [h('h2', { 'data-t': 'hx.rhReal' }), h('button', { class: 'linkbtn', 'data-t': 'hx.all', onclick: () => go('rhythms') })]),

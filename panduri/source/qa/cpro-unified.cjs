@@ -1,5 +1,5 @@
 /* PANDURI CREATOR PRO — the one system (2026-12-08), in Chromium on dist/app.
-   node qa/cpro-unified.cjs [--only=entrance,legacy,types,status,access,doli,stretch,sync,quant,render,score,mobile] [--shots dir]
+   node qa/cpro-unified.cjs [--only=entrance,legacy,types,status,access,doli,stretch,sync,quant,render,score,mobile,home] [--shots dir]
    · Entrance: one menu item „PANDURI CREATOR PRO", #creator (older links) opens it, a learner sees neither.
    · Legacy: a project of the retired PANDURI Creator (account draft and device copy) opens with its audio and type.
    · Types: all eight open in the one editor; the server's kind column only gets song · melody · solo · full.
@@ -353,6 +353,30 @@ const HELPERS = () => {
     ok(back.route === 'creatorpro' && back.cph, 'ending the preview returns to the project manager', back);
     ok(!p.errors.length, 'no page errors', p.errors);
     await p.context().close();
+  }
+
+  if (want('home')) {
+    console.log('\n# Home: a shortcut into the studio, only on the owner\'s account');
+    const seed = () => { const I = PD.store.get('cpro.projects', {}) || {}; I['cr-home1'] = { title: { ka: 'პირველი', en: 'First' }, updated: Date.now(), status: 'editing', type: 'song', local: true }; I['cr-home2'] = { title: { ka: 'მეორე', en: 'Second' }, updated: Date.now(), status: 'published', type: 'doli', local: true }; PD.store.set('cpro.projects', I); PD.app.go('profile'); PD.app.go('home'); };
+    const geo = () => { const c = document.querySelector('.hm-tools .cph-home'), tl = document.querySelector('.hm-tools'); if (!c) return null; const a = c.getBoundingClientRect(), t = tl.getBoundingClientRect();
+      return { full: Math.abs(a.width - t.width) < 2, text: c.innerText, h: Math.round(a.height), over: document.documentElement.scrollWidth - innerWidth, inTools: c.parentElement === tl }; };
+    for (const [nm, o] of [['desktop', {}], ['phone', { device: devices['iPhone 13'] }]]) {
+      const p = await open(o); await p.evaluate(seed); await p.waitForTimeout(900);
+      const g = await p.evaluate(geo);
+      ok(g && g.inTools && g.full, nm + ': the owner sees „PANDURI CREATOR PRO" on Home, a full-width row under the quick tools', g);
+      ok(g && /2 პროექტი · 1 Draft · 1 გამოქვეყნებული/.test(g.text), nm + ': the card counts the projects (' + (g && g.text.replace(/\n/g, ' | ')) + ')', g);
+      ok(g && g.over <= 0, nm + ': nothing runs off the screen (' + (g && g.over) + ' px)', g);
+      await p.evaluate(() => document.querySelector('.cph-home').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot(p, 'home-' + nm);
+      await p.locator('.cph-home').click(); await p.waitForTimeout(1200);
+      const r = await p.evaluate(() => ({ route: PD.app.route, daw: PD.cpro.ui.isOpen(), cph: !!document.querySelector('.cph') }));
+      ok(r.route === 'creatorpro' && (nm === 'desktop' ? r.daw : r.cph && !r.daw), nm + ': one tap opens ' + (nm === 'desktop' ? 'the DAW' : 'the phone\'s project manager'), r);
+      ok(!p.errors.length, nm + ': no page errors', p.errors);
+      await p.context().close();
+    }
+    const l = await open({ owner: false }); await l.evaluate(() => { PD.app.go('profile'); PD.app.go('home'); }); await l.waitForTimeout(800);
+    const lh = await l.evaluate(() => ({ card: !!document.querySelector('.cph-home'), text: document.body.innerText.includes('PANDURI CREATOR PRO'), tools: document.querySelectorAll('.hm-tools .hm-tool').length }));
+    ok(!lh.card && !lh.text && lh.tools >= 7, 'a learner\'s Home has no studio card (' + lh.tools + ' quick tools as before)', lh);
+    await l.context().close();
   }
 
   await b.close(); srv.close();

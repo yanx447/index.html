@@ -14,6 +14,8 @@
    ===================================================================== */
 PD.i18n.add({
   'cph.kicker': ['მფლობელის სტუდია', 'Owner\'s studio'],
+  'cph.home.sub': ['გაკვეთილების შექმნა, რედაქტირება და გამოქვეყნება · მხოლოდ შენთვის', 'Create, edit and publish lessons · only you see this'],
+  'cph.home.n': ['{a} პროექტი · {d} Draft · {p} გამოქვეყნებული', '{a} projects · {d} drafts · {p} published'],
   'cph.lead': ['ერთი სამუშაო გარემო ყველა გაკვეთილისთვის: აუდიო, AI ანალიზი, რედაქტირება, მიქსი, გაკვეთილი და გამოქვეყნება.', 'One workspace for every lesson: audio, AI analysis, editing, mixing, the lesson and publishing.'],
   'cph.m.desk': ['სრული DAW macOS-ისა და Windows-ის აპშია. აქ — პროექტები, სტატუსი და მოსწავლის თვალით ნახვა.', 'The full DAW is in the macOS and Windows app. Here: your projects, their status and the student preview.'],
   'cph.m.search': ['პროექტის ძებნა', 'Search projects'], 'cph.m.allTypes': ['ყველა ტიპი', 'Every type'],
@@ -158,6 +160,12 @@ PD.i18n.add({
 .cph-acts{display:flex;gap:6px;flex-wrap:wrap}
 .cph-pill{flex:none;font-size:var(--t-over,11px);font-weight:600;padding:4px 10px;border-radius:999px;color:var(--muted);background:var(--surface2);white-space:nowrap}
 .cph-pill.s-ready{color:#9fb7e6;background:rgba(132,168,220,.12)}.cph-pill.s-published{color:var(--ok,#7dd3a0);background:rgba(125,211,160,.10)}.cph-pill.s-archived{color:var(--faint)}
+.cph-home{grid-column:1/-1;display:flex;align-items:center;gap:14px;min-width:0;padding:14px 16px;border-radius:var(--r-m,18px);border:1px solid var(--acc-line,rgba(215,165,116,.35));background:linear-gradient(120deg,var(--acc-wash,rgba(215,165,116,.10)),var(--surface));color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.cph-home:hover{border-color:var(--acc,#D7A574)}.cph-home:focus-visible{outline:2px solid var(--acc,#D7A574);outline-offset:2px}
+.cph-home-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--acc,#D7A574);color:#1a1209}.cph-home-ic svg{width:23px;height:23px}
+.cph-home-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cph-home-t b{font-size:var(--t-callout,15px);font-weight:750;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cph-home-t small{color:var(--muted);font-size:var(--t-caption,12px);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cph-home-go{flex:none;color:var(--acc,#D7A574)}.cph-home-go svg{width:20px;height:20px;display:block}
 @container (max-width:520px){.cph-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cph-card{padding:12px}}` }));
   }
   /** the learner copy of a project, from wherever it is: this device (Creator Pro or the older Creator), or the account */
@@ -213,5 +221,23 @@ PD.i18n.add({
       h('div', { class: 'cph-note', text: t('cph.m.desk') }), stats, h('div', { class: 'cph-bar' }, [search, types]), list]));
     load();
   }
-  C.hub = { previewOf, learnerCopy, mobile };
+  /** Home's shortcut into the studio: only for the owner's account (the server checks it again on every write) */
+  let homeN = null;
+  function homeCard() {
+    if (!(PD.cloud && PD.cloud.isOwner)) return null;
+    css();
+    const sub = h('small', { text: t('cph.home.sub') });
+    const el = h('button', { class: 'cph-home', type: 'button', 'aria-label': t('cpro.app'), onclick: () => PD.app.go('creatorpro') }, [
+      h('span', { class: 'cph-home-ic', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V6M7 18V9M11 18V4M15 18v-6M19 18V8"/><path d="M2 21h20"/></svg>' }),
+      h('span', { class: 'cph-home-t' }, [h('b', { text: t('cpro.app') }), sub]),
+      h('span', { class: 'cph-home-go', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' })]);
+    const say = n => { if (n && n.a) sub.textContent = t('cph.home.n', n); };
+    if (homeN && Date.now() - homeN.at < 60000) say(homeN.n);   // Home redraws often: the count is asked once a minute
+    else C.project.list().then(all => {
+      const live = (all || []).filter(p => C.statusOf(p.status, p.archived) !== 'archived'), n = { a: live.length, d: live.filter(p => C.statusOf(p.status, p.archived) === 'draft').length, p: live.filter(p => C.statusOf(p.status, p.archived) === 'published').length };
+      homeN = { at: Date.now(), n }; say(n);
+    }).catch(() => {});
+    return el;
+  }
+  C.hub = { previewOf, learnerCopy, mobile, homeCard };
 })();
