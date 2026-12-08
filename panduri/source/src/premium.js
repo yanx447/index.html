@@ -149,6 +149,7 @@ PD.premium = (() => {
     const rid = /^rhythm-/.test(id) ? id.slice(7) : null;
     const p = LS.PATHS.find(q => q.steps.some(s => (s.kind === 'lesson' && s.id === id) || (s.kind === 'rhythm' && s.id === rid)));
     if (p && PREMIUM_PATHS.has(p.id)) return 'paths.advanced';
+    if (l && l.free) return null;   // a lesson the owner published as free (PANDURI CREATOR PRO → Access)
     if (l && (l.type === 'song' || l.song) && !l.user) return 'songs.more';
     return null;
   }

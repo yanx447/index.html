@@ -212,13 +212,13 @@ PD.cpro = PD.cpro || {};
   };
 
   /* ================= the editor dock under the arrangement ================= */
-  const DOCK = ['rhythm', 'piano', 'chords', 'tab', 'audio', 'mixer', 'auto', 'list'];
+  const DOCK = ['rhythm', 'piano', 'tab', 'score', 'chords', 'audio', 'mixer', 'auto', 'list'];
   let dockHost = null, dockTab = PD.store.get('cpro.dock', 'rhythm'), dockBody = null;
   ed.mountDock = host => {
     if (dockHost === host && host.firstChild) return;
     dockHost = host;
     if (!DOCK.includes(dockTab)) dockTab = DOCK[0];
-    const select = U().sel(DOCK.map(k => [k, t('cpro.dock.' + k)]), dockTab, k => {
+    const select = U().sel(DOCK.map(k => [k, k === 'score' ? t('cps.dock') : t('cpro.dock.' + k)]), dockTab, k => {
       dockTab = k;
       PD.store.set('cpro.dock', k);
       paintDock();
@@ -236,19 +236,19 @@ PD.cpro = PD.cpro || {};
   function paintDock() {
     if (!dockBody) return; if (dockBody._un) dockBody._un(); if (dockBody._ws && dockBody._ws.unmount) dockBody._ws.unmount(); dockBody.innerHTML = ''; dockBody._un = null; dockBody._ws = null;
     if (dockTab === 'list') return ed.eventList(dockBody);
-    const map = { rhythm: 'rhythm', piano: 'piano', tab: 'piano', chords: 'chords', mixer: 'mixer', audio: 'beat', auto: 'mixer' }, W = C.ws.get(map[dockTab]);
+    const map = { rhythm: 'rhythm', piano: 'piano', tab: 'piano', score: 'score', chords: 'chords', mixer: 'mixer', audio: 'beat', auto: 'mixer' }, W = C.ws.get(map[dockTab]);
     if (W && W.dock) { W.dock(dockBody, { tab: dockTab }); dockBody._ws = (C.dockApi && C.dockApi.get(dockBody)) || null; }
   }
   ed.unmountDock = () => { if (dockBody) { if (dockBody._un) dockBody._un(); if (dockBody._ws && dockBody._ws.unmount) dockBody._ws.unmount(); } dockHost = null; dockBody = null; };
   ed.dockFrame = (pos, now) => { if (dockBody && dockBody._ws && dockBody._ws.frame) dockBody._ws.frame(pos, now, true); };
 
   /* ================= the browser (left) ================= */
-  const BROWSER = ['inst', 'files', 'samples', 'chords', 'rhythms', 'projects'];
+  const BROWSER = ['inst', 'files', 'samples', 'chords', 'rhythms', 'doli', 'projects'];
   let bTab = PD.store.get('cpro.btab', 'files');
   const searchByTab = new Map();
   ed.browser = host => {
     if (!BROWSER.includes(bTab)) bTab = BROWSER[0];
-    const select = U().sel(BROWSER.map(k => [k, t('cpro.b.' + k)]), bTab, k => {
+    const select = U().sel(BROWSER.map(k => [k, k === 'doli' ? t('cpf.d.tab') : t('cpro.b.' + k)]), bTab, k => {
       bTab = k;
       PD.store.set('cpro.btab', k);
       ed.browser(host);
@@ -300,6 +300,7 @@ PD.cpro = PD.cpro || {};
     if (bTab === 'samples') { const st = C.vi.bankReady(); body.append(h('div', { class: 'mut', text: 'PANDURI VI · ' + st.ok + '/' + st.n + (ka() ? ' ჩატვირთულია' : ' loaded') }), h('button', { text: ka() ? 'Sampler-ის გახსნა' : 'Open the sampler', onclick: () => U().go('sampler') })); (PD.samples ? PD.samples.list : []).slice(0, 200).forEach(x => body.append(item(x.name, [x.s && PD.instrument.profile.strings[x.s - 1].label, x.f != null && 'fr ' + x.f, x.art].filter(Boolean).join(' · '), null, () => PD.samples.play(x.id)))); }
     if (bTab === 'chords') { const key = (p.meta.key && C.parseChord(p.meta.key)) || null; ['', 'm', '7', 'm7', 'sus4', 'dim'].forEach(q => PD.theory.ROOT_NAMES.forEach((rn, r) => { if (q && !['', 'm', '7'].includes(q) && r % 2) return; const nm = rn + q, v = C.voicingsOf(nm)[0]; body.append(item(nm, v ? v.frets.join('-') : (ka() ? 'ფორმა არ აქვს' : 'no form'), { kind: 'chord', name: nm }, () => C.cmd.run('chord.add', nm))); })); }
     if (bTab === 'rhythms') { (C.rhythmLib ? C.rhythmLib.all() : []).forEach(R => body.append(item(PD.i18n.pick(R.name) + (R.unconfirmed ? ' · ⚠' : ''), [R.src === 'teacher' ? (ka() ? 'მასწავლებლის' : 'teacher') : R.src, R.sig && R.sig.num + '/' + R.sig.den, R.unconfirmed ? t('cpro.b.unconf') : ''].filter(Boolean).join(' · '), { kind: 'pattern', id: R.id }, () => C.cmd.run('rhythm.insert', R.id)))); }
+    if (bTab === 'doli' && C.flex) { body.append(h('p', { class: 'mut', style: 'margin:0', text: t('cpf.d.hint') })); C.flex.DOLI.forEach(L => body.append(item(t(L.name), L.bpm + ' BPM · ' + L.beats + (ka() ? ' დარტყმა · 4/4' : ' beats · 4/4'), { kind: 'doli', id: L.id }, () => C.flex.doliDialog(L.id)))); }
     if (bTab === 'projects') { body.append(h('button', { class: 'pri', text: ka() ? 'პროექტები…' : 'Projects…', onclick: () => C.cmd.run('file.browser') })); C.project.list().then(L => {
       if (!body.isConnected) return;
       L.filter(x => !x.archived).slice(0, 30).forEach(x => body.append(item(PD.i18n.pick(x.title) || x.id, x.updated ? new Date(x.updated).toLocaleDateString() : '', null, () => C.project.open(x.id))));
@@ -311,6 +312,7 @@ PD.cpro = PD.cpro || {};
   ed.dropItem = (d, s, tr) => {
     if (d.kind === 'track') return S().tx('Add track', () => S().addTrack({ kind: d.k, role: d.role || null, tb: d.k === 'audio' ? 'abs' : 'mus' }));
     if (d.kind === 'chord') return C.cmd.run('chord.add', { name: d.name, s, track: tr && tr.kind === 'chords' ? tr.id : null });
+    if (d.kind === 'doli') return C.flex && C.flex.insertDoli(d.id, { bar: tm().positionToBarsBeatsTicks(s).bar, reps: d.id === 'acharuli' ? 2 : 8 });
     if (d.kind === 'pattern') return C.rhythmLib && C.rhythmLib.insert(d.id, s, tr && tr.kind === 'rhythm' ? tr.id : null);
     if (d.kind === 'asset') { const a = P().assets.find(x => x.id === d.id); if (!a) return; S().tx('Place audio', () => { const t2 = tr && tr.kind === 'audio' ? tr : S().addTrack({ kind: 'audio', role: a.role || 'other', name: a.name, tb: 'abs' }); S().add({ type: 'audio', trackId: t2.id, tb: 'abs', s, d: a.dur, asset: a.id, off: 0, gain: 0, src: 'import', name: a.name }); }); }
   };

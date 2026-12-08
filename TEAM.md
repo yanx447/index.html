@@ -23,6 +23,17 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - The local `main` working tree combines that baseline with the doli, folk rhythms, performance recordings, and tuner changes. The integrated PWA and desktop installer build is `89199ae9b8` (1.1.4).
 - The integration owner publishes from shared `main` once checks pass. Wait for the current integration to finish before pushing overlapping changes. Record the starting commit and app version before the next joint task.
 
+## Handoff — PANDURI CREATOR PRO: one system (Claude, 2026-12-08)
+- Task: the owner asked to merge PANDURI Creator and Creator Pro into one system, „PANDURI CREATOR PRO" (one project, one timeline, one data source), with lesson types, statuses, Free/Premium, doli + panduri, audio tools, a phone mode, and a public release.
+- Based on shared `main` `f02fe48` (1.1.15 shipped). Version 1.1.16, PD.BUILD `a209e73056`.
+- Retired: `source/src/creator.js` and `qa/creator.cjs`. `#creator` redirects to `#creatorpro`; old drafts (account and `cr.local`) open in Pro with their audio (same blob keys, same bucket). `lessoned.js` stays only as the editor of the 19 shipped MUSIC songs; Creator lessons always open in Pro.
+- New (APP_ONLY): `cprohub.js` (8 lesson types → the server's 4 kinds, Draft / Ready for Preview / Published / Archived, Free/Premium, assessment, route, phone/tablet project manager + student preview), `cproflex.js` (WSOLA Time Stretch, the real doli recordings at the project tempo, Sync recordings, Audio Quantize slices, mix → lesson recording), `cproscore.js` (staff dock synced with Piano Roll/tab). `qa/cpro-unified.cjs` (new).
+- Changed: `cproproj.js` (type cards, status tabs + type filter, archive ⇄ status), `cprolesson.js` (types, access, assessment, statuses, needs per type, validation, phrases, render), `cproed.js` (Doli library tab, Notation dock), `cproarr.js` (region menu), `cproui.js` (name; close went to a non-existent `PD.app.current` → now `PD.app.route` → profile), `musiclib.js` (free/assess, cr- edits → Pro), `premium.js` (free lesson), `engine.js` (lesson timing window + pitch tolerance), `build.py`.
+- Codex: `app.js` changed by one line only (the owner's profile menu item → `cpro.app` / `creatorpro`). No CSS file of yours was touched; the phone page has its own `.cph-*` styles.
+- No migration: the server already accepts everything (kind mapped, flags inside the lesson JSON).
+- Checks: cpro-unified 54/54 (new), cpro-core 55, cpro-p4 77, cpro-phase2 23, cpro-phase3 17, cpro-ai-protect 14, cpro-melody 24, cpro-e2e 76, music-lessons 48, cpro-layout 110 views clean, games-core 38, logo-lock 4/4; artifact 16,599,721 B (< 16 MiB); ka/en DAW, new-project dialog, phone and tablet screenshots looked at.
+- Not done / open: the MUSIC song editor (lessoned) is not merged into Pro; Georgian-instrument separation and pitch-preserving stretch beyond ±25 % are not available; the stage pass mark stays 80 % (five places in app.js); nothing played on a real fanduri; Windows not run by hand.
+
 ## Handoff — home rhythm cards fit their frame (Claude, 2026-12-08)
 - Task: on Home, „რითმები ნამდვილ ფანდურზე" — the stroke arrows ran out of the card and under the play button (Mtiuluri 2, Khorumi, Khorumi 2).
 - Based on shared `main` `cebac5f` (1.1.14 shipped). Version 1.1.15, PD.BUILD `69df4d451e`.

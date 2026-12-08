@@ -47,7 +47,8 @@ PD.i18n.add({
 PD.engine = (() => {
   const TH = PD.theory, LS = PD.lessons;
   const EARLY = 0.32, LATE = 0.3, GOOD = 0.09, PERFECT = 0.04;
-  const grade = off => off == null ? 'ok' : Math.abs(off) <= PERFECT ? 'perfect' : Math.abs(off) <= GOOD ? 'good' : off < 0 ? 'early' : 'late';
+  const TSC = { strict: .7, normal: 1, relaxed: 1.5 }, tsc = () => (S.lesson && S.lesson.assess && TSC[S.lesson.assess.timing]) || 1;   // a Creator lesson's own timing (assess.timing)
+  const grade = off => { const k = tsc(); return off == null ? 'ok' : Math.abs(off) <= PERFECT * k ? 'perfect' : Math.abs(off) <= GOOD * k ? 'good' : off < 0 ? 'early' : 'late'; };
   const listeners = {};
   const emit = (k, v) => (listeners[k] || []).forEach(f => { try { f(v); } catch (e) { console.error(k, e); } });
   const S = {
@@ -371,7 +372,7 @@ PD.engine = (() => {
       const exp = TH.midi(n0.s, n0.f);
       if (inp.kind !== 'note') return inp.src === 'touch' ? { res: 'wrong', key: 'h.wrong', vars: { p: '—', e: TH.name(exp), s: TH.stringName(n0.s), f: n0.f } } : { res: 'unsure' };
       if (inp.src === 'mic' && (inp.unsure || inp.conf < .55)) return { res: 'unsure' };
-      const diff = inp.midi - exp, c = diff * 100, tol = st.tol || PD.store.get('tolCents', 35);
+      const diff = inp.midi - exp, c = diff * 100, tol = st.tol || (S.lesson && S.lesson.assess && S.lesson.assess.tol) || PD.store.get('tolCents', 35);
       const heard = { midi: inp.midi, conf: inp.conf, s: inp.s, f: inp.f };
       if (Math.abs(c) <= tol) {
         if (inp.src === 'touch' && inp.s !== n0.s) return { res: 'almost', key: 'h.otherString', vars: { s: TH.stringName(n0.s), f: n0.f }, heard, pitchOk: true };

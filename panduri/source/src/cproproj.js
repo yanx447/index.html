@@ -24,7 +24,10 @@ PD.i18n.add({
   'cpro.pb.rename': ['სახელის შეცვლა', 'Rename'], 'cpro.pb.dup': ['დუბლირება', 'Duplicate'], 'cpro.pb.archive': ['არქივში', 'Archive'], 'cpro.pb.restore': ['აღდგენა', 'Restore'], 'cpro.pb.delete': ['წაშლა', 'Delete'], 'cpro.pb.none': ['ჯერ პროექტი არ გაქვს. შექმენი ახალი ან ჩააგდე აუდიო / .panduri ფაილი.', 'No projects yet. Create one or drop an audio / .panduri file.'],
   'cpro.pb.legacy': ['ძველი Creator', 'Older Creator'], 'cpro.pb.cloud': ['ანგარიშში', 'Account'], 'cpro.pb.local': ['ამ კომპიუტერზე', 'This computer'], 'cpro.pb.delQ': ['წავშალო „{t}"? ამ კომპიუტერიდან და (თუ შეინახე) ანგარიშიდან წაიშლება. გამოქვეყნებულ გაკვეთილს ეს არ ეხება.', 'Delete “{t}”? It is removed from this computer and (if saved there) from the account. A published lesson is not affected.'],
   'cpro.np.title': ['ახალი პროექტი', 'New project'], 'cpro.np.name': ['სახელი (ქართ.)', 'Title (Georgian)'], 'cpro.np.nameEn': ['სახელი (ინგლ.)', 'Title (English)'], 'cpro.np.bpm': ['საწყისი ტემპი (BPM)', 'Starting tempo (BPM)'], 'cpro.np.sig': ['ზომა', 'Time signature'], 'cpro.np.type': ['გაკვეთილის ტიპი', 'Lesson type'], 'cpro.np.audio': ['აუდიო (არჩევითი)', 'Audio (optional)'],
-  'cpro.type.song': ['სიმღერა', 'Song'], 'cpro.type.melody': ['მელოდია', 'Melody'], 'cpro.type.solo': ['სოლო', 'Solo'], 'cpro.type.full': ['სრული გაკვეთილი', 'Full lesson'],
+  'cpro.type.song': ['სიმღერის გაკვეთილი', 'Song lesson'], 'cpro.type.melody': ['მელოდიის გაკვეთილი', 'Melody lesson'], 'cpro.type.solo': ['სოლოს გაკვეთილი', 'Solo lesson'], 'cpro.type.full': ['კომბინირებული გაკვეთილი', 'Combined lesson'],
+  'cpro.type.chords': ['აკორდების გაკვეთილი', 'Chords lesson'], 'cpro.type.rhythm': ['რითმის გაკვეთილი', 'Rhythm lesson'], 'cpro.type.doli': ['დოლის თანხლებით სავარჯიშო', 'Practice with doli'], 'cpro.type.technique': ['ტექნიკური სავარჯიშო', 'Technique exercise'],
+  'cpro.typeD.song': ['აკორდები, რითმი, ტექსტი', 'Chords, rhythm, lyrics'], 'cpro.typeD.melody': ['ნოტები, ტაბულატურა, თითები', 'Notes, tablature, fingers'], 'cpro.typeD.solo': ['დეტალური მელოდიური ტრანსკრიფცია', 'A detailed melodic transcription'], 'cpro.typeD.full': ['აკორდები, რითმი და მელოდია ერთად', 'Chords, rhythm and melody together'],
+  'cpro.typeD.chords': ['აკორდები და მათი შეცვლა', 'Chords and the changes between them'], 'cpro.typeD.rhythm': ['დარტყმები ↓ ↑ და აქცენტები', 'Strokes ↓ ↑ and accents'], 'cpro.typeD.doli': ['ფანდური და დოლი ერთ Timeline-ზე', 'Panduri and doli on one timeline'], 'cpro.typeD.technique': ['ნოტები, სიმები, ლადები', 'Notes, strings, frets'],
   'cpro.rec.q': ['„{t}" ავარიულად დაიხურა ან არ შეინახა ({d}). აღვადგინო ბოლო ავტომატური ასლი?', '“{t}” closed without saving ({d}). Restore the last automatic copy?'], 'cpro.rec.yes': ['აღდგენა', 'Restore'], 'cpro.rec.no': ['შენახული ვერსია', 'Saved version'],
   'cpro.saved': ['შენახულია', 'Saved'], 'cpro.savedCloud': ['შენახულია ანგარიშში (ვერსია {r})', 'Saved to the account (revision {r})'], 'cpro.noMig': ['სერვერზე Creator-ის ცხრილები ჯერ არ არის (migration 202611250001) — პროექტი ამ კომპიუტერზე ინახება.', 'The server has no Creator tables yet (migration 202611250001) — the project is kept on this computer.'],
   'cpro.conflict': ['ანგარიშში ამ პროექტის უფრო ახალი ვერსიაა (ვერსია {s}; ეს კომპიუტერი ვერსია {b}-ზე იყო). შენი ცვლილებები ამ კომპიუტერზე შენახულია, ანგარიში არ შეცვლილა.', 'The account has a newer version of this project (revision {s}; this computer was on revision {b}). Your changes are saved on this computer; the account was not changed.'], 'cpro.offline': ['ანგარიშში შენახვა ვერ მოხერხდა ({e}). ცვლილებები ამ კომპიუტერზეა; კავშირის აღდგენისას თავიდან ვცდი.', 'Could not save to the account ({e}). The changes are on this computer; I retry when the connection is back.'],
@@ -271,7 +274,7 @@ PD.cpro = PD.cpro || {};
       PD.blobs.del('cpro.p.' + id); PD.blobs.del('cpro.r.' + id); (PD.store.get('cpro.ver.' + id, [])).forEach(v => PD.blobs.del('cpro.v.' + id + '.' + v.n)); PD.store.del('cpro.ver.' + id); putIndex(id, null);
       if (S().P && S().P.id === id) S().close(); return true;
     },
-    archive(id, v) { putIndex(id, { archived: !!v }); },
+    archive(id, v) { putIndex(id, { archived: !!v }); const P = S().P; if (P && P.id === id && (P.lesson.status === 'archived') !== !!v) S().setPath('lesson.status', v ? 'archived' : 'draft', 'meta'); },
     async versions() {
       const P = S().P; if (!P) return; const V = PD.store.get('cpro.ver.' + P.id, []).slice().reverse();
       await C.ui.dialog({ title: t('cpro.ver.title'), width: 620, body: box => { if (!V.length) return box.append(h('p', { class: 'mut', text: t('cpro.ver.none') }));
@@ -305,15 +308,18 @@ PD.cpro = PD.cpro || {};
       const drop = h('div', { class: 'cpr-note', style: 'text-align:center;border-style:dashed', text: PD.i18n.lang === 'ka' ? 'ჩააგდე აქ .panduri, აუდიო ან MIDI ფაილი' : 'Drop a .panduri, audio or MIDI file here' });
       drop.ondragover = e => { e.preventDefault(); drop.style.borderColor = '#D7A574'; }; drop.ondragleave = () => { drop.style.borderColor = ''; };
       drop.ondrop = async e => { e.preventDefault(); const fs = [...e.dataTransfer.files]; close('drop'); await project.openFiles(fs); };
-      ['all', 'recent', 'archived'].forEach(k => tabs.append(h('button', { text: t('cpro.pb.' + k), class: k === filter ? 'on' : '', onclick: ev => { filter = k; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === ev.currentTarget)); paint(); } })));
+      // the four statuses (Draft · Ready for Preview · Published · Archived), recent ones, and the lesson type
+      const grp = p => C.statusOf ? C.statusOf(p.status, p.archived) : (p.archived ? 'archived' : 'draft');
+      ['all', 'recent', 'draft', 'ready', 'published', 'archived'].forEach(k => tabs.append(h('button', { text: k === 'all' || k === 'recent' ? t('cpro.pb.' + k) : t('cph.st.' + k), class: k === filter ? 'on' : '', onclick: ev => { filter = k; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === ev.currentTarget)); paint(); } })));
+      let tyF = ''; const tySel = C.ui.sel([['', t('cph.m.allTypes')]].concat((C.LESSON_TYPES || []).map(k => [k, t('cpro.type.' + k)])), '', v => { tyF = v; paint(); }); tySel.setAttribute('aria-label', t('cph.typeQ'));
       search.oninput = () => { q = search.value.toLowerCase(); paint(); };
       async function paint() {
         const draw = ++paintNumber;
-        const L = (await projects).filter(p => (filter === 'archived' ? p.archived : !p.archived) && (filter !== 'recent' || p.opened) && (!q || [p.title?.ka, p.title?.en, p.id].some(value => String(value || '').toLowerCase().includes(q))));
+        const L = (await projects).filter(p => (filter === 'archived' ? grp(p) === 'archived' : grp(p) !== 'archived') && (filter !== 'recent' || p.opened) && (!['draft', 'ready', 'published'].includes(filter) || grp(p) === filter) && (!tyF || (C.typeOf ? C.typeOf(p.type) : p.type) === tyF) && (!q || [p.title?.ka, p.title?.en, p.id].some(value => String(value || '').toLowerCase().includes(q))));
         if (draw !== paintNumber) return;
         list.innerHTML = ''; if (!L.length) list.append(h('p', { class: 'mut', text: t('cpro.pb.none') }));
         L.forEach(p => { const row = h('div', { class: 'row', style: 'padding:7px 9px;border:1px solid #2A2A2F;border-radius:7px;background:#1C1C20' }, [
-          h('div', { class: 'col', style: 'gap:1px;flex:1' }, [h('b', { text: PD.i18n.pick(p.title) || p.id }), h('small', { class: 'mut', text: [p.type && t('cpro.type.' + p.type), p.status, p.updated || p.cloudUpdated ? new Date(p.updated || p.cloudUpdated).toLocaleString() : '', p.legacy ? t('cpro.pb.legacy') : '', p.cloud ? '☁ ' + t('cpro.pb.cloud') : '', p.local ? t('cpro.pb.local') : ''].filter(Boolean).join(' · ') })]),
+          h('div', { class: 'col', style: 'gap:1px;flex:1' }, [h('b', { text: PD.i18n.pick(p.title) || p.id }), h('small', { class: 'mut', text: [p.type && t('cpro.type.' + (C.typeOf ? C.typeOf(p.type) : p.type)), t('cph.st.' + grp(p)), p.updated || p.cloudUpdated ? new Date(p.updated || p.cloudUpdated).toLocaleString() : '', p.legacy ? t('cpro.pb.legacy') : '', p.cloud ? '☁ ' + t('cpro.pb.cloud') : '', p.local ? t('cpro.pb.local') : ''].filter(Boolean).join(' · ') })]),
           h('button', {
             text: p.id === S().P?.id ? t('cpro.pb.current') : t('cpro.pb.open'),
             onclick: async e => {
@@ -330,7 +336,7 @@ PD.cpro = PD.cpro || {};
             { label: t('cpro.pb.dup'), run: async () => { await project.duplicate(p.id); projects = project.list(); paint(); } }, { label: p.archived ? t('cpro.pb.restore') : t('cpro.pb.archive'), run: () => { project.archive(p.id, !p.archived); projects = project.list(); paint(); } }, '-', { label: t('cpro.pb.delete'), run: async () => { if (await project.remove(p.id)) { projects = project.list(); paint(); } } }]); } })]);
           list.append(row); });
       }
-      box.append(h('div', { class: 'row' }, [search, tabs]), list, drop); paint();
+      tabs.style.flexWrap = 'wrap'; box.append(h('div', { class: 'row', style: 'flex-wrap:wrap' }, [search, tySel, tabs]), list, drop); paint();
     } });
     if (unBrowse) unBrowse();
     if (v === 'new') return project.newDialog();
@@ -340,10 +346,16 @@ PD.cpro = PD.cpro || {};
       if (!S().P && o.first) project.browser({ first: true });
     }
   };
+  /** the eight lesson types as cards (one editor opens them all); .value is the chosen one */
+  function typePicker(v) {
+    const el = h('div', { class: 'cpr-types', role: 'radiogroup', style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px' }), o = { el, get value() { return v; } };
+    const paint = () => { el.innerHTML = ''; (C.LESSON_TYPES || ['song', 'melody', 'solo', 'full']).forEach(k => el.append(h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === v), 'data-type': k, style: 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0;height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:9px 10px;border-radius:8px;border:1px solid ' + (k === v ? '#D7A574' : '#2A2A2F') + ';background:' + (k === v ? 'rgba(215,165,116,.12)' : '#1C1C20') + ';color:inherit;font:inherit;cursor:pointer', onclick: () => { v = k; paint(); } }, [h('b', { text: t('cpro.type.' + k), style: 'font-size:12.5px;white-space:normal' }), h('small', { class: 'mut', text: t('cpro.typeD.' + k), style: 'font-size:11px;white-space:normal' })]))); };
+    paint(); return o;
+  }
   project.newDialog = async () => {
-    let files = []; const nm = h('input', { type: 'text' }), nmEn = h('input', { type: 'text' }), bpm = C.ui.num(90, { min: 20, max: 400 }), sig = C.ui.sel([['4/4', '4/4'], ['3/4', '3/4'], ['2/4', '2/4'], ['5/4', '5/4'], ['6/8', '6/8'], ['7/8', '7/8 (2+2+3)'], ['5/8', '5/8 (3+2)'], ['9/8', '9/8'], ['12/8', '12/8']], '4/4'), type = C.ui.sel(['song', 'melody', 'solo', 'full'].map(k => [k, t('cpro.type.' + k)]), 'song');
-    const fl = h('small', { class: 'mut' }), pick = h('button', { text: t('cpro.np.audio'), onclick: async () => { files = await C.ui.pickFile('audio/*,.wav,.flac,.aif,.aiff,.mp3,.m4a,.ogg', true); fl.textContent = files.map(f => f.name).join(' · '); } });
-    const ok = await C.ui.dialog({ title: t('cpro.np.title'), body: h('div', { class: 'cpr-fr', style: 'grid-template-columns:1fr 1fr' }, [C.ui.field(t('cpro.np.name'), nm), C.ui.field(t('cpro.np.nameEn'), nmEn), C.ui.field(t('cpro.np.bpm'), bpm), C.ui.field(t('cpro.np.sig'), sig), C.ui.field(t('cpro.np.type'), type), h('div', { class: 'col' }, [pick, fl])]),
+    let files = []; const nm = h('input', { type: 'text' }), nmEn = h('input', { type: 'text' }), bpm = C.ui.num(90, { min: 20, max: 400 }), sig = C.ui.sel([['4/4', '4/4'], ['3/4', '3/4'], ['2/4', '2/4'], ['5/4', '5/4'], ['6/8', '6/8'], ['7/8', '7/8 (2+2+3)'], ['5/8', '5/8 (3+2)'], ['9/8', '9/8'], ['12/8', '12/8']], '4/4'), type = typePicker('song');
+    const fl = h('small', { class: 'mut' }), pick = h('button', { text: t('cpro.np.audio'), onclick: async () => { files = await C.ui.pickFile('audio/*,.wav,.flac,.aif,.aiff,.mp3,.m4a,.ogg,.mp4,video/mp4', true); fl.textContent = files.map(f => f.name).join(' · '); } });
+    const ok = await C.ui.dialog({ title: t('cpro.np.title'), body: h('div', { class: 'cpr-fr', style: 'grid-template-columns:1fr 1fr' }, [C.ui.field(t('cpro.np.name'), nm), C.ui.field(t('cpro.np.nameEn'), nmEn), C.ui.field(t('cpro.np.bpm'), bpm), C.ui.field(t('cpro.np.sig'), sig), h('div', { class: 'col' }, [pick, fl]), h('div', { class: 'cpr-f', style: 'grid-column:1/-1' }, [h('span', { text: t('cpro.np.type') }), type.el, h('small', { class: 'mut', text: t('cph.typeD') })])]),
       buttons: [{ label: t('cpro.cancel'), value: false }, { label: t('cpro.pb.new'), pri: true, value: true }] });
     if (!ok) return; const [n, d] = sig.value.split('/').map(Number), groups = { '7/8': [2, 2, 3], '5/8': [3, 2] }[sig.value] || null;
     await project.create({ title: { ka: nm.value.trim() || nmEn.value.trim() || 'ახალი პროექტი', en: nmEn.value.trim() || nm.value.trim() || 'New project' }, bpm: +bpm.value || 90, type: type.value, sig: Object.assign({ bar: 0, num: n, den: d }, groups ? { groups } : {}), files });

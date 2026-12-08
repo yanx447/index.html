@@ -22,7 +22,7 @@ PD.i18n.add({
   'cpro.desk.checklist': ['გაკვეთილის მომზადება', 'Lesson preparation'],
   'cpro.desk.export': ['გაკვეთილის ექსპორტი', 'Export lesson'],
   'cpro.desk.empty': ['გახსენი პროექტი ან დაიწყე ახალი გაკვეთილი', 'Open a project or start a new lesson'],
-  'cpro.app': ['PANDURI Creator Pro', 'PANDURI Creator Pro'], 'cpro.exit': ['გასვლა', 'Exit workspace'], 'cpro.only': ['Creator Pro მხოლოდ აპის მფლობელისთვისაა, macOS-ისა და Windows-ის აპში.', 'Creator Pro is for the app\'s owner only, in the macOS and Windows app.'],
+  'cpro.app': ['PANDURI CREATOR PRO', 'PANDURI CREATOR PRO'], 'cpro.exit': ['გასვლა', 'Exit workspace'], 'cpro.only': ['Creator Pro მხოლოდ აპის მფლობელისთვისაა, macOS-ისა და Windows-ის აპში.', 'Creator Pro is for the app\'s owner only, in the macOS and Windows app.'],
   'cpro.onlyDesk': ['Creator Pro კომპიუტერის აპისთვისაა (macOS · Windows). ტელეფონზე და ტელევიზორში მოსწავლეები მხოლოდ გამოქვეყნებულ გაკვეთილებს ხედავენ.', 'Creator Pro is made for the computer app (macOS · Windows). On phones and TVs learners only see published lessons.'],
   'cpro.ws.arrange': ['Arrangement', 'Arrangement'], 'cpro.ws.rhythm': ['რითმი', 'Rhythm'], 'cpro.ws.piano': ['Piano Roll', 'Piano Roll'], 'cpro.ws.chords': ['აკორდები', 'Chords'], 'cpro.ws.beat': ['Beat Mapping', 'Beat Mapping'], 'cpro.ws.mixer': ['მიქსერი', 'Mixer'],
   'cpro.ws.ai': ['AI Studio', 'AI Studio'], 'cpro.ws.sampler': ['ინსტრუმენტები', 'Instruments'], 'cpro.ws.lesson': ['გაკვეთილი', 'Lesson'], 'cpro.ws.export': ['ექსპორტი', 'Export'], 'cpro.ws.settings': ['პარამეტრები', 'Settings'],
@@ -685,7 +685,7 @@ position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--fg);f
     unsub.forEach(f => f()); unsub = []; document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); window.removeEventListener('beforeunload', guard);
     ui.closePop(); tipHide(); inertBehind(false); root.remove(); root = null; main = null; opened = false; document.documentElement.style.overflow = '';
     if (C.eng.raw && C.eng.raw.state === 'running') C.eng.raw.suspend().catch(() => {});
-    C.store.close(); if (PD.app && PD.app.current === 'creatorpro') PD.app.go('creator');
+    C.store.close(); if (PD.app && PD.app.route === 'creatorpro') PD.app.go('profile');   // the retired Creator page is gone; #creator would open the DAW again
     return true;
   };
   ui.isOpen = () => opened; ui.root = () => root; ui.repaint = paintStatus;

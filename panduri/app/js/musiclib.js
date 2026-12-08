@@ -315,7 +315,7 @@ PD.musicLib = (() => {
     const stages = C ? [...new Set(builderStages(D).map(s => STAGE[s]))] : ['demo', 'technique', 'chords', 'slow', 'perform'];
     return {
       id: D.id || id, v: 2, type: type === 'full' ? (melodic ? 'melody' : 'song') : type === 'solo' ? 'solo' : type === 'melody' || D.kind === 'dance' ? 'melody' : 'song', level: D.level || 2, demo: false, musiclib: true, path: 'songs',
-      cats: cats && cats.length ? cats : null, creator: !!C, part: part || null, derived: !!part,
+      cats: cats && cats.length ? cats : null, creator: !!C, free: !!(C && C.free), assess: (C && C.assess) || null, part: part || null, derived: !!part,
       source: D._verified ? 'verified' : 'transcription', chartSrc: D._verified ? 'verified' : 'transcription',
       title: D.title, artist: D.artist || null,
       desc: C && C.desc && (C.desc.ka || C.desc.en) ? C.desc : { ka: facts, en: facts },
@@ -510,8 +510,8 @@ PD.musicLib = (() => {
     const fact = (k, v) => v ? h('div', {}, [h('small', { 'data-t': k }), h('b', { text: v })]) : null;
     const student = previews()[id] && PD.store.get('ml.student', null) === id;
     if (student) box.append(h('div', { class: 'notice', style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [h('span', { class: 'grow', 'data-t': 'mlx.student' }),
-      h('button', { class: 'btn small', 'data-t': 'mlx.backEd', onclick: () => { PD.store.del('ml.student'); PD.lessonEditor && PD.lessonEditor.open(id, 'lesson'); } }),
-      h('button', { class: 'btn small ghost', 'data-t': 'mlx.endPrev', onclick: () => { PD.store.del('ml.student'); setPreview(id, null); PD.app.go(D.creator ? 'creator' : 'songs'); } })]));
+      h('button', { class: 'btn small', 'data-t': 'mlx.backEd', onclick: () => { PD.store.del('ml.student'); if (D.creator && PD.cpro) PD.app.go('creatorpro', 'p:' + id); else if (PD.lessonEditor) PD.lessonEditor.open(id, 'lesson'); } }),
+      h('button', { class: 'btn small ghost', 'data-t': 'mlx.endPrev', onclick: () => { PD.store.del('ml.student'); setPreview(id, null); PD.app.go(D.creator ? 'creatorpro' : 'songs'); } })]));
     if (D.creator && D.creator.cover) box.append(h('img', { class: 'ml-cover', src: D.creator.cover, alt: '' }));
     if (D.creator && D.creator.desc && pick(D.creator.desc)) box.append(h('p', { class: 'fg2', style: 'white-space:pre-line', text: pick(D.creator.desc) }));
     box.append(h('span', { class: 'ml-src' + (D._verified ? ' ok' : ''), 'data-t': D._verified ? 'ml.verified' : 'ml.tr' }));
@@ -531,8 +531,10 @@ PD.musicLib = (() => {
   }
   const patText = P => P.strokes.map(s => s.dir === 'rest' ? '·' : (s.dir === 'up' ? '↑' : s.dir === 'mute' ? '×' : '↓') + (s.acc ? '>' : '')).join(' ');
 
+  /** the owner's editor: a Creator lesson (cr-…) opens in PANDURI CREATOR PRO, a MUSIC library song in the song editor */
+  const editLesson = (id, track) => /^cr-/.test(id) && PD.cpro ? PD.app.go('creatorpro', 'p:' + id) : PD.lessonEditor ? PD.lessonEditor.open(id, track) : PD.ui.toast('…');
   function adminBar(id, D) {
-    const go = track => PD.lessonEditor ? PD.lessonEditor.open(id, track) : PD.ui.toast('…');
+    const go = track => editLesson(id, track);
     return h('div', { class: 'ml-adm' }, [h('b', { 'data-t': 'ml.adm' }),
       ...[['lesson', 'ml.e.lesson'], ['chords', 'ml.e.chords'], ['notes', 'ml.e.notes'], ['rhythm', 'ml.e.rhythm'], ['lyrics', 'ml.e.lyrics'], ['tab', 'ml.e.tab'], ['tempo', 'ml.e.tempo'], ['verify', 'ml.e.verify']]
         .map(([k, key]) => h('button', { class: 'btn small' + (k === 'verify' ? ' primary' : ''), 'data-t': key, onclick: () => go(k) })),
@@ -715,7 +717,7 @@ PD.musicLib = (() => {
           rv.length ? h('span', { class: 'pill needs-review', text: t('ml.review', { n: rv.length }) }) : null,
           h('span', { class: 'pill', 'data-t': pub[id] && pub[id].audio ? 'ml.audioPub' : 'ml.audioNone' }),
           h('small', { class: 'muted', text: [D.key, Math.round(D.bpm) + ' BPM', D.meter && D.meter.label, PD.fmtTime(D.duration || 0)].filter(Boolean).join(' · ') })])]),
-        h('div', { class: 'row', style: 'gap:6px' }, [h('button', { class: 'btn small', 'data-t': 'ml.e.lesson', onclick: () => PD.lessonEditor && PD.lessonEditor.open(id, 'lesson') }), h('button', { class: 'btn small ghost', 'data-t': 'home.start', onclick: () => PD.app.go('lesson', id) })])]));
+        h('div', { class: 'row', style: 'gap:6px' }, [h('button', { class: 'btn small', 'data-t': 'ml.e.lesson', onclick: () => editLesson(id, 'lesson') }), h('button', { class: 'btn small ghost', 'data-t': 'home.start', onclick: () => PD.app.go('lesson', id) })])]));
     });
     PD.i18n.apply(box);
   }

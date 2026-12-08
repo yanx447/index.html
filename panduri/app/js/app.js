@@ -1139,7 +1139,7 @@ PD.app = (() => {
       merged ? null : item(I('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'), 'cm.title', C.session && C.profile?.nickname ? '@' + C.profile.nickname : null, () => go('community', 'me')),
       PD.market ? item(I('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4"/>'), 'mk.title', t('mk.lead'), () => go('market'), 'accent') : null,
       C.isOwner ? item(I('<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/>'), 'pa.title', null, () => go('pmadmin')) : null,
-      C.isOwner && PD.creator ? item(I('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><rect x="3" y="15" width="18" height="6" rx="2"/>'), 'cr.title', null, () => go('creator')) : null,
+      C.isOwner && PD.cpro ? item(I('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><rect x="3" y="15" width="18" height="6" rx="2"/>'), 'cpro.app', null, () => go('creatorpro')) : null,
       C.isOwner && PD.musicLib ? item(I('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'), 'ml.dash', null, () => go('songadmin')) : null,
       C.isOwner && PD.market ? item(I('<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>'), 'mk.sl.title', t('mk.sl.premium') + ' · ' + t('mk.title'), () => go('market', 'sales'), 'accent') : null,
       C.session ? item(I('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'), 'au.signout', (C.profile && (C.profile.email || C.profile.phone)) || '', () => signOut())
