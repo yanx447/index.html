@@ -727,3 +727,28 @@
 .fd-sidebar-friend { display:flex; align-items:center; text-align:start; width:100%; min-height:44px; gap:8px; padding:4px; border:0; border-radius:8px; color:inherit; background:transparent; cursor:pointer; }
 .fd-sidebar-friend:hover,.fd-sidebar-friend:focus-visible { background:#29221e; }
 .fd-sidebar-friend .avatar { width:32px; height:32px; flex:none; }
+
+/* the admin's badge (PD.staff): a gold seal after the name — alone in rows, with „ადმინი" on posts, comments, the profile */
+.adm-tag { display: inline-flex; align-items: center; gap: 4px; flex: none; vertical-align: -0.18em; margin-inline-start: 5px; color: #f2c46d; cursor: help; line-height: 1; }
+.adm-tag[hidden] { display: none; }
+.adm-tag svg { width: 1.05em; height: 1.05em; min-width: 15px; min-height: 15px; filter: drop-shadow(0 0 4px rgba(242, 196, 109, .45)); }
+.adm-tag.word { padding: 2px 8px 2px 4px; border-radius: 999px; background: linear-gradient(135deg, rgba(242, 196, 109, .22), rgba(169, 114, 74, .22)); border: 1px solid rgba(242, 196, 109, .55); font-size: 11.5px; font-weight: 750; letter-spacing: .02em; text-shadow: none; }
+.adm-tag.word svg { width: 15px; height: 15px; }
+:root .fd-card .fd-name { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 0; }
+:root .fd-card .fd-name .adm-tag.word { background: rgba(20, 14, 6, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+/* the admin's post: a gold edge down its side */
+:root .fd-card:not(.adm-on) .fd-admedge { display: none; }
+:root .fd-card .fd-admedge { content: ''; position: absolute; z-index: 4; inset-block: 0; inset-inline-start: 0; width: 3px; background: linear-gradient(#f2c46d, #a9724a 60%, transparent); pointer-events: none; }
+/* the admin's comment */
+.fd-cmt.adm-on { border-radius: 12px; background: linear-gradient(90deg, rgba(242, 196, 109, .10), transparent 70%); box-shadow: inset 2px 0 0 rgba(242, 196, 109, .7); }
+.fd-comments-sheet .fd-cmt.adm-on .fd-cmtname, .fd-cmt.adm-on .fd-cmtname { color: #f2c46d; }
+/* the admin's profile: a gold ring that glows, and the title under the name */
+.cp-head.adm-on .cp-ring { padding: 3px; background: conic-gradient(from 210deg, #ffe3a1, #f2c46d, #b8792f, #ffe9b8, #c98a3e, #ffe3a1); box-shadow: 0 0 0 1px rgba(242, 196, 109, .35), 0 0 22px rgba(242, 196, 109, .35); }
+.cp-name .adm-tag svg { width: 22px; height: 22px; }
+.cp-admtitle[hidden] { display: none; }
+.cp-admtitle { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; color: #f2c46d; font-size: 12.5px; font-weight: 700; letter-spacing: .03em; }
+@media (prefers-reduced-motion: no-preference) {
+  .cp-head.adm-on .cp-ring { animation: admGlow 3.2s ease-in-out infinite; }
+  @keyframes admGlow { 50% { box-shadow: 0 0 0 1px rgba(242, 196, 109, .5), 0 0 32px rgba(242, 196, 109, .55); } }
+}
+.rk-nm .adm-tag, .rk-pname .adm-tag { margin-inline-start: 4px; }

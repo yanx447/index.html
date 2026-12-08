@@ -23,6 +23,14 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - The local `main` working tree combines that baseline with the doli, folk rhythms, performance recordings, and tuner changes. The integrated PWA and desktop installer build is `89199ae9b8` (1.1.4).
 - The integration owner publishes from shared `main` once checks pass. Wait for the current integration to finish before pushing overlapping changes. Record the starting commit and app version before the next joint task.
 
+## Handoff — the admin's badge (Claude, 2026-12-09) — branch `claude/admin-badge`, not yet integrated
+- Task: the owner wants everyone to see that his account is the admin's.
+- Based on shared `main` `a508983` (1.1.18). Source only: no version bump and no `panduri/app/` build on the branch. The integration owner bumps the version and builds together with the other pending work in the main tree (practice takes, games, detector/engine, the call-ring fix in `community.js`).
+- New: `PD.staff` at the end of `cloud.js` (prefix `adm.*`). It reads the server's `staff_badges()` (ids only, cached 10 min) and puts a gold seal next to the admin's name: on feed posts (seal + „ადმინი", gold edge), comments (highlighted), the profile (glowing gold ring, „ფანდურის დამფუძნებელი · ადმინი"), chat list, friends, followers, calls history, chat header and leaderboards. The owner's own app shows his badge from `profiles.role` even before the server answers.
+- Paths: `cloud.js`, `social.js`, `cmprofile.js` + `cmprofile.css`, `community.js` (3 lines at 127/199/221, not the call hunks), `calls.js`, `messenger.js`, `records.js`, 14 packs (+3 strings each). Codex: no CSS file of yours.
+- Server: `backend/supabase/migrations/202612090001_admin_badge.sql`: `staff_badges()` for anon + authenticated (`owner` for the pinned uid, `admin` for other role-admin accounts), and `reserved_name()` with a trigger. Members can no longer *set* names like Admin/ადმინი/Moderator/„Panduri" (`name-reserved`, said in words in the app). Names chosen before stay; at sign-up a reserved name is dropped, not refused. NOT applied live: the owner runs it in the SQL Editor. Without it members see no badge and nothing breaks.
+- Checks: backend 85/85 (new `admin-badge-sql.test.mjs`), new `qa/admin-badge.cjs` (member ka/390 + en/1440, owner before the answer, server without the migration, reserved-name message), feed-delete, cpro-unified, records-shots, calls-shots, messenger, games-core, logo-lock 4/4; artifact 16,606,399 B.
+
 ## Handoff — every lesson is edited in PANDURI CREATOR PRO, owner only (Claude, 2026-12-09)
 - Task: the owner: „Edit in Studio" must open the lesson in PANDURI CREATOR PRO — any lesson, song, melody, solo — only he may edit, and what he publishes must change in the app for everyone.
 - Based on shared `main` `f6b2778` (1.1.17 shipped). Version 1.1.18, PD.BUILD `ee187bed03`.

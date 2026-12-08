@@ -124,7 +124,7 @@ PD.community = (() => {
     if (param === 'calls') return PD.calls.page(w);
     if (!(C.profile && C.profile.display_name)) {
       const nm = h('input', { class: 'input', autocomplete: 'name', placeholder: t('cm.yourName'), 'aria-label': t('cm.yourName'), value: PD.account.profile.name || '' });
-      return gate(h('div', { class: 'cm-name' }, [h('p', { 'data-t': 'cm.needName' }), h('div', { class: 'row' }, [nm, h('button', { class: 'btn primary', 'data-t': 'cm.save', onclick: async () => { const v = nm.value.trim(); if (!v) return nm.focus(); try { await C.db.update('profiles', { id: 'eq.' + C.uid }, { display_name: v }); await C.loadProfile(); PD.app.render(); } catch (e) { PD.ui.toast(err(e)); } } })])]));
+      return gate(h('div', { class: 'cm-name' }, [h('p', { 'data-t': 'cm.needName' }), h('div', { class: 'row' }, [nm, h('button', { class: 'btn primary', 'data-t': 'cm.save', onclick: async () => { const v = nm.value.trim(); if (!v) return nm.focus(); try { await C.db.update('profiles', { id: 'eq.' + C.uid }, { display_name: v }); await C.loadProfile(); PD.app.render(); } catch (e) { PD.ui.toast(PD.staff.reserved(e) ? t('adm.reserved') : err(e)); } } })])]));
     }
     if (param === 'reports') {   // the owner's open reports; a „new report" notification opens here
       const box = h('div', { class: 'cm-body' });
@@ -196,7 +196,7 @@ PD.community = (() => {
         const what = r.last_body || (r.last_kind ? t({ file:'ms.file', photo: 'cm.mPhoto', video: 'cm.mVideo', audio: 'cm.mAudio', post: 'cm.mPost', sticker: 'cm.mSticker', gif: 'cm.mGif' }[r.last_kind] || 'cm.mPost') : '');
         list.appendChild(h('button', { class: 'cm-crow' + (r.unread ? ' new' : ''), role: 'listitem', onclick: () => PD.app.go('community', 'c:' + r.id + ':' + (r.other_name || r.other_nick || '')) }, [
           r.other ? h('span', { class: 'cm-toprof', title: t('ms.viewProfile'), onclick: e => { e.stopPropagation(); PD.app.go('community', 'u:' + r.other); } }, [face(r.other_avatar, r.other_name || r.other_nick, online(seen.get(r.other)))]) : face(r.other_avatar, r.other_name || r.other_nick, online(seen.get(r.other))),   // the photo opens the profile, the row the chat
-          h('span', { class: 'grow' }, [h('b', { text: r.other_name || (r.other_nick ? '@' + r.other_nick : '—') }), h('small', {}, [h('span', { class: 'cm-last', text: (r.last_sender === C.uid ? t('cm.you') + ': ' : '') + what.replace(/:(panduri|doli|salamuri):/g, (_, name) => t('ck.' + name)) }), h('span', { class: 'cm-ago', text: ' · ' + ago(r.last_at) })])]),
+          h('span', { class: 'grow' }, [h('b', {}, [r.other_name || (r.other_nick ? '@' + r.other_nick : '—'), PD.staff.tag(r.other)]), h('small', {}, [h('span', { class: 'cm-last', text: (r.last_sender === C.uid ? t('cm.you') + ': ' : '') + what.replace(/:(panduri|doli|salamuri):/g, (_, name) => t('ck.' + name)) }), h('span', { class: 'cm-ago', text: ' · ' + ago(r.last_at) })])]),
           r.unread ? h('i', { class: 'cm-udot', 'aria-label': t('cm.unread', { n: r.unread }) }) : h('span', { class: 'cm-cam', 'aria-hidden': 'true', html: ic.chevron })]));
         holdToPeek(list.lastChild, () => peekRow(r));
       });
@@ -218,7 +218,7 @@ PD.community = (() => {
       PD.ui.sheet((b, close) => {
         b.append(h('h2', { 'data-t': 'cm.newChat' }), h('button', {class:'btn small',text:t('ms.group'),onclick:()=>{close();PD.messenger.createGroup();}}));
         if (!fr.length) { b.append(h('p', { class: 'muted', 'data-t': 'fd.noFriendsYet' }), h('button', { class: 'btn primary', 'data-t': 'cm.addFriends', onclick: () => { close(); PD.app.go('community', 'friends'); } })); return; }
-        b.append(h('div', { class: 'cm-clist' }, fr.map(x => { const nm = x.display_name || '@' + x.nickname; return h('button', { class: 'cm-crow', onclick: () => { close(); openChat(x.id, nm); } }, [face(x.avatar_url, nm, online(x.last_seen)), h('span', { class: 'grow' }, [h('b', { text: nm }), h('small', { text: '@' + (x.nickname || '') })])]); })));
+        b.append(h('div', { class: 'cm-clist' }, fr.map(x => { const nm = x.display_name || '@' + x.nickname; return h('button', { class: 'cm-crow', onclick: () => { close(); openChat(x.id, nm); } }, [face(x.avatar_url, nm, online(x.last_seen)), h('span', { class: 'grow' }, [h('b', {}, [nm, PD.staff.tag(x.id)]), h('small', { text: '@' + (x.nickname || '') })])]); })));
       });
     }
     q.addEventListener('input', paint);

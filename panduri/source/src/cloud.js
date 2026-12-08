@@ -633,3 +633,61 @@ if (PD.cloud.configured) PD.account.configure({
   signUpEmail: (e, p, n) => PD.cloud.auth.signUp(e, p, n), signInEmail: (e, p) => PD.cloud.auth.signIn(e, p), signOut: () => PD.cloud.auth.signOut(),
   signInProvider: p => PD.cloud.auth.oauth(p), resetPassword: e => PD.cloud.auth.recover(e), session: async () => PD.cloud.session
 });
+
+/* the admin's badge (owner's request, 2026-12-09): the server names the admin accounts (staff_badges, by id only) and
+   every list, post, comment and profile puts the badge next to that account's name. The server alone decides: a member
+   who calls themselves „Admin" gets no badge, and the server refuses such a name (migration 202612090001). */
+PD.i18n.add({
+  'adm.badge': ['ადმინი', 'Admin'],
+  'adm.tip': ['ფანდურის ადმინისტრატორი — ოფიციალური ანგარიში', 'Fanduri administrator — the official account'],
+  'adm.title': ['ფანდურის დამფუძნებელი · ადმინი', 'Fanduri founder · Admin'],
+  'adm.reserved': ['ეს სახელი ადმინისთვისაა დაცული — აირჩიე სხვა.', 'That name is kept for the admin — choose another.']
+});
+PD.staff = (() => {
+  const C = PD.cloud, KEY = 'staff.ids';
+  const kept = PD.store.get(KEY, null);
+  let ids = new Map(Array.isArray(kept) ? kept.filter(x => Array.isArray(x)) : []), loaded = Array.isArray(kept), at = 0, busy = null;
+  const SEAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.4l-2.6-1.9-3.2.1-1-3L2.6 15.6l1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8" fill="none" stroke="#1b1206" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function load() {
+    if (!C.configured || busy || Date.now() - at < 600000) return busy;
+    at = Date.now();
+    busy = C.db.rpc('staff_badges', {}).then(rows => {
+      const sig = m => [...m].map(x => x.join(':')).sort().join(), was = sig(ids);
+      ids = new Map((rows || []).filter(r => r && r.id).map(r => [r.id, r.badge === 'owner' ? 'owner' : 'admin'])); loaded = true; PD.store.set(KEY, [...ids]);
+      if (sig(ids) !== was || document.querySelector('.adm-wait')) paint();
+    }).catch(() => {}).finally(() => { busy = null; });
+    return busy;
+  }
+  // an answer that arrived after the names were drawn: show or drop the badges already on the page
+  function paint() {
+    document.querySelectorAll('.adm-tag[data-uid]').forEach(b => { const on = is(b.dataset.uid); b.hidden = !on; b.classList.remove('adm-wait'); });
+    document.querySelectorAll('[data-staff]').forEach(mark0);
+  }
+  // a post, a comment, a profile head of this account: the class adm-on, and the profile's title by kind
+  function mark0(el) {
+    const id = el.dataset.staff, on = is(id); el.classList.toggle('adm-on', on);
+    el.querySelectorAll('.cp-admtitle').forEach(x => { const k = on && (ids.get(id) || (C.isOwner ? 'owner' : 'admin')) === 'owner' ? 'adm.title' : 'adm.tip'; x.hidden = !on; x.dataset.t = k; x.textContent = t(k); });
+  }
+  // the admin's own copy of the app knows its own badge before the server has answered (profiles.role, read for this account only)
+  const is = id => !!id && (ids.has(id) || (id === C.uid && C.isAdmin));
+  return {
+    load,
+    is(id) { load(); return is(id); },
+    /** the badge for this account, or null. `word`: the seal with „ადმინი", else the seal alone (rows, chat lists). */
+    tag(id, word) {
+      load();
+      const on = is(id);
+      if (!id || (!on && loaded)) return null;
+      const b = document.createElement('span');
+      b.className = 'adm-tag' + (word ? ' word' : '') + (on ? '' : ' adm-wait');
+      b.dataset.uid = id; b.hidden = !on; b.title = t('adm.tip'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', t('adm.tip'));
+      b.innerHTML = SEAL + (word ? '<span data-t="adm.badge">' + PD.esc(t('adm.badge')) + '</span>' : '');
+      b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); PD.ui.toast(t('adm.tip'), 3000); });
+      return b;
+    },
+    /** marks a post, comment or profile head as this account's: class adm-on now, or when the server's answer comes */
+    mark(el, id) { load(); if (el && id) { el.dataset.staff = id; mark0(el); } return el; },
+    /** the server's refusal of a staff name, said in words */
+    reserved: e => /name-reserved/.test((e && e.message) || '')
+  };
+})();

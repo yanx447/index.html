@@ -267,8 +267,10 @@ PD.cmp = (() => {
     }
     paintActs();
     // photo beside the words on a wide screen, above them on a phone
-    const info = h('div', { class: 'cp-hinfo' }, [h('div', { class: 'cp-nrow' }, [h('h1', { class: 'cp-name', text: nameOf(card) }), chips]), card.nickname ? h('small', { class: 'cp-nick', text: '@' + card.nickname }) : null, stats, bio, acts].filter(Boolean));
+    const info = h('div', { class: 'cp-hinfo' }, [h('div', { class: 'cp-nrow' }, [h('h1', { class: 'cp-name' }, [nameOf(card), PD.staff.tag(card.id)]), chips]), card.nickname ? h('small', { class: 'cp-nick', text: '@' + card.nickname }) : null,
+      PD.staff.tag(card.id) ? h('small', { class: 'cp-admtitle', hidden: true }) : null, stats, bio, acts].filter(Boolean));
     head.append(...[bn, h('div', { class: 'cp-hrow' }, [av, info])].filter(Boolean));
+    PD.staff.mark(head, card.id);   // the admin's page: a gold ring and the title under the name
     // the tabs: videos and reposts for everyone; saved, liked and history are mine alone
     const tabs = TABS.filter(x => (self || !x[3]) && (x[0] !== 'records' || PD.records));
     let cur = self ? PD.store.get('cp.tab', 'user') : 'user'; if (!tabs.some(x => x[0] === cur)) cur = 'user';   // someone else's page always opens on their videos
@@ -418,7 +420,7 @@ PD.cmp = (() => {
           PD.ui.toast(t('cp.saved')); buzz('success'); close(); after && after();
         } catch (e) {
           save.disabled = false; msg.classList.add('err');
-          const m = (e && e.message) || ''; msg.textContent = /objectionable/.test(m) ? t('cp.bioBad') : /nickname-taken/.test(m) ? t('fr.nickTaken') : /nickname-invalid|nickname_format/.test(m) ? t('fr.nickBad') : err(e);
+          const m = (e && e.message) || ''; msg.textContent = PD.staff.reserved(e) ? t('adm.reserved') : /objectionable/.test(m) ? t('cp.bioBad') : /nickname-taken/.test(m) ? t('fr.nickTaken') : /nickname-invalid|nickname_format/.test(m) ? t('fr.nickBad') : err(e);
         }
       };
       const field = (key, el, extra) => h('label', { class: 'cp-field' }, [h('small', { 'data-t': key }), el, extra].filter(Boolean));
@@ -560,7 +562,7 @@ PD.cmp = (() => {
     if (btn) btn.onclick = async e => { e.stopPropagation(); const keep = !r.i_follow; r.i_follow = keep; paint(); if (keep) buzz('success'); try { await C.social.follow(r.id, keep); } catch (er) { r.i_follow = !keep; paint(); PD.ui.toast(err(er)); } };
     paint();
     const el = h('div', { class: 'cp-person' }, [h('button', { class: 'cp-pwho', onclick: () => { if (closeSheet) closeSheet(); PD.app.go('community', 'u:' + r.id); } }, [avatar(r.avatar_url, nameOf(r), 'cp-pav'),
-      h('span', { class: 'grow' }, [h('b', { text: nameOf(r) }), h('small', { text: (r.nickname ? '@' + r.nickname : '') + (r.followers != null ? ' · ' + nf(r.followers) + ' ' + t('cp.followers') : '') })])]), btn].filter(Boolean));
+      h('span', { class: 'grow' }, [h('b', {}, [nameOf(r), PD.staff.tag(r.id)]), h('small', { text: (r.nickname ? '@' + r.nickname : '') + (r.followers != null ? ' · ' + nf(r.followers) + ' ' + t('cp.followers') : '') })])]), btn].filter(Boolean));
     if (moves()) el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(i || 0, 10) * 30, easing: OUTQ, fill: 'backwards' });
     return el;
   }

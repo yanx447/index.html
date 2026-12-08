@@ -561,7 +561,7 @@ PD.social = (() => {
         if (!online.length) return;
         friends.append(h('h2', { text: t('fd.onlineFriends') }), ...online.map(row => {
           const name = row.display_name || '@' + row.nickname;
-          return h('button', { type: 'button', class: 'fd-sidebar-friend', onclick: place('u:' + row.id) }, [PD.cmp.avatar(row.avatar_url, name), h('span', { text: name })]);
+          return h('button', { type: 'button', class: 'fd-sidebar-friend', onclick: place('u:' + row.id) }, [PD.cmp.avatar(row.avatar_url, name), h('span', {}, [name, PD.staff.tag(row.id)].filter(Boolean))]);
         }));
         friends.hidden = false;
       }).catch(() => {});
@@ -846,6 +846,7 @@ PD.social = (() => {
     const audio = p.kind === 'audio', ach = p.kind === 'achievement';
     const tall = ach || !meta0.w || !meta0.h || meta0.h / meta0.w >= 1.2;   // a video held upright fills the screen; one held sideways is shown whole, on its own blurred picture
     const el = h('article', { class: 'fd-card' + (tall ? ' fd-tall' : ' fd-flat') + (meta0.mirror ? ' flipx' : '') + (audio ? ' fd-audio' : '') + (ach ? ' fd-ach' : ''), 'data-id': p.id, 'data-mine': mine ? '1' : '0' });
+    if (PD.staff.tag(p.author)) { PD.staff.mark(el, p.author); el.appendChild(h('i', { class: 'fd-admedge', 'aria-hidden': 'true' })); }   // the admin's post: a gold edge
     const still = p.thumb_path && C.storage.url(p.thumb_path);
     const kids = [];
     if (still && !tall) { const bg = h('div', { class: 'fd-bg' }); bg.style.backgroundImage = 'url("' + still.replace(/"/g, '%22') + '")'; kids.push(bg); }
@@ -870,7 +871,7 @@ PD.social = (() => {
       lastTap = now; tapT = setTimeout(() => { lastTap = 0; const was = el.classList.contains('paused'); P.tap(el); if (was && !el.classList.contains('paused')) flash(el); }, 300);
     });
     // who, what, which song
-    const name = h('button', { class: 'fd-name', onclick: e => { e.stopPropagation(); profile(p.author); } }, [h('b', { text: p.author_nick ? '@' + p.author_nick : label(p) }), p.visibility === 'friends' ? h('span', { class: 'fd-lock', title: t('fd.friendsOnly'), html: IC.users }) : null].filter(Boolean));
+    const name = h('button', { class: 'fd-name', onclick: e => { e.stopPropagation(); profile(p.author); } }, [h('b', { text: p.author_nick ? '@' + p.author_nick : label(p) }), PD.staff.tag(p.author, true), p.visibility === 'friends' ? h('span', { class: 'fd-lock', title: t('fd.friendsOnly'), html: IC.users }) : null].filter(Boolean));
     const meta = h('small', { class: 'fd-meta', text: [p.author_nick && p.author_name ? p.author_name : '', U().ago(p.created_at), p.views ? t('fd.views', { n: nf(p.views) }) : ''].filter(Boolean).join(' · ') });
     let cap = null;
     if (p.caption) {
@@ -1090,12 +1091,13 @@ PD.social = (() => {
             const go = () => { close(); PD.app.go('community', 'u:' + r.author); };
             const op = r.author === p.author;
             const row = h('div', { class: 'fd-cmt' + (op ? ' op' : '') + (r.author === C.uid ? ' me' : '') }, [h('button', { type: 'button', class: 'fd-cmtface', 'aria-label': nm, onclick: go }, [avatar(f && f.avatar, nm)]),
-              h('div', { class: 'fd-cmt-body' }, [h('small', {}, [h('button', { type: 'button', class: 'fd-cmtname', text: nm, onclick: go }), op ? h('span', { class: 'fd-opb', 'data-t': 'fd.cmAuthor' }) : null, h('span', { class: 'fd-cmt-at', text: U().ago(r.created_at) })].filter(Boolean)),
+              h('div', { class: 'fd-cmt-body' }, [h('small', {}, [h('button', { type: 'button', class: 'fd-cmtname', text: nm, onclick: go }), PD.staff.tag(r.author, true), op ? h('span', { class: 'fd-opb', 'data-t': 'fd.cmAuthor' }) : null, h('span', { class: 'fd-cmt-at', text: U().ago(r.created_at) })].filter(Boolean)),
                 caption, sticker ? PD.chatkit.sticker(sticker) : null, gif ? gifEl(gif) : null].filter(Boolean)),
               h('div', { class: 'fd-cmt-acts' }, [
                 // a comment is deleted by its author or by the app's owner — not by the video's author (feed_comments "own or owner comments remove")
                 (r.author === C.uid || C.isOwner) ? h('button', { class: 'cm-flag', 'aria-label': t('cm.delete'), title: t('cm.delete'), html: IC.trash, onclick: () => del(r) }) : null,
                 r.author !== C.uid ? h('button', { class: 'cm-flag', 'aria-label': t('md.report'), title: t('md.report'), html: IC.flag, onclick: () => U().reportSheet('comment', r.id) }) : null].filter(Boolean))]);
+            PD.staff.mark(row, r.author);
             row.style.setProperty('--i', Math.min(i, 12));
             if (justSent && i === rows.length - 1 && r.author === C.uid) row.classList.add('fresh');
             list.append(row);
@@ -1750,7 +1752,7 @@ PD.social = (() => {
 
   /* ---------------- friends ---------------- */
   const friendErr = e => { const m = e && e.message || ''; return /not-found/.test(m) ? t('fr.notFound') : /self/.test(m) ? t('fr.self') : /too-many-requests/.test(m) ? t('fr.tooMany') : U().err(e); };
-  const nickErr = e => { const m = e && e.message || ''; return /nickname-taken/.test(m) ? t('fr.nickTaken') : /nickname-invalid/.test(m) ? t('fr.nickBad') : U().err(e); };
+  const nickErr = e => { const m = e && e.message || ''; return PD.staff.reserved(e) ? t('adm.reserved') : /nickname-taken/.test(m) ? t('fr.nickTaken') : /nickname-invalid/.test(m) ? t('fr.nickBad') : U().err(e); };
   /** the nickname: shown, and changed; `need` when the member has none yet */
   function nickCard(need, onSaved) {
     const cur = (C.profile && C.profile.nickname) || '';
@@ -1788,7 +1790,7 @@ PD.social = (() => {
       dirN = d; paint();
     }
     const gone = (row, then) => { if (PD.motion && PD.motion.ok() && row.animate) { row.style.overflow = 'hidden'; const hh = row.offsetHeight; row.animate([{ height: hh + 'px', opacity: 1, transform: 'none' }, { height: '0px', opacity: 0, transform: 'translateX(30%)', marginTop: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = then; } else then(); };
-    const row = (r, acts) => h('div', { class: 'cm-crow fr-row' }, [h('button', { class: 'fr-who', onclick: () => profile(r.id) }, [face(r), h('span', { class: 'grow' }, [h('b', {}, [nm(r), r.vip ? h('span', { class: 'vip-tag', text: 'VIP' }) : null].filter(Boolean)), h('small', { text: (r.nickname ? '@' + r.nickname + ' · ' : '') + (on(r.last_seen) ? t('fr.online') : t('lv.level', { n: r.level || 0 })) })])])].concat(acts));
+    const row = (r, acts) => h('div', { class: 'cm-crow fr-row' }, [h('button', { class: 'fr-who', onclick: () => profile(r.id) }, [face(r), h('span', { class: 'grow' }, [h('b', {}, [nm(r), PD.staff.tag(r.id), r.vip ? h('span', { class: 'vip-tag', text: 'VIP' }) : null].filter(Boolean)), h('small', { text: (r.nickname ? '@' + r.nickname + ' · ' : '') + (on(r.last_seen) ? t('fr.online') : t('lv.level', { n: r.level || 0 })) })])])].concat(acts));
     function paint() {
       pane.innerHTML = '';
       const by = k => rows.filter(r => r.relation === k);
