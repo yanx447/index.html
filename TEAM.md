@@ -23,6 +23,16 @@ Shared infrastructure (core.js, ui.js, build.py, serve.py, package files), curri
 - The local `main` working tree combines that baseline with the doli, folk rhythms, performance recordings, and tuner changes. The integrated PWA and desktop installer build is `89199ae9b8` (1.1.4).
 - The integration owner publishes from shared `main` once checks pass. Wait for the current integration to finish before pushing overlapping changes. Record the starting commit and app version before the next joint task.
 
+## Handoff — every lesson is edited in PANDURI CREATOR PRO, owner only (Claude, 2026-12-09)
+- Task: the owner: „Edit in Studio" must open the lesson in PANDURI CREATOR PRO — any lesson, song, melody, solo — only he may edit, and what he publishes must change in the app for everyone.
+- Based on shared `main` `f6b2778` (1.1.17 shipped). Version 1.1.18, PD.BUILD `ee187bed03`.
+- New `source/src/cproany.js` (APP_ONLY): a project per lesson under the lesson's own id. MUSIC songs open from their draft/published copy with the recording the app plays; the app's other lessons (course, demo, exercises, recorded performances) are converted beats → seconds (`lessonToD`; notes, strums → chords + strokes, parts) with their recording. Published copies of course lessons carry `override: { kind: 'lesson' }`; `musiclib.js` lays them over the lesson in its own place (path, level, order, practice kind, progress) and leaves them out of the song list; unpublish → the shipped lesson is back. A song published from Pro now wins over the bundled copy (and keeps the bundled recording when published without one).
+- `cproproj.js`: lessons of the app are saved with `song_lesson_save` (creator_create takes only cr-…; an existing server draft unknown here is a conflict, not an overwrite); the project list now includes every draft. `cprolesson.js`: banner + check line „replaces the app's lesson", publishing again keeps the already published recording. `cprohub.js`: routes `creatorpro l:<id>` and `creatorpro new`.
+- Codex: `app.js` changed in two lines — the lesson page's edit chip (`PD.cpro.any.button(l)`, the old Studio button stays only where Creator Pro is not built in) and the author-mode „new lesson" card (→ `creatorpro new`). No CSS file of yours.
+- Server: nothing new — song_lesson_save/_publish already accept any lesson id and check `lesson_owner()`.
+- Checks: cpro-unified 80/80 (new `any`: m1 opens 13/13 notes, publish → learners get it in path melody level 1, unpublish restores; poc-rhythm 24/24 strokes round trip; Suliko 82 chords; diaco-solo with its recording; a learner sees no button), cpro-core 55, p4 77, phase2 23, phase3 17, ai-protect 14, melody 24, e2e 76, music-lessons 48, cpro-layout 110 clean, games-core 38, logo-lock 4/4; artifact 16,600,759 B.
+- Not done: the MUSIC songs' recordings are still not in the public build (owner's decision of 2026-11-25) — Pro loads them from the published path or the owner's own copy; nothing tried on a real fanduri.
+
 ## Handoff — Home shortcut to PANDURI CREATOR PRO, owner only (Claude, 2026-12-09)
 - Task: the owner asked for a way into the studio straight from Home, visible only on his account.
 - Based on shared `main` `2978358` (1.1.16 shipped). Version 1.1.17, PD.BUILD `92b9f4f49b`.

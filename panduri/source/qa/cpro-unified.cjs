@@ -1,5 +1,5 @@
 /* PANDURI CREATOR PRO — the one system (2026-12-08), in Chromium on dist/app.
-   node qa/cpro-unified.cjs [--only=entrance,legacy,types,status,access,doli,stretch,sync,quant,render,score,mobile,home] [--shots dir]
+   node qa/cpro-unified.cjs [--only=entrance,legacy,types,status,access,doli,stretch,sync,quant,render,score,mobile,home,any] [--shots dir]
    · Entrance: one menu item „PANDURI CREATOR PRO", #creator (older links) opens it, a learner sees neither.
    · Legacy: a project of the retired PANDURI Creator (account draft and device copy) opens with its audio and type.
    · Types: all eight open in the one editor; the server's kind column only gets song · melody · solo · full.
@@ -28,8 +28,9 @@ function fakeServer() {
     async rpc(fn, a) {
       S.calls.push({ fn, id: a.p_id, kind: a.p_draft && a.p_draft.creator && a.p_draft.creator.type });
       const id = a.p_id;
+      if (fn === 'creator_create' && !/^cr-[a-z0-9][a-z0-9-]{3,60}$/.test(id)) throw Object.assign(new Error('bad-id'), { code: 'P0001' });   // as the SQL: only Creator ids
       if (fn === 'creator_create') { const k = a.p_draft.creator && a.p_draft.creator.type; if (k != null && !KINDS.includes(k)) { const e = new Error('new row for relation "song_lessons" violates check constraint "song_lessons_kind"'); e.code = '23514'; throw e; } S.d[id] = { id, draft: a.p_draft, rev: 1, creator: true, title: a.p_draft.title && a.p_draft.title.ka, status: 'not-analyzed', updated_at: new Date().toISOString() }; S.l[id] = { id, kind: k }; return 1; }
-      if (fn === 'song_lesson_save') { const d = S.d[id]; const rev = (d ? d.rev : 0) + 1; S.d[id] = Object.assign(d || { id, creator: true }, { draft: a.p_draft, rev, status: a.p_status || 'manually-edited', updated_at: new Date().toISOString() }); return rev; }
+      if (fn === 'song_lesson_save') { const d = S.d[id]; const rev = (d ? d.rev : 0) + 1; S.d[id] = Object.assign(d || { id, creator: /^cr-/.test(id) }, { draft: a.p_draft, rev, status: a.p_status || 'manually-edited', updated_at: new Date().toISOString() }); return rev; }
       if (fn === 'song_lesson_publish') { const d = S.d[id]; S.l[id] = Object.assign(S.l[id] || { id }, { published: strip(d.draft), published_rev: d.rev, categories: a.p_categories }); d.status = 'published'; return d.rev; }
       if (fn === 'song_lesson_unpublish') { if (S.l[id]) S.l[id].published = null; if (S.d[id]) S.d[id].status = 'manually-edited'; return null; }
       if (fn === 'song_lesson_set_audio') { S.l[id] = Object.assign(S.l[id] || { id }, { audio_path: a.p_path }); return null; }
@@ -376,6 +377,61 @@ const HELPERS = () => {
     const l = await open({ owner: false }); await l.evaluate(() => { PD.app.go('profile'); PD.app.go('home'); }); await l.waitForTimeout(800);
     const lh = await l.evaluate(() => ({ card: !!document.querySelector('.cph-home'), text: document.body.innerText.includes('PANDURI CREATOR PRO'), tools: document.querySelectorAll('.hm-tools .hm-tool').length }));
     ok(!lh.card && !lh.text && lh.tools >= 7, 'a learner\'s Home has no studio card (' + lh.tools + ' quick tools as before)', lh);
+    await l.context().close();
+  }
+
+  if (want('any')) {
+    console.log('\n# Any lesson of the app opens in PANDURI CREATOR PRO, and what the owner publishes replaces it');
+    const p = await open();
+    const lp = async id => { await p.evaluate(i => PD.app.go('lesson', i), id); await p.waitForTimeout(700); return p.evaluate(() => ({ pro: !!document.querySelector('[data-t="cpa.edit"]'), old: !!document.querySelector('[data-t="les.edit"]') })); };
+    const b1 = await lp('m1');
+    ok(b1.pro && !b1.old, 'the owner\'s lesson page („პირველი მელოდია") has „Edit in PANDURI CREATOR PRO", not the old Studio button', b1);
+    await shot(p, 'any-lesson-page');
+    await p.locator('[data-t="cpa.edit"]').first().click();
+    await p.waitForFunction(() => PD.cpro.ui.isOpen() && PD.cpro.store.P && PD.cpro.store.P.id === 'm1', null, { timeout: 20000 }); await p.waitForTimeout(800);
+    const m1 = await p.evaluate(() => { const C = PD.cpro, P = C.store.P, base = PD.cpro.any.baseLesson('m1'), sec = C.tm ? null : null;
+      const notes = P.events.filter(e => e.type === 'note').sort((a, b) => C.ev.s(a) - C.ev.s(b)), plk = base.events.filter(e => !e.chordId).sort((a, b) => a.t - b.t || a.s - b.s);
+      return { route: PD.app.route, ov: P.meta.override, n: notes.length, base: plk.length, same: plk.every((e, i) => notes[i] && notes[i].str === e.s && notes[i].fret === e.f && Math.abs(C.ev.s(notes[i]) - PD.lessons.timeOf(base, e.t)) < .002),
+        secs: P.events.filter(e => e.type === 'section').length, bsecs: base.sections.length, banner: !!document.querySelector('#cpro') && document.querySelector('#cpro').innerText.includes('ჩაანაცვლებს') }; });
+    ok(m1.route === 'creatorpro' && m1.ov && m1.ov.kind === 'lesson' && m1.ov.base === 'm1', 'one tap opens the lesson itself as a project with its own id (m1)', m1.ov);
+    ok(m1.n === m1.base && m1.same, 'every note is there on its string, fret and second (' + m1.n + ' of ' + m1.base + ')', m1);
+    ok(m1.secs === m1.bsecs, 'its parts too (' + m1.secs + ')', m1);
+    // the owner changes it and publishes
+    const pub = await p.evaluate(async () => { const C = PD.cpro, S = C.store, srv = window.__srv;
+      const n0 = S.P.events.filter(e => e.type === 'note').sort((a, b) => C.ev.s(a) - C.ev.s(b))[0]; S.tx('fret', () => { S.set(n0.id, { fret: 2, m: Math.round(PD.theory.midi(n0.str, 2)) }); });
+      const okC = C.ui.confirm; C.ui.confirm = async () => true; const r = await C.lesson.publish(); C.ui.confirm = okC;
+      await PD.musicLib.loadPublished(); PD.lessons.reload(); const l = PD.lessons.get('m1'), e0 = l.events.slice().sort((a, b) => a.t - b.t)[0];
+      return { r, calls: srv.calls.map(c => c.fn + ':' + c.id).filter(x => /m1/.test(x)), creatorCreate: srv.calls.some(c => c.fn === 'creator_create' && c.id === 'm1'), ov: srv.l.m1 && srv.l.m1.published && srv.l.m1.published.override,
+        l: { edited: l.edited, demo: l.demo, path: l.path, type: l.type, level: l.level, n: l.events.length, f0: e0 && e0.f, s0: e0 && e0.s, inMusic: PD.musicLib.ids().includes('m1') } }; });
+    ok(pub.r && !pub.creatorCreate && pub.ov && pub.ov.kind === 'lesson', 'Publish saves it under its own id (no Creator id) and marks what it replaces', pub);
+    ok(pub.l.edited && pub.l.demo === false && pub.l.path === 'melody' && pub.l.type === 'melody' && pub.l.level === 1 && !pub.l.inMusic, 'learners get the edited lesson in its old place (path melody, level 1), not a new song', pub.l);
+    ok(pub.l.f0 === 2 && pub.l.n === m1.base, 'the change reached the learner\'s lesson (first note fret 0 → ' + pub.l.f0 + ', ' + pub.l.n + ' notes)', pub.l);
+    const un = await p.evaluate(async () => { await PD.cpro.lesson.unpublish.call ? null : null; const okC = PD.cpro.ui.confirm; PD.cpro.ui.confirm = async () => true; await PD.cpro.lesson.unpublish(); PD.cpro.ui.confirm = okC; const l = PD.lessons.get('m1'); return { edited: !!l.edited, demo: l.demo, f0: l.events.slice().sort((a, b) => a.t - b.t)[0].f }; });
+    ok(!un.edited && un.demo === true && un.f0 === 0, 'Unpublish brings the shipped lesson back', un);
+    // strums and chords survive the round trip (an exercise)
+    const rt = await p.evaluate(() => { const C = PD.cpro, base = C.any.baseLesson('poc-rhythm'), P = C.any.seed('poc-rhythm', 'lesson'), D = C.compile(P); PD.musicLib.setPreview('poc-rhythm', D); PD.lessons.reload();
+      const l = PD.lessons.get('poc-rhythm'), key = e => [e.t.toFixed(3), e.s, e.f, e.st, !!e.acc].join(':'), A = base.events.map(key).sort(), B = l.events.map(key).sort();
+      const res = { n: A.length, m: B.length, same: A.join() === B.join(), chords: P.events.filter(e => e.type === 'chord').map(e => e.name), strokes: P.events.filter(e => e.type === 'rhythm').length, type: l.type, path: l.path, metro: l.metro };
+      PD.musicLib.setPreview('poc-rhythm', null); PD.lessons.reload(); return res; });
+    ok(rt.same && rt.n === rt.m, 'an exercise of strums comes back the same, stroke by stroke (' + rt.m + ' of ' + rt.n + '; chords ' + rt.chords.join(' ') + ', ' + rt.strokes + ' strokes)', rt);
+    ok(rt.type === 'exercise' && rt.metro === true, 'and stays an exercise with its metronome', rt);
+    // a MUSIC-library song and a recorded performance
+    await p.evaluate(() => PD.app.go('lesson', 'sb-suliko')); await p.waitForTimeout(600);
+    const sb = await p.evaluate(async () => { const C = PD.cpro; await C.any.open('sb-suliko'); const P = C.store.P; return { id: P.id, kind: P.meta.override && P.meta.override.kind, chords: P.events.filter(e => e.type === 'chord').length, beats: (P.tempo.anchors || []).length, audio: P.assets.filter(a => a.kind === 'audio').length }; });
+    ok(sb.id === 'sb-suliko' && sb.kind === 'musiclib' && sb.chords > 5 && sb.beats > 20, 'a MUSIC-library song (Suliko) opens with its chords and beat map (' + sb.chords + ' chords, ' + sb.beats + ' beats, ' + sb.audio + ' recording)', sb);
+    const pf = await p.evaluate(async () => { const C = PD.cpro; await C.any.open('diaco-solo'); const P = C.store.P; return { id: P.id, kind: P.meta.override && P.meta.override.kind, audio: P.assets.filter(a => a.kind === 'audio').map(a => a.name + ' ' + Math.round(a.dur) + 's') }; });
+    ok(pf.id === 'diaco-solo' && pf.kind === 'lesson' && pf.audio.length === 1, 'the teacher\'s recorded solo opens with its recording on the timeline (' + pf.audio.join() + ')', pf);
+    await shot(p, 'any-daw');
+    await p.evaluate(() => { PD.cpro.ui.close && null; PD.app.go('creatorpro', 'new'); }); await p.waitForTimeout(1500);
+    const nw = await p.evaluate(() => ({ dlg: [...document.querySelectorAll('.cpr-scrim')].some(x => !!x.querySelector('.cpr-types')), open: PD.cpro.ui.isOpen() }));
+    ok(nw.open && nw.dlg, 'a new lesson from the lesson lists opens PANDURI CREATOR PRO\'s new-project dialog', nw);
+    await p.evaluate(() => document.querySelectorAll('.cpr-scrim').forEach(x => x.remove()));
+    ok(!p.errors.length, 'no page errors', p.errors);
+    await p.context().close();
+    const l = await open({ owner: false });
+    await l.evaluate(() => PD.app.go('lesson', 'm1')); await l.waitForTimeout(700);
+    const lb = await l.evaluate(() => ({ pro: !!document.querySelector('[data-t="cpa.edit"]'), old: !!document.querySelector('[data-t="les.edit"]') }));
+    ok(!lb.pro && !lb.old, 'a learner sees no edit button on the lesson page', lb);
     await l.context().close();
   }
 

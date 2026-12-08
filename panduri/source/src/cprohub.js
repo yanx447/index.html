@@ -134,6 +134,13 @@ PD.i18n.add({
     if (owner && !C.desktop()) { mobile(w); return true; }
     if (!C.allowed()) return baseRoute(r, w, p);
     const pid = /^p:/.test(p || '') ? p.slice(2) : null;
+    const lid = /^l:/.test(p || '') ? p.slice(2) : null;   // a lesson of the app, from its page's „Edit in PANDURI CREATOR PRO"
+    if (p === 'new') { w.append(h('div', { class: 'cr' }, [h('h1', { text: t('cpro.app') })])); setTimeout(async () => { if (await U().open()) { const sc = document.querySelector('.cpr-scrim'); if (sc) sc.remove(); C.project.newDialog(); } }, 0); return true; }   // a new lesson, from the lesson lists
+    if (lid && C.any) {
+      if (U().isOpen && U().isOpen()) { const bar = document.getElementById('cpro-back'); if (bar) bar.remove(); U().show(); }
+      w.append(h('div', { class: 'cr' }, [h('h1', { text: t('cpro.app') })]));
+      setTimeout(() => C.any.open(lid), 0); return true;
+    }
     if (U().isOpen && U().isOpen()) {   // back from the student preview through the learner page's own button: the DAW behind it comes forward
       const bar = document.getElementById('cpro-back'); if (bar) bar.remove();
       if (pid && PD.musicLib) { PD.musicLib.setPreview(pid, null); PD.store.del('ml.student'); PD.lessons.reload(); }

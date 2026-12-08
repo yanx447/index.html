@@ -75,7 +75,8 @@ PD.cpro = PD.cpro || {};
   async function pushCloud(P, D, o) {
     const id = P.id; let base = baseRev(id);
     try {
-      if (base == null) {
+      if (base == null && !/^cr-/.test(id)) { const row = await serverRow(id).catch(() => null); if (row) { setSync(id, { state: 'conflict', server: { rev: row.rev, at: row.updated_at }, base: null }); return { ok: false, state: 'conflict' }; } }   // one of the app's lessons: song_lesson_save makes its first draft
+      else if (base == null) {
         try { const r = await PD.cloud.db.rpc('creator_create', { p_id: id, p_draft: D }); setSync(id, { state: 'synced', rev: +r || 1 }); return { ok: true, rev: rev[id], state: 'synced' }; }
         catch (e) {
           if (!/exists|duplicate|23505/.test((e && e.code || '') + ' ' + errText(e))) throw e;
@@ -261,7 +262,7 @@ PD.cpro = PD.cpro || {};
     async list() {
       const out = {}, I = index(); Object.keys(I).forEach(id => { out[id] = Object.assign({ id }, I[id]); });
       Object.keys(PD.store.get('cr.local', {})).forEach(id => { if (!out[id]) { const L = PD.store.get('cr.local', {})[id]; out[id] = { id, title: L.draft.title, updated: L.at, legacy: true, local: true, type: L.draft.creator && L.draft.creator.type }; } });
-      if (online()) { try { const rows = await PD.cloud.db.select('song_lesson_drafts', { select: 'id,title,kind,status,rev,updated_at', creator: 'eq.true', order: 'updated_at.desc' }) || []; rows.forEach(r => { out[r.id] = Object.assign(out[r.id] || { id: r.id, title: { ka: r.title, en: r.title }, legacy: true }, { cloud: true, rev: r.rev, cloudUpdated: Date.parse(r.updated_at), status: (out[r.id] && out[r.id].status) || r.status }); }); } catch (_) {} }
+      if (online()) { try { const rows = await PD.cloud.db.select('song_lesson_drafts', { select: 'id,title,kind,status,rev,updated_at', order: 'updated_at.desc' }) || []; rows.forEach(r => { out[r.id] = Object.assign(out[r.id] || { id: r.id, title: { ka: r.title, en: r.title }, legacy: true }, { cloud: true, rev: r.rev, cloudUpdated: Date.parse(r.updated_at), status: (out[r.id] && out[r.id].status) || r.status }); }); } catch (_) {} }
       return Object.values(out).sort((a, b) => (b.opened || b.updated || b.cloudUpdated || 0) - (a.opened || a.updated || a.cloudUpdated || 0));
     },
     async duplicate(id) { if (S().P?.id !== id && !await project.open(id, { noRecover: true })) return false; const P = C.clone(S().P); P.id = 'cr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); P.meta.title = { ka: (P.meta.title.ka || '') + ' (ასლი)', en: (P.meta.title.en || '') + ' (copy)' }; P.lesson.status = 'draft'; P.lesson.publishedRev = null;

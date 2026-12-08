@@ -270,6 +270,7 @@ PD.cpro = PD.cpro || {};
     if (st.some(e => !e.guide && e.k !== 'r') && !ch.length) add('err', 'cph.need.chord', false, st.length + '');
     if (ty === 'doli') { const dt = p.tracks.filter(x => x.kind === 'audio' && x.role === 'doli').map(x => x.id); add('warn', 'cph.v.doli', regs.some(e => dt.includes(e.trackId)), ''); }
     if (!p.assets.some(a => a.main && a.kind === 'audio') && regs.length) add('warn', 'cph.v.audioMix', false, regs.length + '');
+    if (m.override) add('ok', 'cpa.v', true, (PD.i18n.pick(m.override.title || m.title) || p.id) + ' · ' + t('cpa.k.' + (m.override.kind === 'musiclib' ? 'musiclib' : 'lesson')));
     add('ok', 'cph.v.access', true, t(m.access === 'free' ? 'cph.acc.free' : 'cph.acc.premium'));
     add('ok', 'cph.v.assess', true, t('cph.as.' + ((m.assess || {}).timing || 'normal')) + ((m.assess || {}).tol ? ' · ±' + m.assess.tol + '¢' : ''));
     return out;
@@ -384,7 +385,8 @@ PD.cpro = PD.cpro || {};
       const row = (await PD.cloud.db.select('song_lesson_drafts', { select: 'rev', id: 'eq.' + p.id }) || [])[0];
       if (!row || +row.rev !== +r) { lastSnap = null; U().toast(t('cpro.ls.pubMoved', { s: row ? row.rev : '—', r }), { ms: 9000 }); return false; }
       // 3 · the recording goes up before anything public changes
-      let path = null;
+      let path = null; const keep = p.meta.keepAudio, keepA = keep && p.assets.find(a => a.id === keep.asset && a.main);
+      if (!aud && keepA && keep.path) path = keep.path;   // the recording the app already plays (unchanged in this project)
       if (aud) { path = p.id + '/' + Date.now().toString(36) + '.' + aud.ext; try { await PD.cloud.storage.upload(path, aud.b, null, 'lesson-audio'); } catch (e) { U().toast(t('cpro.ls.pubAudioErr', { e: e.message || e }), { ms: 9000 }); return false; } }
       // 4 · publish: the server copies the draft's current revision; the published copy before it stays until this succeeds
       const pub = +await PD.cloud.db.rpc('song_lesson_publish', { p_id: p.id, p_note: 'Creator Pro', p_categories: p.meta.cats });
@@ -392,10 +394,10 @@ PD.cpro = PD.cpro || {};
       // 5 · the recording joins the published lesson (or the lesson is published without one, as chosen)
       let attachErr = null; try { await PD.cloud.db.rpc('song_lesson_set_audio', { p_id: p.id, p_path: path }); } catch (e) { attachErr = e.message || String(e); }
       lastSnap = null;
-      S().tx('Published', () => { S().setPath('lesson.status', 'published'); S().setPath('lesson.publishedRev', pub); S().setPath('lesson.publishedAt', Date.now()); S().setPath('lesson.publishedAudio', path && !attachErr ? aud.a.name : null); });
+      S().tx('Published', () => { S().setPath('lesson.status', 'published'); S().setPath('lesson.publishedRev', pub); S().setPath('lesson.publishedAt', Date.now()); S().setPath('lesson.publishedAudio', path && !attachErr ? (aud ? aud.a.name : keepA.name) : null); });
       await C.project.save({ quiet: true, label: 'published' }); if (PD.musicLib && PD.musicLib.loadPublished) { await PD.musicLib.loadPublished(); PD.lessons.reload(); }
       if (attachErr && path) U().toast(t('cpro.ls.pubAttachErr', { r: pub, e: attachErr }), { ms: 10000 });
-      else U().toast(path ? t('cpro.ls.pubDoneAudio', { r: pub, f: aud.a.name }) : t('cpro.ls.pubDoneNoAudio', { r: pub }), { ms: 6000 });
+      else U().toast(path ? t('cpro.ls.pubDoneAudio', { r: pub, f: aud ? aud.a.name : keepA.name }) : t('cpro.ls.pubDoneNoAudio', { r: pub }), { ms: 6000 });
       return true;
     } catch (e) { U().toast(/PGRST20|relation|does not exist|404|42883|function/.test(e && (e.code || e.message) || '') ? t('cpro.ls.needServer') : t('cpro.err', { e: e.message || e }), { ms: 8000 }); return false; }
   }
@@ -439,7 +441,8 @@ PD.cpro = PD.cpro || {};
     const stNow = C.statusOf ? C.statusOf(p.lesson.status) : p.lesson.status, status = U().sel([['draft', t('cph.st.draft')], ['review', t('cph.st.ready')]].concat(stNow === 'published' ? [['published', t('cph.st.published')]] : []).concat([['archived', t('cph.st.archived')]]), stNow === 'ready' ? 'review' : stNow, v => { if (v === 'published') return; if (C.project.archive) C.project.archive(P().id, v === 'archived'); S().setPath('lesson.status', v, 'meta'); });
     /* one part of the lesson at a time: details · sections and practice · lyrics · check and publish */
     if (!document.getElementById('cpr-ls-css')) document.head.append(h('style', { id: 'cpr-ls-css', text: '.ls-body{position:absolute;inset:0;overflow:auto;padding:16px 20px 40px}.ls-body>.ls-in{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.ls-body .cpr-panel{background:transparent;border:0;border-radius:0}.ls-body .cpr-panel>.hd{background:transparent;border-bottom:1px solid var(--line);padding:6px 0}.ls-body .cpr-panel>.bd{padding:12px 0;overflow:visible}' }));
-    const tabs = { meta: [meta], secs: [U().panel(t('cpro.ls.secs'), [secBox, h('div', { class: 'row', style: 'flex-wrap:wrap;margin-top:8px' }, [phrBtn, h('small', { class: 'dim', text: t('cph.phrD') })])]), U().panel(t('cpro.ls.ex'), [h('button', { text: t('cpro.ls.genEx'), onclick: () => { L.generate(); paintEx(); } }), exBox])], lyr: [U().panel(t('cpro.ls.lyrics'), [lyrBox])], pub: [U().panel(t('cpro.ls.check'), [valBox]), U().panel(t('cph.rend'), [h('p', { class: 'dim', style: 'margin:0 0 8px', text: t('cph.rendD') }), h('button', { text: t('cph.rend'), onclick: async e => { const b = e.currentTarget; b.disabled = true; try { if (C.flex && C.flex.renderLesson) await C.flex.renderLesson(); } finally { b.disabled = false; paintVal(); } } })])] };
+    const ov = m.override, ovNote = ov ? h('div', { class: 'cph-note', style: 'margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(215,165,116,.35);background:rgba(215,165,116,.08);font-size:12.5px;line-height:1.45', text: t('cpa.banner', { t: PD.i18n.pick(ov.title || m.title) || p.id }) }) : null;
+    const tabs = { meta: [ovNote, meta].filter(Boolean), secs: [U().panel(t('cpro.ls.secs'), [secBox, h('div', { class: 'row', style: 'flex-wrap:wrap;margin-top:8px' }, [phrBtn, h('small', { class: 'dim', text: t('cph.phrD') })])]), U().panel(t('cpro.ls.ex'), [h('button', { text: t('cpro.ls.genEx'), onclick: () => { L.generate(); paintEx(); } }), exBox])], lyr: [U().panel(t('cpro.ls.lyrics'), [lyrBox])], pub: [U().panel(t('cpro.ls.check'), [valBox]), U().panel(t('cph.rend'), [h('p', { class: 'dim', style: 'margin:0 0 8px', text: t('cph.rendD') }), h('button', { text: t('cph.rend'), onclick: async e => { const b = e.currentTarget; b.disabled = true; try { if (C.flex && C.flex.renderLesson) await C.flex.renderLesson(); } finally { b.disabled = false; paintVal(); } } })])] };
     const body = h('div', { class: 'ls-in' }), show = k => { PD.store.set('cpro.ls.tab', k); body.innerHTML = ''; body.append(...tabs[k]); U().emit('lessonPane'); };
     const cur0 = PD.store.get('cpro.ls.tab', 'meta');
     const ed = U().editor(el, { id: 'lesson', bar: [h('span', { class: 'cpe-t', text: t('cpro.ls.title') }), U().seg([['meta', ka() ? 'დეტალები' : 'Details', 'lesson'], ['secs', ka() ? 'ნაწილები და ვარჯიში' : 'Sections & practice', 'marq'], ['lyr', ka() ? 'ტექსტი' : 'Lyrics', 'text'], ['pub', ka() ? 'შემოწმება და გამოქვეყნება' : 'Check & publish', 'check']], tabs[cur0] ? cur0 : 'meta', show)],

@@ -748,7 +748,7 @@ PD.app = (() => {
       ls.sort((a, b) => (a.level || 1) - (b.level || 1));
       ls.forEach(l => box.appendChild(songRow(l)));
       if (!ls.length) box.appendChild(h('div', { class: 'empty', text: !q && st.cat === 'solo' ? t('lib.noSolos') : t('lib.none') }));
-      if (PD.author() && !q) box.appendChild(h('button', { class: 'acard add', onclick: () => PD.studio.open(null, st.cat), html: '<div class="acard-art">' + ic.plus + '</div><span class="acard-t">' + PD.esc(t('lib.new')) + '</span>' }));
+      if (PD.author() && !q) box.appendChild(h('button', { class: 'acard add', onclick: () => PD.cpro && PD.cpro.any ? PD.app.go('creatorpro', 'new') : PD.studio.open(null, st.cat), html: '<div class="acard-art">' + ic.plus + '</div><span class="acard-t">' + PD.esc(t('lib.new')) + '</span>' }));
       PD.i18n.apply(box);
     }
     list();
@@ -892,7 +892,7 @@ PD.app = (() => {
     const chips = h('div', { class: 'row' });
     if (l.link) chips.append(h('a', { class: 'btn small', href: l.link, target: '_blank', rel: 'noopener', 'data-t': 'les.ref' }));
     if (l.user) chips.append(h('button', { class: 'btn small', html: PD.ic.mic + '<span data-t="les.record"></span>', onclick: () => PD.practice.record(l) }));
-    if (PD.author()) chips.append(h('button', { class: 'btn small', html: ic.edit + '<span data-t="les.edit"></span>', onclick: () => PD.studio.open(l.id) }));
+    { const pro = PD.cpro && PD.cpro.any && PD.cpro.any.button(l); if (pro) chips.append(pro); else if (PD.author() && !PD.cpro) chips.append(h('button', { class: 'btn small', html: ic.edit + '<span data-t="les.edit"></span>', onclick: () => PD.studio.open(l.id) })); }   // the owner edits every lesson in PANDURI CREATOR PRO
     // a lesson the learner made in the AI studio is theirs to delete, right here
     if (l.ai && l.sid && PD.aiLessons) chips.append(h('button', { class: 'btn small ghost danger', 'data-t': 'al.del', onclick: () => PD.ui.confirm(t(PD.aiLessons.songListed(l.sid) ? 'al.delQ' : 'al.delQGone', { s: PD.i18n.pick(l.title) }), () => { PD.aiLessons.remove(l.sid); PD.ui.toast(t('al.deleted')); go('songs'); }) }));
     if (!has) {

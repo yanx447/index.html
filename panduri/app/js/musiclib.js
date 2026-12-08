@@ -98,11 +98,13 @@ PD.musicLib = (() => {
   const previews = () => (PD.cloud && PD.cloud.isOwner && PD.store.get(PREV, {})) || {};
   function data(id) {
     const pv = previews()[id]; if (pv) return Object.assign({}, pv, { _from: 'preview' });
-    if (SHIPPED[id] && SHIPPED[id].bundled) return Object.assign({}, SHIPPED[id], { _from: 'shipped' });
-    const p = published()[id]; if (p && p.data && p.data.beats) return Object.assign({}, p.data, { _from: 'published', _verified: !!p.verified });
+    const p = published()[id], fromPro = !!(p && p.data && p.data.beats && p.data.creator && p.data.creator.pro);   // the owner's edit from PANDURI CREATOR PRO
+    if (SHIPPED[id] && SHIPPED[id].bundled && !fromPro) return Object.assign({}, SHIPPED[id], { _from: 'shipped' }); if (p && p.data && p.data.beats) return Object.assign({}, p.data, { _from: 'published', _verified: !!p.verified });
     return SHIPPED[id] ? Object.assign({}, SHIPPED[id], { _from: 'shipped' }) : null;
   }
-  const ids = () => { const pub = published(), pv = previews(); return ORDER.concat(Object.keys(pub).filter(id => !ORDER.includes(id) && pub[id].data && pub[id].data.beats), Object.keys(pv).filter(id => !ORDER.includes(id) && !(pub[id] && pub[id].data && pub[id].data.beats) && pv[id] && pv[id].beats)); };
+  /** a copy Creator Pro published over one of the app's own lessons (not a song of this library) */
+  const overOf = d => !!(d && d.override && d.override.kind === 'lesson');
+  const ids = () => { const pub = published(), pv = previews(); return ORDER.concat(Object.keys(pub).filter(id => !ORDER.includes(id) && pub[id].data && pub[id].data.beats && !overOf(pub[id].data) && !overOf(pv[id])), Object.keys(pv).filter(id => !ORDER.includes(id) && !(pub[id] && pub[id].data && pub[id].data.beats) && pv[id] && pv[id].beats && !overOf(pv[id]))); };
   const audioUrl = path => { const c = PD.cloud && PD.cloud.config && PD.cloud.config(); return c && c.url && path ? c.url.replace(/\/$/, '') + '/storage/v1/object/public/lesson-audio/' + path.split('/').map(encodeURIComponent).join('/') : null; };
   const previewMedia = new Map();
   function bundledAudio(id) {
@@ -119,7 +121,8 @@ PD.musicLib = (() => {
       if (blob) return { key: 'blob:' + key, url: URL.createObjectURL(blob), kind: 'preview' };
     }
     const current = data(id);
-    const bundled = current && current._from === 'shipped' && bundledAudio(id);
+    const pubA = current && current._from === 'published' ? published()[id] : null;
+    const bundled = current && (current._from === 'shipped' || (pubA && !pubA.audio)) && bundledAudio(id);   // an edit published without a recording keeps the bundled one
     if (bundled) return { key: bundled, url: bundled, kind: 'bundled' };
     const p = current && current._from === 'published' ? published()[id] : null, path = p && p.audio;
     if (path) { const u = audioUrl(path); if (u) { PD.assets.media['lesson-audio/' + path] = u; return { key: 'lesson-audio/' + path, url: u, kind: 'published' }; } }
@@ -350,6 +353,28 @@ PD.musicLib = (() => {
   const SECKA = { intro: 'შესავალი', verse: 'კუპლეტი', chorus: 'მისამღერი', inst: 'ინსტრუმენტული', solo: 'სოლო', bridge: 'გადასვლა', outro: 'დასასრული', phrase: 'ფრაზა' };
   const SECEN = { intro: 'Intro', verse: 'Verse', chorus: 'Chorus', inst: 'Instrumental', solo: 'Solo', bridge: 'Bridge', outro: 'Ending', phrase: 'Phrase' };
   PD.lessons.provide(() => loaded ? ids().map(id => { try { return lessonOf(id); } catch (e) { console.warn('musiclib', id, e); return null; } }).filter(Boolean) : []);
+  /* the owner's edit of one of the app's own lessons (PANDURI CREATOR PRO, override.kind 'lesson'): its content laid over the
+     lesson in the lesson's own place — the path, the level, the order and the kind of practice stay; unpublished, the shipped one is back */
+  PD.lessons.provide(() => {
+    if (!loaded) return []; const pub = published(), pv = previews(), out = [];
+    [...new Set(Object.keys(pub).concat(Object.keys(pv)))].forEach(id => {
+      const D = data(id); if (!overOf(D) || !D.beats || D.beats.length < 3) return;
+      const base = PD.lessons.all.find(l => l.id === id); if (!base) return;
+      const orig = base.overridden || base;
+      try {
+        const L = lessonOf(id); if (!L) return;
+        const mel = (D.notes || []).length ? melodyEvents(D) : [], ch = chordEvents(D), Cr = D.creator || {};
+        out.push(Object.assign({}, orig, {
+          title: D.title || orig.title, desc: Cr.desc && (Cr.desc.ka || Cr.desc.en) ? Cr.desc : orig.desc, level: D.level || orig.level,
+          bpm: D.bpm, meter: orig.meter && D.meter && orig.meter[0] === D.meter.beatsPerBar ? orig.meter : L.meter, beatMap: D.beats, refOffset: 0,
+          events: mel.concat(ch.ev), shapes: ch.shapes, sections: L.sections, strokeGuides: D.strokeGuides || null, songRhythm: L.songRhythm, beatStrokes: L.beatStrokes,
+          stems: L.stems || orig.stems || null, song: L.stems ? id : orig.song, recordingTakes: L.stems ? undefined : orig.recordingTakes,
+          free: L.free || !!orig.free, assess: L.assess, demo: false, edited: true, overridden: orig, _from: D._from
+        }));
+      } catch (e) { console.warn('musiclib: override', id, e); }
+    });
+    return out;
+  });
 
   /* ---------- loading ---------- */
   async function loadShipped() {
@@ -510,7 +535,7 @@ PD.musicLib = (() => {
     const fact = (k, v) => v ? h('div', {}, [h('small', { 'data-t': k }), h('b', { text: v })]) : null;
     const student = previews()[id] && PD.store.get('ml.student', null) === id;
     if (student) box.append(h('div', { class: 'notice', style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [h('span', { class: 'grow', 'data-t': 'mlx.student' }),
-      h('button', { class: 'btn small', 'data-t': 'mlx.backEd', onclick: () => { PD.store.del('ml.student'); if (D.creator && PD.cpro) PD.app.go('creatorpro', 'p:' + id); else if (PD.lessonEditor) PD.lessonEditor.open(id, 'lesson'); } }),
+      h('button', { class: 'btn small', 'data-t': 'mlx.backEd', onclick: () => { PD.store.del('ml.student'); if (PD.cpro) PD.app.go('creatorpro', 'p:' + id); else if (PD.lessonEditor) PD.lessonEditor.open(id, 'lesson'); } }),
       h('button', { class: 'btn small ghost', 'data-t': 'mlx.endPrev', onclick: () => { PD.store.del('ml.student'); setPreview(id, null); PD.app.go(D.creator ? 'creatorpro' : 'songs'); } })]));
     if (D.creator && D.creator.cover) box.append(h('img', { class: 'ml-cover', src: D.creator.cover, alt: '' }));
     if (D.creator && D.creator.desc && pick(D.creator.desc)) box.append(h('p', { class: 'fg2', style: 'white-space:pre-line', text: pick(D.creator.desc) }));
@@ -532,7 +557,7 @@ PD.musicLib = (() => {
   const patText = P => P.strokes.map(s => s.dir === 'rest' ? '·' : (s.dir === 'up' ? '↑' : s.dir === 'mute' ? '×' : '↓') + (s.acc ? '>' : '')).join(' ');
 
   /** the owner's editor: a Creator lesson (cr-…) opens in PANDURI CREATOR PRO, a MUSIC library song in the song editor */
-  const editLesson = (id, track) => /^cr-/.test(id) && PD.cpro ? PD.app.go('creatorpro', 'p:' + id) : PD.lessonEditor ? PD.lessonEditor.open(id, track) : PD.ui.toast('…');
+  const editLesson = (id, track) => PD.cpro && PD.cpro.any ? (/^cr-/.test(id) ? PD.app.go('creatorpro', 'p:' + id) : PD.cpro.any.edit(id)) : PD.lessonEditor ? PD.lessonEditor.open(id, track) : PD.ui.toast('…');   // every lesson is edited in PANDURI CREATOR PRO (owner, 2026-12-09)
   function adminBar(id, D) {
     const go = track => editLesson(id, track);
     return h('div', { class: 'ml-adm' }, [h('b', { 'data-t': 'ml.adm' }),
@@ -727,7 +752,7 @@ PD.musicLib = (() => {
   }
 
   return {
-    boot, data, ids, shipped: id => SHIPPED[id] || null, published, previews, setPreview, reviewData, loadPublished,
+    boot, data, ids, isOverride: id => overOf(data(id)), shipped: id => SHIPPED[id] || null, published, previews, setPreview, reviewData, loadPublished,
     lessonOf, stage, strokeIndex, chordShape, metronome, barOf, meters, builderStages, STAGE, sheet, route, shape, chordSVG, loadOwn, dropOwn, parse, pattern, patText, tab, octaveFor, syllables, beatAt, timeAt, chordIdx, chordAt, audioOf, audioUrl,
     get loaded() { return loaded; }
   };
