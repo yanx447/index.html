@@ -1,0 +1,121 @@
+{
+  "name": "panduri-desktop",
+  "version": "1.1.21",
+  "private": true,
+  "description": "ფანდური — Panduri Learning for Windows and macOS: the built app in its own window, with a real installer.",
+  "author": {
+    "name": "ნუკრი ბერიძე · Nukri Beridze"
+  },
+  "main": "main.js",
+  "scripts": {
+    "installers": "node scripts/build-installers.js",
+    "installers:mac": "node scripts/build-installers.js --mac",
+    "installers:win": "node scripts/build-installers.js --win"
+  },
+  "devDependencies": {
+    "electron": "45.2.3",
+    "electron-builder": "26.18.0",
+    "resedit": "3.1.0"
+  },
+  "build": {
+    "appId": "com.yanx.panduri",
+    "productName": "ფანდური",
+    "executableName": "Panduri",
+    "copyright": "© 2026 ნუკრი ბერიძე (Nukri Beridze)",
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../source/dist/app",
+        "to": "web",
+        "filter": [
+          "**/*",
+          "!ARCHITECTURE.md",
+          "!shots/**"
+        ]
+      }
+    ],
+    "protocols": [
+      {
+        "name": "ფანდური — sign-in",
+        "schemes": [
+          "com.yanx.panduri"
+        ]
+      }
+    ],
+    "npmRebuild": false,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "publish": null,
+    "afterPack": "scripts/after-pack.js",
+    "mac": {
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.education",
+      "target": "dmg",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "notarize": false,
+      "artifactName": "Panduri-${version}-macOS-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "ფანდური დაკვრას მხოლოდ მოწყობილობაზე აანალიზებს. ჩათში ხმას მხოლოდ ჩაწერის ღილაკით იწერ და გაგზავნით აზიარებ. ზარის ხმა თანამოსაუბრეს გადაეცემა. / Panduri analyses playing on your device. In chat, record a voice message with the record button and share it by pressing Send. Call audio goes to the other person.",
+        "NSCameraUsageDescription": "კამერა ვარჯიშის სარკისთვის, ზარებისთვის და ჩათში შენი არჩეული ფოტო/ვიდეოს გადასაღებად გამოიყენება. ჩათის ჩანაწერი მხოლოდ გაგზავნისას იტვირთება. / Use the camera as a practice mirror, for calls, or to capture a chat photo or video. Chat captures are uploaded only when you choose to send them."
+      }
+    },
+    "dmg": {
+      "title": "ფანდური ${version}",
+      "writeUpdateInfo": false,
+      "background": "build/dmg-background.png",
+      "icon": "build/icon-mac.png",
+      "iconSize": 112,
+      "window": {
+        "width": 660,
+        "height": 400
+      },
+      "contents": [
+        {
+          "x": 180,
+          "y": 205,
+          "type": "file"
+        },
+        {
+          "x": 480,
+          "y": 205,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": "dir",
+      "signAndEditExecutable": false
+    },
+    "appx": {
+      "displayName": "ფანდური",
+      "publisherDisplayName": "ნუკრი ბერიძე",
+      "backgroundColor": "#130C07",
+      "languages": [
+        "ka-GE",
+        "en-US"
+      ],
+      "capabilities": [
+        "internetClient",
+        "microphone",
+        "webcam"
+      ],
+      "showNameOnTiles": true,
+      "artifactName": "Panduri-${version}-Windows-Store.${ext}"
+    }
+  }
+}

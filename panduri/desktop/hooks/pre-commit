@@ -1,0 +1,29 @@
+#!/bin/sh
+# The official PANDURI logo is protected (CLAUDE.md): a commit may not change the master, a rendition, the lock or any
+# icon a build reads, unless the owner has said so (PANDURI_LOGO_APPROVED=1). Restoring the official files is allowed.
+[ "$PANDURI_LOGO_APPROVED" = "1" ] && exit 0
+root=$(git rev-parse --show-toplevel)
+lock="$root/panduri/assets/brand/logo-lock.json"
+[ -f "$lock" ] || exit 0
+command -v python3 >/dev/null 2>&1 || { echo "logo guard: python3 not found, check skipped"; exit 0; }
+git diff --cached --name-only --diff-filter=ACMRD | python3 -c '
+import hashlib, json, subprocess, sys
+lock = json.load(open(sys.argv[1]))
+want = {"panduri/" + lock["master"]["file"]: lock["master"]["sha256"]}
+for r in lock["renditions"]:
+    want["panduri/" + r["file"]] = r["sha256"]
+    for t in r["targets"]: want["panduri/" + t] = r["sha256"]
+guarded = ("panduri/assets/brand/",)
+bad = []
+for path in sys.stdin.read().split():
+    if path not in want and not path.startswith(guarded): continue
+    blob = subprocess.run(["git", "show", ":" + path], capture_output=True).stdout
+    if path.startswith(guarded) and path not in want:
+        bad.append(path + " (protected brand file)")
+    elif not blob or hashlib.sha256(blob).hexdigest() != want[path]:
+        bad.append(path)
+if bad:
+    print("Commit refused: the official PANDURI logo is protected (CLAUDE.md). Changed:", *bad, sep="\n  ")
+    print("Restore it: python3 panduri/scripts/logo/sync_logo.py --write — or, with the owner\x27s explicit permission, PANDURI_LOGO_APPROVED=1.")
+    sys.exit(1)
+' "$lock"

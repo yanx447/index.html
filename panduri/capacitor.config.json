@@ -1,0 +1,23 @@
+{
+  "appId": "com.yanx.panduri",
+  "appName": "ფანდური",
+  "webDir": "app",
+  "backgroundColor": "#08090B",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#08090B",
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "android": {
+    "backgroundColor": "#08090B",
+    "webContentsDebuggingEnabled": false,
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["list"]
+    }
+  }
+}

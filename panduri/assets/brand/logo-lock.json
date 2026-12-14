@@ -1,0 +1,168 @@
+{
+  "note": "PANDURI official logo — protected. Do not change without the owner's explicit permission. See CLAUDE.md.",
+  "master": {
+    "file": "assets/brand/panduri-logo-master.png",
+    "sha256": "ba10a736e9aff172f789b2d9807dd61b35f7e16b0763639d7bbae9d2dcfc1271",
+    "origin": "ChatGPT, 2026-11-28 (generated_images/exec-22235878-41e7-4239-b312-b0af7512bdbc.png), 1254x1254"
+  },
+  "renditions": [
+    {
+      "file": "assets/brand/renditions/assets_icon-background.png",
+      "sha256": "ca1a1ffc6583106c0d9609b6e1e5fe9f3c65a072f28b0426746b50128d4eab2f",
+      "targets": [
+        "assets/icon-background.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/assets_icon-foreground.png",
+      "sha256": "aa11962e7099a588f6f9366bb2ace8229287003bfef48c06e3bc7d2037c8d13d",
+      "targets": [
+        "assets/icon-foreground.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/assets_icon-only.png",
+      "sha256": "9cecb25e2e59f19c95f24a18126f30a3f877a83277ae87c4fce14adeb9c3169b",
+      "targets": [
+        "assets/icon-only.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/assets_splash-dark.png",
+      "sha256": "9d63110097e737f404923b72b8221db3f1ebba2390db6904f7653fbf031c56fa",
+      "targets": [
+        "assets/splash-dark.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/assets_splash.png",
+      "sha256": "9d63110097e737f404923b72b8221db3f1ebba2390db6904f7653fbf031c56fa",
+      "targets": [
+        "assets/splash.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/assets_tv-banner-en.png",
+      "sha256": "ee0d177f9986001e02f008f3e21efbb4762609dc5d2b4ff75c791a7eb08eee0d",
+      "targets": [
+        "assets/tv-banner-en.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/assets_tv-banner.png",
+      "sha256": "a20d3a7cc1f0129bc17c9d6c21568d7fcc0c2825eff3e4c764034de294b5dd04",
+      "targets": [
+        "assets/tv-banner.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_appx_Square150x150Logo.png",
+      "sha256": "cd839d9c26f4f1a71e49ace5c4ebe970eada2b08822c4827e3aab7a664f638af",
+      "targets": [
+        "desktop/build/appx/Square150x150Logo.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_appx_Square310x310Logo.png",
+      "sha256": "aaa8dd250ec119c46529bf58c8d5ad85a066f1c9f59f73353284685c1f5e5390",
+      "targets": [
+        "desktop/build/appx/Square310x310Logo.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_appx_Square44x44Logo.png",
+      "sha256": "ef2ac8e43100a62caa13c6755c3c50f6126f53bda4557c9f494d784e6c9d203d",
+      "targets": [
+        "desktop/build/appx/Square44x44Logo.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_appx_StoreLogo.png",
+      "sha256": "138a00ee2abb7841f1d71808557ea989ec95e6ec9864d10e0a486a7f9ea7395c",
+      "targets": [
+        "desktop/build/appx/StoreLogo.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_appx_Wide310x150Logo.png",
+      "sha256": "7daa449e552b6249b21a6298ec57e0e98794809dd0f68632fa28b50d3120232b",
+      "targets": [
+        "desktop/build/appx/Wide310x150Logo.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_icon-mac.png",
+      "sha256": "be341773f526d0610bfeea44afd325633bfbcd5ade535e2bf16810438af927c5",
+      "targets": [
+        "desktop/build/icon-mac.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_icon.ico",
+      "sha256": "244874a33fec011ae92e658cd25fef7bcc5256097b19061751ee54ec38557ad3",
+      "targets": [
+        "desktop/build/icon.ico"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_installer-sidebar.bmp",
+      "sha256": "79119e5b68c277fcf5690fa1bc7ff90836181d230be51a8456086a2c9f043e6b",
+      "targets": [
+        "desktop/build/installer-sidebar.bmp"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_store_play-feature-graphic-1024x500.png",
+      "sha256": "2b4bc11f9d43609a6a3d7393744db3e110cc8665c67987c938750ac53d01c2fe",
+      "targets": [
+        "desktop/build/store/play-feature-graphic-1024x500.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_store_play-icon-512.png",
+      "sha256": "573610a5c53d8ec5e090dc2a5a97cf83e9d0dcdaec5d414d21bd322a6b8bc8de",
+      "targets": [
+        "desktop/build/store/play-icon-512.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/desktop_build_store_play-tv-banner-1280x720.png",
+      "sha256": "05576139e8157f04998303cf0edec462c29f37cbeee8694955dcbc6598c42b47",
+      "targets": [
+        "desktop/build/store/play-tv-banner-1280x720.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/source_pwa_icons_apple-touch-icon.png",
+      "sha256": "4fbd61fa05d64f67b40477f63a82d7f2e5c5cab8fc7d9b377440e5456aecce6b",
+      "targets": [
+        "source/pwa/icons/apple-touch-icon.png",
+        "app/icons/apple-touch-icon.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/source_pwa_icons_icon-192.png",
+      "sha256": "6d531b0ddd82c597bf249d1f974d977b8301c16dae2ce827d7a0a83cd16d342a",
+      "targets": [
+        "source/pwa/icons/icon-192.png",
+        "app/icons/icon-192.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/source_pwa_icons_icon-512.png",
+      "sha256": "2712ec0f800525350a7e94a627b2be11b9a37c5d6d325702f5d9559287e2d341",
+      "targets": [
+        "source/pwa/icons/icon-512.png",
+        "app/icons/icon-512.png"
+      ]
+    },
+    {
+      "file": "assets/brand/renditions/source_pwa_icons_maskable-512.png",
+      "sha256": "d40aa5db5a16df931c175585fd568bceadaa96b61e135f8cee1b2a7f9b4ede93",
+      "targets": [
+        "source/pwa/icons/maskable-512.png",
+        "app/icons/maskable-512.png"
+      ]
+    }
+  ]
+}
