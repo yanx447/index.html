@@ -77,7 +77,7 @@ PD.cpro.midi = (() => {
   const chordTrackFor = t => { const P = S().P; return (t && t.chords && P.tracks.find(x => x.id === t.chords)) || P.tracks.find(x => x.kind === 'chords'); };
   function noteOn(n, v, ct, o) {
     const P = S().P; if (!P) return; o = o || {}; const vel = velOf(v), pos = toPos(ct), mode = cfg.mode;
-    if (stepOn && !E().T.playing) return step(n, vel);
+    if (stepOn && !E().T.playing && !Rec.on && !o.sf) return step(n, vel);
     if (mode === 'rhythm') {
       const a = actionOf(n); if (!a) return; const t = target(['rhythm']); if (!t) return;
       const k = /^s\d$/.test(a) ? 's' : a === 't' ? cfg.triplet : a, str = /^s\d$/.test(a) ? +a[1] : null;
@@ -87,9 +87,11 @@ PD.cpro.midi = (() => {
       return;
     }
     if (mode === 'chord') { chordBuf.push({ n: n + cfg.transpose + 12 * cfg.octave, v: vel, pos, ct, ts: o.ts }); clearTimeout(chordTimer); chordTimer = setTimeout(chordDone, cfg.chordWindow); held.set(n, { t: pos }); return; }
-    const m = n + cfg.transpose + 12 * cfg.octave, t = target(['melody', 'solo', 'midi']); if (!t) return;
-    if (cfg.thru) { const v2 = C.vi.note(E().ctx, E().dest(t.id), o.sf ? { s: o.sf.s, f: o.sf.f, vel: vel / 127, dur: 6 } : { m, vel: vel / 127, dur: 6 }); held.set(n, { t: pos, voice: v2 }); } else held.set(n, { t: pos });
-    if (mode === 'melody' && Rec.on && Rec.accept(pos)) { const e = S().add(Object.assign({ type: 'note', trackId: t.id, tb: 'abs', s: pos, d: .25, m, vel, src: 'midi', midi: { ts: o.ts, ctx: +ct.toFixed(6), note: n, vel: v, ch: o.ch, bbt: C.tm.fmtBBT(pos) } }, o.sf ? { str: o.sf.s, fret: o.sf.f } : null)); held.get(n).ev = e.id; Rec.mark(e.id); }
+    const m = o.src === 'screen' ? n : n + cfg.transpose + 12 * cfg.octave;
+    const t = Rec.on && mode === 'melody' ? S().track(Rec.track) : target(['melody', 'solo', 'midi']);
+    if (!t || t.lock) return;
+    if ((cfg.thru || o.src === 'screen') && (mode === 'play' || t.kind === 'midi' || C.pianoAudition?.())) { const v2 = C.vi.note(E().ctx, E().dest(t.id), o.sf ? { s: o.sf.s, f: o.sf.f, vel: vel / 127, dur: 6 } : { m, vel: vel / 127, dur: 6 }); held.set(n, { t: pos, voice: v2 }); } else held.set(n, { t: pos });
+    if (mode === 'melody' && Rec.on && Rec.accept(pos)) { const e = S().add(Object.assign({ type: 'note', trackId: t.id, tb: 'abs', s: pos, d: .25, m, vel, src: 'midi', midi: { ts: o.ts, ctx: +ct.toFixed(6), note: n, vel: v, ch: o.ch, bbt: C.tm.fmtBBT(pos) } }, o.sf ? { str: o.sf.s, fret: o.sf.f } : C.ed.tabFor(m))); held.get(n).ev = e.id; Rec.mark(e.id); }
     else if (mode === 'melody') capture.push({ pos, n: m, v: vel, mode, playing: E().T.playing, at: Date.now() });
   }
   function noteOff(n, ct) {
@@ -152,7 +154,9 @@ PD.cpro.midi = (() => {
     /** count-in, then record into the armed track (or the selected one) */
     start(o) {
       if (this.on) return; const P = S().P; if (!P) return; o = o || {};
-      const kind = cfg.mode === 'rhythm' ? ['rhythm'] : cfg.mode === 'chord' ? ['chords'] : ['melody', 'solo', 'midi'], t = target(kind); if (!t) return;
+      const kind = cfg.mode === 'rhythm' ? ['rhythm'] : cfg.mode === 'chord' ? ['chords'] : ['melody', 'solo', 'midi'];
+      const t = o.trackId ? S().track(o.trackId) : target(kind);
+      if (!t || t.lock || !kind.includes(t.kind)) return;
       if (!t.arm) S().setTrack(t.id, { arm: true }, { noUndo: true });
       this.on = true; this.ids = new Set(); this.pass = 0; this.kind = kind; this.lastPos = -1e9; this.track = t.id;
       const T = E().T; this.from = T.punch.on ? Math.min(T.pos, T.punch.a) : T.pos;
@@ -194,15 +198,24 @@ PD.cpro.midi = (() => {
 
   /* ---------------- the computer keyboard as a MIDI keyboard ---------------- */
   const KEYS = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14, KeyP: 15, Semicolon: 16, Quote: 17 };
-  const down = new Set(); let kbOct = 0;
+  const down = new Map(); let kbOct = 0;
   /** returns true when the key was a note (then no DAW shortcut runs) */
   function key(e, isDown) {
     if (!cfg.keys) return false;
     if (isDown && (e.code === 'KeyZ' || e.code === 'KeyX')) { kbOct = C.clamp(kbOct + (e.code === 'KeyX' ? 1 : -1), -3, 3); emit('octave'); return true; }
     if (!(e.code in KEYS) || e.metaKey || e.ctrlKey || e.altKey) return false;
-    const n = 60 + 12 * kbOct + KEYS[e.code];
-    if (isDown) { if (down.has(e.code)) return true; down.add(e.code); noteOn(n, 100, E().ctx.currentTime - E().outLat(), { src: 'keys', ts: performance.now() }); }
-    else { down.delete(e.code); noteOff(n, E().ctx.currentTime - E().outLat()); }
+    let n = 60 + 12 * kbOct + KEYS[e.code];
+    if (isDown) {
+      if (down.has(e.code)) return true;
+      const routed = C.pianoTyping?.(n, true);
+      down.set(e.code, { n, routed });
+      if (!routed) noteOn(n, 100, E().ctx.currentTime - E().outLat(), { src: 'keys', ts: performance.now() });
+    } else {
+      const held = down.get(e.code); if (!held) return true;
+      down.delete(e.code); n = held.n;
+      if (held.routed) C.pianoTyping?.(n, false);
+      else noteOff(n, E().ctx.currentTime - E().outLat());
+    }
     monitor.push({ ts: performance.now(), dev: 'computer keyboard', type: isDown ? 'note-on' : 'note-off', ch: 1, d1: n, d2: isDown ? 100 : 0 }); lastAct = performance.now(); emit('activity');
     return true;
   }

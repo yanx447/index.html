@@ -99,7 +99,7 @@ PD.lessons = (() => {
     groups.forEach(evs => {
       evs.sort((a, b) => a.s - b.s);
       const e0 = evs[0], kind = evs.length > 1 ? (e0.technique === 'strum' && evs.every(e => e.f === 0) && (!e0.chord || e0.chord === 'A') && evs.length === 3 ? 'strum' : 'chord') : 'note';
-      out.push({ t: e0.t, d: Math.max(...evs.map(e => e.d)), kind, notes: evs, name: e0.chord || '', st: e0.st, acc: evs.some(e => e.acc), rightFinger: e0.rightFinger, hint: e0.hint, chordId: e0.chordId, wait: e0.wait, tol: e0.tol });
+      out.push({ t: e0.t, d: Math.max(...evs.map(e => e.d)), kind, notes: evs, name: e0.chord || '', st: e0.st, acc: evs.some(e => e.acc), rightFinger: e0.rightFinger, hint: e0.hint, chordId: e0.chordId, wait: e0.wait, tol: e0.tol, silent: !!e0.silent });
     });
     out.sort((a, b) => a.t - b.t);
     out.forEach((s, i) => { s.i = i; s.frets = [1, 2, 3].map(k => { const n = s.notes.find(x => x.s === k); return n ? n.f : null; }); s.fingers = [1, 2, 3].map(k => { const n = s.notes.find(x => x.s === k); return n ? n.fi : 0; }); });

@@ -43,6 +43,14 @@ PD.cpro = PD.cpro || {};
 (() => {
   const C = PD.cpro, h = PD.h, t = (k, v) => PD.i18n.t(k, v), S = () => C.store, E = () => C.eng, ui = () => C.ui;
   const GLOBALS = [{ g: 'tempo', h: 40 }, { g: 'sig', h: 20 }, { g: 'key', h: 20 }, { g: 'marker', h: 22 }, { g: 'section', h: 26 }];
+  const pianoTrack = tr => tr && ['melody', 'solo', 'midi'].includes(tr.kind);
+  function openPiano(tr, at, note) {
+    C.sel.track = tr.id;
+    if (note) C.sel.set([note.id]); else C.sel.clear();
+    E().seek(Math.max(0, at));
+    ui().go('piano');
+    if (note) C.pianoReveal?.(note);
+  }
   const ICON = { audio: 'wave', chords: 'chords', rhythm: 'rhythm', melody: 'note', solo: 'note', lyrics: 'text', midi: 'piano', bus: 'mixer', aux: 'mixer' };
   const TOOLS = { pointer: 'ptr', pencil: 'pen', scissors: 'cut', marquee: 'marq', eraser: 'eras', glue: 'glue', hand: 'hand', zoom: 'zoom', fade: 'fade', velocity: 'vel', automation: 'auto', beatmap: 'beat' };
   const PRIMARY = ['pointer', 'pencil', 'scissors', 'marquee'];
@@ -236,6 +244,7 @@ PD.cpro = PD.cpro || {};
         h('div', { class: 'r1' }, [h('button', { class: 'mini tw', text: tr.collapsed ? '▸' : '▾', 'data-tip': PD.i18n.lang === 'ka' ? 'ჩაკეცვა' : 'Collapse', onclick: e => { e.stopPropagation(); S().setTrack(tr.id, { collapsed: !tr.collapsed }, { noUndo: true }); layoutRows(); paintHeads(); A.mark(); } }), sw, ui().icon(ICON[tr.kind] || 'wave'), name, h('span', { class: 'sp' }),
           ...(!twoRows ? controls : []), tr.lock ? h('span', { class: 'cu', text: '🔒' }) : null,
           tr.group ? h('span', { class: 'cpr-badge', text: tr.group }) : null,
+          pianoTrack(tr) ? h('button', { class: 'mini', 'aria-label': t('cpro.pr.open'), 'data-tip': t('cpro.pr.open'), onclick: e => { e.stopPropagation(); openPiano(tr, E().position()); } }, [ui().icon('piano')]) : null,
           h('button', { class: 'mini', text: '⋯', 'data-tip': PD.i18n.lang === 'ka' ? 'ტრეკის პარამეტრები' : 'Track settings', onclick: e => { e.stopPropagation(); trackMenu(tr, e.clientX, e.clientY); } })]),
         twoRows ? h('div', { class: 'r2' }, [...controls, vol, pan, meter]) : null,
         h('div', { class: 'grip', 'data-tip': PD.i18n.lang === 'ka' ? 'სიმაღლე' : 'Height' })]);
@@ -340,7 +349,11 @@ PD.cpro = PD.cpro || {};
       } else if (e.type === 'note') {
         const ny = y + 4 + (hi - e.m) / (hi - lo) * (hh - 10), out = !PD.theory.positions(e.m).length;
         g.fillStyle = out ? '#FF8A82' : sl ? '#F3C89E' : col; g.fillRect(x, ny - 2, Math.max(2, w - 1), Math.max(3, Math.min(8, (hh - 10) / (hi - lo))));
-        if (hh > 70 && w > 18) { g.fillStyle = '#B9B9C0'; g.font = '9px ui-monospace,monospace'; g.fillText(e.str ? ((PD.instrument.profile.strings[e.str - 1] || {}).label || '?' + e.str) + e.fret : PD.theory.name(e.m), x + 2, ny - 4); }
+        if ((hh >= 44 && w >= 26) || (sl && hh >= 44)) {
+          const pitch = PD.theory.name(e.m), label = e.str && w >= 64 ? pitch + ' · ' + PD.theory.stringName(e.str) + ' ' + e.fret : pitch;
+          g.fillStyle = '#EDE7DC'; g.font = '600 10px ui-monospace,monospace';
+          g.fillText(label, x + 2, Math.max(y + 11, ny - 4));
+        }
       } else if (e.type === 'lyric') {
         rr(x + .5, y + 4, w - 1, hh - 8, 3); g.fillStyle = col + (e.kind === 'line' ? '26' : '3A'); g.fill(); g.strokeStyle = sl ? '#F3C89E' : col + '99'; g.stroke(); g.fillStyle = '#EDE7DC'; g.font = '11.5px "Noto Sans Georgian",system-ui'; g.fillText(e.text || '', x + 5, mid + 4, Math.max(10, w - 8));
       }
@@ -412,10 +425,13 @@ PD.cpro = PD.cpro || {};
     const s = sOf(x), tol = 5 / A.pps;
     if (r.g) { if (r.g === 'tempo' || r.g === 'sig') return { row: r, s }; const L = P().events.filter(e => e.type === r.g); for (let i = L.length - 1; i >= 0; i--) { const e = L[i], a = C.ev.s(e), b = r.g === 'marker' ? a + 60 / A.pps : C.ev.e(e); if (s >= a - tol && s <= b + tol) return { row: r, ev: e, s, edge: r.g === 'section' ? (Math.abs(s - a) * A.pps < 6 ? 'l' : Math.abs(s - b) * A.pps < 6 ? 'r' : null) : null }; } return { row: r, s }; }
     const L = S().of(r.t.id), hh = r.h, yIn = y + top - r.y;
+    const notes = pianoTrack(r.t) ? L.filter(z => z.type === 'note') : [];
+    const lo = notes.reduce((m, e) => Math.min(m, e.m - 1), Infinity);
+    const hi = notes.reduce((m, e) => Math.max(m, e.m + 1), -Infinity);
     for (let i = L.length - 1; i >= 0; i--) {
       const e = L[i], a = C.ev.s(e), b = C.ev.e(e); let x0 = xOf(a), x1 = xOf(b);
       if (e.type === 'rhythm') x1 = x0 + Math.max(9, Math.min(18, x1 - x0));
-      if (e.type === 'note') { const notes = L.filter(z => z.type === 'note'), lo = Math.min(...notes.map(z => z.m)) - 1, hi = Math.max(...notes.map(z => z.m)) + 1, ny = 4 + (hi - e.m) / (hi - lo) * (hh - 10); if (Math.abs(yIn - ny) > Math.max(5, (hh - 10) / (hi - lo))) continue; }
+      if (e.type === 'note') { const ny = 4 + (hi - e.m) / (hi - lo) * (hh - 10); if (!r.t.collapsed && Math.abs(yIn - ny) > Math.max(4, Math.min(8, (hh - 10) / (hi - lo)))) continue; }
       if (x >= x0 - 2 && x <= x1 + 2) { const edge = e.type !== 'rhythm' && x1 - x0 > 14 ? (x - x0 < 6 ? 'l' : x1 - x < 6 ? 'r' : null) : null; return { row: r, ev: e, s, edge, top: yIn < 12 }; }
     }
     return { row: r, s };
@@ -522,10 +538,10 @@ PD.cpro = PD.cpro || {};
       }
       const grid = C.GRIDS[A.snapVal()] || C.PPQ / 4, d = tm().ticksToSeconds(tm().secondsToTicks(s) + (typeof grid === 'number' ? grid : C.PPQ / 4)) - s; const ev = S().tx('Add stroke', () => S().add(mk({ type: 'rhythm', k: A.pencilK, vel: /[DU]/.test(A.pencilK) ? 112 : 90 }, d))); C.sel.set([ev.id]); C.ed && C.ed.audition && C.ed.audition(ev); return; }
     if (tr.kind === 'chords') { const last = S().of(tr.id).filter(z => C.ev.s(z) < s).pop(), n = await ui().prompt(t('cpro.a.chordQ'), last ? last.name : 'Em'); if (!n) return; const p = C.parseChord(n); if (!p) return ui().toast(t('cpro.a.badChord', { n })); const next = S().of(tr.id).find(z => C.ev.s(z) > s + .01), end = next ? C.ev.s(next) : tm().ticksToSeconds(B.tk + B.len); const ev = S().tx('Add chord', () => S().add(mk({ type: 'chord', name: n, root: p.root, q: p.q }, Math.max(.1, end - s)))); C.sel.set([ev.id]); return; }
-    if (tr.kind === 'melody' || tr.kind === 'solo' || tr.kind === 'midi') { const notes = S().of(tr.id).filter(z => z.type === 'note'), lo = notes.length ? Math.min(...notes.map(z => z.m)) - 1 : 55, hi = notes.length ? Math.max(...notes.map(z => z.m)) + 1 : 80, m = Math.round(hi - (yIn - 4) / (row.h - 10) * (hi - lo)), grid = C.GRIDS[A.snapVal()] || C.PPQ / 2, d = tm().ticksToSeconds(tm().secondsToTicks(s) + (typeof grid === 'number' ? grid : C.PPQ / 2)) - s; const ev = S().tx('Add note', () => S().add(mk(Object.assign({ type: 'note', m: C.clamp(m, 30, 100), vel: 90 }, C.ed && C.ed.tabFor ? C.ed.tabFor(m) : {}), d))); C.sel.set([ev.id]); C.vi.note(E().ctx, E().dest(tr.id), { m: ev.m, vel: .7, dur: .4 }); return; }
+    if (pianoTrack(tr)) return openPiano(tr, s);
     if (tr.kind === 'lyrics') { const n = await ui().prompt(t('cpro.a.lyricQ'), ''); if (n) S().tx('Add lyrics', () => S().add(mk({ type: 'lyric', text: n, kind: n.includes(' ') ? 'line' : 'word' }, Math.max(.4, n.length * .18)))); return; }
   };
-  function dbl(e) { const H2 = hit(e.offsetX, e.offsetY); if (H2.ev) { if (C.ed && C.ed.edit) C.ed.edit(H2.ev); return; } if (H2.row) A.create(H2.row, A.snap(H2.s, { free: e.altKey }), e.offsetY + scroll.scrollTop - H2.row.y, e); }
+  function dbl(e) { const H2 = hit(e.offsetX, e.offsetY); if (pianoTrack(H2.row?.t)) return openPiano(H2.row.t, H2.ev ? C.ev.s(H2.ev) : H2.s, H2.ev); if (H2.ev) { if (C.ed && C.ed.edit) C.ed.edit(H2.ev); return; } if (H2.row) A.create(H2.row, A.snap(H2.s, { free: e.altKey }), e.offsetY + scroll.scrollTop - H2.row.y, e); }
 
   /* ---------------- editing operations (used by the commands too) ---------------- */
   /** split events at a second (audio keeps its offset, so nothing in the sound moves) */

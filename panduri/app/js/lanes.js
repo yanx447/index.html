@@ -426,9 +426,10 @@ PD.Lanes = function (canvas, opt) {
       }
     });
     // chord blocks: consecutive steps with the same chord inside one bar
-    const runs = []; let cur = null;
+    const runs = []; const melody = []; let cur = null;
     for (let i = 0; i < S.steps.length; i++) {
       const st = S.steps[i]; if (st.t + st.d < v0) continue; if (st.t > v1) break;
+      if (S.lesson.visualMelody && st.kind === 'note') { melody.push(st); cur = null; continue; }
       const bar = Math.floor(st.t / bpb + 1e-6);
       if (cur && cur.name === st.name && cur.bar === bar) { cur.to = st.t + st.d; cur.steps.push(st); }
       else { cur = { name: st.name, bar, from: st.t, to: st.t + st.d, steps: [st] }; runs.push(cur); }
@@ -458,6 +459,15 @@ PD.Lanes = function (canvas, opt) {
         arrow(x, y0 + bh * .66, up, s2, c, w2);
       });
       ctx.restore();
+    });
+    melody.forEach(st => {
+      const n = st.notes[0], x = X(st.t), y = y0 + bh * (.28 + (3 - n.s) * .22);
+      const w = Math.max(38, Math.min(Math.abs(X(st.t + st.d) - x), G.ppb * 1.5));
+      const left = self.mirror ? x - w : x, active = now + 1e-6 >= st.t && now < st.t + st.d;
+      ctx.save(); ctx.globalAlpha = st.t + st.d <= now ? .45 : 1;
+      ctx.fillStyle = active ? '#ECC098' : '#27222C'; ctx.strokeStyle = active ? '#FFF1DB' : '#8C78A8';
+      ctx.beginPath(); ctx.roundRect(left, y - 11, w, 22, 5); ctx.fill(); ctx.stroke();
+      text(TH.name(TH.midi(n.s, n.f)) + (w >= 77 ? ' · ' + TH.stringName(n.s) + n.f : ''), left + w / 2, y, 11, active ? '#20150D' : '#F3EBF7', 700); ctx.restore();
     });
     // play line
     const pg = ctx.createLinearGradient(0, 0, 0, G.H); pg.addColorStop(0, 'rgba(245,245,247,0)'); pg.addColorStop(.15, 'rgba(245,245,247,.7)'); pg.addColorStop(.85, 'rgba(245,245,247,.7)'); pg.addColorStop(1, 'rgba(245,245,247,0)');

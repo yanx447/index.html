@@ -63,7 +63,7 @@ PD.engine = (() => {
   const bps = () => bpm() / 60;
   const bpb = () => S.lesson ? LS.bpb(S.lesson) : 4;
   const waitEff = () => (S.wait || S.stepMode) && S.mode !== 'perform' && !S.rec && !S.autoplay;
-  const endBeat = () => S.rec ? 1e9 : (S.steps.length ? Math.max(...S.steps.map(s => s.t + s.d)) : bpb());
+  const endBeat = () => S.rec ? 1e9 : (S.steps.reduce((end, step) => Math.max(end, step.t + step.d), S.lesson?.chartEnd || (S.steps.length ? 0 : bpb())));
   const reanchor = () => { S.anchorBeat = S.now; S.anchorTime = clock(); S.nextClick = Math.ceil(S.now - 1e-6); S.gi = null; };
   /* ---------- time ↔ beats ----------
      A song carries a beat map (the moment every beat sounds in its recording; live music drifts a little).
@@ -235,6 +235,7 @@ PD.engine = (() => {
     while (S.gi < S.steps.length && S.steps[S.gi].t <= limit && S.steps[S.gi].t <= stop) {
       const g = S.steps[S.gi], at = timeOf(g.t); S.gi++;
       if (at < clock() - .02 || (S.loop.on && S.loop.b != null && g.t >= S.loop.b - 1e-6)) continue;
+      if (g.silent || (g.kind === 'note' && S.lesson.visualMelody)) continue;
       if (g.kind === 'note') PD.audio.note(g.notes[0].s, g.notes[0].f, { when: at, vel: g.acc ? .85 : .65, guide: !own });
       else PD.audio.strum(g.frets, g.st, { when: at, vel: g.acc ? 1 : .6, gap: g.acc ? .011 : .02, guide: !own });
     }
@@ -435,8 +436,11 @@ PD.engine = (() => {
     st = st || S.steps[S.cur]; if (!st) return;
     S.demo = { i: st.i, t0: performance.now(), dur: 1400 };
     const when = PD.audio.now() + .9;
-    if (st.kind === 'note') PD.audio.note(st.notes[0].s, st.notes[0].f, { when, vel: .7 });
-    else PD.audio.strum(st.frets, st.st, { when, gap: st.acc ? .04 : .055, vel: st.acc ? 1 : .55 });
+    if (!st.silent) {
+      if (st.kind === 'note') {
+        if (!S.lesson.visualMelody) PD.audio.note(st.notes[0].s, st.notes[0].f, { when, vel: .7 });
+      } else PD.audio.strum(st.frets, st.st, { when, gap: st.acc ? .04 : .055, vel: st.acc ? 1 : .55 });
+    }
     emit('demo', st);
     setTimeout(() => { if (S.demo && S.demo.i === st.i) { S.demo = null; hint('h.yourTurn', null, 'info', 1600); emit('state'); } }, 2300);
   }

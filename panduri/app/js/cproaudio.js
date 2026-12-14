@@ -421,7 +421,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
     tracks.forEach(t => {
       if (t.kind !== 'audio' || !ok(t)) return; const st = Gr.target(t.id);
       C.store.of(t.id).forEach(e => {
-        if (e.type !== 'audio' || e.muted) return; const b = buffers.get(e.asset); if (!b) return;
+        if (e.type !== 'audio' || e.muted || (o.audioAsset && o.audioAsset !== e.asset)) return; const b = buffers.get(e.asset); if (!b) return;
         const rs = C.ev.s(e), re = C.ev.e(e); let from;
         if (rs >= seg.p0 && rs < seg.p1) from = rs; else if (!seg.cont && rs < seg.p0 && re > seg.p0 + .002) from = seg.p0; else return;
         const when = Math.max(c.currentTime, at(from)), off = (e.off || 0) + (from - rs), len = Math.min(re, seg.loopEnd != null ? Infinity : re) - from; if (off >= b.duration || len <= 0) return;
@@ -456,7 +456,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
             C.vi.strum(c, st.input, { frets: fr, dir: x.dir, vel: x.vel, acc: x.acc, art: x.art, str: x.str, when, dur: 2.4 });
           });
         });
-      } else if (t.kind === 'melody' || t.kind === 'solo' || t.kind === 'midi') {
+      } else if (t.kind === 'midi') {
         C.store.of(t.id).forEach(e => {
           if (e.type !== 'note' || e.muted) return; const s0 = startOf(e, o); if (s0 < seg.p0 || s0 >= seg.p1) return;
           const fixed = e.str && e.fret != null && Math.abs(PD.theory.midi(e.str, e.fret) - e.m) < .5;
@@ -550,7 +550,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
     if (o.noFx) Gr.strips.forEach(st => (st.fx || []).forEach(f => f.on(false)));   // the export without the inserts
     for (const a of P().assets) if (a.kind === 'audio') await loadAsset(a).catch(() => null);
     const keepT = Object.assign({}, T); T.playing = false;
-    try { schedule(Gr, { p0: from, p1: to, c0: 0, rate: 1, cont: false, loopEnd: null }, { click: !!o.click, only: o.only || null }); }
+    try { schedule(Gr, { p0: from, p1: to, c0: 0, rate: 1, cont: false, loopEnd: null }, { click: !!o.click, only: o.only || null, audioAsset: o.audioAsset }); }
     finally { Object.assign(T, keepT); }
     // automation over the whole range (read), with a point every 20 ms
     if (!o.noAuto) P().tracks.concat([Object.assign({ id: 'master' }, P().master)]).forEach(t => { if (!t.auto || t.autoMode === 'off') return; const st = t.id === 'master' ? Gr.master : Gr.strips.get(t.id); if (!st) return; ['vol', 'pan'].forEach(k => { const L = t.auto[k]; if (!L || !L.pts || !L.pts.length) return; const prm = k === 'vol' ? st.fader.gain : st.pan.pan; for (let s = from; s <= to; s += .02) prm.linearRampToValueAtTime(k === 'vol' ? C.dbToGain(valueAt(L.pts, s)) : valueAt(L.pts, s), s - from); }); });

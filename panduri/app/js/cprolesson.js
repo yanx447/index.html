@@ -282,26 +282,49 @@ PD.cpro = PD.cpro || {};
     const p = P(); if (!p || !PD.musicLib) return;
     const D = C.compile(p, { public: true }), audio = p.assets.find(a => a.main && a.kind === 'audio');
     const key = audio && C.eng.blobKey(p.id, audio.id);
-    const blob = key && await PD.blobs.get(key).catch(() => null);
+    const reference = audio && await lessonRecording(p, audio).catch(() => null);
+    if (P() !== p || document.getElementById('cpro-back')) return;
+    const previewKey = reference?.rendered ? key + ':lesson-preview' : key;
+    if (reference?.rendered) await PD.blobs.put(previewKey, reference.blob);
+    const blob = reference?.blob;
     if (P() !== p || document.getElementById('cpro-back')) return;
     const keepPos = E().position(), keepWs = C.ws.active, keepSel = [...C.sel.ids];
     D.creator.preview = true;
     PD.store.set('ml.student', p.id);
-    PD.musicLib.setPreview(p.id, D, { blobKey: blob ? key : null, start: keepPos });
+    PD.musicLib.setPreview(p.id, D, { blobKey: blob ? previewKey : null, start: keepPos });
     E().pause(); C.ui.hide(); PD.app.go('lesson', p.id);
     const at = h('input', { type: 'text', value: C.fmt(keepPos), class: 'mono', style: 'width:96px;background:#1C1C20;color:#fff;border:1px solid #444;border-radius:5px;padding:3px 6px' }), ws = U().sel([['chords', t('cpro.ws.chords')], ['rhythm', t('cpro.ws.rhythm')], ['piano', t('cpro.ws.piano')], ['arrange', t('cpro.ws.arrange')], ['lesson', t('cpro.ws.lesson')]], keepWs === 'lesson' ? 'chords' : keepWs || 'arrange');
-    const bar = h('div', { id: 'cpro-back', style: 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;background:#18181B;border:1px solid #D7A574;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#F5F5F7;font:12px system-ui;max-width:94vw;flex-wrap:wrap' }, [h('b', { text: t('cpro.app') }), h('span', { style: 'color:#9A9AA3;max-width:360px', text: t('cpro.ls.previewNote') }), h('span', { text: t('cpro.ls.backAt') }), at, ws, h('button', { style: 'background:#D7A574;color:#18110C;border:0;border-radius:6px;padding:5px 10px;font-weight:650;cursor:pointer', text: t('cpro.ls.back'), onclick: () => { bar.remove(); PD.musicLib.setPreview(p.id, null); PD.store.del('ml.student'); PD.lessons.reload(); C.ui.show(); const s = C.parseTime(at.value); if (s != null) { E().seek(s); if (at.value === C.fmt(keepPos) && keepSel.length) C.sel.set(keepSel.filter(id => S().ev(id))); else { const c = P().events.find(e => e.type === 'chord' && C.ev.s(e) <= s + .001 && C.ev.e(e) > s); if (c) C.sel.set([c.id]); } } U().go(ws.value); } })]);
+    const bar = h('div', { id: 'cpro-back', style: 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;background:#18181B;border:1px solid #D7A574;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#F5F5F7;font:12px system-ui;max-width:94vw;flex-wrap:wrap' }, [h('b', { text: t('cpro.app') }), h('span', { style: 'color:#9A9AA3;max-width:360px', text: t('cpro.ls.previewNote') }), h('span', { text: t('cpro.ls.backAt') }), at, ws, h('button', { style: 'background:#D7A574;color:#18110C;border:0;border-radius:6px;padding:5px 10px;font-weight:650;cursor:pointer', text: t('cpro.ls.back'), onclick: () => { PD.practice.close(); bar.remove(); PD.musicLib.setPreview(p.id, null); if (reference?.rendered) PD.blobs.del(previewKey).catch(() => {}); PD.store.del('ml.student'); PD.lessons.reload(); C.ui.show(); const s = C.parseTime(at.value); if (s != null) { E().seek(s); if (at.value === C.fmt(keepPos) && keepSel.length) C.sel.set(keepSel.filter(id => S().ev(id))); else { const c = P().events.find(e => e.type === 'chord' && C.ev.s(e) <= s + .001 && C.ev.e(e) > s); if (c) C.sel.set([c.id]); } } U().go(ws.value); } })]);
     document.body.append(bar);
   };
   /** the recording the learner would get: there, a format every learner device plays, at most 50 MB (the bucket's limit) */
   const AUD_OK = ['mp3', 'm4a', 'aac', 'mp4', 'wav', 'flac'];
+  async function lessonRecording(p, asset) {
+    const regions = p.events.filter(e => e.asset === asset.id && e.type === 'audio' && !e.muted);
+    if (!regions.length) return null;
+    const region = regions[0], track = S().track(region.trackId);
+    const original = regions.length === 1 && !track?.mute && Math.abs(C.ev.s(region)) < .0005 &&
+      !(region.off || region.gain || region.fin || region.fout) && Math.abs(C.ev.d(region) - asset.dur) < .001;
+    const ext = (asset.ext || ((asset.name || '').match(/\.([a-z0-9]{1,5})$/i) || [])[1] || '').toLowerCase();
+    if (original) {
+      let blob = await PD.blobs.get(C.eng.blobKey(p.id, asset.id)).catch(() => null);
+      if (!blob && (asset.path || asset.playPath) && PD.cloud.storage) {
+        blob = await PD.cloud.storage.read(asset.path || asset.playPath, 'creator-audio').catch(() => null);
+      }
+      return blob?.size ? { blob, ext, rendered: false } : null;
+    }
+    if (P() !== p || regions.every(e => S().track(e.trackId)?.mute)) return null;
+    const only = new Set(regions.map(e => e.trackId));
+    const to = Math.max(...regions.map(C.ev.e));
+    const buffer = await E().render({ from: 0, to, sr: 44100, tail: 0, only, click: false, audioAsset: asset.id });
+    return { blob: new Blob([E().wav(buffer, { bits: 16 })], { type: 'audio/wav' }), ext: 'wav', rendered: true };
+  }
   async function publishAudio(p) {
     const a = p.assets.find(x => x.main && x.kind === 'audio') || null; if (!a) return { ok: false, why: t('cpro.ls.aud.noMain') };
-    const ext = (a.ext || ((a.name || '').match(/\.([a-z0-9]{1,5})$/i) || [])[1] || '').toLowerCase();
+    const recording = await lessonRecording(p, a).catch(() => null);
+    if (!recording) return { ok: false, a, why: t('cpro.ls.aud.missing', { f: a.name }) };
+    const { blob: b, ext } = recording;
     if (!AUD_OK.includes(ext)) return { ok: false, a, why: t('cpro.ls.aud.fmt', { f: a.name, x: ext || a.mime || '?' }) };
-    let b = await PD.blobs.get(C.eng.blobKey(p.id, a.id)).catch(() => null);
-    if (!b && (a.path || a.playPath) && PD.cloud.storage) b = await PD.cloud.storage.read(a.path || a.playPath, 'creator-audio').catch(() => null);
-    if (!b || !b.size) return { ok: false, a, why: t('cpro.ls.aud.missing', { f: a.name }) };
     if (b.size > 50 * 1024 * 1024) return { ok: false, a, why: t('cpro.ls.aud.big', { f: a.name, m: (b.size / 1048576).toFixed(1) }) };
     return { ok: true, a, b, ext };
   }
@@ -325,29 +348,12 @@ PD.cpro = PD.cpro || {};
     try {
       if (a) {
         U().toast(t('cpro.ls.bundleWork'));
-        const regions = p.events.filter(e => e.asset === a.id && e.type === 'audio' && !e.muted);
-        const region = regions[0], track = region && S().track(region.trackId);
-        const original = regions.length === 1 && !track?.mute && Math.abs(C.ev.s(region)) < .0005 &&
-          !(region.off || region.gain || region.fin || region.fout) && Math.abs(C.ev.d(region) - a.dur) < .001;
-        let blob, ext;
-        if (original && AUD_OK.includes(a.ext)) {
-          ext = a.ext;
-          const key = C.eng.blobKey(p.id, a.id);
-          blob = await PD.blobs.get(key).catch(() => null);
-          if (!blob && (a.path || a.playPath) && PD.cloud?.storage) {
-            blob = await PD.cloud.storage.read(a.path || a.playPath, 'creator-audio').catch(() => null);
-          }
-        } else if (regions.length && P() === p) {
-          const only = new Set(regions.map(e => e.trackId));
-          const buffer = await E().render({ from: 0, to: d.duration, sr: 44100, only, click: false });
-          blob = new Blob([E().wav(buffer, { bits: 16 })], { type: 'audio/wav' });
-          ext = 'wav';
-        }
-        if (!blob?.size) {
+        const recording = await lessonRecording(p, a);
+        if (!recording || !AUD_OK.includes(recording.ext)) {
           U().toast(t('cpro.ls.aud.missing', { f: a.name }));
           return false;
         }
-        files.push(await C.zipFile('reference.' + ext, blob));
+        files.push(await C.zipFile('reference.' + recording.ext, recording.blob));
       }
       files.unshift({ name: 'lesson.json', data: encoder.encode(JSON.stringify(d)) });
       C.ui.download(C.zip(files), p.id + '.panduri-lesson.zip');
@@ -373,6 +379,7 @@ PD.cpro = PD.cpro || {};
       else { const v = await U().dialog({ title: t('cpro.ls.aud.title'), body: h('div', { class: 'col', style: 'gap:8px;max-width:520px' }, [h('p', { style: 'margin:0', text: chk.why }), h('p', { class: 'dim', style: 'margin:0', text: t('cpro.ls.aud.q') })]), buttons: [{ label: t('cpro.cancel'), value: null }, { label: t('cpro.ls.aud.without'), pri: true, value: 'without' }] }); if (v !== 'without') return false; }
     }
     if (!await U().confirm(t('cpro.ls.pubQ') + '\n\n' + t('cpro.ls.pubSum', { n: p.events.length, a: aud ? t('cpro.ls.pubWithA', { f: aud.a.name }) : t('cpro.ls.pubNoA') }), { ok: t('cpro.ls.publish') })) return false;
+    if (P() !== p) return false;
     // 1 · the snapshot: this project saved to the account without the DAW project → its exact revision (a retry with nothing changed reuses it)
     let r = null;
     if (lastSnap && lastSnap.id === p.id && lastSnap.seq === S().seq && !S().dirty) r = lastSnap.rev;
@@ -394,6 +401,7 @@ PD.cpro = PD.cpro || {};
       // 5 · the recording joins the published lesson (or the lesson is published without one, as chosen)
       let attachErr = null; try { await PD.cloud.db.rpc('song_lesson_set_audio', { p_id: p.id, p_path: path }); } catch (e) { attachErr = e.message || String(e); }
       lastSnap = null;
+      if (P() !== p) { await PD.musicLib?.loadPublished(); PD.lessons.reload(); return true; }
       S().tx('Published', () => { S().setPath('lesson.status', 'published'); S().setPath('lesson.publishedRev', pub); S().setPath('lesson.publishedAt', Date.now()); S().setPath('lesson.publishedAudio', path && !attachErr ? (aud ? aud.a.name : keepA.name) : null); });
       await C.project.save({ quiet: true, label: 'published' }); if (PD.musicLib && PD.musicLib.loadPublished) { await PD.musicLib.loadPublished(); PD.lessons.reload(); }
       if (attachErr && path) U().toast(t('cpro.ls.pubAttachErr', { r: pub, e: attachErr }), { ms: 10000 });
@@ -421,7 +429,7 @@ PD.cpro = PD.cpro || {};
     const meta = U().panel(t('cpro.ls.meta'), [h('div', { class: 'cpr-fr', style: 'grid-template-columns:1fr 1fr' }, [U().field(t('cpro.ls.f.titleKa'), txt(m.title.ka, v => setM('title', Object.assign({}, P().meta.title, { ka: v })))), U().field(t('cpro.ls.f.titleEn'), txt(m.title.en, v => setM('title', Object.assign({}, P().meta.title, { en: v })))), U().field(t('cpro.ls.f.author'), txt(m.author, v => setM('author', v))), U().field(t('cpro.ls.f.artist'), txt(m.artist, v => setM('artist', v))),
       U().field(t('cpro.ls.f.type'), U().sel((C.LESSON_TYPES || ['song', 'melody', 'solo', 'full']).map(k => [k, t('cpro.type.' + k)]), C.typeOf ? C.typeOf(m.type) : m.type, v => setM('type', v))), U().field(t('cph.as.timing'), (() => { const a = U().sel(['strict', 'normal', 'relaxed'].map(k => [k, t('cph.as.' + k)]), (m.assess || {}).timing || 'normal', v => setM('assess', Object.assign({}, P().meta.assess, { timing: v }))); a.setAttribute('data-tip', t('cph.as.D')); return a; })()), U().field(t('cph.as.tol'), U().sel([['', t('cph.as.tolApp')], ['25', '25'], ['35', '35'], ['50', '50']], String((m.assess || {}).tol || ''), v => setM('assess', Object.assign({}, P().meta.assess, { tol: v ? +v : null })))), U().field(t('cph.acc'), (() => { const a = U().sel([['premium', t('cph.acc.premium')], ['free', t('cph.acc.free')]], m.access === 'free' ? 'free' : 'premium', v => setM('access', v)); a.setAttribute('data-tip', t('cph.acc.D')); a.setAttribute('aria-label', t('cph.acc')); return a; })()), U().field(t('cpro.ls.f.level'), U().sel([[1, ka() ? 'დამწყები' : 'Beginner'], [2, ka() ? 'საშუალო' : 'Intermediate'], [3, ka() ? 'რთული' : 'Advanced']], m.level, v => setM('level', +v))), U().field(t('cpro.ls.f.genre'), txt(m.genre, v => setM('genre', v))), U().field(t('cpro.ls.f.key'), txt(m.key, v => { setM('key', v); setM('keyManual', true); })),
       U().field(t('cpro.ls.f.tuning'), h('span', { class: 'mono', text: PD.instrument.profile.strings.map(s => s.label).join(' · ') + ' · ' + PD.instrument.fretCount + (ka() ? ' ლადი' : ' frets') })), U().field(t('cpro.ls.f.tempo') + ' / ' + t('cpro.ls.f.meter'), h('span', { class: 'mono', text: tm().tempos.length + ' · ' + Math.round(tm().tempos[0].bpm) + (tm().tempos.length > 1 ? '…' : '') + ' BPM · ' + tm().sigs.map(s => s.num + '/' + s.den).join(', ') }))]),
-      U().field(t('cpro.ls.f.descKa'), txt(m.desc.ka, v => setM('desc', Object.assign({}, P().meta.desc, { ka: v })), true)), U().field(t('cpro.ls.f.descEn'), txt(m.desc.en, v => setM('desc', Object.assign({}, P().meta.desc, { en: v })), true)), U().field(t('cpro.ls.f.cats'), cats), U().field(t('cpro.ls.f.goals') + ' (ქართ. / Eng.)', h('div', { class: 'col' }, [txt((m.goals || {}).ka, v => setM('goals', Object.assign({}, P().meta.goals, { ka: v })), true), txt((m.goals || {}).en, v => setM('goals', Object.assign({}, P().meta.goals, { en: v })), true)])), U().field(t('cpro.ls.f.cover'), cover)]);
+      U().field(t('cpro.ls.f.descKa'), txt(m.desc.ka, v => setM('desc', Object.assign({}, P().meta.desc, { ka: v })), true)), U().field(t('cpro.ls.f.descEn'), txt(m.desc.en, v => setM('desc', Object.assign({}, P().meta.desc, { en: v })), true)), U().field(t('cpro.ls.f.cats'), cats), U().field(t('mlst.theory') + ' (ქართ. / Eng.)', h('div', { class: 'col' }, [txt((m.goals || {}).ka, v => setM('goals', Object.assign({}, P().meta.goals, { ka: v })), true), txt((m.goals || {}).en, v => setM('goals', Object.assign({}, P().meta.goals, { en: v })), true)])), U().field(t('cpro.ls.f.cover'), cover)]);
     const secBox = h('div'); const paintSecs = () => { secBox.innerHTML = ''; const L2 = P().events.filter(e => e.type === 'section').sort((a, b) => C.ev.s(a) - C.ev.s(b)); const tb = h('table', { class: 'cpr-tbl' }, [h('tr', {}, [ka() ? 'ნაწილი' : 'Section', ka() ? 'დასაწყისი' : 'Start', ka() ? 'დასასრული' : 'End', ka() ? 'ვარჯიში' : 'Practice', ''].map(x => h('th', { text: x })))]);
       L2.forEach(s => tb.append(h('tr', { class: C.sel.ids.has(s.id) ? 'sel' : '', onclick: () => C.sel.set([s.id]) }, [h('td', { text: (s.hard ? '★ ' : '') + (s.name || s.kind) }), h('td', { class: 'mono', text: C.fmt(C.ev.s(s)) }), h('td', { class: 'mono', text: C.fmt(C.ev.e(s)) }), h('td', { class: 'dim', text: Object.keys(s.practice || {}).filter(k => s.practice[k]).join(', ') || '—' }), h('td', {}, [h('button', { text: 'Loop', onclick: e => { e.stopPropagation(); E().setLoop(C.ev.s(s), C.ev.e(s), true); E().seek(C.ev.s(s)); } }), h('button', { text: ka() ? 'რედაქტირება' : 'Edit', onclick: e => { e.stopPropagation(); C.sel.set([s.id]); U().go('arrange'); U().layout.showRight = true; } })])])));
       secBox.append(tb, h('div', { class: 'row', style: 'flex-wrap:wrap' }, [h('button', { text: t('cpro.ls.addSec'), onclick: async () => { const T = E().T, n = await U().prompt(ka() ? 'ნაწილის სახელი' : 'Section name', 'Verse'); if (!n) return; S().tx('Add section', () => S().add({ type: 'section', trackId: '_sections', tb: 'abs', s: T.loop.a, d: Math.max(.5, T.loop.b - T.loop.a), name: n, kind: 'verse', practice: { chords: true, rhythm: true, loop: true } })); } }), h('button', { text: t('cpro.ls.addHard'), onclick: () => { const r = C.sel.range || { a: E().T.loop.a, b: E().T.loop.b }; S().tx('Hard passage', () => S().add({ type: 'section', trackId: '_sections', tb: 'abs', s: r.a, d: Math.max(.5, r.b - r.a), name: ka() ? 'რთული ადგილი' : 'Hard passage', kind: 'custom', hard: true, practice: { rhythm: true, loop: true, slow: true, mic: true } })); } })])); };

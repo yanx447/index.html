@@ -879,7 +879,7 @@ PD.app = (() => {
       h('div', { class: 'lx-bar' }, [h('button', { class: 'pz-ic lx-ic', 'aria-label': t('back'), html: ic.back, onclick: () => back('songs') }), h('span', { class: 'spacer' }), favBtn(l, LS.progress.favorites().includes(l.id))])]));
     w.append(h('div', { class: 'lx-head' }, [h('h1', { text: PD.i18n.pick(l.title) }),
       h('div', { class: 'lx-meta' }, [l.recordingTakes ? null : h('span', { class: 'lx-lv lv' + (l.level || 1), text: t('lvl.' + (l.level || 1)) }), h('span', { text: t('type.' + l.type) }), has ? h('span', { text: PD.fmtTime(durSec(l)) }) : null, l.bpm ? h('span', { text: Math.round(l.bpm) + ' BPM' }) : null, l.demo ? h('span', { class: 'tag demo', title: t('demo.badgeD'), text: t('demo.badge') }) : null]),
-      l.desc ? h('p', { class: 'fg2', text: PD.i18n.pick(l.desc) }) : null,
+      l.desc ? h('p', { class: 'fg2', style: 'white-space:pre-line', text: PD.i18n.pick(l.desc) }) : null,
       sk.length ? h('div', { class: 'lx-skills' }, sk.map(k => h('span', { text: t('sk.' + k) }))) : null,
       p.plays ? h('div', { class: 'lx-prog' }, [h('div', { class: 'hx-bar' }, [h('i', { style: 'width:' + m + '%' })]), h('span', { text: m + '%' })]) : null]));
     if (l.recordingTakes) {
@@ -901,6 +901,10 @@ PD.app = (() => {
       if (guideSheet) w.append(guideSheet);
       else if (!l.pending) w.append(h('div', { class: 'empty', text: t('les.noNotes') }));
       return;
+    }
+    if (l.goals && PD.i18n.pick(l.goals)) {
+      w.append(h('section', { class: 'sx-block' }, [h('h3', { 'data-t': 'mlst.theory' }),
+        h('p', { class: 'fg2', style: 'white-space:pre-wrap', text: PD.i18n.pick(l.goals) })]));
     }
     if (l.song) return songPage(w, l, p, chips);
     const firstUndone = stages.find(s => !(stagePct(p, s) >= 80)) || 'wait';
@@ -946,7 +950,7 @@ PD.app = (() => {
   /** song page: recording mix · the chords · five steps (listen → chord changes → rhythm → slow → full) · sections */
   function songPage(w, l, p, chips) {
     // a built-in song keeps its data in PD.SONGS; a song made in the AI studio carries its own shapes and only the recordings it has
-    const SD = PD.SONGS[l.song] || { chords: l.shapes || {} }, stages = LS.stagesOf(l), ORIG = ['full', 'music', 'vocals'].filter(k => !l.stems || l.stems[k]);
+    const SD = l.creator ? { chords: l.shapes || {} } : PD.SONGS[l.song] || { chords: l.shapes || {} }, stages = LS.stagesOf(l), ORIG = ['full', 'music', 'vocals'].filter(k => !l.stems || l.stems[k]);
     const mixNow = () => PD.store.get('songMix', 'full');
     PD.audio.ref.preload(l.stems, ORIG.includes(mixNow()) ? mixNow() : 'music');   // decode now, so the first play starts at once
     const DESC = Object.assign({ demo: 'std.songDemo', chords: 'std.chords', technique: 'std.songRhythm', slow: 'std.songSlow', perform: 'std.songFull' }, l.stageDesc || {});
@@ -970,10 +974,11 @@ PD.app = (() => {
     const snd = h('section', { class: 'sx-block snd' });
     const setMix = m => { PD.store.set('songMix', m); if (ORIG.includes(m)) { PD.store.set('songMix.orig', m); PD.audio.ref.preload(l.stems, m); } PD.audio.ref.mix = m; drawSnd(); };
     function drawSnd() {
-      const m = mixNow(), orig = ORIG.includes(m); snd.innerHTML = '';
+      const pref = mixNow(), m = l.visualMelody && pref === 'synth' ? (l.stems ? ORIG[0] : 'off') : pref, orig = !!l.stems && ORIG.includes(m); snd.innerHTML = '';
       const opt = (on, k, d, fn) => h('button', { class: 'snd-opt', 'aria-pressed': String(on), onclick: fn }, [h('b', { 'data-t': k }), h('small', { 'data-t': d })]);
       snd.append(h('h3', { 'data-t': 'sg.mix' }), h('div', { class: 'snd-src', role: 'group', 'aria-label': t('sg.mix') }, [
-        opt(orig, 'snd.orig', 'snd.origD', () => setMix(PD.store.get('songMix.orig', 'full'))), opt(m === 'synth', 'snd.synth', 'snd.synthD', () => setMix('synth'))]));
+        ORIG.length && l.stems ? opt(orig, 'snd.orig', 'snd.origD', () => setMix(ORIG.includes(PD.store.get('songMix.orig', 'full')) ? PD.store.get('songMix.orig', 'full') : ORIG[0])) : null,
+        l.visualMelody ? opt(m === 'off' || !l.stems, 'mlst.muteGuide', 'mlst.muteGuideD', () => setMix('off')) : opt(m === 'synth', 'snd.synth', 'snd.synthD', () => setMix('synth'))]));
       if (orig) { const seg = h('div', { class: 'seg', role: 'group', 'aria-label': t('snd.orig') }, ORIG.map(k => h('button', { 'aria-pressed': String(m === k), 'data-t': 'mix.' + k, onclick: () => setMix(k) }))); snd.append(seg); }
       snd.append(h('small', { class: 'muted', 'data-t': 'sg.headphones' }));
       PD.i18n.apply(snd);
@@ -989,7 +994,7 @@ PD.app = (() => {
     });
     w.append(h('h3', { 'data-t': 'ls.sections' }), list);
     // the chord shapes
-    w.append(h('section', { class: 'sx-block' }, [h('h3', { 'data-t': 'sg.shapes' }), h('div', { class: 'chd-row' }, Object.keys(SD.chords).map(n => { const sh = SD.chords[n]; return h('div', { class: 'chd' }, [h('b', { text: n }), h('div', { html: chordSVG(sh) }), h('small', { class: 'muted', text: sh.frets.map((f, i) => TH.stringName(i + 1) + ' ' + f).join(' · ') + (sh.src === 'derived' ? ' · ' + t('sg.derived') : '') })]); })),
+    if (Object.keys(SD.chords).length) w.append(h('section', { class: 'sx-block' }, [h('h3', { 'data-t': 'sg.shapes' }), h('div', { class: 'chd-row' }, Object.keys(SD.chords).map(n => { const sh = SD.chords[n]; return h('div', { class: 'chd' }, [h('b', { text: n }), h('div', { html: chordSVG(sh) }), h('small', { class: 'muted', text: sh.frets.map((f, i) => TH.stringName(i + 1) + ' ' + f).join(' · ') + (sh.src === 'derived' ? ' · ' + t('sg.derived') : '') })]); })),
       h('small', { class: 'muted', 'data-t': 'sg.auto' })]));
     // sections of the song: play along from here (looped)
     const secs = h('div', { class: 'sx-secs' }, l.sections.map(sc => {

@@ -105,7 +105,7 @@ PD.i18n.add({
   const baseLegacy = C.fromLegacy;
   C.fromLegacy = D => {
     const P = baseLegacy(D), cr = (D && D.creator) || {};
-    P.meta.type = C.typeOf(cr.lessonType || cr.type || P.meta.type); P.meta.access = cr.free ? 'free' : 'premium'; if (cr.assess) P.meta.assess = Object.assign({}, cr.assess);
+    P.meta.type = C.typeOf(cr.lessonType || cr.type || P.meta.type); if (cr.goals) P.meta.goals = Object.assign({}, cr.goals); P.meta.access = cr.free ? 'free' : 'premium'; if (cr.assess) P.meta.assess = Object.assign({}, cr.assess);
     return P;
   };
 

@@ -46,6 +46,9 @@ PD.i18n.add({
   'ml.nc': ['აკორდის გარეშე', 'No chord'], 'ml.tapSeek': ['შეეხე — იქიდან დაიწყება', 'Tap to start there'],
   'ml.sec.intro': ['შესავალი', 'Intro'], 'ml.sec.verse': ['კუპლეტი', 'Verse'], 'ml.sec.chorus': ['მისამღერი', 'Chorus'], 'ml.sec.inst': ['ინსტრუმენტული', 'Instrumental'],
   'ml.sec.solo': ['სოლო', 'Solo'], 'ml.sec.bridge': ['გადასვლა', 'Bridge'], 'ml.sec.outro': ['დასასრული', 'Ending'],
+  'mlst.theory': ['გაკვეთილის თეორია', 'Lesson theory'],
+  'mlst.muteGuide': ['ვიზუალური პარტია', 'Visual guide'],
+  'mlst.muteGuideD': ['მიყევი გრიფსა და სასწავლო ნიშნებს.', 'Follow the fretboard and the lesson cues.'],
   'ml.desc': ['{c} · {r} · {b} BPM · {m}', '{c} · {r} · {b} BPM · {m}'],
   'ml.adm': ['მფლობელის რედაქტორი', 'Owner\'s editor'], 'ml.st.not-analyzed': ['არ არის გაანალიზებული', 'Not analyzed'], 'ml.st.analyzing': ['ანალიზი მიმდინარეობს', 'Analyzing'],
   'ml.st.analysis-completed': ['ანალიზი დასრულდა', 'Analysis completed'], 'ml.st.needs-review': ['გადასამოწმებელია', 'Needs review'],
@@ -153,9 +156,9 @@ PD.musicLib = (() => {
   function stemKey(id) {
     const key = previewMedia.get(id)?.blobKey;
     if (previews()[id] && key) return 'blob:' + key;
-    if (SHIPPED[id]?.bundled) return bundledAudio(id) || (hasOwn(id) ? 'blob:' + OWN + id : null);
-    const p = published()[id];
-    if (p && p.audio && audioUrl(p.audio)) { PD.assets.media['lesson-audio/' + p.audio] = audioUrl(p.audio); return 'lesson-audio/' + p.audio; }
+    const p = data(id)?._from === 'published' ? published()[id] : null;
+    if (p?.audio && audioUrl(p.audio)) { PD.assets.media['lesson-audio/' + p.audio] = audioUrl(p.audio); return 'lesson-audio/' + p.audio; }
+    if (SHIPPED[id]?.bundled && !p?.audio) return bundledAudio(id);
     return hasOwn(id) ? 'blob:' + OWN + id : null;
   }
 
@@ -270,18 +273,32 @@ PD.musicLib = (() => {
   }
   const KD = { d: ['down', 0], D: ['down', 1], u: ['up', 0], U: ['up', 1], m: ['mute', 0], s: ['down', 0], c: ['down', 0] };
   function chordEvents(D) {
-    const { chord, N } = PD.build, n = D.beats.length - 1, ev = [], shapes = {};
+    const { chord, N, strum } = PD.build, n = D.beats.length - 1, ev = [], shapes = {};
     const put = (b, d, s, x) => {
-      const c = chordAt(D, x + .015), sh = chordShape(c), nm = playName(c); if (!sh) return;
+      const c = chordAt(D, x + .015), sh = chordShape(c), nm = playName(c);
+      if (!sh) {
+        if (s.guide) ev.push(...strum(b, s.dir, d, s.acc).map(e => Object.assign(e, { silent: true })));
+        return;
+      }
       shapes[nm] = { frets: sh.frets, fingers: sh.fingers, src: 'fact' };
       const dir = s.dir === 'mute' ? 'down' : s.dir;
       if (s.str) ev.push(N(b, s.str, sh.frets[s.str - 1], sh.fingers[s.str - 1], dir, d, s.acc));
-      else ev.push(...chord(b, nm, sh.frets, sh.fingers, dir, d, s.acc, 'strum'));
+      else ev.push(...chord(b, nm, sh.frets, sh.fingers, dir, d, s.acc, 'strum').map(e => s.guide ? Object.assign(e, { silent: true }) : e));
     };
-    if (D.strokes && D.strokes.length) {   // every stroke placed by hand (or measured) on the timeline
-      const S = D.strokes.slice().sort((a, b) => a.t - b.t);
+    const authored = D.strokes || [], times = new Set(authored.map(s => s.t));
+    const guides = (D.strokeGuides || []).filter(s => !times.has(s.t)).map(s => ({ ...s, guide: true }));
+    if (authored.length || guides.length) {
+      const S = authored.concat(guides).sort((a, b) => a.t - b.t);
       S.forEach((s, j) => { if (s.k === 'r') return; const b = beatAt(D, s.t), nx = S[j + 1], e = nx ? beatAt(D, nx.t) : b + 1, k = KD[s.k] || KD.d;
-        put(b, Math.max(.05, Math.min(2, e - b)), { dir: k[0], acc: !!(k[1] || s.a), str: s.k === 's' ? (s.s || 1) : null }, s.t); });
+        put(b, Math.max(.05, Math.min(2, e - b)), { dir: k[0], acc: !!(k[1] || s.a), str: s.k === 's' ? (s.s || 1) : null, guide: s.guide }, s.t); });
+      return { ev, shapes };
+    }
+    if (D.creator?.visualMelody) {
+      const changes = D.chords || [];
+      changes.forEach((c, i) => {
+        const b = beatAt(D, c.t), end = changes[i + 1]?.t ?? D.duration;
+        put(b, Math.max(.05, beatAt(D, end) - b), { dir: 'down', acc: false }, c.t);
+      });
       return { ev, shapes };
     }
     for (let r = 0; r < n;) {
@@ -301,7 +318,7 @@ PD.musicLib = (() => {
   function melodyEvents(D) {
     const { N } = PD.build, T = tab(D), ev = [];
     (D.notes || []).forEach((n, i) => { const tb = T.notes[i]; if (!tb || !tb.ok || !tb.s) return; const b = beatAt(D, n[0]), e = beatAt(D, n[0] + n[1]);
-      ev.push(N(b, tb.s, tb.f, n[5] != null ? n[5] : tb.f ? 1 : 0, 'down', Math.max(.05, e - b), false)); });
+      ev.push(N(b, tb.s, tb.f, n[5] != null ? n[5] : (PD.shapes?.noteFinger(tb.f) ?? (tb.f ? 1 : 0)), 'down', Math.max(.05, e - b), false)); });
     return ev;
   }
   const STAGE = { intro: 'demo', chords: 'chords', rhythm: 'technique', notes: 'guided', phrases: 'phrase', hard: 'loop', full: 'metro', final: 'perform' };
@@ -310,8 +327,9 @@ PD.musicLib = (() => {
   /** the stages a Creator lesson has: the owner's choice in the Lesson Builder, else what its data can teach */
   function builderStages(D) {
     const C = D.creator || {}, type = C.type || 'song', hasN = (D.notes || []).length > 0, hasC = (D.chords || []).some(c => c.chord), many = (D.sections || []).length > 1, hard = (D.sections || []).some(s => s.hard);
-    const def = (type === 'song' ? ['intro', 'chords', 'rhythm'] : type === 'full' ? ['intro', 'chords', 'rhythm', 'notes'] : ['intro', 'notes']).concat(many ? ['phrases'] : [], hard ? ['hard'] : [], ['full', 'final']);
-    return (Array.isArray(D.stages) && D.stages.length ? D.stages : def).filter(s => STAGE[s] && !(s === 'notes' && !hasN) && !((s === 'chords' || s === 'rhythm') && !hasC) && !(s === 'hard' && !hard));
+    const hasRhythm = hasC || (D.strokeGuides || []).length > 0;
+    const def = (type === 'song' || type === 'full' ? ['intro', 'chords', 'rhythm', 'notes'] : ['intro', 'notes']).concat(many ? ['phrases'] : [], hard ? ['hard'] : [], ['full', 'final']);
+    return (Array.isArray(D.stages) && D.stages.length ? D.stages : def).filter(s => STAGE[s] && !(s === 'notes' && !hasN) && !(s === 'chords' && !hasC) && !(s === 'rhythm' && !hasRhythm) && !(s === 'hard' && !hard));
   }
   const CAT = { songs: 'song', melodies: 'melody', solos: 'solo', teaching: 'teach' };
   /** a premium song whose chart is not on this device: listed with its facts, opened only with Premium (the paywall) */
@@ -327,9 +345,19 @@ PD.musicLib = (() => {
     const D = data(id); if (D && D.locked) return part ? null : lockedLesson(id, D);
     if (!D || !D.beats || D.beats.length < 3) return null;
     const { sec } = PD.build, C = D.creator || null, type = C ? C.type || 'song' : D.kind === 'dance' ? 'melody' : 'song';
-    // only a Creator lesson plays its melody; the MUSIC library's songs and dances keep their strummed chords, as before
-    const melodic = !!C && (type === 'melody' || type === 'solo' || type === 'full') && (D.notes || []).length > 0 && part !== 'chords';
-    const ch = chordEvents(D), ev = melodic ? melodyEvents(D) : ch.ev, shapes = ch.shapes;
+    const melodic = !!C && (C.visualMelody || type === 'melody' || type === 'solo' || type === 'full') && (D.notes || []).length > 0 && part !== 'chords';
+    const ch = chordEvents(D), notes = melodic ? melodyEvents(D) : [], shapes = ch.shapes;
+    let ev = melodic ? notes : ch.ev;
+    if (C?.visualMelody && melodic && part !== 'melody') {
+      // Where a solo and a strum coincide, the melody gets the playable target.
+      // The stroke remains visible through strokeGuides.
+      let i = 0;
+      const chords = ch.ev.filter(e => {
+        while (i < notes.length && notes[i].t + notes[i].d <= e.t + 1e-6) i++;
+        return !notes[i] || notes[i].t > e.t + 1e-6;
+      });
+      ev = notes.concat(chords);
+    }
     const cnt = {};
     const secs = (D.sections || []).map(s => {
       const k = SEC_KEYS.includes(s.kind) ? s.kind : 'inst'; cnt[k] = (cnt[k] || 0) + 1;
@@ -347,13 +375,17 @@ PD.musicLib = (() => {
     const stages = C ? [...new Set(builderStages(D).map(s => STAGE[s]))] : ['demo', 'technique', 'chords', 'slow', 'perform'];
     return {
       id: D.id || id, v: 2, type: type === 'full' ? (melodic ? 'melody' : 'song') : type === 'solo' ? 'solo' : type === 'melody' || D.kind === 'dance' ? 'melody' : 'song', level: D.level || 2, demo: false, musiclib: true, path: 'songs',
-      cats: cats && cats.length ? cats : null, creator: !!C, free: !!(C && C.free), assess: (C && C.assess) || null, part: part || null, derived: !!part,
+      cats: cats && cats.length ? cats : null, creator: !!C, visualMelody: !!C?.visualMelody, goals: C?.goals, free: !!(C && C.free), assess: (C && C.assess) || null, part: part || null, derived: !!part,
       source: D._verified ? 'verified' : 'transcription', chartSrc: D._verified ? 'verified' : 'transcription',
       title: D.title, artist: D.artist || null,
       desc: C && C.desc && (C.desc.ka || C.desc.en) ? C.desc : { ka: facts, en: facts },
       bpm: D.bpm, meter: [D.meter && D.meter.beatsPerBar || 4, D.meter && D.meter.sub === 3 ? 8 : 4], meterLabel: D.meter && D.meter.label,
-      song: D.id || id, stems: key ? { full: key } : null, refOffset: 0, beatMap: D.beats, countIn: 4, cycle: null,
-      songRhythm: R0 ? R0.id : null, beatStrokes: r0 ? r0.strokes : null, strokeGuides: D.strokeGuides || null, shapes, events: ev, sections: secs,
+      song: D.id || id, stems: key ? { full: key } : null,
+      chartEnd: C?.visualMelody && key && !part ? beatAt(D, D.duration) : null, refOffset: 0, beatMap: D.beats, countIn: 4, cycle: null,
+      songRhythm: R0 ? R0.id : null, beatStrokes: r0 ? r0.strokes : null,
+      strokeGuides: part === 'melody' ? null : C?.visualMelody
+        ? [...new Map((D.strokes || []).filter(s => /^[dDuU]$/.test(s.k)).concat(D.strokeGuides || []).map(s => [s.t, s])).values()].sort((a, b) => a.t - b.t)
+        : D.strokeGuides || null, shapes, events: ev, sections: secs,
       stages, stageNames: C ? STAGE_NAME : null, stageDesc: C ? STAGE_DESC : null,
       technique: { kind: 'rhythm' }, skills: melodic ? ['notes', 'melody'] : ['chords', 'strumming', 'rhythm']
     };
@@ -369,9 +401,12 @@ PD.musicLib = (() => {
         [h('b', { text: PD.i18n.pick(sc.name) }), h('small', { class: 'muted', text: PD.fmtTime(Math.max(0, LS.timeOf(l, sc.from))) })])));
       PD.i18n.apply(box);
     });
-    if (s === 'demo') return P.open(l, { autoplay: true, tempo: 1, wait: false, mode: 'learn' }, id, s) || true;
+    if (s === 'demo') {
+      const previewTime = previewMedia.get(id)?.start;
+      return P.open(l, { autoplay: true, tempo: 1, wait: false, mode: 'learn', reference: Number.isFinite(previewTime), resumeBeat: Number.isFinite(previewTime) ? beatAt(data(id), previewTime) : 0 }, id, s) || true;
+    }
     if (s === 'chords') { const c = chordsL(); return c && (P.open(c, { wait: false, tempo: .6, mode: 'practice', resumeBeat: resumeBeat || 0 }, id, s) || true); }
-    if (s === 'technique') { const c = chordsL(); return c && (P.open(LS.songRhythm(c), { wait: false, tempo: .6, mode: 'practice', metro: true, guide: true, loop: { a: 0, b: LS.bpb(c) * 2, on: true } }, id, s) || true); }
+    if (s === 'technique') { const c = chordsL(); return c?.events.length && (P.open(LS.songRhythm(c), { wait: false, tempo: .6, mode: 'practice', metro: true, guide: true, loop: { a: 0, b: LS.bpb(c) * 2, on: true } }, id, s) || true); }
     if (s === 'guided') return P.open(melL(), { stepMode: true, wait: true, tempo: .6, mode: 'learn', autoDemo: true, resumeBeat: resumeBeat || 0 }, id, s) || true;
     if (s === 'phrase') { const m = melL(); pickPart(m.sections, { lesson: m, wait: true, tempo: .7 }, 'mlst.phrases'); return true; }
     if (s === 'loop') { const m = melL(); pickPart(m.sections.filter(x => x.hard), { lesson: m, wait: false, tempo: .6 }, 'mlst.hard'); return true; }
@@ -398,7 +433,7 @@ PD.musicLib = (() => {
           bpm: D.bpm, meter: orig.meter && D.meter && orig.meter[0] === D.meter.beatsPerBar ? orig.meter : L.meter, beatMap: D.beats, refOffset: 0,
           events: mel.concat(ch.ev), shapes: ch.shapes, sections: L.sections, strokeGuides: D.strokeGuides || null, songRhythm: L.songRhythm, beatStrokes: L.beatStrokes,
           stems: L.stems || orig.stems || null, song: L.stems ? id : orig.song, recordingTakes: L.stems ? undefined : orig.recordingTakes,
-          free: L.free || !!orig.free, assess: L.assess, demo: false, edited: true, overridden: orig, _from: D._from
+          free: L.free || !!orig.free, assess: L.assess, visualMelody: L.visualMelody, goals: L.goals, demo: false, edited: true, overridden: orig, _from: D._from
         }));
       } catch (e) { console.warn('musiclib: override', id, e); }
     });

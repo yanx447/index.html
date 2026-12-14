@@ -34,6 +34,9 @@ PD.i18n.add({
   'ws.micWhy2': ['მიკროფონით პროგრამა გისმენს: რომელ ნოტს და აკორდს უკრავ და რა დროს.', 'With the microphone the app hears which note and chord you play, and when.'],
   'ws.micLocal': ['ხმა მხოლოდ ამ მოწყობილობაზე მუშავდება. არაფერი იწერება და არსად იგზავნება. გამორთვისას მიკროფონი სრულად თავისუფლდება.', 'Audio is analysed only on this device. Nothing is recorded or sent anywhere. Turning it off fully releases the microphone.'],
   'ws.micTips': ['მოათავსე ტელეფონი ფანდურიდან 30–60 სმ-ზე. ყურსასმენი აჯობებს — დინამიკის ხმა შეიძლება მიკროფონმა გაიგოს.', 'Place the phone 30–60 cm from the fanduri. Headphones help — speaker sound can leak into the mic.'],
+  'ws.hand3': ['3D ხელი', '3D hand'],
+  'ws.hand2': ['2D გრიფი', '2D fretboard'],
+  'ws.handPose': ['ამ პოზიციისთვის 2D გრიფი ჩანს.', 'This position is shown on the 2D fretboard.'],
   'ws.no3d': ['3D ამ მოწყობილობაზე მიუწვდომელია — 2D ხედი რჩება.', '3D is not available on this device — staying in 2D.'],
   'ws.method': ['მეთოდი', 'Method'], 'ws.video': ['ვიდეო', 'Video'], 'ws.next': ['შემდეგ', 'Next'], 'ws.nowLbl': ['ახლა', 'Now'], 'ws.inBeats': ['{n} დარტყმაში', 'in {n} beats'], 'ws.atLine': ['ახლა', 'now'], 'ws.open': ['ღია', 'open'],
   'ws.cam.player': ['მოთამაშე', 'Player'], 'ws.cam.teacher': ['მასწავლებელი', 'Teacher'], 'ws.cam.left': ['მარცხენა ხელი', 'Left hand'], 'ws.cam.right': ['მარჯვენა ხელი', 'Right hand'], 'ws.cam.fretboard': ['ტარი', 'Fretboard'], 'ws.cam.full': ['მთლიანი', 'Full instrument'],
@@ -173,7 +176,42 @@ PD.practice = (() => {
     const prompt = h('div', { class: 'pz-prompt', role: 'status', 'aria-live': 'polite' }, [pBig, pSub]);
     /* neck */
     const cvN = h('canvas', { class: 'pz-cv', 'aria-label': t('ws.now') });
-    const neckBox = h('div', { class: 'pz-neck' + (RHYTHM ? ' slim' : '') }, [cvN]);
+    const handHost = h('div', { class: 'pz-hand3 sh-3d', hidden: true });
+    const neckBox = h('div', { class: 'pz-neck' + (RHYTHM ? ' slim' : '') }, [cvN, handHost]);
+    let hand = null, handOn = false, handLoading = false;
+    const handBtn = h('button', { class: 'pz-ic pz-hand-toggle', type: 'button', hidden: RHYTHM || !!rec, 'aria-pressed': 'false',
+      'aria-label': t('ws.hand3'), title: t('ws.hand3'), text: '3D', onclick: toggleHand });
+    bMore.before(handBtn);
+    function updateHand(st) {
+      if (!handOn || !hand) return;
+      const available = !!st && hand.setChord(st.frets.map(f => f ?? 0), st.fingers);
+      cvN.style.visibility = available ? 'hidden' : '';
+      handHost.hidden = !available;
+      handBtn.title = t(available ? 'ws.hand2' : 'ws.handPose');
+    }
+    async function toggleHand() {
+      if (handLoading) return;
+      if (handOn) {
+        handOn = false; hand.unmount(handHost); hand = null;
+        cvN.style.visibility = ''; handHost.hidden = true;
+      } else {
+        handLoading = true; handBtn.disabled = true;
+        try {
+          await PD.R3Dready;
+          const mod = await (PD._h3p ||= import(new URL('hand3d.js', document.baseURI).href));
+          if (W !== w) return;
+          handHost.hidden = false;
+          if (!mod.mount(handHost, { fit: true, lefty: mirror })) throw new Error('WebGL');
+          hand = mod; handOn = true; hand.setView('front');
+          updateHand(S.steps[S.cur]);
+        } catch (_) {
+          if (W === w) { handHost.hidden = true; PD.ui.toast(t('ws.no3d')); }
+        } finally { handLoading = false; handBtn.disabled = false; }
+      }
+      const label = t(handOn ? 'ws.hand2' : 'ws.hand3');
+      handBtn.setAttribute('aria-pressed', String(handOn)); handBtn.setAttribute('aria-label', label);
+      handBtn.textContent = handOn ? '2D' : '3D'; if (!handOn) handBtn.title = label;
+    }
     /* stroke guide */
     const stroke = h('div', { class: 'pz-stroke', 'aria-hidden': 'true' });
     /* listening */
@@ -225,7 +263,7 @@ PD.practice = (() => {
       if (opts.metro) S.metro = true;
       if (opts.loop) setTimeout(() => { S.loop = Object.assign({}, opts.loop); S.smartTempo = true; E.seek(opts.loop.a || 0); }, 20);
       if (opts.drill) setTimeout(() => { if (W === w) E.drill(opts.drill.a, opts.drill.b, Object.assign(opts.drill.ladder ? { ladder: opts.drill.ladder, wait: !!opts.wait } : { tempo: Math.max(.4, (opts.tempo || .7) - .1), wait: true }, { noPlay: needGate() })); }, 60);
-      else if (opts.resumeBeat > 0) setTimeout(() => E.seek(Math.floor(opts.resumeBeat / E.bpb()) * E.bpb()), 30);
+      else if (!opts.autoplay && opts.resumeBeat > 0) setTimeout(() => E.seek(Math.floor(opts.resumeBeat / E.bpb()) * E.bpb()), 30);
     } else { E.load(lesson, { mode: 'learn', wait: false, tempo: .7 }); S.steps = []; S.res = []; }
     S.input = 'mic';
     w.guideKey = opts.guideKey || 'guide'; S.guide = !!PD.store.get(w.guideKey, opts.guide != null ? !!opts.guide : false); S.gi = null;
@@ -256,9 +294,12 @@ PD.practice = (() => {
     }
     /* sound: the original recording (with vocals · no vocals · vocals only), the synthesizer (the app plays the chords and the rhythm
        itself, clean at any tempo) or the metronome only. Whatever plays through the speaker, echo cancellation keeps it out of the microphone. */
-    const MIXES = lesson.stems ? ['full', 'music', 'vocals'].filter(k => lesson.stems[k]).concat(['synth', 'off']) : ['synth', 'off'];
+    const originals = ['full', 'music', 'vocals'].filter(k => lesson.stems?.[k]);
+    const MIXES = originals.concat(lesson.visualMelody ? ['off'] : ['synth', 'off']);
+    if (lesson.visualMelody && lesson.stems && (opts.reference || !MIXES.includes(PD.audio.ref.mix))) PD.audio.ref.use(originals[0] || 'off', true);
+    if (lesson.visualMelody && !lesson.stems) S.guide = false;
     const curMix = () => lesson.stems ? PD.audio.ref.mix || 'full' : S.guide ? 'synth' : 'off';
-    const mixName = m => t(m === 'synth' ? 'mix.synth' : 'snd.' + m);
+    const mixName = m => t(m === 'off' && lesson.visualMelody ? 'mlst.muteGuide' : m === 'synth' ? 'mix.synth' : 'snd.' + m);
     function mixLabel() { return mixName(curMix()); }
     function mixBtn() { if (!bMix) return; bMix.innerHTML = '♪<span class="pz-mixl"> ' + PD.esc(mixLabel()) + '</span>'; bMix.setAttribute('aria-label', t('sg.mix') + ': ' + mixLabel()); }
     function setMix(m) {
@@ -275,7 +316,7 @@ PD.practice = (() => {
       if (lesson.stems) box.append(h('small', { class: 'muted', 'data-t': 'sg.headphones' }));
     }));
     const startBeat = () => S.loop.on ? S.loop.a : lesson.song ? ((lesson.sections || []).find(x => x.kind !== 'listen') || { from: 0 }).from : 0;
-    function startWatch() { if (!w.watch) w.pre = { wait: S.wait, mode: S.mode, tempo: S.tempo, bpm: S.bpmOverride, step: S.stepMode }; w.watch = true; gateEl.hidden = true; closePause(); E.configure({ autoplay: true, wait: false, stepMode: false }); S.autoplay = true; E.seek(S.loop.on ? S.loop.a : 0); E.play(); sync(true); }
+    function startWatch() { if (!w.watch) w.pre = { wait: S.wait, mode: S.mode, tempo: S.tempo, bpm: S.bpmOverride, step: S.stepMode }; w.watch = true; gateEl.hidden = true; closePause(); E.configure({ autoplay: true, wait: false, stepMode: false }); S.autoplay = true; E.seek(S.loop.on ? S.loop.a : (opts.resumeBeat || 0)); E.play(); sync(true); }
     /** "Now you play": after a listen stage the learner starts gently (WAIT, 70 %; a song: play-along at 70 %);
         after "Listen first" the stage's own settings come back */
     function yourTurn() {
@@ -394,6 +435,7 @@ PD.practice = (() => {
     }
     function step() {
       const st = S.steps[S.cur], nx = S.steps[S.cur + 1], A = E.flags();
+      updateHand(st);
       if (!st) { pBig.textContent = S.steps.length ? t('p.done') : ''; pSub.innerHTML = ''; neck.setTarget([], []); stroke.innerHTML = ''; return; }
       pSub.innerHTML = '';
       const chipEl = (cls, html) => h('span', { class: 'pz-c ' + (cls || ''), html });
@@ -645,7 +687,7 @@ PD.practice = (() => {
       if (w.takesClose) w.takesClose();
       if (w.cam) PD.camera.stop();
       cancelAnimationFrame(w.raf); document.removeEventListener('keydown', onKey); ro.disconnect();
-      offs.forEach(f => { try { f && f(); } catch (_) {} }); neck.destroy();
+      offs.forEach(f => { try { f && f(); } catch (_) {} }); if (hand) hand.unmount(handHost); neck.destroy();
       S.autoDemo = prevAutoDemo; S.metro = PD.store.get('metro', true);   // the learner's own metronome choice (a lesson may have switched it on just for itself)
     };
     requestAnimationFrame(() => { if (W !== w) return; relayout(); gate(); sync(true); w.raf = requestAnimationFrame(frame);

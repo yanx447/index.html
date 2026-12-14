@@ -169,7 +169,8 @@ function pads(p) {
 }
 
 /* ---------- the view placed on a chord page ---------- */
-let cur = null, view = 'front', host = null, overlay = null, need = false, raf = 0, anim = null, fingersOn = null;
+let cur = null, view = 'front', host = null, overlay = null, fit = false, lefty = false, need = false, raf = 0, anim = null, fingersOn = null;
+const flipped = () => (view === 'front') !== lefty;
 const keyOf = (frets, fingers) => frets.join('-') + '/' + fingers.map(f => f || 0).join('');
 /** turn a direction by yaw (around the neck) and pitch (over the board) */
 function turn(d, yaw, pitch) {
@@ -199,7 +200,7 @@ function size() {
   // measure the box with the canvas out of the way: left at its old pixel width it would
   // widen the box it is measured against, and the page would grow every time it is mounted
   B.cv.style.width = B.cv.style.height = overlay.style.width = overlay.style.height = '0px';
-  const w = host.clientWidth || 320, hgt = Math.round(w * 10 / 16), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = host.clientWidth || 320, hgt = fit && host.clientHeight ? host.clientHeight : Math.round(w * 10 / 16), dpr = Math.min(2, window.devicePixelRatio || 1);
   B.R.setPixelRatio(dpr); B.R.setSize(w, hgt, false); B.cv.style.width = w + 'px'; B.cv.style.height = hgt + 'px'; B.cam.aspect = w / hgt; B.cam.updateProjectionMatrix();
   overlay.width = w * dpr; overlay.height = hgt * dpr; overlay.style.width = w + 'px'; overlay.style.height = hgt + 'px';
 }
@@ -224,7 +225,7 @@ function frame() {
   // badges: finger number beyond the fingertip, a thin line to the contact point
   const ctx = overlay.getContext('2d'), dpr = overlay.width / (parseFloat(overlay.style.width) || 1), W = overlay.width / dpr, H = overlay.height / dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const pr = q => { const t = new THREE.Vector3(...q).project(B.cam); let x = (t.x + 1) / 2 * W; if (view === 'front') x = W - x; return [x, (1 - t.y) / 2 * H]; };
+  const pr = q => { const t = new THREE.Vector3(...q).project(B.cam); let x = (t.x + 1) / 2 * W; if (flipped()) x = W - x; return [x, (1 - t.y) / 2 * H]; };
   const P = pads(p), used = {}; cur.frets.forEach((f, k) => { const fi = cur.fingers[k]; if (f > 0 && fi) used[fi] = 1; });
   const show = fingersOn ? Object.keys(used).filter(k2 => fingersOn.has(String(k2))) : Object.keys(used);
   const shown = {}; show.forEach(k2 => { shown[k2] = 1; });
@@ -294,16 +295,17 @@ function placeMarks(frets, fingers) {
 }
 export function has(frets, fingers) { return !(frets || []).some(f => f > 0) || !!POSES[keyOf(frets, fingers)]; }
 /** put the 3D view into el; returns false when this device cannot draw it */
-export function mount(el) {
+export function mount(el, opts = {}) {
   const B = build(); if (B.error) return false;
   if (host && host._ro) { host._ro.disconnect(); delete host._ro; }
+  fit = !!opts.fit; lefty = !!opts.lefty;
   host = el; host.innerHTML = ''; overlay = document.createElement('canvas'); overlay.className = 'h3-ov';
-  host.append(B.cv, overlay); B.cv.classList.toggle('mirror', view === 'front');
+  host.append(B.cv, overlay); B.cv.classList.toggle('mirror', flipped());
   size(); draw();
   if (!host._ro) { host._ro = new ResizeObserver(() => { size(); draw(); }); host._ro.observe(host); }
   return true;
 }
-export function setView(v) { view = v; if (built && built.cv) built.cv.classList.toggle('mirror', view === 'front'); draw(); }
+export function setView(v) { view = v; if (built && built.cv) built.cv.classList.toggle('mirror', flipped()); draw(); }
 export function setChord(frets, fingers) {
   anim = null; fingersOn = null;
   // nothing is pressed: an open chord needs no hand, so the neck is shown on its own
