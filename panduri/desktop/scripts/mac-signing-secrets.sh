@@ -12,7 +12,7 @@ set -euo pipefail
 
 REPO=yanx447/index.html
 TEAM=63LGA5CZBM
-RUN=${PANDURI_RERUN:-47208751663}
+RUN=${PANDURI_RERUN:-}   # a stopped release run to re-run; empty = start a rehearsal (builds and signs, publishes nothing)
 PATH="$HOME/.local/bin:$PATH"
 
 work=$(mktemp -d)
@@ -119,6 +119,11 @@ printf '%s' "$asp" | gh secret set APPLE_APP_SPECIFIC_PASSWORD -R "$REPO"
 unset asp P12_PW ALL_PW
 gh secret list -R "$REPO"
 
-say "5/5  Re-running the stopped release"
-gh run rerun "$RUN" -R "$REPO" && echo "Release re-run started: https://github.com/$REPO/actions/runs/$RUN"
+if [[ -n "$RUN" ]]; then
+  say "5/5  Re-running the stopped release"
+  gh run rerun "$RUN" -R "$REPO" && echo "Release re-run started: https://github.com/$REPO/actions/runs/$RUN"
+else
+  say "5/5  Starting a rehearsal: every installer is built and signed, nothing is published"
+  gh workflow run "PANDURI public installers" -R "$REPO" -f rehearse=true && echo "Rehearsal started: https://github.com/$REPO/actions"
+fi
 say "Done. Tell Claude: „დავამატე“."
