@@ -86,11 +86,12 @@ PD.gameModes = (() => {
   function layer(g, draw) { const c = document.createElement('canvas'); c.width = Math.round(g.W * g.dpr); c.height = Math.round(g.H * g.dpr); const x = c.getContext('2d'); x.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); draw(x); return c; }
   function rrect(c, x, y, w, hh, r) { r = Math.min(r, w / 2, hh / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   /** sparks and rings for a hit — pooled, a few dozen at most, drawn additively */
-  function sparks(on) {
+  function sparks(S) {
     const P = [];
     return {
-      burst(x, y, n, col) { if (!on) return; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 180; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 1, col, r: 1.5 + Math.random() * 2.2 }); } P.push({ ring: true, x, y, life: 1, col }); if (P.length > 140) P.splice(0, P.length - 140); },
+      burst(x, y, n, col) { if (!S.fx) return; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 180; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 1, col, r: 1.5 + Math.random() * 2.2 }); } P.push({ ring: true, x, y, life: 1, col }); if (P.length > 140) P.splice(0, P.length - 140); },
       draw(c, dt) {
+        if (!S.fx) P.length = 0;
         if (!P.length) return;
         c.save(); c.globalCompositeOperation = 'lighter';
         for (let i = P.length - 1; i >= 0; i--) {
@@ -110,7 +111,17 @@ PD.gameModes = (() => {
   }
 
   /* ---------- page helpers ---------- */
+  // Shared target for the two scrolling stroke games. The arrow and accent stay visible inside it.
+  function target(c, cx, cy, sz) {
+    c.save();
+    c.fillStyle = '#12131c'; c.strokeStyle = '#ffdaa3'; c.lineWidth = 2;
+    c.beginPath(); c.arc(cx, cy, sz * .85, 0, 2 * Math.PI); c.fill(); c.stroke();
+    c.strokeStyle = '#ffdaa344'; c.lineWidth = 5;
+    c.beginPath(); c.arc(cx, cy, sz * .97, 0, 2 * Math.PI); c.stroke();
+    c.restore();
+  }
   const sec = (title, kids) => h('section', { class: 'gm-card gm-sec' }, [title ? h('h2', { text: title }) : null].concat(kids));
+  const guide = (title, kids) => h('details', { class: 'gm-card gm-info' }, [h('summary', { text: title }), ...kids]);
   const bullets = keys => h('ul', { class: 'gm-ul' }, keys.map(k => h('li', { text: t(k) })));
   /** a row of choices; items: [{ id, label, title, lock }] */
   function seg(items, cur, pick, label) {
@@ -120,9 +131,9 @@ PD.gameModes = (() => {
   }
   /** a grid of levels; items: [{ id, n, name, desc, open, stars }] */
   function levels(items, cur, pick) {
-    const el = h('div', { class: 'gm-levels', role: 'list' });
+    const el = h('div', { class: 'gm-levels', role: 'group', 'aria-label': t('gm.levels') });
     items.forEach(it => {
-      const b = h('button', { type: 'button', role: 'listitem', class: 'gm-lv' + (it.open ? '' : ' lock'), 'aria-pressed': String(String(it.id) === String(cur)), 'aria-disabled': it.open ? null : 'true', 'aria-label': it.name + (it.open ? '' : ' · ' + t('gm.locked')) },
+      const b = h('button', { type: 'button', class: 'gm-lv' + (it.open ? '' : ' lock'), 'aria-pressed': String(String(it.id) === String(cur)), 'aria-disabled': it.open ? null : 'true', 'aria-label': it.n + ' · ' + it.name + (it.open ? '' : ' · ' + t('gm.locked')) },
         [h('span', { class: 'gm-lvn', text: it.n }), h('b', { text: it.name }), it.desc ? h('small', { text: it.desc }) : null, h('span', { class: 'gm-st', html: starsHTML(it.stars) })]);
       b.onclick = () => { if (!it.open) { PD.ui.toast(t('gm.unlockHint'), 2600); return; } el.querySelectorAll('.gm-lv').forEach(x => x.setAttribute('aria-pressed', String(x === b))); pick(it.id); };
       el.append(b);
@@ -148,7 +159,7 @@ PD.gameModes = (() => {
   const rush = {
     page(c) {
       const { st, w } = c; st.l = +st.l || 1; if (!G.DIFFS.includes(st.d)) st.d = 'normal';
-      w.append(sec(t('gm.how'), [bullets(['gm.nr.h1', 'gm.nr.h2', 'gm.nr.h3'])]), sec(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
+      w.append(guide(t('gm.how'), [bullets(['gm.nr.h1', 'gm.nr.h2', 'gm.nr.h3'])]), guide(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
       const D = d => G.diff(d), dsec = sec(t('gm.diff'), []), lsec = sec(t('gm.levels'), []), best = bestLine(c, () => c.P.open('rush', st.l));
       dsec.append(seg(G.DIFFS.map(d => ({ id: d, label: t('gm.d.' + d), title: t('gm.nr.dd', { p: Math.round(D(d).perfect * 1000), c: D(d).cents }) })), st.d, d => { st.d = d; sub.textContent = t('gm.nr.dd', { p: Math.round(D(d).perfect * 1000), c: D(d).cents }); drawL(); best.upd(); }, t('gm.diff')));
       const sub = h('p', { class: 'gm-note', text: t('gm.nr.dd', { p: Math.round(D(st.d).perfect * 1000), c: D(st.d).cents }) }); dsec.append(sub);
@@ -163,29 +174,34 @@ PD.gameModes = (() => {
     nextOf(S) { return +S.l < G.RUSH.length ? { l: +S.l + 1, d: S.d } : null; },
     create(S) {
       const L = G.RUSH.find(x => x.id === +S.l) || G.RUSH[0], seed = S.opts.seed != null ? S.opts.seed >>> 0 : G.hash('rush:' + L.id);
-      const C = G.rushChart(L.id, S.d, seed), chart = C.chart, D = S.D, M = G.noteMatcher(chart, D, S.sc, { deferredOnsets: true });
-      const lefty = !!PD.store.get('lefty', false), metro = PD.store.get('gm.metro', true) !== false, order = lefty ? [3, 2, 1] : [1, 2, 3], listen = !!S.opts.listen;
+      const full = G.rushChart(L.id, S.d, seed), review = S.opts.review;
+      const C = review ? G.rushReview(full, review) : full, chart = C.chart, D = S.D, M = G.noteMatcher(chart, D, S.sc, { deferredOnsets: true });
+      const lefty = !!PD.store.get('lefty', false), order = lefty ? [3, 2, 1] : [1, 2, 3], listen = !!S.opts.listen;
+      if (review) S.hud.sub(t('gm.d.practice2') + ' · 70% · ' + t('gm.sq.notes', { n: chart.length }));
       let pi = 0;
-      const res = chart.map(() => null), fx = sparks(S.fx);
+      const res = chart.map(() => null), fx = sparks(S);
       let g = null, geo = {}, bg = null, flash = 0, lastT = performance.now(), last = null, lastOff = null, nextBeat = -Math.floor(C.start / C.spb);
       const laneFl = { 1: 0, 2: 0, 3: 0 };   // a lane lights up in its string's colour when its note is played right
       function layout(g0) {
-        const W = g0.W, H = g0.H, lw = Math.min(150, (W - 16) / 3), x0 = (W - lw * 3) / 2, hitY = Math.round(H * .76);
-        geo = { W, H, lw, x0, hitY, topY: -46, nw: Math.min(92, lw * .68), nh: clamp(H * .052, 30, 42) };
+        const W = g0.W, H = g0.H, lw = Math.min(164, (W - 16) / 3), x0 = (W - lw * 3) / 2, hitY = Math.round(Math.min(H * .76, H - 57));
+        geo = { W, H, lw, x0, hitY, topY: -46, nw: Math.min(92, lw * .68), nh: clamp(H * .066, 32, 48) };
         geo.lx = s => x0 + lw * (order.indexOf(s) + .5);
         const cb = S.field.querySelector('.gm-combo'); if (cb) cb.style.top = Math.round(hitY + geo.nh * .5 + 44) + 'px';
         bg = layer(g0, c => {
           order.forEach((s, i) => {
             const x = x0 + i * lw, gr = c.createLinearGradient(0, 0, 0, H);
-            gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.75, 'rgba(197,138,82,.06)'); gr.addColorStop(1, 'rgba(197,138,82,.02)');
+            gr.addColorStop(0, TH.color(s) + '05'); gr.addColorStop(.76, TH.color(s) + '22'); gr.addColorStop(1, TH.color(s) + '04');
             c.fillStyle = gr; c.fillRect(x + 3, 0, lw - 6, H);
             c.strokeStyle = 'rgba(241,182,116,.09)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + .5, 0); c.lineTo(x + .5, H); c.stroke();
             // the string itself, faint, down the lane
-            c.strokeStyle = TH.color(s); c.globalAlpha = .16; c.lineWidth = s === 1 ? 2.2 : s === 2 ? 1.7 : 1.3; c.beginPath(); c.moveTo(x + lw / 2, 0); c.lineTo(x + lw / 2, H); c.stroke(); c.globalAlpha = 1;
+            c.strokeStyle = TH.color(s); c.globalAlpha = .36; c.lineWidth = s === 1 ? 2.2 : s === 2 ? 1.7 : 1.3; c.beginPath(); c.moveTo(x + lw / 2, 0); c.lineTo(x + lw / 2, H); c.stroke(); c.globalAlpha = 1;
+            // Each socket matches the arriving fret marker, even with the strings mirrored.
+            c.fillStyle = '#10121a'; c.strokeStyle = TH.color(s); c.lineWidth = 2;
+            rrect(c, geo.lx(s) - geo.nw / 2 - 4, hitY - geo.nh / 2 - 4, geo.nw + 8, geo.nh + 8, 14); c.fill(); c.stroke();
             // the lane's name under the line
             const ly = hitY + geo.nh * .5 + 22;
             c.fillStyle = TH.color(s); c.beginPath(); c.arc(x + lw / 2 - 14, ly, 4, 0, Math.PI * 2); c.fill();
-            c.fillStyle = COL.tx2; c.font = '700 14px ' + FONT; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(TH.stringName(s), x + lw / 2 - 6, ly);
+            c.fillStyle = COL.tx; c.font = '700 16px ' + FONT; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(TH.stringName(s), x + lw / 2 - 6, ly);
           });
           c.strokeStyle = 'rgba(241,182,116,.09)'; c.beginPath(); c.moveTo(x0 + lw * 3 - .5, 0); c.lineTo(x0 + lw * 3 - .5, H); c.stroke();
           const hg = c.createLinearGradient(0, hitY - 26, 0, hitY + 26); hg.addColorStop(0, 'rgba(241,182,116,0)'); hg.addColorStop(.5, 'rgba(241,182,116,.18)'); hg.addColorStop(1, 'rgba(241,182,116,0)');
@@ -200,11 +216,11 @@ PD.gameModes = (() => {
         if (n.d >= 1.5 && !r) { const len = n.d * C.spb / D.lead * (geo.hitY - geo.topY); const tg = c.createLinearGradient(0, y - len, 0, y); tg.addColorStop(0, 'rgba(241,182,116,0)'); tg.addColorStop(1, 'rgba(241,182,116,.28)'); c.fillStyle = tg; rrect(c, x - 5, y - len, 10, len, 5); c.fill(); }
         if (near && S.fx) { c.fillStyle = 'rgba(241,182,116,.22)'; rrect(c, x - w / 2 - 6, y - hh / 2 - 6, w + 12, hh + 12, (hh + 12) / 2); c.fill(); }
         const gr = c.createLinearGradient(0, y - hh / 2, 0, y + hh / 2);
-        if (r === 'miss') { gr.addColorStop(0, '#6b3434'); gr.addColorStop(1, '#3d2121'); } else if (r === 'unsure') { gr.addColorStop(0, '#4a4a50'); gr.addColorStop(1, '#2e2e33'); } else { gr.addColorStop(0, '#F6C38A'); gr.addColorStop(1, '#B57441'); }
-        c.fillStyle = gr; rrect(c, x - w / 2, y - hh / 2, w, hh, hh / 2); c.fill();
-        c.strokeStyle = r ? 'rgba(255,255,255,.08)' : 'rgba(255,236,210,.55)'; c.lineWidth = 1; rrect(c, x - w / 2 + .5, y - hh / 2 + .5, w - 1, hh - 1, hh / 2); c.stroke();
+        if (r === 'miss') { gr.addColorStop(0, '#6b3434'); gr.addColorStop(1, '#3d2121'); } else if (r === 'unsure') { gr.addColorStop(0, '#4a4a50'); gr.addColorStop(1, '#2e2e33'); } else { gr.addColorStop(0, near ? '#ffffff' : ['','#ffbc86','#c4e9ff','#fff7dd'][n.s]); gr.addColorStop(1, TH.color(n.s)); }
+        c.fillStyle = gr; rrect(c, x - w / 2, y - hh / 2, w, hh, 11); c.fill();
+        c.strokeStyle = r ? 'rgba(255,255,255,.08)' : 'rgba(255,236,210,.55)'; c.lineWidth = 1; rrect(c, x - w / 2 + .5, y - hh / 2 + .5, w - 1, hh - 1, 11); c.stroke();
         c.fillStyle = r ? 'rgba(255,255,255,.55)' : '#1A0F07'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        if (S.names) { c.font = '800 ' + Math.round(hh * .46) + 'px ' + FONT; c.fillText(String(n.f), x - w * .18, y + 1); c.font = '700 ' + Math.round(hh * .32) + 'px ' + FONT; c.fillText(TH.pcName(n.midi), x + w * .2, y + 1); }
+        if (S.names) { c.font = '800 ' + Math.round(hh * .51) + 'px ' + FONT; c.fillText(String(n.f), x - w * .18, y + 1); c.font = '700 ' + Math.round(hh * .38) + 'px ' + FONT; c.fillText(TH.pcName(n.midi), x + w * .2, y + 1); }
         else { c.font = '800 ' + Math.round(hh * .5) + 'px ' + FONT; c.fillText(String(n.f), x, y + 1); }
         c.globalAlpha = 1;
       }
@@ -212,9 +228,18 @@ PD.gameModes = (() => {
         if (!g || !bg) return;
         const c = g.ctx, { W, H, hitY, x0, lw } = geo, now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
         c.clearRect(0, 0, W, H); c.drawImage(bg, 0, 0, W, H);
+        // Beat divisions share the note clock, so the distance to the line reads as time.
+        const beat = (st - C.start) / C.spb;
+        for (let j = Math.ceil(beat); j < beat + D.lead / C.spb; j++) {
+          const y = hitY - (j - beat) * C.spb / D.lead * (hitY - geo.topY);
+          c.fillStyle = j % 4 ? '#ffffff14' : '#ffffff38';
+          c.fillRect(x0, Math.round(y), lw * 3, j % 4 ? 1 : 2);
+        }
         // the lane of the next note lights up a little
         const nx = chart.findIndex((n, i) => !res[i] && n.t > st - D.win);
-        if (nx >= 0 && chart[nx].t - st < D.lead) { const x = geo.lx(chart[nx].s) - lw / 2; c.fillStyle = 'rgba(241,182,116,' + (.07 * (1 - (chart[nx].t - st) / D.lead)).toFixed(3) + ')'; c.fillRect(x + 3, 0, lw - 6, hitY); }
+        if (nx >= 0 && chart[nx].t - st < D.lead) { const x = geo.lx(chart[nx].s) - lw / 2;
+          c.fillStyle = TH.color(chart[nx].s); c.globalAlpha = .14 * (1 - (chart[nx].t - st) / D.lead);
+          c.fillRect(x + 3, 0, lw - 6, hitY); c.globalAlpha = 1; }
         if (S.fx) order.forEach(s => {
           if (!(laneFl[s] > 0)) return; laneFl[s] = Math.max(0, laneFl[s] - dt * 3.2);
           const x = geo.lx(s) - lw / 2, gr = c.createLinearGradient(0, 0, 0, hitY);
@@ -260,7 +285,7 @@ PD.gameModes = (() => {
         },
         schedule(hz) {
           if (listen) while (pi < chart.length) { const n = chart[pi], a = S.clock.audio(n.t); if (!(a < hz)) break; if (a > S.now() - .005) PD.audio.note(n.s, n.f, { when: a, vel: .7, dur: Math.max(.3, n.d * C.spb) }); pi++; }
-          if (!metro) return;
+          if (!S.metro) return;
           for (;;) { const ts = C.start + nextBeat * C.spb; if (ts > C.len + C.spb) return; const a = S.clock.audio(ts); if (!(a < hz)) return; if (a > S.now() - .005) GA.click(a, ((nextBeat % 4) + 4) % 4 === 0); nextBeat++; }
         },
         pause() { const at = S.clock.at(S.now()); nextBeat = Math.ceil((at - C.start) / C.spb); pi = chart.findIndex(n => n.t >= at - 1e-6); if (pi < 0) pi = chart.length; },
@@ -268,8 +293,8 @@ PD.gameModes = (() => {
           if (state === 'playing' && listen) chart.forEach((n, i) => { if (!res[i] && n.t <= st) { res[i] = 'demo'; hitFx(n, 'great'); laneFl[n.s] = .8; } });
           else if (state === 'playing') {
             M.advance(st).forEach(r => { const n = chart[r.i]; res[r.i] = r.unsure ? 'unsure' : 'miss'; S.pop(r.unsure ? 'unsure' : 'miss', t(r.unsure ? 'gm.j.unsure' : 'gm.j.miss'), geo.lx(n.s), geo.hitY - 52); S.hud.combo(S.sc.s.combo); });
-            S.hud.progress(st / C.len);
           }
+          S.hud.progress(st / C.len);
           draw(st);
           const now = performance.now(); if (sideL && now - sideT > 200 && sideL.offsetParent) { sideT = now; side(st); }
         },
@@ -290,8 +315,8 @@ PD.gameModes = (() => {
           }
         },
         done: st => listen ? st > C.len : M.done(st) && st > C.len,
-        practice: listen,
-        result: () => listen ? { total: 0, grid: false, stars: 0, acc: null, lowHeard: false, rows: [] } : { total: chart.length },
+        practice: listen || !!review,
+        result: () => listen ? { total: 0, grid: false, stars: 0, acc: null, lowHeard: false, rows: [] } : { total: chart.length, missedNotes: res.flatMap((grade, i) => grade === 'miss' ? [i] : []) },
         test: () => M.st.map((x, i) => [x.res, x.off == null ? null : Math.round(x.off * 1000), x.cents == null ? null : Math.round(x.cents), chart[i].s]),
         qa: () => ({ chart, st: M.st }),
         dbgNote(ev) { last = ev; },
@@ -320,14 +345,14 @@ PD.gameModes = (() => {
       const { st, w } = c, R = PD.curriculum.rhythms();
       if (!R.some(r => r.id === st.l)) st.l = R[0].id; if (!G.DIFFS.includes(st.d) && st.d !== 'practice') st.d = 'easy';
       st.opts.bpm = st.opts.bpm || 60; if (st.opts.adaptive == null) st.opts.adaptive = true;
-      w.append(sec(t('gm.how'), [bullets(['gm.rb.h1', 'gm.rb.h2', 'gm.rb.h3'])]), sec(t('gm.listens'), [bullets(['gm.n.dir'])]));
+      w.append(guide(t('gm.how'), [bullets(['gm.rb.h1', 'gm.rb.h2', 'gm.rb.h3'])]), guide(t('gm.listens'), [bullets(['gm.n.dir'])]));
       const timingOf = id => G.rhythmTiming(R.find(x => x.id === id)), best = bestLine(c, () => st.d === 'practice' || (timingOf(st.l).official && c.P.tempoOpen(st.l, st.d)));
       const list = h('div', { class: 'gm-songs', role: 'list' }), tsec = sec(t('gm.rb.tempo'), []), note = h('p', { class: 'gm-note' }), prac = h('div', { class: 'gm-field2' });
       const srcLine = tm => t(tm.src === 'teacher' ? 'gm.rb.srcT' : tm.src === 'recording' ? 'gm.rb.srcR' : 'gm.rb.srcD');
       const drawT = () => {
         const old = tsec.querySelector('.gm-seg'); if (old) old.remove(); const official = timingOf(st.l).official;
         if (!official) st.d = 'practice';
-        tsec.prepend(seg(G.DIFFS.map(d => ({ id: d, label: t('gm.rb.d.' + d) + ' · ' + G.RB_BPM[d], lock: !official || !c.P.tempoOpen(st.l, d), lockMsg: t(official ? 'gm.rb.lockT' : 'gm.rb.draftNote') })).concat([{ id: 'practice', label: t('gm.d.practice2') }]), st.d, d => { st.d = d; drawP(); best.upd(); }, t('gm.rb.tempo')));
+        tsec.querySelector('h2').after(seg(G.DIFFS.map(d => ({ id: d, label: t('gm.rb.d.' + d) + ' · ' + G.RB_BPM[d], lock: !official || !c.P.tempoOpen(st.l, d), lockMsg: t(official ? 'gm.rb.lockT' : 'gm.rb.draftNote') })).concat([{ id: 'practice', label: t('gm.d.practice2') }]), st.d, d => { st.d = d; drawP(); best.upd(); }, t('gm.rb.tempo')));
         drawP();
       };
       const drawP = () => {
@@ -360,7 +385,7 @@ PD.gameModes = (() => {
       // practice: blocks of 4 cycles, one after another; the tempo may adapt between them (nothing is saved)
       const C = G.rhythmChart(r, bpm, practice ? 4 : undefined, timing.durations), chart = C.chart, D = S.D, M = G.rhythmMatcher(chart, D, S.sc), res = chart.map(() => null);
       const clicks = [0, 1, 2, 3].map(k => ({ t: k * C.spb, acc: k === 0 })).concat(chart.map(x => ({ t: x.t, acc: x.acc })));
-      const fx = sparks(S.fx), recent = [], log = S.opts.log = S.opts.log || [];
+      const fx = sparks(S), recent = [], log = S.opts.log = S.opts.log || [];
       let g = null, geo = {}, bg = null, ci = 0, lastT = performance.now(), lastOff = null, strk = 0;
       S.hud.sub(PD.i18n.pick(r.name) + ' · ' + bpm + ' BPM' + (practice ? ' · ' + t('gm.d.practice2') : ''));
       function layout(g0) {
@@ -374,6 +399,7 @@ PD.gameModes = (() => {
           const cg = c.createLinearGradient(cx - 22, 0, cx + 22, 0); cg.addColorStop(0, 'rgba(241,182,116,0)'); cg.addColorStop(.5, 'rgba(241,182,116,.16)'); cg.addColorStop(1, 'rgba(241,182,116,0)');
           c.fillStyle = cg; c.fillRect(cx - 22, cy - sz * 1.6, 44, sz * 3.2);
           c.fillStyle = 'rgba(241,182,116,.85)'; c.fillRect(cx - 1.5, cy - sz * 1.45, 3, sz * 2.9);
+          target(c, cx, cy, sz);
           // the timing meter: early ← · → late
           const mw = Math.min(320, W * .72), mx = (W - mw) / 2, my = Math.round(H * .86);
           c.fillStyle = 'rgba(255,255,255,.06)'; rrect(c, mx, my - 4, mw, 8, 4); c.fill();
@@ -395,7 +421,7 @@ PD.gameModes = (() => {
         for (let i = 0; i < chart.length; i++) {
           const s2 = chart[i], x = cx + (s2.t - st) * pps; if (x > W + sz) break; if (x < -sz * 2) continue;
           if (s2.k === 0) { c.strokeStyle = 'rgba(241,182,116,.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - sz * .7, cy - sz * 1.25); c.lineTo(x - sz * .7, cy + sz * 1.25); c.stroke(); c.fillStyle = 'rgba(182,170,160,.7)'; c.font = '600 11px ' + FONT; c.textAlign = 'left'; c.fillText(String(s2.c + 1), x - sz * .7 + 4, cy - sz * 1.12); }
-          const rr = res[i], big = s2.acc ? 1 : .72, col = rr === 'miss' ? 'rgba(237,100,100,.35)' : rr ? COL[rr] : s2.acc ? COL.err : '#D9A06B';
+          const rr = res[i], big = s2.acc ? 1 : .72, col = rr === 'miss' ? 'rgba(237,100,100,.35)' : rr ? COL[rr] : s2.acc ? '#ff8773' : '#ffe1a8';
           let a = 1; if (x < cx - 4) a = clamp(1 - (cx - x) / (sz * 2.4), .15, 1);
           c.globalAlpha = a;
           if (rr && rr !== 'miss' && S.fx) { c.fillStyle = 'rgba(241,182,116,.16)'; c.beginPath(); c.arc(x, cy, sz * .62, 0, Math.PI * 2); c.fill(); }
@@ -469,7 +495,7 @@ PD.gameModes = (() => {
   const memory = {
     page(c) {
       const { st, w } = c; st.l = +st.l || 1; st.d = 'normal';
-      w.append(sec(t('gm.how'), [bullets(['gm.mm.h1', 'gm.mm.h2', 'gm.mm.h3'])]), sec(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
+      w.append(guide(t('gm.how'), [bullets(['gm.mm.h1', 'gm.mm.h2', 'gm.mm.h3'])]), guide(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
       const best = bestLine(c, () => c.P.open('memory', st.l));
       const desc = L => t(L.rests ? 'gm.mm.lp' : L.rhythm ? 'gm.mm.lr' : 'gm.mm.l', { n: L.n2 ? L.n + '–' + L.n2 : L.n });
       w.append(sec(t('gm.levels'), [levels(G.MEMORY.map(L => ({ id: L.id, n: t('gm.lvl', { n: L.id }), name: desc(L), desc: t('gm.fh.l', { a: L.frets[0], b: L.frets[1] }), open: c.P.open('memory', L.id), stars: (c.P.rec('memory', L.id, 'normal') || {}).stars || 0 })), st.l, l => { st.l = l; best.upd(); }), best.el]));
@@ -480,7 +506,7 @@ PD.gameModes = (() => {
       const L = G.MEMORY.find(x => x.id === +S.l) || G.MEMORY[0], N = G.MEM_ROUNDS, tol = S.D.cents, spb = 60 / 84;
       const wrap = h('div', { class: 'gm-mode', style: 'position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:20px;padding:16px;text-align:center' });
       const label = h('div', { class: 'gm-k' }), ringT = h('b', { style: 'font-size:19px;max-width:124px;line-height:1.2' });
-      const ring = h('div', { style: 'width:136px;height:136px;border-radius:68px;display:grid;place-items:center;border:2px solid var(--gm-line2);background:radial-gradient(circle,rgba(197,138,82,.24),rgba(197,138,82,0) 70%);transition:transform 90ms linear' }, [ringT]);
+      const ring = h('div', { class: 'gm-orb', style: 'width:136px;height:136px;border-radius:68px;display:grid;place-items:center;border:2px solid var(--gm-line2);background:radial-gradient(circle,rgba(197,138,82,.24),rgba(197,138,82,0) 70%);transition:transform 90ms linear' }, [ringT]);
       const pads = h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:520px' }), cmp = h('div', { class: 'gm-rrows', style: 'min-width:min(100%,340px)' });
       const bAgain = h('button', { class: 'btn small', type: 'button', 'data-t': 'gm.mm.again' }), bHint = h('button', { class: 'btn small', type: 'button', 'data-t': 'gm.mm.hint' }), bSkip = h('button', { class: 'btn small quiet', type: 'button', 'data-t': 'gm.mm.skip' });
       wrap.append(label, ring, pads, cmp, h('div', { class: 'gm-acts', style: 'justify-content:center' }, [bAgain, bHint, bSkip]));
@@ -584,7 +610,7 @@ PD.gameModes = (() => {
   const hunt = {
     page(c) {
       const { st, w } = c; st.l = +st.l || 1; if (!['learn', 'challenge', 'expert'].includes(st.d)) st.d = 'learn';
-      w.append(sec(t('gm.how'), [bullets(['gm.fh.h1', 'gm.fh.h2'])]), sec(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
+      w.append(guide(t('gm.how'), [bullets(['gm.fh.h1', 'gm.fh.h2'])]), guide(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
       const best = bestLine(c, () => c.P.open('hunt', st.l)), sub = h('p', { class: 'gm-note', text: t('gm.dd.' + st.d) });
       w.append(sec(t('gm.diff'), [seg(['learn', 'challenge', 'expert'].map(d => ({ id: d, label: t('gm.d.' + d) })), st.d, d => { st.d = d; sub.textContent = t('gm.dd.' + d); best.upd(); }, t('gm.diff')), sub]),
         sec(t('gm.levels'), [levels(G.HUNT.map(L => ({ id: L.id, n: t('gm.lvl', { n: L.id }), name: t('gm.fh.l', { a: L.frets[0], b: L.frets[1] }), desc: t(L.scale ? 'gm.fh.scale' : 'gm.fh.chrom') + ' · ' + L.n, open: c.P.open('hunt', L.id), stars: c.P.starsOf('hunt', L.id) })), st.l, l => { st.l = l; best.upd(); }), best.el]));
@@ -669,7 +695,7 @@ PD.gameModes = (() => {
   const chord = {
     page(c) {
       const { st, w } = c; st.l = +st.l || 1; if (!['notes', 'strum'].includes(st.d)) st.d = 'notes';
-      w.append(sec(t('gm.how'), [h('span', { class: 'tp-src teacher', style: 'justify-self:start', text: PD.ui.srcLabel('tp.src.teacher') + ' · ' + t('gm.cm.fingersT') }), bullets(['gm.cm.h1', 'gm.cm.h2'])]), sec(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
+      w.append(guide(t('gm.how'), [h('span', { class: 'tp-src teacher', style: 'justify-self:start', text: PD.ui.srcLabel('tp.src.teacher') + ' · ' + t('gm.cm.fingersT') }), bullets(['gm.cm.h1', 'gm.cm.h2'])]), guide(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
       const best = bestLine(c, () => c.P.open('chord', st.l)), sub = h('p', { class: 'gm-note' }), drawSub = () => { sub.textContent = t('gm.dd.' + st.d) + (st.d === 'strum' ? ' · ' + t('gm.n.strumBeta') : ''); };
       w.append(sec(t('gm.diff'), [seg([{ id: 'notes', label: t('gm.d.notes') }, { id: 'strum', label: t('gm.d.strum') + ' · ' + t('gm.beta') }], st.d, d => { st.d = d; drawSub(); best.upd(); }, t('gm.diff')), sub]),
         sec(t('gm.levels'), [levels(G.CHORD_SETS.map(L => ({ id: L.id, n: t('gm.lvl', { n: L.id }), name: L.names.join(' · '), open: c.P.open('chord', L.id), stars: c.P.starsOf('chord', L.id) })), st.l, l => { st.l = l; best.upd(); }), best.el]));
@@ -681,7 +707,7 @@ PD.gameModes = (() => {
       const set = G.chordSet(+S.l), strum = S.d === 'strum', tol = S.D.cents;
       const wrap = h('div', { class: 'gm-mode', style: 'position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:6px 0 4px' });
       const kick = h('div', { class: 'gm-k' }), name = h('div', { style: 'font:800 clamp(46px,12vw,84px)/1 var(--f-display);color:var(--gm-tx);text-shadow:0 0 40px rgba(241,182,116,.35)' }), long = h('div', { style: 'color:var(--gm-tx2)' });
-      const rows = h('div', { style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,460px)' }), skip = h('button', { class: 'btn small quiet', type: 'button', 'data-t': 'gm.cm.skip' });
+      const rows = h('div', { class: 'gm-strings', style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,460px)' }), skip = h('button', { class: 'btn small quiet', type: 'button', 'data-t': 'gm.cm.skip' });
       const dia = h('div', { class: 'gm-cdia', 'aria-hidden': 'true' });
       wrap.append(h('div', { style: 'display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:0 16px' }, [kick, name, long, dia, rows, skip]));
       let lastOk = null, lastChordT = -Infinity, nk = null, ci = -1, cur = null, step = 0, wrongStep = 0, busy = false, firstNotes = 0, notesOk = 0, firstInChord = 0, mistakes = 0, chordMist = 0, attempts = 0, okList = [], strumW = 0;
@@ -689,7 +715,7 @@ PD.gameModes = (() => {
         rows.innerHTML = '';
         cur.midis.forEach((m, k) => {
           const done = !strum && k < step, now = !strum && k === step && !busy;
-          rows.append(h('div', { style: 'padding:8px 6px;border-radius:12px;border:1px solid ' + (now ? 'var(--gm-cu)' : 'rgba(255,255,255,.07)') + ';background:' + (done ? 'rgba(85,214,151,.16)' : now ? 'rgba(197,138,82,.14)' : 'rgba(255,255,255,.03)') },
+          rows.append(h('div', { style: '--string:' + TH.color(k+1) + ';padding:8px 6px;border-radius:12px;border:1px solid ' + (now ? 'var(--gm-cu)' : 'rgba(255,255,255,.07)') + ';background:' + (done ? 'rgba(85,214,151,.16)' : now ? 'rgba(197,138,82,.14)' : 'rgba(255,255,255,.03)') },
             [h('small', { style: 'display:block;color:var(--gm-tx2)', text: TH.stringName(k + 1) + ' · ' + (cur.frets[k] ? cur.frets[k] : '0') }), h('b', { style: 'font-size:18px', text: (done ? '✓ ' : '') + TH.name(m) })]));
         });
       }
@@ -785,7 +811,7 @@ PD.gameModes = (() => {
       if (!list.length) { w.append(sec('', [h('p', { class: 'gm-note', 'data-t': 'gm.sq.none' })])); c.btn.disabled = true; return () => { c.btn.disabled = true; }; }
       if (!list.some(l => l.id === st.l)) st.l = list[0].id; if (!TEMPO[st.d]) st.d = 'normal';
       st.opts.sec = st.opts.sec == null ? -1 : st.opts.sec;
-      w.append(sec(t('gm.how'), [bullets(['gm.sq.h1', 'gm.sq.h2'])]), sec(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
+      w.append(guide(t('gm.how'), [bullets(['gm.sq.h1', 'gm.sq.h2'])]), guide(t('gm.listens'), [bullets(['gm.n.pitch', 'gm.n.unsure'])]));
       const best = bestLine(c), offN = h('p', { class: 'gm-note' }), box = h('div', { class: 'gm-songs', role: 'list' }), secSel = h('select', { class: 'input', 'aria-label': t('gm.sq.section') }), loop = h('input', { type: 'checkbox', 'aria-label': t('gm.sq.loop') });
       const badge = l => { const k = srcOf(l); return k === 'teacher' ? h('span', { class: 'tp-src teacher', text: PD.ui.srcLabel('gm.sq.stT') }) : k === 'mine' ? h('span', { class: 'gm-tag', text: t('gm.sq.stU') }) : k === 'ai' ? h('span', { class: 'gm-tag beta', text: t('gm.sq.stA') }) : h('span', { class: 'tp-src draft', title: l.demo ? t('demo.badgeD') : '', text: l.demo ? t('demo.badge') + ' · ' + t('gm.sq.stD') : PD.ui.srcLabel('gm.sq.stD') }); };
       const drawOff = () => { const l = PD.lessons.get(st.l), k = l ? srcOf(l) : ''; offN.textContent = k === 'teacher' ? t('gm.sq.offT') : k === 'mine' ? t('gm.sq.offU') : k === 'ai' ? t('gm.sq.offA') : t('gm.sq.offD'); offN.style.color = k === 'teacher' ? '' : '#e0b072'; };
@@ -793,7 +819,7 @@ PD.gameModes = (() => {
         const steps = stepsOf(l, 0, 1e9), nN = steps.filter(x => x.kind === 'note').length, nS = steps.length - nN, r = c.P.rec('song', l.id, st.d);
         const b = h('button', { type: 'button', role: 'listitem', class: 'gm-song', 'aria-pressed': String(l.id === st.l) }, [h('span', {}, [h('b', { text: PD.i18n.pick(l.title) }), h('small', { text: [nN ? t('gm.sq.notes', { n: nN }) : '', nS ? t('gm.sq.strokes', { n: nS }) : '', l.bpm + ' BPM'].filter(Boolean).join(' · ') })]),
           h('span', { style: 'display:grid;gap:4px;justify-items:end' }, [badge(l), officialSong(l) ? h('span', { style: 'display:flex;gap:1px', html: starsHTML(r ? r.stars : 0) }) : null])]);
-        b.onclick = () => { st.l = l.id; st.opts.sec = -1; box.querySelectorAll('.gm-song').forEach(x => x.setAttribute('aria-pressed', String(x === b))); fillSec(); drawOff(); best.upd(); };
+        b.onclick = () => { st.l = l.id; st.opts.sec = -1; loop.checked = st.opts.loop = false; box.querySelectorAll('.gm-song').forEach(x => x.setAttribute('aria-pressed', String(x === b))); fillSec(); drawOff(); best.upd(); };
         box.append(b);
       });
       const fillSec = () => { const l = PD.lessons.get(st.l); secSel.innerHTML = ''; secSel.append(h('option', { value: '-1', text: t('gm.sq.whole') })); (l.sections || []).forEach((s, i) => secSel.append(h('option', { value: String(i), text: PD.i18n.pick(s.name) || t('gm.sq.section') + ' ' + (i + 1) }))); secSel.value = String(st.opts.sec); loop.disabled = st.opts.sec < 0; };
@@ -819,7 +845,7 @@ PD.gameModes = (() => {
       // whether its target already settled cannot redirect it to a second target.
       const targetAt = at => nearestChartTarget(steps, at, D.win);
       const attackKind = at => targetAt(at)?.kind || '';
-      const endT = (ci + passes * len) * spb + .5, metro = PD.store.get('gm.metro', true) !== false || listen, fx = sparks(S.fx);
+      const endT = (ci + passes * len) * spb + .5, fx = sparks(S);
       const beats = []; for (let k = 0; k < ci + passes * len; k++) beats.push({ t: k * spb, acc: k % bpb === 0 });
       let g = null, geo = {}, bg = null, bi = 0, pi = 0, first = 0, lastT = performance.now(), expKey = '';
       if (listen) S.hud.sub(PD.i18n.pick(l.title) + ' · ' + t('gm.sq.listen'));
@@ -844,7 +870,7 @@ PD.gameModes = (() => {
           const x0 = steps[i], x = px + (x0.t - st) * pps; if (x > W + box) break;
           const r = res.get(x0), col = r === 'miss' ? 'rgba(237,100,100,.45)' : r ? COL[r] : null, a = x < px - 4 ? clamp(1 - (px - x) / (W * .3), .15, 1) : 1;
           c.globalAlpha = a;
-          const cell = (s, f) => { const y = geo.y(s); c.fillStyle = col ? 'rgba(20,16,13,.9)' : '#201A15'; rrect(c, x - box / 2, y - box / 2, box, box, 9); c.fill(); c.strokeStyle = col || 'rgba(241,182,116,.75)'; c.lineWidth = col ? 2 : 1.4; rrect(c, x - box / 2, y - box / 2, box, box, 9); c.stroke(); c.fillStyle = col || '#F1B674'; c.font = '800 ' + Math.round(box * .5) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(f), x, y + 1); };
+          const cell = (s, f) => { const y = geo.y(s); c.fillStyle = col ? 'rgba(20,16,13,.9)' : '#201A15'; rrect(c, x - box / 2, y - box / 2, box, box, 9); c.fill(); c.strokeStyle = col || TH.color(s); c.lineWidth = col ? 2 : 1.4; rrect(c, x - box / 2, y - box / 2, box, box, 9); c.stroke(); c.fillStyle = col || '#fff8ed'; c.font = '800 ' + Math.round(box * .56) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(f), x, y + 1); };
           if (x0.kind === 'note') cell(x0.s, x0.f);
           else {
             x0.notes.forEach(n => cell(n.s, n.f));
@@ -867,7 +893,7 @@ PD.gameModes = (() => {
         seed: null, total: listen ? 0 : steps.length, countIn: true, practice: listen || !official,
         mount() { g = canvasIn(S, layout); },
         schedule(hz) {
-          if (metro) while (bi < beats.length) { const a = S.clock.audio(beats[bi].t); if (!(a < hz)) break; if (a > S.now() - .005) GA.click(a, beats[bi].acc); bi++; }
+          if (S.metro || listen) while (bi < beats.length) { const a = S.clock.audio(beats[bi].t); if (!(a < hz)) break; if (a > S.now() - .005) GA.click(a, beats[bi].acc); bi++; }
           if (listen) while (pi < steps.length) { const x0 = steps[pi], a = S.clock.audio(x0.t); if (!(a < hz)) break; if (a > S.now() - .005) { if (x0.kind === 'note') PD.audio.note(x0.s, x0.f, { when: a, vel: .75, dur: Math.max(.25, x0.d * spb) }); else { const fr = [null, null, null]; x0.notes.forEach(n => { fr[n.s - 1] = n.f; }); PD.audio.strum(fr, x0.dir, { when: a, vel: x0.acc ? .9 : .7 }); } } pi++; }
           else {
             const nx = targetAt(expectedAt(S));
@@ -923,8 +949,8 @@ PD.gameModes = (() => {
       st.l = 'bani-acharuli'; if (!['practice', 'perform'].includes(st.d)) st.d = 'perform';
       const o = st.opts; o.mix = MIX.includes(o.mix) ? o.mix : PD.store.get('gm.bj.mix', 'music'); o.tempo = PCT.includes(o.tempo) ? o.tempo : PD.store.get('gm.bj.tempo', 80); o.sec = o.sec == null ? 1 : o.sec; o.metro = o.metro == null ? false : o.metro;
       if (!S0 || !les) { w.append(sec('', [h('p', { class: 'gm-note', 'data-t': 'gm.sq.none' })])); c.btn.disabled = true; return () => {}; }
-      w.append(sec(t('gm.how'), [h('span', { class: 'tp-src teacher', style: 'justify-self:start', text: PD.ui.srcLabel('tp.src.teacher') }), bullets(['gm.bj.h1', 'gm.bj.h2'])]),
-        sec(t('gm.listens'), [bullets(['gm.n.headphones', 'gm.n.dir', 'gm.bj.noStems']), h('p', { class: 'gm-note' }, [h('span', { class: 'tp-src draft', text: PD.ui.srcLabel('tp.src.draft') }), ' ', h('span', { 'data-t': 'gm.bj.chordDraft' })])]));
+      w.append(guide(t('gm.how'), [h('span', { class: 'tp-src teacher', style: 'justify-self:start', text: PD.ui.srcLabel('tp.src.teacher') }), bullets(['gm.bj.h1', 'gm.bj.h2'])]),
+        guide(t('gm.listens'), [bullets(['gm.n.headphones', 'gm.n.dir', 'gm.bj.noStems']), h('p', { class: 'gm-note' }, [h('span', { class: 'tp-src draft', text: PD.ui.srcLabel('tp.src.draft') }), ' ', h('span', { 'data-t': 'gm.bj.chordDraft' })])]));
       const best = bestLine(c), secSel = h('select', { class: 'input', 'aria-label': t('gm.sq.section') }), loop = h('input', { type: 'checkbox' }), metro = h('input', { type: 'checkbox' }), note = h('p', { class: 'gm-note' });
       secSel.append(h('option', { value: '-1', text: t('gm.sq.whole') })); (les.sections || []).forEach((s, i) => secSel.append(h('option', { value: String(i), text: PD.i18n.pick(s.name) + ' · ' + (s.to - s.from) })));
       secSel.value = String(o.sec); secSel.onchange = () => { o.sec = +secSel.value; loop.disabled = o.sec < 0; if (loop.disabled) loop.checked = o.loop = false; };
@@ -949,7 +975,7 @@ PD.gameModes = (() => {
       const x0 = Math.max(0, B[from] - 2 * per(from)), passes = sc0 && o.loop ? 3 : 1, passRec = B[to] - x0 + .4, passLen = passRec / rate;
       const chart = [];
       for (let p = 0; p < passes; p++) for (let k = from; k < to; k++) R.strokes.forEach((s, j) => chart.push({ t: p * passLen + (B[k] + j / R.strokes.length * per(k) - x0) / rate, acc: !!s.accent, dir: s.direction, k, j, chord: S0.cycle[k % S0.cycle.length] }));
-      const shapes = S0.chords, endT = passes * passLen, fx = sparks(S.fx);
+      const shapes = S0.chords, endT = passes * passLen, fx = sparks(S);
       const expected = name => shapes[name]?.frets.map((f, i) => TH.freq(TH.midi(i + 1, f)));
       const D = S.D, M = G.rhythmMatcher(chart, D, S.sc, { chord: x => expected(x.chord), chordBonus: 10 }), res = chart.map(() => null), tones = chart.map(() => null);
       let practice = S.d === 'practice', leakN = null;
@@ -964,6 +990,7 @@ PD.gameModes = (() => {
           const band2 = c.createLinearGradient(0, cy - sz, 0, cy + sz); band2.addColorStop(0, 'rgba(255,255,255,0)'); band2.addColorStop(.5, 'rgba(197,138,82,.08)'); band2.addColorStop(1, 'rgba(255,255,255,0)');
           c.fillStyle = band2; c.fillRect(0, cy - sz, W, sz * 2);
           c.fillStyle = 'rgba(241,182,116,.88)'; c.fillRect(cx - 1.5, geo.ry - sz * .9, 3, cy - geo.ry + sz * 1.9);
+          target(c, cx, cy, sz);
         });
       }
       function draw(st) {
@@ -983,7 +1010,7 @@ PD.gameModes = (() => {
             }
             c.strokeStyle = 'rgba(241,182,116,.14)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - sz * .5, cy - sz); c.lineTo(x - sz * .5, cy + sz); c.stroke();
           }
-          const rr = res[i], col = rr === 'miss' ? 'rgba(237,100,100,.35)' : rr ? COL[rr] : s.acc ? COL.err : '#D9A06B';
+          const rr = res[i], col = rr === 'miss' ? 'rgba(237,100,100,.35)' : rr ? COL[rr] : s.acc ? '#ff9cc9' : '#ffe1a8';
           arrow(c, x, cy, s.dir === 'down', sz * (s.acc ? 1 : .74), col, s.acc ? 6 : 4);
           if (tones[i] != null) { c.fillStyle = tones[i] >= 3 ? COL.ok : COL.cu2; c.font = '700 11px ' + FONT; c.textAlign = 'center'; c.fillText(tones[i] >= 3 ? '✓' : tones[i] + '/3', x, cy + sz * .95); }
           c.globalAlpha = 1;

@@ -6910,6 +6910,62 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
 .hm .hm-update[hidden] { display:none; }
 .hm-update p { margin:.3rem 0 0; }
 
+/* Quick tools and today's practice */
+@layer ds {
+.hm-tool[data-tool="learn"],.hm-tool[data-tool="chords"] { --tool:#ffbd80 }
+.hm-tool[data-tool="mtheory"],.hm-tool[data-tool="ai"] { --tool:#bfaaff }
+.hm-tool[data-tool="games"],.hm-tool[data-tool="rhythms"] { --tool:#ff9180 }
+.hm-tool[data-tool="tuner"],.hm-tool[data-tool="metronome"] { --tool:#81d9c7 }
+.hm-tool[data-tool] { border:1px solid var(--line); background:linear-gradient(125deg,color-mix(in srgb,var(--tool) 5%,var(--surface)),var(--surface)) }
+.hm-tool[data-tool] .hm-tool-ic { color:var(--tool); background:color-mix(in srgb,var(--tool) 12%,var(--surface)); border-radius:14px }
+.hm-tool[data-tool] > span:last-child { white-space:normal; line-height:1.4; overflow-wrap:anywhere; overflow:visible }
+.hm-stat { border:1px solid var(--line); background:linear-gradient(155deg,var(--surface2),var(--surface)) }
+.hm-stat .hm-bar { height:6px }
+.hm-rh { grid-column:1/-1 }
+.hm-rh .hm-rh-c { background:linear-gradient(135deg,#241f23,var(--surface) 75%) }
+.hm-rh .hm-rh-st i { font-size:19px }
+.hm-rh .hm-rh-st i.acc { color:#ff9283 }
+.hm-ri,.hm-next,.hm-card-art,.pf2-stats > div,.prow { border:1px solid var(--line) }
+.hm-date,.hm-sh .linkbtn,.hm-next-tx small { color:var(--acc2) }
+@media(min-width:1100px) {
+  .wrap.hm { grid-template-areas:"head head" "hero stats" "hero tools" "hero recent" "games games" "rhythms rhythms" "song song" "melody melody" "solo solo" "next next" "note note"; row-gap:20px; column-gap:22px }
+  .hm .gm-hm { grid-area:games }
+  .hm .hm-rh { grid-area:rhythms }
+  .hm-tool[data-tool] { gap:10px; padding:10px; text-align:start }
+  .hm-tool[data-tool] .hm-tool-ic { flex-shrink:0 }
+  .hm-tool[data-tool] > span:last-child { font-size:14px }
+}
+@media(hover:hover) {
+  .hm-tool[data-tool]:hover { border-color:color-mix(in srgb,var(--tool) 55%,transparent) }
+  :is(.hm-stat,.hm-ri,.hm-rh-c,.prow,.pf2-i,.hm-next):hover { border-color:var(--copper-edge); background-color:var(--surface-warm) }
+}
+}
+@layer ds {
+.hm .hm-hero-art.hmt { background:radial-gradient(ellipse at 80% 20%,#8c553550,transparent 65%),linear-gradient(150deg,#211a22,#101119 70%) }
+.hm .hmt-illustration,.hm .hmt-strings { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.hm .hmt-illustration { height:56%; mask-image:linear-gradient(black 55%,transparent 100%) }
+.hm .hmt-glyph { font-size:clamp(52px,6vw,80px); inset-inline-end:7%; opacity:.22 }
+.hm .hmt-tx { text-shadow:0 1px 6px #111119 }
+.hm .hmt-tx b { font-size:clamp(19px,1.6vw,24px); letter-spacing:-.015em }
+.hm .hmt-b { width:36px; height:36px }
+.hm .hmt-time { height:3px }
+.hm .hm-hero-body { margin-top:0; padding-top:18px }
+.hm .hm-hero-art.hmt::after { display:none }
+.hm .hmt-s { padding-bottom:86px }
+.hm .hmt-foot { bottom:22px }
+.hm .hm-k { line-height:1.5 }
+.hm .hmt-list { min-width:0 }
+.hm .hmt-list span { max-width:100% }
+@media(max-width:600px) {
+  .hm .hm-hero-art.hmt { height:266px }
+  .hm .hmt-s { padding-bottom:78px }
+  .hm .hmt-foot { bottom:16px }
+  .hm .hmt-tx { width:100% }
+  .hm .hm-hero-body { gap:10px }
+  .hm .hm-cta { gap:6px }
+}
+}
+
 /* ფანდურის ბაზარი (market.js) — the design system's tokens only: black surfaces, copper accent.
    One column up to 1080 px; cards in a grid that holds two columns on a 320 px phone. */
 .wrap.mk { max-width: 1080px; gap: 14px; }

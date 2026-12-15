@@ -349,6 +349,18 @@ PD.gameCore = (() => {
     return { level: L, chart: out, bpm: L.bpm, spb, start, len: start + b * spb, pool: P };
   }
 
+  // Compact only missed targets into a slower practice chart. Retain string, fret and note duration.
+  function rushReview(original, indices) {
+    const wanted = new Set(indices), spb = original.spb / .7;
+    let b = 0;
+    const chart = original.chart.filter(n => wanted.has(n.i)).map((n, i) => {
+      const note = { ...n, i, b, t: original.start + b * spb };
+      b += n.d;
+      return note;
+    });
+    return { ...original, bpm: original.bpm * .7, spb, chart, len: original.start + b * spb };
+  }
+
   /* ---------- Rhythm Battle ---------- */
   const RB_BPM = { easy: 60, normal: 85, hard: 110, expert: 130 };
   const RB_CYCLES = { kazbeguri: 4, mtiuluri: 6, khorumi: 4, acharuli: 8 };
@@ -585,7 +597,7 @@ PD.gameCore = (() => {
 
   return {
     hash, rng, DIFF, DIFFS, diff, widen, GRADES, WEIGHT, POINTS, timingGrade, pitchGrade, worse, gradeOf, mult, judgePitch, scorer, result,
-    noteMatcher, rhythmMatcher, chordEvidence, accentOf, GRACE, fretSharp, sharpAt, pool, A_ROOT, HOME, CHART_V, phrases, RUSH, rushChart, RB_BPM, RB_CYCLES, measuredTiming, rhythmTiming, rhythmChart,
+    noteMatcher, rhythmMatcher, chordEvidence, accentOf, GRACE, fretSharp, sharpAt, pool, A_ROOT, HOME, CHART_V, phrases, RUSH, rushChart, rushReview, RB_BPM, RB_CYCLES, measuredTiming, rhythmTiming, rhythmChart,
     MEMORY, MEM_ROUNDS, melody, rhythmMatch, HUNT, HUNT_MODE, huntTargets, CHORD_SETS, chordSet, GAMES,
     KEYS, lkey, empty, norm, record, merge, ACH, stats, newAchievements, dayNum, daily, dailyMet,
     encodeChallenge, decodeChallenge, compare, FLOW, machine, clock, sessionXP, bonusXP

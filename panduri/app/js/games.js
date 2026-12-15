@@ -9,6 +9,20 @@
    finished round is one practice session (PD.lessons.progress).
    ===================================================================== */
 PD.i18n.add({
+  'gm.favs': ['რჩეულები', 'Favorites'],
+  'gm.favEmpty': ['თამაშის რჩეულებში დასამატებლად დააჭირე სანიშნეს მის ბარათზე.', 'Use the bookmark on a game to add it to your favorites.'],
+  'gm.short.rush': ['დაუკარი ნოტი ხაზთან', 'Hit the notes as they reach the line'],
+  'gm.short.rhythm': ['აჰყევი რიტმს და აქცენტებს', 'Match the beat and accents'],
+  'gm.short.memory': ['მოუსმინე და გაიმეორე', 'Listen and play it back'],
+  'gm.short.hunt': ['იპოვე ნოტი გრიფზე', 'Find the note on the neck'],
+  'gm.short.chord': ['ააწყვე აკორდი თითო სიმზე', 'Build chords string by string'],
+  'gm.short.song': ['მიჰყევი მოძრავ ტაბს', 'Follow the scrolling tab'],
+  'gm.short.band': ['დაუკარი ჩანაწერთან ერთად', 'Play along with the recording'],
+  'gm.short.arena': ['შეეჯიბრე მეგობარს', 'Challenge a friend'],
+  'gm.reviewSlow': ['გამოტოვებული ნოტები · {n} · 70% ტემპით', 'Missed notes · {n} · 70% speed'],
+  'gm.fullRound': ['სრული რაუნდი', 'Full round'],
+  'gm.lastChange': ['წინა რაუნდთან შედარებით', 'Since last round'],
+  'gm.progressLabel': ['რაუნდის პროგრესი', 'Round progress'],
   'gm.title': ['თამაშები', 'Games'], 'gm.lead': ['ითამაშე შენი ნამდვილი ფანდურით — აპი მიკროფონით გისმენს.', 'Play with your real fanduri — the app listens through the microphone.'],
   'gm.hubD': ['ნოტები, რიტმები, მელოდიები და აკორდები — ნამდვილ ფანდურზე', 'Notes, rhythms, melodies and chords — on a real fanduri'],
   'gm.homeT': ['ფანდურის თამაშები', 'Fanduri games'], 'gm.homeD': ['ინსტრუმენტი შენი კონტროლერია: დაუკარი და აპი გისმენს.', 'Your instrument is the controller: play, and the app listens.'],
@@ -143,17 +157,37 @@ PD.games = (() => {
   const motionOK = () => !PD.motion || PD.motion.ok();
 
   /* ---------- art: one small picture per game (copper on charcoal) ---------- */
-  const SV = (body, cls) => '<svg class="gm-art-svg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 320 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gmc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1B674"/><stop offset="1" stop-color="#A9683A"/></linearGradient><radialGradient id="gmg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(241,182,116,.55)"/><stop offset="1" stop-color="rgba(241,182,116,0)"/></radialGradient></defs><rect width="320" height="180" fill="#110e0c"/>' + body + '</svg>';
-  const ART = {
-    rush: () => SV('<g opacity=".5" stroke="rgba(241,182,116,.18)">' + [100, 160, 220].map(x => '<line x1="' + x + '" y1="0" x2="' + x + '" y2="180"/>').join('') + '</g><ellipse cx="160" cy="142" rx="150" ry="22" fill="url(#gmg)"/><line x1="40" y1="142" x2="280" y2="142" stroke="#F1B674" stroke-width="3"/>' + [[70, 40], [130, 92], [190, 18], [250, 66], [130, 0], [70, 118]].map(([x, y], i) => '<rect x="' + (x + 6) + '" y="' + y + '" width="48" height="22" rx="11" fill="url(#gmc)" opacity="' + (i === 5 ? 1 : .55 + i * .08) + '"/>').join('') + '<circle cx="100" cy="142" r="10" fill="none" stroke="#F1B674" stroke-width="2" opacity=".8"/>'),
-    rhythm: () => SV('<line x1="20" y1="96" x2="300" y2="96" stroke="rgba(241,182,116,.2)" stroke-width="2"/><line x1="92" y1="30" x2="92" y2="160" stroke="#F1B674" stroke-width="3"/><ellipse cx="92" cy="96" rx="40" ry="60" fill="url(#gmg)"/>' + [[92, 1, 1], [150, 0, 0], [206, 1, 0], [262, 0, 1]].map(([x, down, acc]) => { const c = acc ? '#ED6464' : '#D9A06B', w = acc ? 9 : 5, d = down ? 1 : -1, L = acc ? 34 : 26; return '<path d="M' + x + ' ' + (96 - d * L) + 'L' + x + ' ' + (96 + d * L) + 'M' + (x - L * .55) + ' ' + (96 + d * L * .35) + 'L' + x + ' ' + (96 + d * L) + 'L' + (x + L * .55) + ' ' + (96 + d * L * .35) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('')),
-    memory: () => SV('<path d="M20 120 C60 120 70 60 110 60 S160 130 200 100 S250 40 300 56" fill="none" stroke="rgba(241,182,116,.35)" stroke-width="3"/>' + [[40, 118], [110, 60], [170, 112], [235, 64], [290, 57]].map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="' + (i === 3 ? 15 : 11) + '" fill="' + (i < 3 ? 'url(#gmc)' : i === 3 ? '#F1B674' : 'rgba(241,182,116,.25)') + '"/>').join('') + '<ellipse cx="235" cy="64" rx="40" ry="40" fill="url(#gmg)"/>'),
-    hunt: () => SV('<rect x="0" y="54" width="320" height="76" fill="#2a1c14"/>' + [40, 92, 140, 184, 224, 262, 296].map(x => '<rect x="' + x + '" y="54" width="3" height="76" fill="#cdb48a" opacity=".7"/>').join('') + [70, 92, 114].map(y => '<line x1="0" y1="' + y + '" x2="320" y2="' + y + '" stroke="#e9dcc0" stroke-width="' + (y === 114 ? 2.4 : 1.6) + '"/>').join('') + '<ellipse cx="162" cy="92" rx="46" ry="46" fill="url(#gmg)"/><circle cx="162" cy="92" r="14" fill="url(#gmc)"/><circle cx="162" cy="92" r="26" fill="none" stroke="#F1B674" stroke-width="2.5" stroke-dasharray="6 6"/>'),
-    chord: () => SV('<rect x="70" y="20" width="180" height="140" rx="10" fill="none" stroke="rgba(241,182,116,.25)" stroke-width="2"/>' + [62, 104].map(y => '<line x1="70" y1="' + (y + 20) + '" x2="250" y2="' + (y + 20) + '" stroke="rgba(241,182,116,.2)" stroke-width="2"/>').join('') + [130, 160, 190].map(x => '<line x1="' + x + '" y1="20" x2="' + x + '" y2="160" stroke="#e9dcc0" stroke-width="1.6" opacity=".6"/>').join('') + '<circle cx="130" cy="104" r="13" fill="#ED6464"/><circle cx="160" cy="62" r="13" fill="url(#gmc)"/><circle cx="190" cy="104" r="13" fill="url(#gmc)"/><ellipse cx="160" cy="90" rx="90" ry="60" fill="url(#gmg)" opacity=".5"/>'),
-    song: () => SV([60, 90, 120].map(y => '<line x1="0" y1="' + y + '" x2="320" y2="' + y + '" stroke="rgba(233,220,192,.45)" stroke-width="1.5"/>').join('') + '<line x1="84" y1="36" x2="84" y2="144" stroke="#F1B674" stroke-width="3"/><ellipse cx="84" cy="90" rx="30" ry="56" fill="url(#gmg)"/>' + [[84, 120, '0'], [134, 90, '2'], [180, 60, '0'], [226, 90, '1'], [266, 120, '4'], [300, 60, '2']].map(([x, y, n], i) => '<rect x="' + (x - 13) + '" y="' + (y - 13) + '" width="26" height="26" rx="8" fill="' + (i ? '#201A15' : 'url(#gmc)') + '" stroke="rgba(241,182,116,.6)"/><text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-size="16" font-weight="700" fill="' + (i ? '#F1B674' : '#1A0F07') + '" font-family="Inter,system-ui">' + n + '</text>').join('')),
-    band: () => SV('<ellipse cx="160" cy="150" rx="150" ry="30" fill="url(#gmg)"/>' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(i => { const x = 24 + i * 21, hh = 18 + Math.abs(Math.sin(i * 1.3)) * 70; return '<rect x="' + x + '" y="' + (120 - hh) + '" width="11" height="' + hh + '" rx="5.5" fill="url(#gmc)" opacity="' + (.35 + (i % 4) * .17) + '"/>'; }).join('') + '<circle cx="250" cy="52" r="22" fill="none" stroke="#F1B674" stroke-width="3"/><circle cx="250" cy="52" r="6" fill="#F1B674"/>'),
-    arena: () => SV('<rect x="34" y="70" width="110" height="20" rx="10" fill="url(#gmc)"/><rect x="34" y="100" width="84" height="20" rx="10" fill="rgba(241,182,116,.3)"/><rect x="176" y="70" width="96" height="20" rx="10" fill="rgba(241,182,116,.3)"/><rect x="176" y="100" width="112" height="20" rx="10" fill="url(#gmc)"/><circle cx="160" cy="95" r="22" fill="#201A15" stroke="#F1B674" stroke-width="2.5"/><text x="160" y="102" text-anchor="middle" font-size="18" font-weight="800" fill="#F1B674" font-family="Inter,system-ui">VS</text><ellipse cx="160" cy="95" rx="70" ry="50" fill="url(#gmg)" opacity=".5"/>')
+  // Small, self-contained screen prints. Keep the motif inside the central square for phone crops.
+  const inks = {
+    rush: ['#ffb764','#632c21'], rhythm: ['#ff886e','#672538'], memory: ['#bfabff','#3c3073'],
+    hunt: ['#72e5ce','#155051'], chord: ['#ffd27b','#69421b'], song: ['#80c9ff','#1c4269'],
+    band: ['#ff9cc9','#692c52'], arena: ['#b4df89','#31553e']
   };
+  const glyph = {
+    rush: '<path d="M116 40v96m44-96v96m44-96v96" stroke-width="2" opacity=".52"/><path d="M100 127h120" stroke-width="3"/><path d="M105 110h22m22-41h22m22 21h22" stroke-width="16"/><path d="M116 61v27m44-52v13m44-12v30" stroke-width="5" opacity=".56"/>',
+    rhythm: '<path d="M91 90h138" opacity=".4" stroke-width="2"/><path d="M115 54v72l-14-16m28 0-14 16m45-11V65l-13 14m26 0-13-14m45-11v72l-14-16m28 0-14 16"/>',
+    memory: '<path d="M100 114q25-76 60-24t60-24" stroke-width="3" stroke-dasharray="4 8"/><path d="M133 106V60l55-11v48m-55-24 55-11"/><g fill="currentColor" stroke="none"><ellipse cx="120" cy="110" rx="17" ry="13"/><ellipse cx="175" cy="101" rx="17" ry="13"/></g>',
+    hunt: '<path d="M64 70h192M64 90h192M64 110h192M100 62v56m42-56v56m36-56v56m32-56v56" stroke-width="2.4" opacity=".64"/><circle cx="160" cy="90" r="39" stroke-width="4" stroke-dasharray="48 13.26"/><circle cx="160" cy="90" r="11" fill="currentColor"/>',
+    chord: '<path d="M108 50h104M108 90h104m-104 40h104m-90-90v100m38-100v100m38-100v100" stroke-width="3" opacity=".68"/><g fill="currentColor"><circle cx="122" cy="109" r="9"/><circle cx="160" cy="69" r="9"/><circle cx="198" cy="109" r="9"/></g>',
+    song: '<circle cx="160" cy="90" r="51" stroke-width="3"/><circle cx="160" cy="90" r="42" stroke-dasharray="64 68" opacity=".65" stroke-width="3"/><circle cx="160" cy="90" r="28" fill="currentColor"/><path d="M154 77v26l20-13z" fill="#162034" stroke="none"/>',
+    band: '<path d="M110 101V83a50 50 0 0 1 100 0v18"/><path d="M118 92v26m84-26v26" stroke-width="20"/><path d="M141 95v15m13-34v50m13-40v30m13-23v16" stroke-width="6"/>',
+    arena: '<path d="M132 47h56v26q0 27-28 36-28-9-28-36zM132 58h-21q0 29 27 31m50-31h21q0 29-27 31m-22 20v20m-20 4h40"/><path d="M160 60l4 8 10 2-7 7 2 9-9-5-9 5 2-9-7-7 10-2z" fill="currentColor" stroke="none"/>'
+  };
+  const ART = Object.fromEntries(Object.keys(inks).map(g => [g, () =>
+    '<svg class="gm-art-svg" style="color:' + inks[g][0] + ';background:radial-gradient(ellipse at 50% 50%,' + inks[g][1] + ',#101118 85%)" viewBox="0 0 320 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' +
+    '<g fill="none" stroke="currentColor">' + Array.from({length: 9}, (_, i) => '<ellipse cx="160" cy="90" rx="' + (76+i*14) + '" ry="' + (68+i*4) + '" transform="rotate(' + (i*3-26) + ' 160 90)" opacity="' + (.22-i*.019) + '"/>').join('') +
+    '<path d="M75 54h14m-7-7v14m147 54h18m-9-9v18M62 112h6m-3-3v6m144-77h7m-3-3v6" stroke-width="2" opacity=".75"/><g stroke-width="8" stroke-linecap="round" stroke-linejoin="round">' + glyph[g] + '</g></g></svg>']));
+  const landscape = '<svg viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" class="gm-land">' +
+    '<circle cx="455" cy="99" r="68" fill="#ffe1a0"/>' +
+    [80,94,112,136,166,204].map(r => '<circle cx="455" cy="99" r="' + r + '" fill="none" stroke="#ffdb97" opacity=".23"/>').join('') +
+    '<path fill="#cc7951" d="M0 145L177 78l44 9 31-27 102 62 36-20 42 22 46-42 17 10 65-57 80 46v139H0Z"/>' +
+    '<path fill="#ffc483" d="m494 93 66-58 56 32-52-17 9 17-17-10-16 18 3-14z"/>' +
+    '<path fill="#85464a" d="M0 115L124 94l102 30 81-37 75 58 44-12 34 10 110-54 29 12 41-38v157H0Z"/>' +
+    '<path fill="#472d3d" d="m0 70 238 87 77-34 133 43 73-14 56-32 63-8v108H0Z"/>' +
+    '<path fill="#241e2a" d="M0 123l236 26 84 26 80 11 91-18 39-1 110-30v83H0Z"/>' +
+    '<path fill="#13131b" d="M0 133l219 27 171 52 250-44v52H0Z"/>' +
+    '<path fill="#241e2a" d="M540 169l4-55 9-4 10 4 3 47h7l1-32 6-4 6 4 2 30z"/><path stroke="#f8c983" stroke-width="3" d="M553 120v6m27 8v5"/>' +
+    '<path d="M391 66q8-2 12 3 3-7 12-7m-38 18q5-2 9 2 3-5 8-5m32-26q5-2 9 2 3-5 8-5" fill="none" stroke="#713a33" stroke-width="2"/></svg>';
   const ORDER = ['rush', 'rhythm', 'memory', 'hunt', 'chord', 'song', 'band', 'arena'];
   const STAR = on => '<svg viewBox="0 0 24 24" class="gm-star' + (on ? ' on' : '') + '" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.4L12 17.2l-5.8 3.1 1.2-6.4L2.6 9.4l6.5-.8z"/></svg>';
   const stars = (n, max) => Array.from({ length: max || 3 }, (_, i) => STAR(i < n)).join('');
@@ -176,7 +210,11 @@ PD.games = (() => {
     /** Rhythm Battle: a tempo opens once the one below it has a star on that rhythm */
     tempoOpen(rid, d) { const i = G.DIFFS.indexOf(d); if (i <= 0 || PD.author()) return true; const r = P.rec('rhythm', rid, G.DIFFS[i - 1]); return !!(r && r.stars > 0); },
     today: () => G.dayNum(new Date()),
-    dailyCh: () => G.daily(P.today(), STORE.get(K.best, null)),
+    dailyCh() {
+      const day = P.today(), ch = G.daily(day, STORE.get(K.best, null)), entry = P.daily().map[day];
+      if (entry && entry.done && entry.g === ch.g && entry.l != null) ch.l = entry.l;
+      return ch;
+    },
     dailyDone: () => { const d = P.daily().map[P.today()]; return !!(d && d.done); },
     stats: () => G.stats(STORE.get(K.best, null), STORE.get(K.hist, null), STORE.get(K.daily, null), P.today())
   };
@@ -185,9 +223,11 @@ PD.games = (() => {
   function save(S, r) {
     const date = Date.now(), dur = Math.max(1, Math.round(S.playMs / 1000));
     const rec = Object.assign({ g: S.g, l: S.l, d: S.d, date, dur, score: r.score, acc: r.acc, stars: r.stars, maxCombo: r.maxCombo, pitchAcc: r.pitchAcc, timing: r.timing, mistakes: r.miss || 0 }, r.save || {});   // a game's own facts (achievements read them)
+    // Opening a level can change the daily selection. Judge the target from before this result.
+    const ch = P.dailyCh();
     const R = G.record(STORE.get(K.best, null), rec); STORE.set(K.best, R.state);
     const H = P.hist(); H.list.push(rec); H.list = H.list.slice(-300); STORE.set(K.hist, H);
-    let daily = false; const ch = P.dailyCh();
+    let daily = false;
     if (!P.dailyDone() && G.dailyMet(ch, rec)) { const Dl = P.daily(); Dl.map[P.today()] = { done: 1, at: date, g: ch.g, l: ch.l }; STORE.set(K.daily, Dl); daily = true; }
     const A = P.ach(), got = G.newAchievements(P.stats(), A); got.forEach(id => { A.map[id] = date; }); if (got.length) STORE.set(K.ach, A);
     // the app's own practice record: XP (correct + 5 a minute), the streak and today's minutes all come from it
@@ -213,7 +253,7 @@ PD.games = (() => {
 .gm-head p{margin:6px 0 0;color:var(--gm-tx2);max-width:56ch}
 .gm-ib{flex:none;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--gm-el);color:var(--gm-tx);border:1px solid var(--gm-line);cursor:pointer;transition:transform var(--d-press) var(--ease-out),background-color var(--d-micro)}
 .gm-ib:active{transform:scale(.92)}.gm-ib:hover{background:#2a221b}
-.gm-card{position:relative;border-radius:var(--r-l);background:linear-gradient(180deg,#191512,#110e0c);border:1px solid var(--gm-line);box-shadow:var(--e2);min-width:0}
+.gm-card{position:relative;border-radius:20px;background:#15151a;border:1px solid var(--gm-line);min-width:0}
 .gm-player{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:18px;background:radial-gradient(130% 140% at 0% 0%,rgba(197,138,82,.2),transparent 58%),linear-gradient(180deg,#1b1612,#110e0c)}
 .gm-badge{position:relative;width:64px;height:64px}.gm-badge svg{width:64px;height:64px}
 .gm-player b{font-size:var(--t-title2);display:block}.gm-player small{color:var(--gm-tx2)}
@@ -225,7 +265,7 @@ PD.games = (() => {
 .gm-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .gm-daily,.gm-cont{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:14px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%;transition:transform var(--d-micro) var(--spring-soft),border-color var(--d-micro)}
 .gm-daily:hover,.gm-cont:hover{border-color:var(--gm-line2)}.gm-daily:active,.gm-cont:active{transform:scale(.985)}
-.gm-daily .gm-art,.gm-cont .gm-art{width:96px;height:72px;border-radius:12px;overflow:hidden}
+.gm-cont .gm-art{width:96px;height:72px;border-radius:12px;overflow:hidden}
 .gm-k{font-size:var(--t-over);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gm-cu2)}
 .gm-daily b,.gm-cont b{display:block;font-size:var(--t-headline);margin:2px 0}.gm-daily small,.gm-cont small{color:var(--gm-tx2)}
 .gm-done{color:var(--gm-ok);font-weight:650}
@@ -233,7 +273,7 @@ PD.games = (() => {
 .gm-sh h2{margin:0;font:650 var(--t-title2)/1.2 var(--f-ui)}.gm-sh span{color:var(--gm-tx2);font-size:var(--t-foot)}
 .gm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,248px),1fr));gap:14px}
 .gm-gc{display:flex;flex-direction:column;text-align:left;color:inherit;font:inherit;padding:0;overflow:hidden;cursor:pointer;transition:transform var(--d-tab) var(--spring-soft),border-color var(--d-micro),box-shadow var(--d-micro)}
-.gm-gc:hover{border-color:var(--gm-line2);box-shadow:0 18px 44px -22px var(--gm-glow),var(--e2)}.gm-gc:active{transform:scale(.975)}
+.gm-gc:active{transform:scale(.975)}
 .gm-gc .gm-art{aspect-ratio:16/9;width:100%;overflow:hidden;border-bottom:1px solid var(--gm-line)}
 .gm-art-svg{display:block;width:100%;height:100%}
 .gm-gc-b{padding:12px 14px 14px;display:grid;gap:4px}.gm-gc-b b{font-size:var(--t-headline)}.gm-gc-b small{color:var(--gm-tx2);line-height:1.4}
@@ -284,9 +324,6 @@ PD.games = (() => {
 .gm-cdia{width:min(64vw,250px)}.gm-cdia svg{display:block;width:100%;height:auto}@media (max-height:700px){.gm-cdia{display:none}}
 .gm-intro .gm-art{height:140px;border-radius:14px;overflow:hidden;margin-bottom:12px}.gm-intro h2{margin:4px 0 8px}
 .gm-in-dots{display:flex;gap:6px;justify-content:center;margin:14px 0}.gm-in-dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.18)}.gm-in-dots i.on{background:var(--gm-cu2);width:20px}
-.gm-go{position:sticky;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom) + 14px);z-index:4;display:flex;justify-content:center}
-.gm-go .btn{min-width:min(100%,320px);min-height:56px;font-size:var(--t-headline);font-weight:700;border-radius:28px;background:linear-gradient(180deg,#F1B674,#C58A52);color:#1A0F07;box-shadow:0 14px 40px -12px rgba(241,182,116,.55)}
-@media (min-width:768px){.gm-go{bottom:20px}}
 .gm-songs{display:grid;gap:8px}
 .gm-song{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-radius:var(--r-m);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);text-align:left;color:inherit;font:inherit;cursor:pointer}
 .gm-song[aria-pressed=true]{border-color:var(--gm-cu);background:linear-gradient(180deg,rgba(197,138,82,.16),rgba(197,138,82,.05))}.gm-song small{color:var(--gm-tx2);display:block}
@@ -372,15 +409,196 @@ html.gm-on .sm-fab{display:none!important}
 .gm-nsbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.07)}.gm-nsbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#A9683A,#F1B674);width:0;transition:width .9s var(--ease-out) .5s}
 .gm-nsbar u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--gm-tx);text-decoration:none}
 .gm-rrows div{align-items:baseline}.gm-rrows span{flex:1 1 auto;min-width:0}.gm-rrows b{flex:0 0 auto;text-align:end}
-/* the start page: the floating Start button never sits on top of text */
-.gm-go::before{content:'';position:absolute;left:-16px;right:-16px;top:-30px;bottom:-16px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg,#000) 60%)}
+/* Game library */
+.gm { --gm-tx2:#c0bbc0; --gm-line:#ffffff19; --gm-line2:#ffffff36; --gm-el:#202026; --gm-cu2:#ffca8e; color:var(--gm-tx) }
+.gm [hidden] { display:none }
+.gm button:focus-visible,.gm summary:focus-visible { outline:3px solid var(--ink,#ffc483); outline-offset:2px }
+.gm-hub { grid-template-columns:minmax(0,1fr); gap:20px }
+.gm-head { align-items:center; gap:10px }
+.gm-head .rk-hub { width:auto; min-width:44px; border-radius:24px; padding:4px 14px 4px 6px; gap:6px }
+.gm-head .rk-hubm,.gm-head .rk-hubm svg { width:34px; height:34px }
+.gm-head .rk-hub b { font-size:14px }
+.gm-head .rk-hub small,.gm-head .rk-chev { display:none }
+.gm-row2 { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:12px }
+.gm-row2 > :only-child { grid-column:1/-1 }
+.gm-daily { isolation:isolate; overflow:hidden; grid-template-columns:minmax(0,1fr) auto; padding:clamp(18px,2vw,28px); border-color:#ffbd752e; background:#241c29 }
+.gm-sky,.gm-sky::after { position:absolute; inset:0; z-index:-1 }
+.gm-sky { overflow:hidden; background:linear-gradient(160deg,#462639,#ae4641 58%,#feb368) }
+.gm-land { mask-image:linear-gradient(90deg,transparent,#000 30%); position:absolute; height:100%; width:min(100%,700px); right:0; top:0 }
+.gm-sky::after { content:''; z-index:0; background:linear-gradient(90deg,#201a28 4%,#241b28ed 32%,transparent 73%) }
+.gm-mission { text-shadow:0 1px 6px #241122; min-width:0 }
+.gm-mission .gm-k { color:#ffcc94; letter-spacing:.06em }
+.gm-mission b { margin:6px 0 3px; font:750 clamp(20px,2vw,29px)/1.2 var(--f-display) }
+.gm-mission small { color:#f5e8de }
+.gm-target { display:block; font-size:14px; font-weight:650; margin-top:15px }
+.gm-launch { align-self:end; display:grid; place-items:center; width:46px; height:46px; background:#ffe2ad; color:#241525; border-radius:50%; box-shadow:0 3px 20px #0004 }
+.gm-launch svg { width:24px; height:24px }
+.gm-cont { border-radius:18px }
+.gm-cont .gm-art { height:86px }
+.gm-filters { display:flex; gap:clamp(14px,3vw,26px); margin-bottom:16px; border-bottom:1px solid var(--gm-line) }
+.gm-filters button { cursor:pointer; min-height:44px; padding:0 1px; font:650 var(--t-callout)/1.3 var(--f-ui); background:none; color:var(--gm-tx2); border:0; border-bottom:3px solid transparent }
+.gm-filters [aria-pressed=true] { border-color:var(--gm-cu2); color:#fff }
+.gm-cards { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px }
+.gm-tile { isolation:isolate; transition:border-color .2s; min-width:0 }
+.gm-gc { height:100%; width:100%; background:none; border:none; border-radius:inherit; box-shadow:none }
+.gm-gc .gm-art { display:block; aspect-ratio:2.2; flex:none; background:#141419 }
+.gm-gc-b { flex:auto; align-content:start; grid-template-rows:auto 1fr auto; width:100%; gap:5px; padding:14px }
+.gm-gc-b b { line-height:1.35; font-size:clamp(16px,1.2vw,19px) }
+.gm-gc-b small { font-size:13px }
+.gm-gc-f:empty { display:none }
+.gm-gc-f .gm-n { font:600 12px var(--f-ui); display:flex; align-items:center; gap:4px; color:#d9d4d9 }
+.gm-gc-f .gm-star { display:block; width:14px; height:14px }
+.gm-gc-f .tp-src,.gm-song .tp-src { white-space:normal; line-height:1.4; overflow-wrap:anywhere }
+.gm-fav { position:absolute; top:4px; right:4px; width:44px; height:44px; background:radial-gradient(circle, #0c0c14a8 52%,transparent 55%); border:0; color:#ffffffcc; border-radius:50%; display:grid; place-items:center; cursor:pointer }
+.gm-fav[aria-pressed=true] { color:var(--ink) }
+.gm-fav[aria-pressed=true] svg { fill:currentColor }
+.gm-player { background:linear-gradient(120deg,#262126,#131318); grid-template-columns:auto minmax(0,1fr) minmax(0,1.6fr) }
+.gm-badge { padding:0; border:0; color:inherit; background:none }
+.gm-stats { grid-column:auto }
+.gm-stat small { white-space:normal }
+.gm-ach { opacity:.8 }
+.gm-ach.on { opacity:1 }
+.gm-hm { grid-column:1/-1; background:linear-gradient(115deg,#221c27,#15151b); gap:14px; padding:14px }
+.gm-hm .gm-hm-b { align-content:center; gap:5px; padding:14px }
+.gm-hm .gm-hm-b b { display:block; overflow:visible; overflow-wrap:anywhere }
+@media(min-width:850px) { .gm-hm { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) } }
+@media(hover:hover) {
+  .gm-tile:hover { border-color:var(--ink) }
+  .gm-fav:hover { color:var(--ink) }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  :root:not(.rm) .gm-gc svg.gm-art-svg { transition:transform .35s var(--ease-out) }
+  :root:not(.rm) .gm-gc:hover svg.gm-art-svg { transform:scale(1.06) }
+}
+@media(max-width:1050px) {
+  .gm-cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .gm-player { grid-template-columns:auto minmax(0,1fr) }
+  .gm-stats { grid-column:1/-1 }
+}
+@media(max-width:760px) {
+  .gm-head { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px }
+  .gm-head .grow { display:contents }
+  .gm-head p { grid-row:2; grid-column:1/-1; margin:0; font-size:14px }
+  .gm-row2 { grid-template-columns:minmax(0,1fr) }
+  .gm-hub { gap:14px }
+  .gm-land { width:100%; right:-12% }
+  .gm-sky::after { background:linear-gradient(90deg,#1c1626f7 1%,#261825ce 44%,transparent 85%) }
+  .gm-mission b { font-size:19px; max-width:80% }
+  .gm-mission .gm-k,.gm-target { font-size:12px }
+  .gm-cont { padding:10px }
+  .gm-cont .gm-art { height:76px }
+}
+@media(max-width:600px) {
+  .gm-cards { grid-template-columns:minmax(0,1fr); gap:10px }
+  .gm-tile { border-radius:16px }
+  .gm-gc { display:grid; grid-template-columns:26% minmax(0,1fr); gap:12px; align-items:center; padding:10px 38px 10px 10px }
+  .gm-gc .gm-art { aspect-ratio:1; border-radius:11px; border:0 }
+  .gm-gc-b { display:block; padding:0 }
+  .gm-gc-b small { display:block; margin-top:3px; font-size:12.5px }
+  .gm-gc-f { gap:5px }
+  .gm-fav { top:1px; right:0; background:none }
+  .gm-head .rk-hub { padding:4px; gap:0 }
+  .gm-head .rk-hub .grow { display:block; position:absolute; clip-path:inset(50%); height:1px; width:1px; overflow:hidden }
+  .gm-achs { grid-template-columns:minmax(0,1fr) }
+  .gm-hm { padding:10px }
+  .gm-hm .gm-hm-b { padding:10px }
+}
+/* Game setup */
+.gm-pre { gap:14px; grid-template-columns:minmax(0,1fr); align-items:start }
+.gm-options,.gm-guide { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:12px }
+.gm-hero { grid-template-columns:minmax(0,32%) minmax(0,1fr); gap:16px; align-items:center }
+.gm-hero .gm-art { height:100%; min-height:124px; aspect-ratio:auto; position:relative }
+.gm-hero .gm-art svg { position:absolute; inset:0 }
+.gm-hero-b { padding:14px 14px 14px 0; gap:6px; font-size:14px }
+.gm-tags:empty { display:none }
+.gm-info { padding:0 16px; border-radius:16px }
+.gm-info summary { font-weight:600; padding:14px 0; cursor:pointer }
+.gm-info summary::marker { color:var(--ink) }
+.gm-info > :not(summary) { margin-bottom:14px }
+.gm-go { display:grid; gap:10px; text-align:center; padding:6px 0; justify-items:center }
+.gm-selection { color:var(--gm-tx2); font-size:14px; overflow-wrap:anywhere }
+.gm-go .btn { --cu:var(--ink); --acc:var(--ink); width:100%; max-width:440px; min-height:52px; font:700 17px var(--f-ui); border-radius:16px }
+.gm-pre .pg-top h1 { min-width:0; font-size:clamp(19px,5.5vw,26px) }
+.gm-options .gm-seg button { min-height:44px; padding:6px 12px; line-height:1.25; flex:auto; border-radius:12px }
+.gm-options .gm-seg [aria-pressed=true],.gm-pre .gm-go .btn.primary { background:var(--ink); color:#121215 }
+.gm-options .gm-lv[aria-pressed=true],.gm-options .gm-song[aria-pressed=true] { background:color-mix(in srgb,var(--ink) 10%,#15151b); border-color:var(--ink); box-shadow:none }
+.gm-options .gm-lvn { color:var(--ink); padding-inline-end:18px }
+.gm-options .gm-lv { align-content:start; padding:12px; gap:6px }
+.gm-options .gm-lv.lock { opacity:.68 }
+.gm-options .gm-song { grid-template-columns:minmax(0,1fr) minmax(0,max-content) }
+.gm-options .gm-songs { max-height:min(49vh,520px); overflow:auto; padding:4px; scroll-padding:4px }
+.gm-options .gm-sec { grid-template-columns:minmax(0,1fr) }
+.gm-options select,.gm-options .gm-field2 { min-width:0; max-width:100% }
+@media(max-width:600px) {
+  .gm-levels { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .gm-lv b { font-size:14px }
+  .gm-hero { gap:12px; grid-template-columns:minmax(0,26%) minmax(0,1fr) }
+  .gm-hero-b { font-size:13px }
+  .gm-hero .gm-art { min-height:98px }
+  .gm-hero .gm-art svg { height:auto; aspect-ratio:1; top:50%; transform:translateY(-50%); border-radius:12px; left:7px }
+  .gm-sec { padding:12px }
+  .gm-options .gm-song { padding:10px; grid-template-columns:minmax(0,1fr) }
+}
+@media(min-width:1000px) {
+  .gm-pre:has(.gm-options) { grid-template-columns:minmax(310px,2fr) minmax(0,3fr); column-gap:22px; grid-template-rows:auto auto auto 1fr }
+  .gm-pre .pg-top { grid-column:1/-1 }
+  .gm-options { grid-column:2; grid-row:2/5 }
+  .gm-guide,.gm-go { grid-column:1 }
+  .gm-pre:has(.gm-options) .gm-hero { grid-template-columns:minmax(0,1fr); gap:0 }
+  .gm-pre:has(.gm-options) .gm-hero .gm-art { min-height:158px }
+  .gm-pre:has(.gm-options) .gm-hero-b { padding:16px }
+}
+/* The same game color follows the player through the round, pause and results. */
+.gm-stage { background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--ink) 10%,#101018),transparent 68%),#090a10; grid-template-columns:minmax(0,1fr) }
+.gm-track { display:flex; gap:12px; align-items:center; max-width:1100px; width:100%; margin:0 auto; padding:0 14px 6px }
+.gm-prog { height:6px; border-radius:6px }
+.gm-prog i { background:linear-gradient(90deg,var(--ink),#ffe6bd); border-radius:inherit }
+.gm-pct { min-width:39px; text-align:end; font:650 12px var(--f-ui); color:var(--ink) }
+.gm-stage .gm-hud-t b,.gm-stage .gm-k { color:var(--ink) }
+.gm-stage .gm-rec[hidden] { display:none }
+.gm-stage .gm-ib { background:#ffffff0d; border-color:#ffffff26 }
+.gm-sc b { color:#fff; letter-spacing:-.025em }
+.gm-hud { padding-bottom:3px }
+.gm-side,.gm-panel { background:linear-gradient(150deg,color-mix(in srgb,var(--ink) 9%,#14151e),#101117 65%); border-color:color-mix(in srgb,var(--ink) 23%,transparent) }
+.gm-side h3,.gm-side .gm-nx.gm-now b { color:var(--ink) }
+.gm-field .gm-pop { z-index:2; max-width:95%; padding:5px 10px; background:#080a11dc; border-radius:10px; font-size:clamp(14px,3.8vw,19px); letter-spacing:0 }
+.gm-stage .gm-orb { box-shadow:0 0 0 12px #ffffff05,0 0 0 24px #ffffff04,0 0 80px color-mix(in srgb,var(--ink) 22%,transparent); color:var(--ink); margin:16px 0 }
+.gm-stage .gm-strings > div { box-shadow:inset 0 -3px var(--string) }
+.gm-mode .neckview { border-top:1px solid var(--gm-line); background:#ffffff03 }
+.gm-stage .gm-mode { overflow:auto; overscroll-behavior:contain }
+.gm-stage .gm-cd { color:var(--ink); text-shadow:0 0 60px color-mix(in srgb,var(--ink) 46%,transparent) }
+.gm-over { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)) }
+.gm-panel { padding:20px; gap:12px; overscroll-behavior:contain; grid-template-columns:minmax(0,1fr) }
+.gm-panel .btn { min-width:0; white-space:normal; height:auto; min-height:46px; line-height:1.3; padding:10px 12px }
+.gm-panel .btn.primary { background:var(--ink); color:#131217 }
+.gm-panel .gm-review { color:var(--ink); border:1px solid var(--ink); background:#ffffff06 }
+.gm-rscore { color:var(--ink); font-size:46px; letter-spacing:-.035em }
+.gm-delta { color:var(--gm-tx2); margin-top:-6px }
+.gm-rrows div { font-size:14px }
+.gm-rrows b { flex-shrink:1; min-width:0 }
+.gm-rgrid { border-radius:14px; background:#ffffff05; padding:5px }
+.gm-rgrid div { background:transparent }
+.gm-rgrid .g b { color:#97dcc6 }
+.gm-rgrid .o b { color:#aaceff }
+@media(max-height:540px) {
+  .gm-hud { padding-top:4px }
+  .gm-stage .gm-combo { display:none }
+  .gm-stage .gm-mode { align-content:safe center!important; grid-template-rows:auto auto!important }
+  .gm-stage .gm-mode > div:first-child { align-content:safe center!important }
+  .gm-stage .gm-orb { margin:0; height:76px!important; width:116px!important; box-shadow:none }
+}
+@media(max-width:370px) {
+  .gm-panel { padding:14px }
+  .gm-rgrid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .gm-btns { grid-template-columns:minmax(0,1fr) }
+}
 @media (prefers-reduced-motion:reduce){.gm-stage,.gm-panel,.gm-pop,.gm-cd,.gm-rstars .gm-star.on,.gm-combo.bump b,.gm-combo.mile b,.gm-combo.mile::after,.gm-sc.recpop b{animation:none!important}.gm-xpbar i,.gm-nsbar i,.gm-fieldw::after{transition:none}}
 :root.rm .gm-stage,:root.rm .gm-panel,:root.rm .gm-pop,:root.rm .gm-cd,:root.rm .gm-rstars .gm-star.on,:root.rm .gm-combo.mile b,:root.rm .gm-combo.mile::after,:root.rm .gm-sc.recpop b{animation:none!important}
 `;
 
   /* ---------- names ---------- */
   const gName = g => t('gm.g.' + g);
-  const dName = (g, d) => t(g === 'rhythm' ? 'gm.rb.d.' + d : 'gm.d.' + d) + (g === 'rhythm' ? ' · ' + G.RB_BPM[d] : '');
+  const dName = (g, d) => g === 'rhythm' && d === 'practice' ? t('gm.d.practice2') : t(g === 'rhythm' ? 'gm.rb.d.' + d : 'gm.d.' + d) + (g === 'rhythm' ? ' · ' + G.RB_BPM[d] : '');
   function lvName(g, l) {
     if (g === 'rush') { const L = G.RUSH.find(x => x.id === +l); return L ? t('gm.rush.l.' + L.key) : ''; }
     if (g === 'rhythm') { const r = PD.curriculum.rhythms().find(x => x.id === l); return r ? PD.i18n.pick(r.name) : String(l); }
@@ -400,40 +618,67 @@ html.gm-on .sm-fab{display:none!important}
       h('button', { class: 'gm-ib', type: 'button', 'aria-label': t('gm.settings'), title: t('gm.settings'), html: GEAR, onclick: () => settings() })]));
     // the player
     const bar = h('i'), card = h('section', { class: 'gm-card gm-player', 'aria-label': t('gm.lvl', { n: lp.level }) }, [
-      h('div', { class: 'gm-badge', html: PD.levels ? PD.levels.badge(64) : '', role: PD.records ? 'button' : null, tabindex: PD.records ? '0' : null, 'aria-label': PD.records ? t('rk.lvl.title') : null, style: PD.records ? 'cursor:pointer' : null, onclick: PD.records ? () => PD.records.levelSheet() : null }),
+      h(PD.records ? 'button' : 'div', { class: 'gm-badge', type: PD.records ? 'button' : null, html: PD.levels ? PD.levels.badge(64) : '', role: PD.records ? 'button' : null, tabindex: PD.records ? '0' : null, 'aria-label': PD.records ? t('rk.lvl.title') : null, style: PD.records ? 'cursor:pointer' : null, onclick: PD.records ? () => PD.records.levelSheet() : null }),
       h('div', {}, [h('b', { text: t('gm.lvl', { n: lp.level }) + (PD.levels ? ' · ' + PD.levels.tierName(lp.level) : '') }), h('div', { class: 'gm-xpbar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(lp.pct * 100)) }, [bar]), h('small', { text: t('gm.xpOf', { a: lp.into, b: lp.need }) + ' · ' + t('gm.xpNote') })]),
       h('div', { class: 'gm-stats' }, [['gm.stStars', st.stars], ['gm.stPlays', st.plays], ['gm.stTime', Math.round(st.time / 60)], ['gm.stCombo', st.maxCombo]].map(([k, v]) => h('div', { class: 'gm-stat' }, [h('b', { class: 'gm-n', text: String(v) }), h('small', { 'data-t': k })])))]);
-    w.append(card);
-    if (PD.records) w.append(PD.records.hubCard());
+    if (PD.records) w.querySelector('.gm-head').insertBefore(PD.records.hubCard(), w.querySelector('.gm-ib'));
     requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = Math.round(Math.max(0, Math.min(1, lp.pct)) * 100) + '%'; }));
-    card.querySelectorAll('.gm-stat b').forEach(b => PD.ui.countUp(b, 800));
     // a challenge waiting from a link
     const pend = STORE.get('gm.pending', null);
     if (pend && G.decodeChallenge(pend)) w.append(h('button', { class: 'gm-card gm-cont', type: 'button', onclick: () => PD.app.go('games', 'arena:' + pend) }, [h('span', { class: 'gm-art', html: ART.arena() }), h('span', {}, [h('span', { class: 'gm-k', 'data-t': 'gm.g.arena' }), h('b', { 'data-t': 'gm.ar.pending' })])]));
-    // daily challenge + continue
+    // Keep play and personal progress separate so the first game is reachable on short screens.
     const row = h('div', { class: 'gm-row2' }), ch = P.dailyCh(), done = P.dailyDone();
-    row.append(h('button', { class: 'gm-card gm-daily', type: 'button', onclick: () => PD.app.go('games', ch.g + ':' + ch.l + ':' + ch.d) }, [h('span', { class: 'gm-art', html: ART[ch.g]() }),
-      h('span', {}, [h('span', { class: 'gm-k', 'data-t': 'gm.daily' }), h('b', { text: gName(ch.g) + ' · ' + lvName(ch.g, ch.l) }), h('small', { text: goalText(ch.goal) + ' · ' + dName(ch.g, ch.d) }),
-        h('small', { class: done ? 'gm-done' : '', style: 'display:block;margin-top:4px', text: done ? '✓ ' + t('gm.dailyDone') + ' · ' + t('gm.dailyNew') : st.dailyStreak ? t('gm.dailyStreak', { n: st.dailyStreak }) : '' })])]));
+    row.append(h('button', { class: 'gm-card gm-daily', type: 'button', onclick: () => PD.app.go('games', ch.g + ':' + ch.l + ':' + ch.d) }, [
+      h('span', { class: 'gm-art gm-sky', html: landscape }),
+      h('span', { class: 'gm-mission' }, [
+        h('span', { class: 'gm-k', text: (done ? '✓ ' : '') + t('gm.daily') + (st.dailyStreak ? ' · ' + t('gm.dailyStreak', { n: st.dailyStreak }) : '') }),
+        h('b', { text: gName(ch.g) }),
+        h('small', { text: lvName(ch.g, ch.l) + ' · ' + dName(ch.g, ch.d) }),
+        h('span', { class: 'gm-target', text: done ? t('gm.dailyDone') + ' · ' + t('gm.dailyNew') : goalText(ch.goal) })
+      ]), h('span', { class: 'gm-launch', html: ic.play, 'aria-hidden': 'true' })
+    ]));
     const last = P.hist().list.slice(-1)[0];
     if (last && PD.gameModes && PD.gameModes[last.g]) row.append(h('button', { class: 'gm-card gm-cont', type: 'button', onclick: () => PD.app.go('games', last.g + ':' + last.l + ':' + last.d) }, [h('span', { class: 'gm-art', html: ART[last.g]() }),
       h('span', {}, [h('span', { class: 'gm-k', 'data-t': 'gm.continue' }), h('b', { text: gName(last.g) }), h('small', { text: lvName(last.g, last.l) + ' · ' + dName(last.g, last.d) }), h('span', { class: 'gm-st', style: 'display:flex;gap:2px;margin-top:4px', html: stars(last.stars) })])]));
     w.append(row);
-    // the catalogue
     const cards = h('div', { class: 'gm-cards', role: 'list' });
+    const favs = new Set(ORDER.filter(g => STORE.get('gm.fav.' + g, false)));
+    const all = h('button', { type: 'button', 'data-t': 'gm.catalog' }), fav = h('button', { type: 'button' });
+    const empty = h('p', { class: 'gm-note', 'data-t': 'gm.favEmpty' });
+    const filter = only => {
+      all.setAttribute('aria-pressed', String(!only)); fav.setAttribute('aria-pressed', String(only));
+      fav.textContent = t('gm.favs') + ' · ' + favs.size;
+      for (const item of cards.children) item.hidden = only && !favs.has(item.dataset.game);
+      empty.hidden = !only || !!favs.size;
+    };
+    all.onclick = () => filter(false); fav.onclick = () => filter(true);
     ORDER.forEach(g => {
-      const def = G.GAMES.find(x => x.id === g), mx = (def.levels || 0) * 3;
-      // the most stars per level (its levels are the teacher's rhythms for Rhythm Battle, numbers elsewhere)
-      let got = 0; const B = P.best().map, ids = g === 'rhythm' ? PD.curriculum.rhythms().map(r => r.id) : Array.from({ length: def.levels || 0 }, (_, i) => i + 1);
-      if (def.levels) ids.forEach(l => { got += P.starsOf(g, l); }); else Object.keys(B).forEach(k => { if (k.startsWith(g + ':')) got += B[k].stars || 0; });
-      const tags = [];
-      if (g === 'rhythm') tags.push(h('span', { class: 'tp-src teacher', text: PD.ui.srcLabel('tp.src.teacher') }));
-      if (g === 'band') tags.push(h('span', { class: 'gm-tag', text: '🎧' }));
-      cards.append(h('button', { class: 'gm-card gm-gc', type: 'button', role: 'listitem', onclick: () => PD.app.go('games', g) }, [h('span', { class: 'gm-art', html: ART[g]() }),
-        h('span', { class: 'gm-gc-b' }, [h('b', { text: gName(g) }), h('small', { text: t('gm.gd.' + g) }),
-          h('span', { class: 'gm-gc-f' }, [mx ? h('span', { class: 'gm-st', style: 'display:flex;gap:2px', html: STAR(got > 0) }) : null, mx ? h('span', { class: 'gm-n', style: 'font-size:12.5px;color:var(--gm-tx2)', text: got + ' / ' + mx }) : null, ...tags])])]));
+      const def = G.GAMES.find(x => x.id === g);
+      const ids = g === 'rhythm' ? PD.curriculum.rhythms().filter(r => G.rhythmTiming(r).official).map(r => r.id) : Array.from({ length: def.levels }, (_, i) => i + 1);
+      const got = ids.reduce((sum, l) => sum + P.starsOf(g, l), 0);
+      const pin = h('button', { class: 'gm-fav', type: 'button', 'aria-label': t('gm.favs') + ' · ' + gName(g), 'aria-pressed': String(favs.has(g)),
+        html: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></svg>' });
+      pin.onclick = () => {
+        if (favs.has(g)) favs.delete(g); else favs.add(g);
+        STORE.set('gm.fav.' + g, favs.has(g));
+        pin.setAttribute('aria-pressed', String(favs.has(g)));
+        filter(fav.getAttribute('aria-pressed') === 'true');
+        if (pin.parentNode.hidden) fav.focus({ preventScroll: true });
+      };
+      const open = h('button', { class: 'gm-gc', type: 'button', onclick: () => PD.app.go('games', g) }, [
+        h('span', { class: 'gm-art', html: ART[g]() }),
+        h('span', { class: 'gm-gc-b' }, [h('b', { text: gName(g) }), h('small', { text: t('gm.short.' + g) }),
+          h('span', { class: 'gm-gc-f' }, [
+            ids.length ? h('span', { class: 'gm-n' }, [h('span', { html: STAR(got > 0) }), ' ' + got + ' / ' + ids.length * 3]) : null,
+            g === 'rhythm' || g === 'band' ? h('span', { class: 'tp-src teacher', text: PD.ui.srcLabel('tp.src.teacher') }) : null
+          ])])
+      ]);
+      cards.append(h('div', { role: 'listitem', class: 'gm-card gm-tile', 'data-game': g, style: '--ink:' + inks[g][0] }, [open, pin]));
     });
-    w.append(h('section', {}, [h('div', { class: 'gm-sh' }, [h('h2', { 'data-t': 'gm.catalog' })]), cards]));
+    filter(false);
+    w.append(h('section', { class: 'gm-library' }, [h('div', { class: 'gm-filters', role: 'group', 'aria-label': t('gm.catalog') }, [all, fav]), cards, empty]));
+    w.append(card);
+    card.querySelectorAll('.gm-stat b').forEach(b => PD.ui.countUp(b, 800));
     // achievements
     const A = P.ach().map, achs = h('div', { class: 'gm-achs' }, G.ACH.map(([id]) => h('div', { class: 'gm-ach' + (A[id] ? ' on' : ''), title: A[id] ? new Date(A[id]).toLocaleDateString(PD.i18n.locale) : '' }, [h('i', { text: A[id] ? '★' : '·' }), h('span', {}, [h('b', { 'data-t': 'gm.a.' + id }), h('small', { 'data-t': 'gm.ad.' + id })])])));
     w.append(h('section', {}, [h('div', { class: 'gm-sh' }, [h('h2', { 'data-t': 'gm.ach' }), h('span', { class: 'gm-n', text: Object.keys(A).length + ' / ' + G.ACH.length })]), achs]));
@@ -646,6 +891,7 @@ html.gm-on .sm-fab{display:none!important}
   /* ---------- a game's start page ---------- */
   function pre(w, gid, sel) {
     w.classList.add('gm', 'gm-pre');
+    w.style.setProperty('--ink', inks[gid][0]);
     const M = PD.gameModes && PD.gameModes[gid];
     w.append(h('div', { class: 'pg-top' }, [h('button', { class: 'btn small backbtn', type: 'button', html: ic.back + '<span class="sr" data-t="back"></span>', onclick: () => PD.app.back('games') }), h('h1', { text: gName(gid) })]));
     const tags = h('div', { class: 'gm-tags' });
@@ -657,16 +903,31 @@ html.gm-on .sm-fab{display:none!important}
     const startBtn = h('button', { class: 'btn primary big', type: 'button', html: ic.play + '<span>' + PD.esc(t('gm.start')) + '</span>' });
     const ctx = { st, w, P, h, G, gName, lvName, dName, stars, STAR, pct, micCard, start: () => begin(), refresh: () => upd(), btn: startBtn };
     const upd = M.page(ctx) || (() => {});
+    const controls = h('div', { class: 'gm-options' }), guide = h('div', { class: 'gm-guide' });
+    controls.append(...w.querySelectorAll(':scope > .gm-sec'));
+    guide.append(...w.querySelectorAll(':scope > .gm-info, :scope > .gm-stroke-check'));
+    const summary = h('span', { class: 'gm-selection', 'aria-live': 'polite' });
+    const sync = () => {
+      summary.textContent = [lvName(gid, st.l), dName(gid, st.d)].filter(Boolean).join(' · ');
+    };
+    controls.addEventListener('click', sync);
+    controls.addEventListener('change', sync);
+    sync();
+    w.append(h('div', { class: 'gm-go' }, [summary, startBtn]), controls, guide);
+    // Keep the selected song in view when returning from history.
+    const list = controls.querySelector('.gm-songs'), selected = list && list.querySelector('[aria-pressed=true]');
+    if (selected) requestAnimationFrame(() => {
+      list.scrollTop += selected.getBoundingClientRect().top - list.getBoundingClientRect().top - 4;
+    });
     const noMic = !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia;
     if (noMic && !STORE.get('devTouch', false)) w.append(h('p', { class: 'notice' }, [h('span', { 'data-t': 'gm.noMic' }), M.preview ? h('span', { text: ' ' + t('gm.ck.preview') }) : null]));
-    if (M.timeline !== false || M.mic !== false) w.append(micCard({ onChange: () => upd(), check: true }));
+    if (M.timeline !== false || M.mic !== false) guide.append(micCard({ onChange: () => upd(), check: true }));
     function begin() {
       if (noMic && !STORE.get('devTouch', false) && !st.opts.listen) { PD.ui.toast(t('gm.noMic') + (M.preview ? ' ' + t('gm.ck.preview') : ''), 5000); return; }   // a preview needs no microphone
       PD.audio.ensure();   // inside the tap: the audio clock may start only from a gesture (iOS)
       play(gid, Object.assign({}, st, { opts: Object.assign({}, st.opts) }));
     }
     startBtn.onclick = begin;
-    w.append(h('div', { class: 'gm-go' }, [startBtn]));
     upd();
   }
 
@@ -677,23 +938,32 @@ html.gm-on .sm-fab{display:none!important}
     const M = PD.gameModes && PD.gameModes[gid]; if (!M) return null;
     style();
     const S = {
-      g: gid, l: o.l, d: o.d, o, opts: o.opts || {}, D: G.widen(G.diff(o.d), GA.jitter()), dev: !!STORE.get('devTouch', false), names: STORE.get('gm.names', true) !== false, fx: STORE.get('gm.fx', true) !== false && motionOK() && !PD.device.low,
+      g: gid, l: o.l, d: o.d, o, opts: o.opts || {}, D: G.widen(G.diff(o.d), GA.jitter()), dev: !!STORE.get('devTouch', false),
       sc: null, clock: null, mode: null, playMs: 0, runAt: 0, raf: 0, timers: new Set(), ivs: new Set(), offs: [], lid: 0, reason: '', alive: true
     };
+    function readSettings() {
+      S.names = STORE.get('gm.names', true) !== false;
+      S.metro = STORE.get('gm.metro', true) !== false;
+      S.fx = STORE.get('gm.fx', true) !== false && motionOK() && !PD.device.low;
+      if (!S.fx) delete S.root.dataset.heat;
+    }
     const root = h('div', { class: 'gm gm-stage', role: 'dialog', 'aria-modal': 'true', 'aria-label': gName(gid) });
+    root.dataset.game = gid; root.style.setProperty('--ink', inks[gid][0]);
     const pause = h('button', { class: 'gm-ib', type: 'button', 'aria-label': t('gm.pause'), html: PAUSE });
     const title = h('div', { class: 'gm-hud-t' }, [h('b', { text: gName(gid) }), h('small', { text: (o.lname || lvName(gid, o.l)) + (o.d ? ' · ' + dName(gid, o.d) : '') })]);
     const scB = h('b', { class: 'gm-n', text: '0' }), scS = h('small'), recEl = h('small', { class: 'gm-rec', hidden: true }), sc = h('div', { class: 'gm-sc' }, [scB, scS, recEl]);
     const mic = h('span', { class: 'gm-micmini', title: t('gm.mic'), html: MIC });
     const hud = h('div', { class: 'gm-hud' }, [pause, title, sc, mic]);
-    const prog = h('div', { class: 'gm-prog' }, [h('i')]);
+    const prog = h('div', { class: 'gm-prog', role: 'progressbar', 'aria-label': t('gm.progressLabel'), 'aria-valuenow': '0' }, [h('i')]);
+    const progressText = h('span', { class: 'gm-pct gm-n', 'aria-hidden': 'true' });
+    let shown = -1;
     const field = h('div', { class: 'gm-field' }), combo = h('div', { class: 'gm-combo', 'aria-hidden': 'true' }, [h('b'), h('span', { 'data-t': 'gm.combo' })]);
     const fb = h('div', { class: 'gm-fb', 'aria-live': 'polite' }), foot = h('div', { class: 'gm-foot' }, [fb]);
     const over = h('div', { class: 'gm-over', hidden: true }), dbg = h('div', { class: 'gm-dbg', hidden: !debugOn() });
     // the note the microphone just heard, for the games that judge pitch: a miss then shows what was played instead
     const heard = h('div', { class: 'gm-heard', 'aria-hidden': 'true', title: t('gm.heard') }, [h('i'), h('b')]);
     field.append(combo, dbg, heard);
-    root.append(hud, h('div', { class: 'gm-fieldw' }, [prog, field]), foot, over);
+    root.append(hud, h('div', { class: 'gm-fieldw' }, [h('div', { class: 'gm-track' }, [prog, progressText]), field]), foot, over);
     document.body.append(root); document.documentElement.classList.add('gm-on');
     PD.i18n.apply(root);
     const m = G.machine(n => { root.dataset.state = n; });
@@ -724,7 +994,7 @@ html.gm-on .sm-fab{display:none!important}
       combo(n) {
         const mx = G.mult(n); scS.innerHTML = n ? PD.esc(t('gm.combo') + ' ' + n) + (mx > 1 ? '<small class="mx">×' + mx + '</small>' : '') : '';
         combo.classList.toggle('on', n >= 5); combo.classList.toggle('big', n >= 25); combo.firstChild.textContent = String(n);
-        if (n >= 5 && motionOK()) { combo.classList.remove('bump'); void combo.offsetWidth; combo.classList.add('bump'); }
+        if (n >= 5 && S.fx) { combo.classList.remove('bump'); void combo.offsetWidth; combo.classList.add('bump'); }
         if (S.fx) root.dataset.heat = String(mx); else delete root.dataset.heat;
         const v = MILES.find(x => n >= x && lastCombo < x);
         if (v && n > lastCombo && m.state === 'playing') mile(v, G.mult(v));
@@ -737,13 +1007,18 @@ html.gm-on .sm-fab{display:none!important}
         recBest = R0 && R0.best > 0 ? R0.best : 0; recBeat = false;
         recEl.className = 'gm-rec'; recEl.hidden = !recBest; recEl.textContent = recBest ? t('gm.recTo', { s: recBest }) : '';
       },
-      progress(p) { prog.firstChild.style.width = (Math.max(0, Math.min(1, p)) * 100).toFixed(1) + '%'; },
+      progress(p) {
+        const n = Math.round(Math.max(0, Math.min(1, p)) * 100);
+        if (n === shown) return;
+        shown = n; prog.firstChild.style.width = n + '%';
+        prog.setAttribute('aria-valuenow', String(n)); progressText.textContent = n + '%';
+      },
       say(text, cls, ms) { fb.textContent = text || ''; fb.className = 'gm-fb' + (cls ? ' ' + cls : ''); clearTimeout(fbT); if (ms) fbT = setTimeout(() => { fb.textContent = ''; fb.className = 'gm-fb'; }, ms); },
       sub(text) { title.lastChild.textContent = text; }
     };
     /** a judgment word floating up from (x, y) in the field */
     S.pop = (kind, text, x, y) => {
-      const r = field.getBoundingClientRect(), el = h('div', { class: 'gm-pop ' + kind, text, style: 'left:' + Math.round(x == null ? r.width / 2 : x) + 'px;top:' + Math.round(y == null ? r.height * .6 : y) + 'px' });
+      const r = field.getBoundingClientRect(), el = h('div', { class: 'gm-pop ' + kind, text, style: 'left:' + Math.round(x == null ? r.width / 2 : Math.max(r.width * .25, Math.min(x, r.width * .75))) + 'px;top:' + Math.round(y == null ? r.height * .6 : y) + 'px' });
       field.append(el); setTimeout(() => el.remove(), motionOK() ? 720 : 450);
     };
     S.debug = obj => { if (dbg.hidden) return; dbg.textContent = Object.keys(obj).map(k => (t('gm.dbg.' + k) !== 'gm.dbg.' + k ? t('gm.dbg.' + k) : k) + ': ' + obj[k]).join('\n'); };
@@ -800,6 +1075,7 @@ html.gm-on .sm-fab{display:none!important}
       S.status = txt => { prepT.textContent = txt; };
       S.showPrep = () => showOver(h('div', { class: 'gm-cdw' }, [h('div', { class: 'gm-micdot on', style: 'width:64px;height:64px;border-radius:32px', html: MIC }), prepT]));
       S.showPrep();
+      readSettings();
       S.sc = G.scorer(); S.clock = G.clock(); S.playMs = 0;
       if (S.mode && S.mode.destroy) try { S.mode.destroy(); } catch (e) { console.error(e); }
       field.querySelectorAll('canvas, .gm-mode').forEach(x => x.remove()); heard.classList.remove('on');
@@ -884,7 +1160,8 @@ html.gm-on .sm-fab{display:none!important}
     }
     async function resume() {
       if (m.state !== 'paused') return;
-      if (M.mic !== false && !PD.detector.active && !S.dev) { const r = await GA.acquire(); if (!S.alive) return; if (!r.ok) { PD.ui.toast(micErr(r.err), 4200); return; } }
+      if (M.mic !== false && !S.opts.listen && !PD.detector.active && !S.dev) { const r = await GA.acquire(); if (!S.alive) return; if (!r.ok) { PD.ui.toast(micErr(r.err), 4200); return; } }
+      readSettings();
       S.lag = GA.lag(); S.off = GA.offset(); dbg.hidden = !debugOn();
       countdown(S.clock.at(S.now()));
     }
@@ -908,9 +1185,10 @@ html.gm-on .sm-fab{display:none!important}
       if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; S.clear(); S.sched = 0;
       if (S.mode.pause) S.mode.pause();
       const prev = P.rec(S.g, S.l, S.d);   // before this round was saved
+      const previous = P.hist().list.slice().reverse().find(x => x.g === S.g && String(x.l) === String(S.l) && x.d === S.d);
       const saved = S.dev || S.mode.practice ? null : save(S, r);
       const rk = PD.records ? PD.records.slot() : null;
-      results(r, saved, prev, rk);
+      results(r, saved, prev, rk, previous);
       if (rk) PD.records.finish(S, r, saved, rk);   // the server checks the round and answers with the record, the place and the XP
     }
     /** one sentence of advice from what this round measured (never made up: each rule reads a number) */
@@ -947,13 +1225,17 @@ html.gm-on .sm-fab{display:none!important}
       requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = Math.round(Math.max(0, Math.min(1, r.acc)) * 100) + '%'; }));
       return h('div', { class: 'gm-ns' }, [h('p', { text: t('gm.nextStar', { p: pct(need), a: pct(r.acc) }) }), bar]);
     }
-    function results(r, sv, prev, rk) {
+    function results(r, sv, prev, rk, previous) {
       const lowT = r.lowHeard;
-      const head = S.mode.practice ? t('gm.res.end') : lowT ? t('gm.res.end') : r.passed ? t('gm.res.done') : t('gm.res.fail');
+      const head = S.mode.practice || lowT ? t('gm.res.end') : r.passed ? t('gm.res.done') : t('gm.res.fail');
       const score = h('div', { class: 'gm-rscore gm-n', text: String(r.score || 0) });
       const kids = [S.mode.practice || S.dev ? null : h('div', { class: 'gm-rstars', html: stars(r.stars || 0) }), h('h2', { text: head })];
       if (sv && sv.record && !lowT) kids.push(h('div', { class: 'gm-chips' }, [h('span', { class: 'gm-tag', text: '🏆 ' + t('gm.record') })]));
       kids.push(score);
+      if (sv && !lowT && previous && Number.isFinite(previous.score)) {
+        const delta = r.score - previous.score;
+        kids.push(h('small', { class: 'gm-delta', text: t('gm.lastChange') + '  ' + (delta > 0 ? '+' : '') + delta }));
+      }
       if (lowT) kids.push(h('p', { text: t('gm.res.low') }), h('p', { class: 'gm-rnote', text: t('gm.res.lowD') }));
       if (r.grid !== false) kids.push(h('div', { class: 'gm-rgrid' }, [['p', 'perfect'], ['g', 'great'], ['o', 'good'], ['m', 'miss']].map(([c, k]) => h('div', { class: c }, [h('b', { class: 'gm-n', text: String(r[k] || 0) }), h('small', { 'data-t': 'gm.j.' + k })]))));
       const rows = r.acc == null && r.grid === false ? [] : [[t('gm.acc'), pct(r.acc)], [t('gm.maxCombo'), String(r.maxCombo || 0)]];
@@ -980,14 +1262,25 @@ html.gm-on .sm-fab{display:none!important}
         kids.push(h('div', { class: 'gm-chips' }, [PD.records && PD.records.ready ? null : h('span', { class: 'gm-tag', title: t('gm.xpD', { a: sv.xpParts[0], b: sv.xpParts[1], c: sv.xpParts[2] }), text: t('gm.xp', { n: sv.xp }) }),
           sv.daily ? h('span', { class: 'gm-tag', text: '✓ ' + t('gm.dailyMet') }) : null, ...sv.ach.map(a => h('span', { class: 'gm-tag', text: '★ ' + t('gm.a.' + a) }))]));
       }
-      const nextL = M.nextOf ? M.nextOf(S, r) : null, btns = [];
+      const nextL = !S.mode.practice && M.nextOf ? M.nextOf(S, r) : null, btns = [];
+      if (S.opts.review) {
+        btns.push(h('button', { class: 'btn wide', type: 'button', 'data-t': 'gm.fullRound', onclick: () => {
+          const opts = Object.assign({}, o.opts); delete opts.review;
+          exit({ norender: true }); play(gid, Object.assign({}, o, { opts }));
+        } }));
+      } else if (r.missedNotes && r.missedNotes.length && !S.o.arena && !S.dev) {
+        btns.push(h('button', { class: 'btn wide gm-review', type: 'button', text: t('gm.reviewSlow', { n: r.missedNotes.length }), onclick: () => {
+          const opts = Object.assign({}, o.opts, { review: r.missedNotes });
+          exit({ norender: true }); play(gid, Object.assign({}, o, { opts }));
+        } }));
+      }
       if (S.opts.listen) btns.push(h('button', { class: 'btn primary wide', type: 'button', html: ic.play + '<span>' + PD.esc(t('gm.start')) + '</span>', onclick: () => { const o2 = Object.assign({}, o, { opts: Object.assign({}, o.opts, { listen: false }) }); exit({ norender: true }); play(gid, o2); } }));
       if (nextL && r.passed) btns.push(h('button', { class: 'btn primary wide', type: 'button', 'data-t': 'gm.next', onclick: () => { const o2 = Object.assign({}, o, nextL, { arena: null }); exit({ norender: true }); PD.app.go('games', gid + ':' + o2.l + ':' + o2.d, true); play(gid, o2); } }));
       btns.push(h('button', { class: 'btn' + ((nextL && r.passed) || S.opts.listen ? '' : ' primary'), type: 'button', 'data-t': S.opts.listen ? 'gm.sq.listen' : 'gm.retry', onclick: () => restart() }));
       btns.push(h('button', { class: 'btn', type: 'button', 'data-t': 'gm.toHub', onclick: () => { exit({ norender: true }); PD.app.go('games'); } }));
       if (sv && (S.g === 'rush' || S.g === 'rhythm') && !lowT && S.mode.seed != null) btns.push(h('button', { class: 'btn quiet wide', type: 'button', 'data-t': 'gm.challenge', onclick: () => shareChallenge(S, r) }));
       if (S.o.arena) kids.push(arenaCompare(S.o.arena, r));
-      kids.push(h('div', { class: 'gm-btns' }, btns));
+      kids.push(h('div', { class: 'gm-btns gm-result-actions' }, btns));
       showPanel(kids);
       PD.ui.countUp(score, 900);
       const rang = r.passed && !lowT && !S.mode.practice && !S.dev && starChime(r.stars);
@@ -1001,13 +1294,14 @@ html.gm-on .sm-fab{display:none!important}
       x = x || {};
       if (!S.alive) return; S.alive = false;
       m.go('exiting');
+      clearTimeout(fbT); clearTimeout(heardT); clearTimeout(mileT);
       cleanupRound();
       S.offs.splice(0).forEach(f => f()); unRoute();
       document.removeEventListener('visibilitychange', vis); document.removeEventListener('keydown', key, true);
       GA.release();
       if (S.lid && !x.back) PD.layers.done(S.lid); S.lid = 0;
       document.documentElement.classList.remove('gm-on');
-      if (motionOK()) { root.classList.add('out'); setTimeout(() => root.remove(), 230); } else root.remove();
+      if (motionOK() && !x.norender) { root.classList.add('out'); setTimeout(() => root.remove(), 230); } else root.remove();
       if (cur === api) cur = null;
       if (!x.routed && !x.norender && PD.app && PD.app.route === 'games') setTimeout(() => { if (!cur) PD.app.render(); }, 30);
     }
@@ -1082,12 +1376,12 @@ html.gm-on .sm-fab{display:none!important}
     style();
     const pend = STORE.get('gm.pending', null), st = P.stats(), last = P.hist().list.slice(-1)[0], ch = P.dailyCh(), done = P.dailyDone();
     const lp = PD.levels ? PD.levels.progress : null, lastOk = last && PD.gameModes && PD.gameModes[last.g];
-    const main = h('button', { class: 'gm-cont gm-hm-main', type: 'button', onclick: () => PD.app.go('games', pend && G.decodeChallenge(pend) ? 'arena:' + pend : null) }, [h('span', { class: 'gm-art', html: ART[lastOk ? last.g : 'rush']() }),
+    const main = h('button', { class: 'gm-cont gm-hm-main', type: 'button', onclick: () => PD.app.go('games', pend && G.decodeChallenge(pend) ? 'arena:' + pend : null) }, [h('span', { class: 'gm-art', html: ART[lastOk ? last.g : ch.g]() }),
       h('span', {}, [h('span', { class: 'gm-k', 'data-t': 'gm.title' }), h('b', { text: pend ? t('gm.ar.pending') : t('gm.homeT') }),
         h('small', { text: lp ? t('gm.lvl', { n: lp.level }) + ' · ' + t('gm.xpOf', { a: lp.into, b: lp.need }) + (st.stars ? ' · ★ ' + st.stars : '') : t('gm.homeD') })])]);
     // two ways straight into a round: the last level played (or the first one) and today's challenge
     const cont = lastOk ? h('button', { class: 'gm-hm-b', type: 'button', onclick: () => PD.app.go('games', last.g + ':' + last.l + ':' + last.d) }, [h('span', { class: 'gm-k', 'data-t': 'gm.hm.cont' }), h('b', { text: gName(last.g) + ' · ' + lvName(last.g, last.l) })])
-      : h('button', { class: 'gm-hm-b', type: 'button', onclick: () => PD.app.go('games', 'rush:1:easy') }, [h('span', { class: 'gm-k', 'data-t': 'gm.hm.cont' }), h('b', { 'data-t': 'gm.hm.first' })]);
+      : h('button', { class: 'gm-hm-b', type: 'button', onclick: () => PD.app.go('games', 'rush:1:easy') }, [h('span', { class: 'gm-k', 'data-t': 'gm.start' }), h('b', { 'data-t': 'gm.hm.first' })]);
     const daily = h('button', { class: 'gm-hm-b' + (done ? ' done' : ''), type: 'button', onclick: () => PD.app.go('games', ch.g + ':' + ch.l + ':' + ch.d) }, [h('span', { class: 'gm-k', 'data-t': 'gm.hm.daily' }), h('b', { text: (done ? '✓ ' : '') + gName(ch.g) + ' · ' + goalText(ch.goal) })]);
     return h('section', { class: 'gm gm-card gm-hm', style: 'margin:0', 'aria-label': t('gm.homeT') }, [main, h('div', { class: 'gm-hm-row' }, [cont, daily])]);
   }

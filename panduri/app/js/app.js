@@ -595,7 +595,7 @@ PD.app = (() => {
       h('button', { class: 'hm-stat hm-series', 'data-streak-tier': PD.practiceStreak.tier(sk.cur), onclick: () => go('progress'), html: '<small>' + PD.esc(t('hx.streak')) + '</small><b>' + sk.cur + '<em>' + PD.esc(t('hx.days')) + '</em></b>' }),
       h('button', { class: 'hm-stat', onclick: () => go('learn'), html: '<small>' + PD.esc(t('pf.level')) + '</small><b class="txt">' + PD.esc(levelName()) + '</b>' })]));
     // quick access: everything the phone dock leaves out is one tap away here — learning first, then the tools
-    const tool = (r, icon, k) => h('button', { class: 'hm-tool', onclick: () => go(r) }, [h('span', { class: 'hm-tool-ic', html: icon }), h('span', { 'data-t': k })]);
+    const tool = (r, icon, k) => h('button', { class: 'hm-tool', 'data-tool': r, onclick: () => go(r) }, [h('span', { class: 'hm-tool-ic', html: icon }), h('span', { 'data-t': k })]);
     w.append(h('section', { class: 'hm-tools', 'aria-label': t('hx.quick') }, [
       tool('learn', I('<path d="M12 6.6C10.2 5.2 7.8 4.6 4 4.6v13c3.8 0 6.2.6 8 2 1.8-1.4 4.2-2 8-2v-13c-3.8 0-6.2.6-8 2z"/><path d="M12 6.6v13"/>'), 'nav.learn'),
       tool('mtheory', I('<path d="M9 18V5.5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path d="M9 9.5l10-2"/>'), 'nav.theory'),
@@ -606,6 +606,7 @@ PD.app = (() => {
       tool('chords', I('<rect x="5" y="3.5" width="14" height="17" rx="2.6"/><path d="M5 9h14M5 14.5h14M9.7 3.5v17M14.3 3.5v17"/>'), 'nav.chords'),
       tool('rhythms', I('<path d="M3 12h3.5l2.5-6 4 12 3-9 1.8 3H21"/>'), 'nav.rhythms'),
       PD.cpro && PD.cpro.hub && PD.cpro.hub.homeCard ? PD.cpro.hub.homeCard() : null]));   // the owner's studio: only on the owner's account
+    if (PD.games) w.append(PD.games.homeCard());
     // the teacher's rhythms that have a recording: open the rhythm, or hear it right here
     { const RR = (PD.curriculum.rhythms() || []).filter(r => PD.rhythmsUI.hasRecording(r.id));
       if (RR.length) w.append(h('section', { class: 'hm-rh' }, [h('div', { class: 'hm-sh' }, [h('h2', { 'data-t': 'hx.rhReal' }), h('button', { class: 'linkbtn', 'data-t': 'hx.all', onclick: () => go('rhythms') })]),
@@ -678,9 +679,16 @@ PD.app = (() => {
       h('div', { class: 'hmt-foot' }, [h('span', { class: 'hmt-time', 'aria-hidden': 'true' }, [bar]),
         h('div', { class: 'hmt-ctl' }, [h('button', { class: 'hmt-b', 'aria-label': t('hmt.prev'), html: ico('<path d="M15 5l-7 7 7 7"/>'), onclick: () => step(-1, true) }), count,
           h('button', { class: 'hmt-b', 'aria-label': t('hmt.next'), html: ico('<path d="M9 5l7 7-7 7"/>'), onclick: () => step(1, true) }), pauseB])])]);
+    // Three layers of string vibrations for text cards. Keep the teacher's own art where present.
+    const strings = '<svg class="hmt-strings" viewBox="0 0 640 190" preserveAspectRatio="none" aria-hidden="true">' +
+      ['M-5 76 C124 76 168 185 287 103 S423 -20 504 69 S628 162 675 100',
+       'M-5 106 C90 162 149 32 242 72 S360 177 483 95 S595 69 650 75',
+       'M-5 90 C120 52 130 154 240 111 S370 18 461 87 S551 132 650 68'].map((d, k) =>
+        '<g fill="none" stroke="' + PD.theory.color(k + 1) + '">' +
+        Array.from({ length: 13 }, (_, j) => '<path d="' + d + '" transform="translate(0 ' + ((j - 6) * 4) + ')" opacity="' + (j === 6 ? .94 : .3 - Math.abs(j - 6) * .04) + '" stroke-width="' + (j === 6 ? 2 : 1) + '"/>').join('') + '</g>').join('') + '</svg>';
     function slide(x) {
       return h('button', { class: 'hmt-s', 'data-kind': x.kind, onclick: () => { if (swiped) { swiped = false; return; } go(x.go[0], x.go[1]); } }, [
-        x.art ? h('span', { class: 'hmt-art', html: x.art }) : h('span', { class: 'hmt-glyph', 'aria-hidden': 'true', text: GLYPH[x.kind] }),
+        x.art ? h('span', { class: 'hmt-art', html: x.art }) : h('span', { class: 'hmt-illustration', 'aria-hidden': 'true' }, [h('span', { html: strings }), h('span', { class: 'hmt-glyph', text: GLYPH[x.kind] })]),
         h('span', { class: 'hmt-tx' }, [
           h('span', { class: 'hmt-k' }, [h('small', { text: x.k }), h('em', { class: 'tp-src ' + x.src, text: PD.ui.srcLabel('hmt.s.' + x.src) })]),
           h('b', { text: x.title }),
