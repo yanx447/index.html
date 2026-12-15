@@ -19,9 +19,9 @@
               (theory.js, A · C♯ · E), the custom chord builder, MIDI chords.
    ===================================================================== */
 PD.i18n.add({
-  'cpro.pr.m.preview': ['მოსმენა', 'Preview'], 'cpro.pr.m.draw': ['ჩასმა', 'Draw'], 'cpro.pr.m.record': ['ჩაწერა', 'Record'],
-  'cpro.pr.m.previewD': ['კლავიში ან ლადი მხოლოდ ჟღერს', 'A key or a fret only sounds'], 'cpro.pr.m.drawD': ['ბადეზე დაჭერა ნოტს ხატავს; კლავიში ან ლადი ნოტს Playhead-ზე სვამს და წინ მიიწევს', 'Clicking the grid draws a note; a key or a fret puts a note at the playhead and steps on'], 'cpro.pr.m.recordD': ['ჩაწერა რეალურ დროში: MIDI კლავიატურა, ეკრანის პიანინო ან ფანდური', 'Real-time recording: MIDI keyboard, the piano on screen or the panduri'],
-  'cpro.pr.neck': ['ფანდური', 'Panduri'], 'cpro.pr.tabT': ['ტაბულატურა', 'Tablature'], 'cpro.pr.side': ['ხელსაწყოები', 'Tools'], 'cpro.pr.recGo': ['● ჩაწერის დაწყება', '● Start recording'], 'cpro.pr.recStop': ['■ ჩაწერის შეჩერება', '■ Stop recording'],
+  'cpro.pr.m.preview': ['მონიშვნა', 'Select'], 'cpro.pr.m.draw': ['ჩასმა', 'Draw'], 'cpro.pr.m.record': ['ჩაწერა', 'Record'],
+  'cpro.pr.m.previewD': ['მონიშნე და გადაიტანე ნოტები, კიდით შეცვალე სიგრძე; კლავიში ან ლადი მხოლოდ ჟღერს', 'Select and move notes, drag an edge to change the length; a key or a fret only sounds'], 'cpro.pr.m.drawD': ['დააჭირე ბადეზე და გადაათრიე მარჯვნივ — ნოტი იმ სიგრძისაა, რამდენზეც გაწელავ. მარჯვენა ღილაკი შლის. კლავიში ან ლადი ნოტს Playhead-ზე სვამს', 'Press on the grid and drag right — the note is as long as you stretch it. The right button deletes. A key or a fret puts a note at the playhead'], 'cpro.pr.m.recordD': ['ჩაწერა რეალურ დროში: MIDI კლავიატურა, ეკრანის პიანინო ან ფანდური', 'Real-time recording: MIDI keyboard, the piano on screen or the panduri'],
+  'cpro.pr.neck': ['გრიფი', 'Neck'], 'cpro.pr.tabT': ['ტაბულატურა', 'Tablature'], 'cpro.pr.side': ['პანელი', 'Panel'], 'cpro.pr.recGo': ['● ჩაწერის დაწყება', '● Start recording'], 'cpro.pr.recStop': ['■ ჩაწერის შეჩერება', '■ Stop recording'],
   'cpro.pr.out': ['{n} — ფანდურის დიაპაზონს გარეთაა, პოზიცია არ არსებობს', '{n} — outside the panduri\'s range, no position exists'], 'cpro.pr.at': ['{n} · {s} სიმი · ლადი {f}', '{n} · {s} string · fret {f}'], 'cpro.pr.places': ['{k} ადგილი', '{k} places'],
   'cpro.pr.moved': ['{n}: ახლა {s} სიმზე, ლადი {f}', '{n}: now on the {s} string, fret {f}'], 'cpro.pr.hint': ['აირჩიე კლავიში ან ლადი', 'Pick a key or a fret'], 'cpro.pr.midi': ['MIDI კლავიატურა', 'MIDI keyboard'],
   'cpro.rh.dockKeys': ['MIDI კლავიატურა და რითმის ნიმუშები', 'MIDI keyboard and rhythm presets'],
@@ -34,7 +34,9 @@ PD.i18n.add({
   'cpro.pr.pitchSize': ['ნოტის ხაზის სიმაღლე', 'Pitch row height'],
   'cpro.pr.focus': ['გაფართოება', 'Expand'],
   'cpro.pr.exitFocus': ['პანელების დაბრუნება', 'Restore panels'],
-  'cpro.pr.audition': ['ბგერის მოსინჯვა', 'Audition notes'],
+  'cpro.pr.audition': ['დაჭერისას', 'On click'], 'cpro.pr.auditionD': ['ნოტის ჩასმისას, გადატანისას და კლავიშზე დაჭერისას ბგერა ისმის — იმდენ ხანს, რამდენსაც ღილაკს უჭერ', 'A note sounds while you draw, move or press it — for as long as you hold the button'],
+  'cpro.pr.sound': ['ხმა', 'Sound'], 'cpro.pr.play': ['დაკვრისას', 'On playback'], 'cpro.pr.playD': ['Play-ზე ამ ტრეკის ნოტები PANDURI VI-ით ჟღერს, თითოეული თავისი სიგრძით (სიმის ბგერა ბუნებრივად ქრება ~2.4 წამში)', 'On Play this track’s notes sound on PANDURI VI, each for its own length (a plucked string fades out naturally in about 2.4 s)'],
+  'cpro.pr.view': ['ხედი', 'View'], 'cpro.pr.len': ['სიგრძე', 'Length'], 'cpro.pr.lenD': ['ახალი ნოტის სიგრძე. ჩასმისას გადაათრიე მარჯვნივ — რამდენიც გინდა; ბოლოს გამოყენებული სიგრძე დამახსოვრდება', 'Length of a new note. Drag right while drawing to make it as long as you like; the last length used is remembered'], 'cpro.pr.lenBar': ['1 ტაქტი', '1 bar'], 'cpro.pr.lenGrid': ['ბადე (Snap)', 'Grid (snap)'],
   'cpro.pr.open': ['Piano Roll-ში გახსნა', 'Open in Piano Roll'],
   'cpro.pr.typing': ['კლავიატურით დაკვრა', 'Play with computer keys'],
   'cpro.rh.roll': ['Rhythm Piano Roll — თავისუფალი დრო', 'Rhythm piano roll — free timing'], 'cpro.rh.live': ['MIDI KEYBOARD / Rhythm mode', 'MIDI KEYBOARD / Rhythm mode'], 'cpro.rh.connect': ['MIDI-ს დაკავშირება', 'Connect MIDI'], 'cpro.rh.record': ['ჩაწერა', 'Record performance'], 'cpro.rh.stopRec': ['ჩაწერის შეწყვეტა', 'Stop recording'],
@@ -203,12 +205,28 @@ PD.cpro = PD.cpro || {};
       cv.addEventListener('pointerleave', () => { hover.hidden = true; });
       cv.addEventListener('pointerdown', () => { hover.hidden = true; });
     }
-    function hit(x, y) { const st = top.scrollTop, li = Math.floor((y + st) / LH()), s = sOf(x), L2 = o.events(); for (let i = L2.length - 1; i >= 0; i--) { const e = L2[i]; if (o.laneOf(e) !== li) continue; const a = C.ev.s(e), b = C.ev.e(e), x0 = xOf(a), x1 = x0 + Math.max(o.minW || 3, (b - a) * V.pps); if (x >= x0 - 2 && x <= x1 + 2) return { e, li, s, edge: x1 - x < 6 && x1 - x0 > 10 }; } return { li, s }; }
+    function hit(x, y) { const st = top.scrollTop, li = Math.floor((y + st) / LH()), s = sOf(x), L2 = o.events(); for (let i = L2.length - 1; i >= 0; i--) { const e = L2[i]; if (o.laneOf(e) !== li) continue; const a = C.ev.s(e), b = C.ev.e(e), x0 = xOf(a), x1 = x0 + Math.max(o.minW || 3, (b - a) * V.pps); if (x >= x0 - 2 && x <= x1 + 2) { const w = x1 - x0, z = Math.min(9, Math.max(4, w / 3)); return { e, li, s, edge: x1 - x < z && w > 6, edgeL: !!o.resizeL && x - x0 < z && w > 16 && !(x1 - x < z) }; } } return { li, s }; }
+    /* the pointer tells what a press will do: an end = length, a note = move, empty grid = draw */
+    cv.addEventListener('pointermove', ev => { if (ev.buttons) return; const H2 = hit(ev.offsetX, ev.offsetY); cv.style.cursor = H2.e ? (H2.edge || H2.edgeL ? 'ew-resize' : 'grab') : (o.canDraw ? o.canDraw() : C.arr.tool === 'pencil') ? 'crosshair' : 'default'; });
+    /* the right button deletes what it passes over (as in a DAW's piano roll) */
+    if (o.rightErase) cv.addEventListener('contextmenu', ev => { ev.preventDefault(); ev.stopPropagation(); });
     cv.addEventListener('pointerdown', ev => {
+      if (ev.button === 2 && o.rightErase) {
+        cv.setPointerCapture(ev.pointerId); S().begin('Delete');
+        const er = m => { const z = hit(m.offsetX, m.offsetY).e; if (z && !z.lock && !S().track(z.trackId)?.lock) { S().del(z.id); dirty = true; } };
+        const end = () => { cv.removeEventListener('pointermove', er); cv.removeEventListener('pointerup', end); cv.removeEventListener('lostpointercapture', end); S().commit(); dirty = true; };
+        er(ev); cv.addEventListener('pointermove', er); cv.addEventListener('pointerup', end); cv.addEventListener('lostpointercapture', end); return;
+      }
       if (ev.button !== 0) return;
       cv.setPointerCapture(ev.pointerId); const x = ev.offsetX, y = ev.offsetY, H2 = hit(x, y), lanes = o.lanes();
       if (!H2.e) {
-        if ((o.canDraw ? o.canDraw() : C.arr.tool === 'pencil') || ev.metaKey || ev.ctrlKey) { const ln = lanes[H2.li]; if (ln) { const e = o.create(ln, snap(H2.s, ev.altKey)); if (e) C.sel.set([e.id]); } dirty = true; return; }
+        if ((o.canDraw ? o.canDraw() : C.arr.tool === 'pencil') || ev.metaKey || ev.ctrlKey) { const ln = lanes[H2.li]; if (!ln) return;
+          if (!o.drawDrag) { const e = o.create(ln, snap(H2.s, ev.altKey)); if (e) C.sel.set([e.id]); dirty = true; return; }
+          // draw = press and stretch: the note starts where pressed and ends where the button is let go, in one Undo step
+          S().begin('Add note'); const e = o.create(ln, snap(H2.s, ev.altKey)); if (!e) { S().cancel(); return; } C.sel.set([e.id]); dirty = true; let stretched = false;
+          const mv = m => { if (!stretched && Math.abs(m.offsetX - x) < 4) return; stretched = true; const z = S().ev(e.id); if (!z) return; const a = C.ev.s(z); o.resize(z, Math.max(a + (o.minLen ? o.minLen(z) : .01), snap(sOf(m.offsetX), m.altKey))); dirty = true; };
+          const done = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', done); cv.removeEventListener('lostpointercapture', done); S().commit(); dirty = true; const z = S().ev(e.id); if (o.drawEnd) o.drawEnd(z, stretched); };
+          cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', done); cv.addEventListener('lostpointercapture', done); return; }
         const st = top.scrollTop, add = ev.shiftKey, before = new Set(C.sel.ids); drag = { marq: { x0: x, y0: y + st, x1: x, y1: y + st } };
         const mv = m => { drag.marq.x1 = m.offsetX; drag.marq.y1 = m.offsetY + top.scrollTop; const a = Math.min(sOf(drag.marq.x0), sOf(drag.marq.x1)), b = Math.max(sOf(drag.marq.x0), sOf(drag.marq.x1)), la = Math.floor(Math.min(drag.marq.y0, drag.marq.y1) / LH()), lb = Math.floor(Math.max(drag.marq.y0, drag.marq.y1) / LH()); C.sel.set((add ? [...before] : []).concat(o.events().filter(e => { const li = o.laneOf(e); return li >= la && li <= lb && C.ev.e(e) >= a && C.ev.s(e) <= b; }).map(e => e.id))); dirty = true; };
         const up = m => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); if (drag && Math.abs(drag.marq.x1 - drag.marq.x0) < 3 && !add) { C.sel.clear(); E().seek(snap(sOf(x), ev.altKey)); } drag = null; dirty = true; };
@@ -220,9 +238,11 @@ PD.cpro = PD.cpro || {};
       if (o.preview) o.preview(o.lanes()[H2.li], e);
       if (S().track(e.trackId)?.lock) return;
       const ids = [...C.sel.ids].filter(id => S().ev(id) && !S().ev(id).lock && o.events().includes(S().ev(id))), st0 = new Map(ids.map(id => [id, { s: C.ev.s(S().ev(id)), li: o.laneOf(S().ev(id)) }])), a0 = C.ev.s(e), grab = H2.s - a0, li0 = H2.li; let moved = false, copies = null;
-      S().begin(H2.edge ? 'Resize' : ev.altKey ? 'Duplicate' : 'Move');
+      S().begin(H2.edge || H2.edgeL ? 'Resize' : ev.altKey ? 'Duplicate' : 'Move');
+      const ends = new Map(ids.map(id => [id, C.ev.e(S().ev(id))])), b0 = C.ev.e(e);
       const mv = m => { if (!moved && Math.abs(m.offsetX - x) < 3 && Math.abs(m.offsetY - y) < 3) return; moved = true;
-        if (H2.edge) { const end = Math.max(C.ev.s(e) + .01, snap(sOf(m.offsetX), m.altKey)); o.resize(e, end); dirty = true; return; }
+        if (H2.edge) { const d = Math.max(C.ev.s(e) + .01, snap(sOf(m.offsetX), m.altKey)) - b0; ids.forEach(id => { const z = S().ev(id); if (z) o.resize(z, Math.max(C.ev.s(z) + (o.minLen ? o.minLen(z) : .01), ends.get(id) + d)); }); dirty = true; return; }
+        if (H2.edgeL) { const ns = Math.min(b0 - (o.minLen ? o.minLen(e) : .01), snap(sOf(m.offsetX), m.altKey)); o.resizeL(e, Math.max(0, ns)); dirty = true; return; }
         if (ev.altKey && !copies) copies = ids.map(id => { const z = C.clone(S().ev(id)); delete z.id; delete z.orig; return S().add(z).id; });
         const ns = snap(sOf(m.offsetX) - grab, m.altKey && !ev.altKey), d = ns - a0, dl = Math.floor((m.offsetY + top.scrollTop) / LH()) - li0;
         (copies || ids).forEach((id, i) => { const z = S().ev(id), o0 = st0.get(ids[i]); if (z) o.move(z, o0.s + d, C.clamp(o0.li + dl, 0, o.lanes().length - 1)); }); dirty = true; };
@@ -230,7 +250,7 @@ PD.cpro = PD.cpro || {};
         cv.removeEventListener('pointermove', mv);
         cv.removeEventListener('lostpointercapture', finish);
         cv.removeEventListener('pointerup', finish);
-        if (moved && event.type === 'pointerup') S().commit(); else S().cancel();
+        if (moved && event.type === 'pointerup') { S().commit(); if ((H2.edge || H2.edgeL) && o.resized) o.resized(S().ev(e.id)); } else S().cancel();
         dirty = true;
       };
       cv.addEventListener('pointermove', mv);
@@ -399,30 +419,43 @@ PD.cpro = PD.cpro || {};
     const snap = P().prefs.snap, bar = tm().barAt(tk);
     return typeof C.GRIDS[snap] === 'number' ? C.GRIDS[snap] : snap === 'bar' ? bar.len : snap === 'beat' ? tm().beatTicks(bar.sig) : C.PPQ / 4;
   };
+  /** the length of a new note in ticks: 'grid' = one snap step, else the length chosen or last drawn */
+  const noteLen = tk => PRM.len === 'grid' || !(+PRM.len > 0) ? noteGrid(tk) : Math.round(+PRM.len);
+  const LENS = () => [['grid', t('cpro.pr.lenGrid')], [C.PPQ / 4, '1/16'], [C.PPQ / 2, '1/8'], [C.PPQ, '1/4'], [C.PPQ * 2, '1/2'], [C.PPQ * 4, t('cpro.pr.lenBar')]];
+  let lenSel = null;
+  const rememberLen = e => { if (!e) return; const a = tm().secondsToTicks(C.ev.s(e)), dk = Math.max(1, Math.round(tm().secondsToTicks(C.ev.e(e)) - a)); PRM.len = dk; savePRM(); if (lenSel) lenSel.sync(); };
   const pianoNotes = () => melTrack() ? S().of(melTrack().id).filter(e => e.type === 'note') : [];
   function insertPianoNote(m, s, vel, position) {
     const track = melTrack();
     if (!track) { U().toast(t('cpro.pr.noTrack')); return null; }
     if (track.lock) { U().toast(t('cpro.a.locked')); return null; }
-    const tk = tm().secondsToTicks(s), dk = noteGrid(tk);
+    const tk = tm().secondsToTicks(s), dk = noteLen(tk);
     return S().tx('Add note', () => S().add(Object.assign(
       track.tb === 'abs' ? { tb: 'abs', s, d: tm().ticksToSeconds(tk + dk) - s } : { tb: 'mus', tk, dk },
       { type: 'note', trackId: track.id, m, vel, src: 'manual' }, position || C.ed.tabFor(m)
     )));
   }
   function pianoLanes() { const out = []; for (let m = 96; m >= 36; m--) { const pc = m % 12, black = [1, 3, 6, 8, 10].includes(pc), inP = PD.theory.positions(m).length > 0; out.push({ key: m, m, black, label: PD.theory.name(m) + (inP && PR.range ? ' ·' : ''), mark: PR.range ? (inP ? '#30D158' : null) : null }); } return out; }
-  const PRM = Object.assign({ mode: 'draw', neck: true, tab: true, side: false, velH: 48, pitchH: 20, audition: false }, PD.store.get('cpro.prm', {})), savePRM = () => PD.store.set('cpro.prm', PRM);
+  const PRM = Object.assign({ mode: 'draw', neck: true, tab: true, side: false, velH: 48, pitchH: 20, audition: true, len: C.PPQ || 480 }, PD.store.get('cpro.prm', {})), savePRM = () => PD.store.set('cpro.prm', PRM);
   const KEYS = { press: new Set(), lit: new Set() };            // keys lit now: pressed on screen, sounding at the playhead
   const strLabel = st => (PD.instrument.profile.strings[st - 1] || {}).label || '?' + st;
   const scaleSet = () => { const k = P().meta.key && C.parseChord(P().meta.key); if (!PR.scale || !k) return null; return new Set((SCALES[/^m/.test(k.q) ? 'm' : ''] || SCALES['']).map(i => (k.root + i) % 12)); };
   function pianoRoll(host, hk) {
     hk = hk || {};
+    /* a note pressed, drawn or dragged sounds for as long as the button is held — up to the recording's own length */
+    let held = null;
+    const release = () => { const v = held; held = null; if (v && v.g) { try { const c = E().ctx; v.g.gain.setTargetAtTime(0, c.currentTime, .04); v.src.stop(c.currentTime + .3); } catch (_) {} } };
+    const hold = q => { release(); if (!auditionNotes()) return; held = C.vi.note(E().ctx, E().dest((melTrack() || { id: 'master' }).id), Object.assign({ vel: .8, dur: 3 }, q)); addEventListener('pointerup', release, { once: true }); addEventListener('pointercancel', release, { once: true }); };
     const lanes = pianoLanes, key = () => P().meta.key && C.parseChord(P().meta.key);
     const roll = Roll(host, { keysW: 78, laneH: () => PRM.pitchH, velocity: true, velResize: true, pianoKeys: true, rowLabels: true, selFill: '#FFFFFF', lanes,
       velH: v => { if (v == null) return PRM.velH; PRM.velH = v; savePRM(); },
       keyState: () => ({ lit: new Set([...KEYS.press, ...KEYS.lit]), sel: new Set(C.sel.events().filter(e => e.type === 'note').map(e => Math.round(e.m))), scale: scaleSet() }),
       onKey: (m, on, v) => { if (hk.onKey) return hk.onKey(m, on, v); if (on && auditionNotes()) C.vi.note(E().ctx, E().dest((melTrack() || { id: 'master' }).id), { m, vel: (v || 96) / 127, dur: .8 }); },
-      canDraw: () => !hk.noDraw && PRM.mode === 'draw',
+      canDraw: () => !hk.noDraw && PRM.mode === 'draw', drawDrag: true, rightErase: !hk.noDraw,
+      minLen: e => { const tk = tm().secondsToTicks(C.ev.s(e)); return Math.max(.01, tm().ticksToSeconds(tk + noteGrid(tk)) - C.ev.s(e)); },
+      drawEnd: e => { if (e) rememberLen(e); },
+      resized: e => rememberLen(e),
+      resizeL: (e, ns) => S().set(e.id, Object.assign(C.ev.span(e, ns, C.ev.e(e)), { edited: true })),
       events: pianoNotes, laneOf: e => 96 - Math.round(e.m),
       ghosts: () => PR.ghost ? P().tracks.filter(x => ['melody', 'solo', 'midi'].includes(x.kind) && x.id !== (melTrack() || {}).id).flatMap(x => S().of(x.id).filter(e => e.type === 'note')) : [],
       color: e => !PD.theory.positions(e.m).length ? '#EF6262' : e.str ? PD.instrument.color(e.str) : '#B3A0DC', textColor: e => e.str && PD.theory.positions(e.m).length ? '#17110C' : '#fff',
@@ -431,11 +464,11 @@ PD.cpro = PD.cpro || {};
         if (PR.chordHl) { const ct = P().tracks.find(x => x.kind === 'chords'); if (ct) S().of(ct.id).forEach(c => { const q = C.parseChord(c.name); if (!q) return; const T = PD.theory.CHORD_TYPES.find(x => x.k === q.q); if (!T || !T.iv.map(i => (q.root + i) % 12).includes(ln.m % 12)) return; const x0 = roll ? roll.xOf(C.ev.s(c)) : 0, x1 = roll ? roll.xOf(C.ev.e(c)) : 0; g.fillStyle = 'rgba(139,199,169,.07)'; g.fillRect(x0, y, x1 - x0, lh); }); } },
       create: (ln, s) => {
         const e = insertPianoNote(ln.m, s, 90);
-        if (e && auditionNotes()) C.ed.audition(e);
+        if (e) hold(e.str ? { s: e.str, f: e.fret } : { m: e.m });
         return e;
       },
-      move: (e, s, li) => { const m = 96 - li, p = C.ev.at(e, s); if (m !== e.m) { Object.assign(p, { m }, C.ed.tabFor(m, e.str)); if (auditionNotes()) C.vi.note(E().ctx, E().dest(e.trackId), { m, vel: .6, dur: .25 }); } S().set(e.id, Object.assign(p, { edited: true })); },
-      resize: (e, end) => S().set(e.id, Object.assign(C.ev.span(e, C.ev.s(e), end), { edited: true })), dblEvent: e => { if (PRM.mode === 'preview') C.ed.edit(e); }, preview: (ln, e) => auditionNotes() && C.vi.note(E().ctx, E().dest((melTrack() || { id: 'master' }).id), e && e.str ? { s: e.str, f: e.fret, vel: .7, dur: .4 } : { m: e ? e.m : ln.m, vel: .7, dur: .4 }) });
+      move: (e, s, li) => { const m = 96 - li, p = C.ev.at(e, s); if (m !== e.m) { Object.assign(p, { m }, C.ed.tabFor(m, e.str)); hold({ m }); } S().set(e.id, Object.assign(p, { edited: true })); },
+      resize: (e, end) => S().set(e.id, Object.assign(C.ev.span(e, C.ev.s(e), end), { edited: true })), dblEvent: e => { if (PRM.mode === 'preview') C.ed.edit(e); }, preview: (ln, e) => hold(e && e.str ? { s: e.str, f: e.fret } : { m: e ? e.m : ln.m }) });
     const un = [C.sel.on(() => roll.keys()), S().on(f => { if (f.ev) roll.keys(); })]; const d0 = roll.destroy; roll.destroy = () => { un.forEach(f => f()); d0(); };
     const selected = C.sel.events().find(e => e.type === 'note' && e.trackId === melTrack()?.id);
     const notes = pianoNotes();
@@ -550,18 +583,24 @@ PD.cpro = PD.cpro || {};
   let PPanels = [], PNeck = null, PLink = null;
   function prCss() { if (document.getElementById('cpr-pr-css')) return; document.head.append(h('style', { id: 'cpr-pr-css', text: `
 .cpr-pr{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);background:#0E0F12}
-.cpr-pr .pr-bar{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:6px 10px;border-bottom:1px solid var(--line);background:#14161A;min-width:0}
-.cpr-pr .pr-bar>*{flex:none}.cpr-pr .pr-bar .sp{flex:1 1 0}.cpr-pr .pr-sep{width:1px;height:20px;background:#2A2C31}
-.cpr-pr .pr-seg{display:inline-flex;border:1px solid #2E3036;border-radius:7px;overflow:hidden}.cpr-pr .pr-seg button{border:0;border-radius:0;background:transparent;padding:0 11px;min-height:26px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}.cpr-pr .pr-seg button+button{border-left:1px solid #2E3036}
-.cpr-pr .pr-seg button.on{background:rgba(216,165,115,.16);color:var(--c2)}.cpr-pr .pr-seg button.rec.on{background:rgba(239,98,98,.16);color:#EF8A8A}
-.cpr-pr .pr-info{font:500 11.5px var(--mono);color:#D4D4D8;padding:5px 10px;border-radius:6px;background:#1B1D22;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}.cpr-pr .pr-info.out{color:#EF6262;background:rgba(239,98,98,.08)}.cpr-pr .pr-info.idle{color:var(--dim)}
-.cpr-pr .pr-tg button.on{background:#20242A;border-color:#3A3E46;color:var(--fg)}
+.cpr-pr .pr-bar{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:7px 12px;border-bottom:1px solid var(--line);background:#14161A;min-width:0}
+.cpr-pr .pr-grp{display:flex;align-items:center;gap:6px;flex:none}.cpr-pr .pr-cap{font:600 9.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#7C7F89;margin-right:2px}
+.cpr-pr .pr-grp+.pr-grp,.cpr-pr .pr-info+.pr-grp{padding-left:10px;border-left:1px solid #26282E}
+.cpr-pr .pr-bar button,.cpr-pr .pr-bar select{height:28px;min-height:28px}.cpr-pr .pr-bar select{padding:0 8px;border-radius:6px}
+.cpr-pr .pr-edit select{max-width:150px}.cpr-pr .pr-sep{width:1px;height:20px;background:#2A2C31}
+.cpr-pr .pr-ico{width:28px;padding:0!important;display:inline-grid;place-items:center;background:transparent;border-color:transparent;color:#B9BAC2}.cpr-pr .pr-ico:hover{background:#22252B;border-color:#33363D;color:var(--fg)}.cpr-pr .pr-ico.on{background:rgba(216,165,115,.16);color:var(--c2)}
+.cpr-pr .pr-seg{display:inline-flex;border:1px solid #2E3036;border-radius:7px;overflow:hidden;background:#101114}.cpr-pr .pr-seg button{border:0;border-radius:0;background:transparent;padding:0 12px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}.cpr-pr .pr-seg button+button{border-left:1px solid #2E3036}
+.cpr-pr .pr-seg button.on{background:rgba(216,165,115,.18);color:var(--c2)}.cpr-pr .pr-seg button.rec.on{background:rgba(239,98,98,.16);color:#EF8A8A}
+.cpr-pr .pr-pill{display:inline-flex;align-items:center;gap:7px;padding:0 11px;border-radius:999px;background:transparent;border:1px solid #2E3036;color:#9C9EA7}.cpr-pr .pr-pill i{width:7px;height:7px;border-radius:50%;border:1.5px solid #5B5E67;flex:none}
+.cpr-pr .pr-pill:hover{border-color:#41444C;color:var(--fg)}.cpr-pr .pr-pill.on{background:rgba(216,165,115,.14);border-color:rgba(216,165,115,.45);color:#F1DCC6}.cpr-pr .pr-pill.on i{background:var(--c);border-color:var(--c)}
+.cpr-pr .pr-info{flex:1 1 120px;min-width:0;font:500 11.5px var(--mono);color:#D4D4D8;padding:6px 10px;border-radius:6px;background:#1B1D22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpr-pr .pr-info.out{color:#EF6262;background:rgba(239,98,98,.08)}.cpr-pr .pr-info.idle{color:var(--dim)}
 .cpr-pr .pr-rec{background:rgba(239,98,98,.12);border-color:#6B2E2E;color:#EF8A8A}.cpr-pr .pr-rec.on{background:#EF6262;color:#1A0B0B;border-color:#EF6262;animation:recP 1s infinite}
+.cpr-pr .pr-len{max-width:104px}
+.cpr-pr .pr-zoom{position:absolute;top:0;right:0;height:24px;z-index:6;display:flex;align-items:center;gap:1px;padding:0 4px 0 18px;background:linear-gradient(90deg,rgba(27,29,35,0),#1B1D23 16px)}
+.cpr-pr .pr-zoom button{width:24px;height:22px;min-height:22px}.cpr-pr .pr-zoom select{height:20px;min-height:20px;max-width:74px;font-size:11px;padding:0 4px;margin-left:3px}
 .cpr-pr .pr-main{display:flex;flex-direction:column;min-height:0;min-width:0}
 .cpr-pr .pr-neck{padding:8px 12px 4px 0;border-bottom:1px solid var(--line);background:linear-gradient(#111216,#0E0F12)}
 .cpr-pr .pr-roll{flex:1;min-height:90px;position:relative}
-.cpr-pr .pr-zoom{display:flex;align-items:center;gap:4px}
-.cpr-pr .pr-zoom select{max-width:100px}
 .pr-time{display:block;flex:0 0 24px;height:24px;cursor:col-resize}
 .cpr-pr .pr-hover{position:absolute;top:0;left:0;pointer-events:none;z-index:5;white-space:nowrap;font:11px ui-monospace,monospace;padding:4px 7px;background:#262127;color:#ffe4cc;border:1px solid #6b5245;border-radius:5px}
 .cpr-pr .pr-tab{border-top:1px solid var(--line);background:#0E0E10}
@@ -570,49 +609,64 @@ PD.cpro = PD.cpro || {};
 .cpr-pr .hide{display:none!important}
 .pr-vhd{height:7px;cursor:ns-resize;background:#15161A;border-top:1px solid var(--line);position:relative;flex:none}.pr-vhd::after{content:'';position:absolute;left:50%;top:2px;width:28px;height:2px;margin-left:-14px;border-radius:2px;background:#3A3C42}.pr-vhd:hover::after{background:var(--c)}
 @media (max-width:1180px){.cpr-pr .pr-side{width:260px}}
+@media (max-width:1360px){.cpr-pr .pr-cap{display:none}}
+@media (max-width:1180px){.cpr-pr .pr-grp+.pr-grp,.cpr-pr .pr-info+.pr-grp{padding-left:8px}.cpr-pr .pr-bar{column-gap:8px}}
 ` })); }
   C.ws.add('piano', {
     mount(el) {
       prCss(); const root = h('div', { class: 'cpr-pr' }); el.append(root);
       let focused = false;
       const neckBox = h('div', { class: 'pr-neck' }), rollBox = h('div', { class: 'pr-roll' }), tabBox = h('div', { class: 'pr-tab' }), listBox = h('div', { style: 'height:240px' });
-      const trs = P().tracks.filter(x => ['melody', 'solo', 'midi'].includes(x.kind)), tsel = U().sel(trs.map(x => [x.id, x.name || t('cpro.k.' + x.kind)]), (melTrack() || {}).id || '', v => { if (C.midi.Rec.on) C.cmd.run('transport.record'); C.sel.track = v; C.sel.clear(); PRoll.mark(); });
+      const trs = P().tracks.filter(x => ['melody', 'solo', 'midi'].includes(x.kind)), tsel = U().sel(trs.map(x => [x.id, x.name || t('cpro.k.' + x.kind)]), (melTrack() || {}).id || '', v => { if (C.midi.Rec.on) C.cmd.run('transport.record'); C.sel.track = v; C.sel.clear(); PRoll.mark(); playPill.sync(); });
       const info = h('div', { class: 'pr-info idle', text: t('cpro.pr.hint') });
       const setInfo = (m, ch, ps) => { if (m == null) { info.className = 'pr-info idle'; info.textContent = C.sel.events().filter(e => e.type === 'note').length + ' ' + t('le.t.notes'); return; }
         if (!ps.length) { info.className = 'pr-info out'; info.textContent = t('cpro.pr.out', { n: PD.theory.name(m) }); return; }
         info.className = 'pr-info'; info.textContent = (ch && ch.s ? t('cpro.pr.at', { n: PD.theory.name(m), s: strLabel(ch.s), f: ch.f }) : PD.theory.name(m)) + '  ·  ' + t('cpro.pr.places', { k: ps.length }) + ': ' + ps.map(p => strLabel(p.s) + p.f).join(' '); };
-      const modeBtn = k => h('button', { type: 'button', 'aria-pressed': String(PRM.mode === k), class: (PRM.mode === k ? 'on' : '') + (k === 'record' ? ' rec' : ''), 'data-mode': k, 'data-tip': t('cpro.pr.m.' + k + 'D'), onclick: () => { PRM.mode = k; savePRM(); seg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.mode === k); b.setAttribute('aria-pressed', String(b.dataset.mode === k)); }); recBtn.classList.toggle('hide', k !== 'record'); if (k === 'record') C.midi.setCfg('mode', 'melody'); else if (C.midi.Rec.on) C.cmd.run('transport.record'); } }, [U().icon(k === 'preview' ? 'eye' : k === 'draw' ? 'pen' : 'rec'), h('span', { text: t('cpro.pr.m.' + k) })]);
+      const modeBtn = k => h('button', { type: 'button', 'aria-pressed': String(PRM.mode === k), class: (PRM.mode === k ? 'on' : '') + (k === 'record' ? ' rec' : ''), 'data-mode': k, 'data-tip': t('cpro.pr.m.' + k + 'D'), onclick: () => { PRM.mode = k; savePRM(); seg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.mode === k); b.setAttribute('aria-pressed', String(b.dataset.mode === k)); }); recBtn.classList.toggle('hide', k !== 'record'); if (k === 'record') C.midi.setCfg('mode', 'melody'); else if (C.midi.Rec.on) C.cmd.run('transport.record'); } }, [U().icon(k === 'preview' ? 'ptr' : k === 'draw' ? 'pen' : 'rec'), h('span', { text: t('cpro.pr.m.' + k) })]);
       const seg = h('div', { class: 'pr-seg', role: 'group' }, ['preview', 'draw', 'record'].map(modeBtn));
       const recBtn = h('button', { class: 'pr-rec' + (PRM.mode === 'record' ? '' : ' hide') + (C.midi.Rec.on ? ' on' : ''), text: C.midi.Rec.on ? t('cpro.pr.recStop') : t('cpro.pr.recGo'), onclick: () => { const M = C.midi; M.setCfg('mode', 'melody'); if (M.Rec.on) { const n = M.Rec.stop(); E().pause(); U().toast((ka() ? 'ჩაიწერა: ' : 'Recorded: ') + n); } else M.Rec.start({ trackId: melTrack()?.id }); recBtn.classList.toggle('on', M.Rec.on); recBtn.textContent = M.Rec.on ? t('cpro.pr.recStop') : t('cpro.pr.recGo'); } });
-      const tg = (k, label) => { const b = h('button', { class: PRM[k] ? 'on' : '', text: label, 'aria-pressed': String(!!PRM[k]), onclick: () => { PRM[k] = !PRM[k]; savePRM(); b.classList.toggle('on', PRM[k]); b.setAttribute('aria-pressed', String(PRM[k])); apply(); } }); return b; };
+      /* a toggle that shows its state: a dot, a tint, aria-pressed */
+      const pill = (k, label, tip, get, set) => { const b = h('button', { type: 'button', class: 'pr-pill', 'data-k': k, 'data-tip': tip || label, 'aria-label': tip || label }, [h('i'), h('span', { text: label })]); b.sync = () => { const on = !!get(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }; b.onclick = () => { set(!get()); b.sync(); }; b.sync(); return b; };
+      const tg = (k, label) => pill(k, label, null, () => PRM[k], v => { PRM[k] = v; savePRM(); apply(); });
       const side = h('aside', { class: 'pr-side' });
-      const apply = () => { neckBox.classList.toggle('hide', focused || !PRM.neck); tabBox.classList.toggle('hide', focused || !PRM.tab); side.classList.toggle('hide', focused || !PRM.side); if (PNeck) PNeck.mark(); };
-      const focus = h('button', { type: 'button', 'aria-pressed': 'false', text: t('cpro.pr.focus'), onclick: () => {
-        focused = !focused; focus.textContent = t(focused ? 'cpro.pr.exitFocus' : 'cpro.pr.focus');
-        focus.setAttribute('aria-pressed', String(focused)); apply();
-      } });
-      const zoom = (k, glyph, factor) => U().btn({ text: glyph, tip: t(k), run: () => PRoll.zoom(factor, E().position()) });
-      const fit = h('button', { type: 'button', text: t('cpro.pr.fitNotes'), onclick: () => {
+      const apply = () => { neckBox.classList.toggle('hide', focused || !PRM.neck); tabBox.classList.toggle('hide', focused || !PRM.tab); side.classList.toggle('hide', focused || !PRM.side); focus.classList.toggle('on', focused); focus.setAttribute('aria-pressed', String(focused)); if (PNeck) PNeck.mark(); };
+      const focus = U().btn({ icon: 'exp', tip: t('cpro.pr.focus'), cls: 'pr-ico', run: () => { focused = !focused; const l = t(focused ? 'cpro.pr.exitFocus' : 'cpro.pr.focus'); focus.setAttribute('data-tip', l); focus.setAttribute('aria-label', l); apply(); } });
+      const zoom = (k, icon, factor) => U().btn({ icon, tip: t(k), cls: 'pr-ico', run: () => PRoll.zoom(factor, E().position()) });
+      const fit = U().btn({ icon: 'zoom', tip: t('cpro.pr.fitNotes'), cls: 'pr-ico', run: () => {
         const notes = pianoNotes(), pos = E().position();
         const a = notes.length ? Math.min(...notes.map(C.ev.s)) : Math.max(0, pos - 2);
         const b = notes.length ? Math.max(...notes.map(C.ev.e)) : a + 8;
         PRoll.fit(a, Math.max(a + .5, b));
         if (notes.length) PRoll.scrollToLane(96 - (Math.min(...notes.map(e => e.m)) + Math.max(...notes.map(e => e.m))) / 2);
       } });
+      fit.classList.add('pr-fit');
       const pitch = U().sel([14, 20, 28, 36].map(v => [v, v + ' px']), PRM.pitchH, v => {
         PRoll.refreshPitch(() => { PRM.pitchH = +v; savePRM(); });
       });
-      pitch.setAttribute('aria-label', t('cpro.pr.pitchSize')); pitch.title = t('cpro.pr.pitchSize');
-      root.append(h('div', { class: 'pr-bar' }, [tsel, U().btn({ cmd: 'track.addMelody', icon: 'plus', tip: t('cpro.k.melody') }), h('span', { class: 'pr-sep' }), seg, recBtn, h('span', { class: 'pr-sep' }), info, h('span', { class: 'sp' }),
-        h('div', { class: 'pr-zoom row' }, [zoom('cpro.pr.zoomOut', '−', 1 / 1.45), zoom('cpro.pr.zoomIn', '+', 1.45), fit, pitch, focus]),
-        h('div', { class: 'row pr-tg' }, [tg('audition', t('cpro.pr.audition')), tg('neck', t('cpro.pr.neck')), tg('tab', t('cpro.pr.tabT')), tg('side', t('cpro.pr.side'))]),
-        U().btn({ text: t('cpro.pr.typing'), cmd: 'midi.typing' })]),
+      pitch.setAttribute('aria-label', t('cpro.pr.pitchSize')); pitch.setAttribute('data-tip', t('cpro.pr.pitchSize'));
+      /* the length of a new note: chosen here, or the last one drawn or stretched */
+      const gcd = (a, b) => b ? gcd(b, a % b) : a, lenText = tk => { const q = tk / (C.PPQ / 4); if (Number.isInteger(q)) { const g = gcd(q, 16); return (q / g) + '/' + (16 / g); } return (tk / C.PPQ).toFixed(2).replace(/\.?0+$/, '') + ' ♩'; };
+      lenSel = h('select', { class: 'pr-len', 'aria-label': t('cpro.pr.len'), 'data-tip': t('cpro.pr.lenD') });
+      lenSel.sync = () => { const cur = PRM.len === 'grid' ? 'grid' : String(Math.round(+PRM.len) || C.PPQ), L = LENS().map(([v, l]) => [String(v), l]); if (!L.some(([v]) => v === cur)) L.push([cur, lenText(+cur)]); lenSel.replaceChildren(...L.map(([v, l]) => h('option', { value: v, text: l }))); lenSel.value = cur; };
+      lenSel.onchange = () => { PRM.len = lenSel.value === 'grid' ? 'grid' : +lenSel.value; savePRM(); lenSel.sync(); };
+      lenSel.sync();
+      /* sound: the track on Play (saved in the project, one Undo step) and a note under the mouse */
+      const playPill = pill('play', t('cpro.pr.play'), t('cpro.pr.playD'), () => { const tr = melTrack(); return !!tr && C.trackSounds(tr, P()); }, v => { const tr = melTrack(); if (tr) S().tx('Track sound', () => S().setTrack(tr.id, { sound: v })); });
+      const audPill = pill('audition', t('cpro.pr.audition'), t('cpro.pr.auditionD'), () => PRM.audition, v => { PRM.audition = v; savePRM(); });
+      const grp = (cls, cap, kids) => h('div', { class: 'pr-grp ' + cls }, (cap ? [h('span', { class: 'pr-cap', text: cap })] : []).concat(kids));
+      root.append(h('div', { class: 'pr-bar' }, [
+        grp('pr-edit', null, [tsel, U().btn({ cmd: 'track.addMelody', icon: 'plus', tip: t('cpro.k.melody'), cls: 'pr-ico' }), h('span', { class: 'pr-sep' }), seg, recBtn, U().btn({ icon: 'key', tip: t('cpro.pr.typing'), cmd: 'midi.typing', cls: 'pr-ico' })]),
+        grp('pr-lens', t('cpro.pr.len'), [lenSel]),
+        info,
+        grp('pr-snd', t('cpro.pr.sound'), [playPill, audPill]),
+        grp('pr-tg', t('cpro.pr.view'), [tg('neck', t('cpro.pr.neck')), tg('tab', t('cpro.pr.tabT')), tg('side', t('cpro.pr.side')), focus])]),
         h('div', { class: 'pr-main' }, [neckBox, rollBox, tabBox]), side);
       const vp = validPanel(), lp = midiPanel('melody'); PPanels = [vp, lp];
       side.append(noteTools(vp), quantPanel(), h('details', {}, [h('summary', { text: t('cpro.pr.midi') }), h('div', {}, [lp])]), h('details', {}, [h('summary', { text: t('cpro.el.title') }), h('div', {}, [listBox])]));
       PNeck = C.neck(neckBox, { height: 138, onPick: (s2, f) => PLink && PLink.fret(s2, f) });
       PLink = melodyLink({ neck: () => PNeck, roll: () => PRoll, info: setInfo });
       PRoll = pianoRoll(rollBox, { onKey: (m, on, v) => PLink.key(m, on, v) });
+      rollBox.append(h('div', { class: 'pr-zoom' }, [zoom('cpro.pr.zoomOut', 'minus', 1 / 1.45), zoom('cpro.pr.zoomIn', 'plus', 1.45), fit, pitch]));   // the grid's own view controls sit on its time ruler
       C.pianoTyping = (m, on) => {
         if (PRM.mode === 'record' || C.midi.Rec.on) return false;
         PLink.key(m, on, 100); return true;
@@ -625,9 +679,10 @@ PD.cpro = PD.cpro || {};
         recBtn.textContent = t(C.midi.Rec.on ? 'cpro.pr.recStop' : 'cpro.pr.recGo');
         tsel.disabled = C.midi.Rec.on;
       }); PTab = tablature(tabBox, PRoll); C.ed.eventList(listBox, { type: 'note' }); this._list = listBox; apply();
+      this._offTrk = S().on(f => { if (f.trk || f.hist) playPill.sync(); });
     },
-    get neck() { return PNeck; },
-    unmount() { this._offRec?.(); C.pianoReveal = C.pianoTyping = null; if (PRoll) PRoll.destroy(); if (PTab) PTab.destroy(); if (PNeck) PNeck.destroy(); if (PLink) PLink.destroy(); PPanels.forEach(p => p._un && p._un()); if (this._list && this._list._un) this._list._un(); PRoll = PTab = PNeck = PLink = null; },
+    get neck() { return PNeck; }, get roll() { return PRoll; },
+    unmount() { this._offRec?.(); this._offTrk?.(); lenSel = null; C.pianoReveal = C.pianoTyping = null; if (PRoll) PRoll.destroy(); if (PTab) PTab.destroy(); if (PNeck) PNeck.destroy(); if (PLink) PLink.destroy(); PPanels.forEach(p => p._un && p._un()); if (this._list && this._list._un) this._list._un(); PRoll = PTab = PNeck = PLink = null; },
     frame(pos) { if (PRoll) PRoll.frame(pos); if (PTab) PTab.frame(pos); if (PLink) PLink.frame(pos); },
     dock(host) { const a = h('div', { style: 'height:calc(100% - 100px)' }), b = h('div'); host.append(a, b); const r = pianoRoll(a, { noDraw: true }), tb = tablature(b, r); dockApi.set(host, { frame: p => { r.frame(p); tb.frame(p); }, unmount: () => { r.destroy(); tb.destroy(); } }); }
   });

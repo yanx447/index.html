@@ -456,7 +456,7 @@ postMessage({id,out,peak:pk,rms:Math.sqrt(sq/Math.max(1,len*ch.length))});};`;
             C.vi.strum(c, st.input, { frets: fr, dir: x.dir, vel: x.vel, acc: x.acc, art: x.art, str: x.str, when, dur: 2.4 });
           });
         });
-      } else if (t.kind === 'midi') {
+      } else if (C.trackSounds ? C.trackSounds(t, Pj) : t.kind === 'midi') {
         C.store.of(t.id).forEach(e => {
           if (e.type !== 'note' || e.muted) return; const s0 = startOf(e, o); if (s0 < seg.p0 || s0 >= seg.p1) return;
           const fixed = e.str && e.fret != null && Math.abs(PD.theory.midi(e.str, e.fret) - e.m) < .5;

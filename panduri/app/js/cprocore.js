@@ -206,6 +206,9 @@ PD.cpro = PD.cpro || {};
     g: { sym: '·↓', ka: 'Ghost დარტყმა', en: 'Ghost stroke', dir: 'down' }, tr: { sym: '≋', ka: 'ტრემოლო', en: 'Tremolo', dir: 'down' },
     s: { sym: '↓¹', ka: 'ერთ სიმზე', en: 'Single string', dir: 'down' }, c: { sym: '✳', ka: 'სხვა არტიკულაცია', en: 'Custom articulation', dir: 'down' }
   };
+  /** does a note track sound on Play? MIDI always; a melody or solo track when the owner says so (track.sound),
+      by default only in a project without a recording — over a recording its notes are the silent teaching chart */
+  C.trackSounds = (t, Pj) => t.kind === 'midi' || ((t.kind === 'melody' || t.kind === 'solo') && (t.sound != null ? !!t.sound : !((Pj || C.store.P || {}).events || []).some(e => e.type === 'audio')));
   C.guideKinds = ['d', 'u', 'D', 'U'];
   C.guideEvent = (trackId, s, k) => ({
     type: 'rhythm', trackId, tb: 'abs', s: Math.round(s * 1000) / 1000, d: .12, k, guide: true
