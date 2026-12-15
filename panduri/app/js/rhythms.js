@@ -62,7 +62,7 @@ PD.i18n.add({
 
 PD.rhythmsUI = (() => {
   const h = PD.h, C = PD.curriculum, LS = PD.lessons;
-  const RED = '#e2574c', BLUE = '#5b9bd5';
+  const RED = '#e2574c', BLUE = '#d9b074';   // BLUE: the ordinary stroke, gold since 1.1.26 (owner: no blue)
   function strokeMark(s) {
     const arrow = s.direction === 'down' ? '↓' : '↑';
     const finger = s.rightFinger === 'index' ? '^' : s.rightFinger === 'thumb' ? 'T' : '';

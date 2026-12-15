@@ -85,7 +85,7 @@ PD.tips = (() => {
     const done = {};
     frets.forEach((f, k) => {
       const st = k + 1;
-      if (f <= 0) { s += '<g' + (extra || '') + '><circle cx="' + (N.x0 - 14) + '" cy="' + N.sy[st] + '" r="7.5" fill="#F4F2EE"/><text x="' + (N.x0 - 14) + '" y="' + (N.sy[st] + .5) + '" class="tp-fi" fill="#121317">0</text></g>'; return; }
+      if (f <= 0) { s += '<g' + (extra || '') + '><circle cx="' + (N.x0 - 14) + '" cy="' + N.sy[st] + '" r="7.5" fill="#F4F2EE"/><text x="' + (N.x0 - 14) + '" y="' + (N.sy[st] + .5) + '" class="tp-fi" fill="#151413">0</text></g>'; return; }
       const key = fingers[k] + ':' + f, g = groups[key];
       if (g && g.length > 1) { if (done[key]) return; done[key] = 1; const ys = g.map(q => N.sy[q]), y0 = Math.min(...ys), y1 = Math.max(...ys), x = N.contact(f); s += '<g' + (extra || '') + '><rect x="' + (x - 9) + '" y="' + (y0 - 10) + '" width="18" height="' + (y1 - y0 + 20) + '" rx="9" fill="' + fcol(fingers[k]) + '" stroke="rgba(255,255,255,.6)" stroke-width="1.4"/><text x="' + x + '" y="' + ((y0 + y1) / 2 + .5) + '" class="tp-fi">' + fingers[k] + '</text></g>'; return; }
       s += finger(N.contact(f), N.sy[st], fingers[k], 10, extra);
@@ -115,7 +115,7 @@ PD.tips = (() => {
     /** barre: one finger flat over two strings (Dm on the teacher's chart) */
     barre() {
       const d = sh('Dm') || { frets: [0, 1, 1], fingers: [0, 1, 1] }, N = neck(4, 320, { dots: false }), x = N.contact(1), y0 = N.sy[3], y1 = N.sy[2];
-      let s = N.s + '<circle cx="' + (N.x0 - 14) + '" cy="' + N.sy[1] + '" r="7.5" fill="#F4F2EE"/><text x="' + (N.x0 - 14) + '" y="' + (N.sy[1] + .5) + '" class="tp-fi" fill="#121317">0</text>';
+      let s = N.s + '<circle cx="' + (N.x0 - 14) + '" cy="' + N.sy[1] + '" r="7.5" fill="#F4F2EE"/><text x="' + (N.x0 - 14) + '" y="' + (N.sy[1] + .5) + '" class="tp-fi" fill="#151413">0</text>';
       s += '<rect x="' + (x - 9) + '" y="' + (y0 - 10) + '" width="18" rx="9" height="' + (y1 - y0 + 20) + '" fill="' + fcol(1) + '" stroke="rgba(255,255,255,.6)" stroke-width="1.4">' + (M() ? '<animate attributeName="height" values="20;20;' + (y1 - y0 + 20) + ';' + (y1 - y0 + 20) + ';20" keyTimes="0;.15;.4;.85;1" dur="3s" repeatCount="indefinite"/>' : '') + '</rect>';
       s += '<text x="' + x + '" y="' + (y0 + .5) + '" class="tp-fi">1</text><text x="' + (N.x1 - 4) + '" y="16" class="tp-cap" text-anchor="end">Dm · ' + d.frets.join('-') + '</text>';
       return svg(320, 120, s);
@@ -159,7 +159,7 @@ PD.tips = (() => {
     /** the 12th fret: the same note an octave higher */
     octave() {
       const N = neck(12, 320, { nums: true }); let s = N.s;
-      s += '<g>' + turn(0, 2, 2.6) + '<circle cx="' + (N.x0 - 14) + '" cy="' + N.sy[1] + '" r="9" fill="#F4F2EE"/><text x="' + (N.x0 - 14) + '" y="' + (N.sy[1] + .5) + '" class="tp-fi" fill="#121317">0</text><text x="60" y="14" class="tp-cap" fill="#FFE2BA">A3</text></g>';
+      s += '<g>' + turn(0, 2, 2.6) + '<circle cx="' + (N.x0 - 14) + '" cy="' + N.sy[1] + '" r="9" fill="#F4F2EE"/><text x="' + (N.x0 - 14) + '" y="' + (N.sy[1] + .5) + '" class="tp-fi" fill="#151413">0</text><text x="60" y="14" class="tp-cap" fill="#FFE2BA">A3</text></g>';
       s += '<g opacity="' + (M() ? 0 : 1) + '">' + turn(1, 2, 2.6) + finger(N.contact(12), N.sy[1], 1, 9) + '<text x="' + N.x1 + '" y="14" class="tp-cap" text-anchor="end" fill="#FFE2BA">A4 = A3 × 2</text></g>';
       return svg(320, 120, s);
     },
@@ -373,7 +373,7 @@ PD.tips = (() => {
       let s = '';
       ys.forEach((y, i) => { s += '<line x1="40" y1="' + y + '" x2="300" y2="' + y + '" stroke="rgba(255,240,228,.35)" stroke-width="1.6"/><circle cx="20" cy="' + y + '" r="9.5" fill="#100E0D" stroke="' + lab[i][1] + '" stroke-width="1.5"/><text x="20" y="' + (y + .5) + '" class="tp-lab" fill="' + lab[i][1] + '">' + lab[i][0] + '</text>'; });
       s += '<line x1="70" y1="22" x2="70" y2="98" stroke="' + HL + '" stroke-width="2.4"/>';
-      s += '<defs><clipPath id="tptabclip"><rect x="34" y="20" width="268" height="80"/></clipPath></defs><g clip-path="url(#tptabclip)"><g>' + (M() ? '<animateTransform attributeName="transform" type="translate" values="0 0;-240 0" dur="' + d + 's" repeatCount="indefinite"/>' : '') + notes.concat(notes.map(([st, f, k]) => [st, f, k + 5])).map(([st, f, k]) => '<rect x="' + (90 + k * 48 - 11) + '" y="' + (ys[st] - 11) + '" width="22" height="22" rx="6" fill="' + lab[st][1] + '"/><text x="' + (90 + k * 48) + '" y="' + (ys[st] + .5) + '" class="tp-fi" fill="#121317">' + f + '</text>').join('') + '</g></g>';
+      s += '<defs><clipPath id="tptabclip"><rect x="34" y="20" width="268" height="80"/></clipPath></defs><g clip-path="url(#tptabclip)"><g>' + (M() ? '<animateTransform attributeName="transform" type="translate" values="0 0;-240 0" dur="' + d + 's" repeatCount="indefinite"/>' : '') + notes.concat(notes.map(([st, f, k]) => [st, f, k + 5])).map(([st, f, k]) => '<rect x="' + (90 + k * 48 - 11) + '" y="' + (ys[st] - 11) + '" width="22" height="22" rx="6" fill="' + lab[st][1] + '"/><text x="' + (90 + k * 48) + '" y="' + (ys[st] + .5) + '" class="tp-fi" fill="#151413">' + f + '</text>').join('') + '</g></g>';
       s += '<rect x="0" y="20" width="32" height="80" fill="none"/><text x="160" y="114" class="tp-cap">' + L(['ხაზი = სიმი · ციფრი = ლადი · 0 = ღია სიმი', 'line = string · number = fret · 0 = open']) + '</text>';
       return svg(320, 124, s);
     },
@@ -391,7 +391,7 @@ PD.tips = (() => {
     },
     chordwhat() {
       const d = 6, nn = [['E', C.sE, 30], ['C♯', C.sC, 56], ['A', C.sA, 82]]; let s = '';
-      nn.forEach(([l, c, y], i) => { const k = 2 - i; s += '<g opacity="' + (M() ? 0 : 1) + '">' + (M() ? '<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;' + (k * .15).toFixed(2) + ';' + (k * .15 + .03).toFixed(2) + ';.92;1" dur="' + d + 's" repeatCount="indefinite"/>' : '') + '<circle cx="110" cy="' + y + '" r="12" fill="' + c + '"/><text x="110" y="' + (y + .5) + '" class="tp-lab" fill="#121317">' + l + '</text></g>'; });
+      nn.forEach(([l, c, y], i) => { const k = 2 - i; s += '<g opacity="' + (M() ? 0 : 1) + '">' + (M() ? '<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;' + (k * .15).toFixed(2) + ';' + (k * .15 + .03).toFixed(2) + ';.92;1" dur="' + d + 's" repeatCount="indefinite"/>' : '') + '<circle cx="110" cy="' + y + '" r="12" fill="' + c + '"/><text x="110" y="' + (y + .5) + '" class="tp-lab" fill="#151413">' + l + '</text></g>'; });
       s += '<g opacity="' + (M() ? 0 : 1) + '">' + (M() ? '<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.5;.53;.92;1" dur="' + d + 's" repeatCount="indefinite"/>' : '') + '<path d="M132 22 Q150 56 132 90" fill="none" stroke="' + HL + '" stroke-width="2.4"/><text x="210" y="50" class="tp-big" fill="' + HL + '">= A</text><text x="210" y="74" class="tp-cap">' + L(['მაჟორული აკორდი', 'major chord']) + '</text></g>';
       s += '<text x="160" y="108" class="tp-cap">' + L(['აკორდი = რამდენიმე ნოტი ერთად', 'A chord = several notes together']) + '</text>';
       return svg(320, 118, s);
@@ -415,12 +415,12 @@ PD.tips = (() => {
     },
     transpose() {
       const N = neck(5, 320, { dots: false, nums: true, labels: false }), steps = [[0, 'A'], [2, 'B'], [3, 'C']], n = 3, d = 7.5; let s = N.s;
-      steps.forEach(([f, nm], i) => { const x = f ? N.contact(f) : N.x0 - 14; s += '<g opacity="' + (M() ? 0 : i === 0 ? 1 : 0) + '">' + turn(i, n, d) + (f ? '<rect x="' + (x - 9) + '" y="' + (N.sy[3] - 10) + '" width="18" height="' + (N.sy[1] - N.sy[3] + 20) + '" rx="9" fill="' + fcol(1) + '" stroke="rgba(255,255,255,.6)" stroke-width="1.4"/><text x="' + x + '" y="' + (N.sy[2] + .5) + '" class="tp-fi">1</text>' : [1, 2, 3].map(k => '<circle cx="' + x + '" cy="' + N.sy[k] + '" r="7.5" fill="#F4F2EE"/><text x="' + x + '" y="' + (N.sy[k] + .5) + '" class="tp-fi" fill="#121317">0</text>').join('')) + '<text x="' + (N.x1 - 6) + '" y="10" class="tp-cap" text-anchor="end" fill="' + HL + '">' + (f ? f + ' ' + L(['ლადი', 'fret']) + ' → ' : L(['ღია', 'open']) + ' → ') + nm + '</text></g>'; });
+      steps.forEach(([f, nm], i) => { const x = f ? N.contact(f) : N.x0 - 14; s += '<g opacity="' + (M() ? 0 : i === 0 ? 1 : 0) + '">' + turn(i, n, d) + (f ? '<rect x="' + (x - 9) + '" y="' + (N.sy[3] - 10) + '" width="18" height="' + (N.sy[1] - N.sy[3] + 20) + '" rx="9" fill="' + fcol(1) + '" stroke="rgba(255,255,255,.6)" stroke-width="1.4"/><text x="' + x + '" y="' + (N.sy[2] + .5) + '" class="tp-fi">1</text>' : [1, 2, 3].map(k => '<circle cx="' + x + '" cy="' + N.sy[k] + '" r="7.5" fill="#F4F2EE"/><text x="' + x + '" y="' + (N.sy[k] + .5) + '" class="tp-fi" fill="#151413">0</text>').join('')) + '<text x="' + (N.x1 - 6) + '" y="10" class="tp-cap" text-anchor="end" fill="' + HL + '">' + (f ? f + ' ' + L(['ლადი', 'fret']) + ' → ' : L(['ღია', 'open']) + ' → ') + nm + '</text></g>'; });
       return svg(320, 120, s);
     },
     inversion() {
       const d = 7.5, orders = [['A', 'C♯', 'E'], ['C♯', 'E', 'A'], ['E', 'A', 'C♯']], col = { A: C.sA, 'C♯': C.sC, E: C.sE }, nm = [['ძირითადი', 'Root position'], ['1-ლი მიქცევა', '1st inversion'], ['მე-2 მიქცევა', '2nd inversion']]; let s = '';
-      orders.forEach((o, i) => { s += '<g opacity="' + (M() ? 0 : i === 0 ? 1 : 0) + '">' + turn(i, 3, d) + o.map((l, k) => '<circle cx="160" cy="' + (88 - k * 28) + '" r="13" fill="' + col[l] + '"/><text x="160" y="' + (88 - k * 28 + .5) + '" class="tp-lab" fill="#121317">' + l + '</text>').join('') + '<text x="250" y="60" class="tp-cap" fill="' + HL + '">' + L(nm[i]) + '</text><text x="70" y="60" class="tp-cap">' + L(['ქვემოთ: ', 'bottom: ']) + o[0] + '</text></g>'; });
+      orders.forEach((o, i) => { s += '<g opacity="' + (M() ? 0 : i === 0 ? 1 : 0) + '">' + turn(i, 3, d) + o.map((l, k) => '<circle cx="160" cy="' + (88 - k * 28) + '" r="13" fill="' + col[l] + '"/><text x="160" y="' + (88 - k * 28 + .5) + '" class="tp-lab" fill="#151413">' + l + '</text>').join('') + '<text x="250" y="60" class="tp-cap" fill="' + HL + '">' + L(nm[i]) + '</text><text x="70" y="60" class="tp-cap">' + L(['ქვემოთ: ', 'bottom: ']) + o[0] + '</text></g>'; });
       return svg(320, 110, s);
     }
   });

@@ -48,7 +48,7 @@ PD.fig = (() => {
   /* ---------------- palette ---------------- */
   const K = {
     skin: '#DDAA84', skin2: '#C38E69', skinHi: '#EBC2A0', nail: '#F1D3C1', nailE: '#C99A82', crease: 'rgba(120,70,45,.45)',
-    hair: '#2A1C14', top: '#33454F', top2: '#26353D', topHi: '#3E5360', pants: '#3B3631', pants2: '#2D2925', shoe: '#1D1612', sole: '#0E0B09',
+    hair: '#2A1C14', top: '#2E2B28', top2: '#23211F', topHi: '#423D37', pants: '#3B3631', pants2: '#2D2925', shoe: '#1D1612', sole: '#0E0B09',
     chair: '#7B4F30', chair2: '#5C3A22', chairHi: '#93633F', floor: 'rgba(255,240,228,.10)',
     spruce: '#EED6A6', spruce2: '#D8B47C', edge: '#7E4E2C', neck: '#8A5532', board: '#6A3720', fret: '#E6DCC6', dot: '#F2CE3A', hole: '#160C07', ring: '#5B3420', bridge: '#F2E6CC', metal: '#BFC3C7', str: '#F4EEE4',
     ok: '#8EF0B4', bad: '#FF7A6B', ink: '#F4EFE9', dim: 'rgba(255,240,228,.55)'

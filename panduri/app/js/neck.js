@@ -203,7 +203,7 @@ PD.Neck = function (canvas, opt) {
 
   /* ---------------- teaching state ---------------- */
   const fcol = fi => PD.fingers.on && fi ? PD.fingers.color(fi) : '#ECE9E3';
-  const fink = fi => PD.fingers.on && fi ? PD.fingers.ink(fi) : '#121317';
+  const fink = fi => PD.fingers.on && fi ? PD.fingers.ink(fi) : '#151413';
   /** notes: [{s, f, fi}] — the place(s) to press now; next: the following step (ghosted) */
   let sig = '';
   function setTarget(notes, next) {
@@ -357,7 +357,7 @@ PD.Neck = function (canvas, opt) {
     // open string: a "0" tag at the nut
     Object.keys(openGlow).forEach(k => { if (!/^\d$/.test(k)) return; const og = openGlow[k]; const a = og > 0 ? 1 : Math.max(0, 1 - (t + og) / 420); if (a <= 0) { if (og < 0) delete openGlow[k]; return; }
       const s = +k, x = X(0) + side * (lr + 5), y = Y(s, 0), r = lr + 1;
-      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#F4F2EE'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#121317'; ctx.font = '700 ' + Math.round(r * 1.1) + 'px ' + FONT; txt('0', x, y + .5); ctx.restore(); });
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#F4F2EE'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#151413'; ctx.font = '700 ' + Math.round(r * 1.1) + 'px ' + FONT; txt('0', x, y + .5); ctx.restore(); });
     ghosts.forEach(drawGhost);
     markers = markers.filter(m => drawMarker(m, t));
     if (callout) drawCallout(callout, t);

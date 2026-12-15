@@ -285,13 +285,13 @@ PD.records = (() => {
     acharuli_master: 'ა', khorumi_master: 'ხ', mtiuluri_master: 'მ', kazbeguri_master: 'ყ', top_10: '10', level_5: '5', level_10: '10', level_20: '20', stars_50: '50', week_champ: '7', month_champ: '30' };
   const glyphOf = id => GLYPH[id] || GLYPH[{ streak_30: 'streak_7', streak_100: 'streak_7', combo_100: 'combo_50', khorumi_master: 'acharuli_master', mtiuluri_master: 'acharuli_master',
     kazbeguri_master: 'acharuli_master', level_10: 'level_5', level_20: 'level_5' }[id]] || GLYPH.first_record;
-  const PAL = { common: ['#7A4A2A', '#E3A673', '#C47F4E', '#2A1A10'], rare: ['#5D6570', '#EEF1F5', '#AEB6C1', '#1B1E23'], epic: ['#8A6224', '#F7DA8B', '#D4A548', '#2A1F0C'], legendary: ['#6B2A1E', '#FFE7A3', '#E9B95A', '#1D0E0A'] };
+  const PAL = { common: ['#7A4A2A', '#E3A673', '#C47F4E', '#2A1A10'], rare: ['#5D6570', '#EEF1F5', '#AEB6C1', '#201F1E'], epic: ['#8A6224', '#F7DA8B', '#D4A548', '#2A1F0C'], legendary: ['#6B2A1E', '#FFE7A3', '#E9B95A', '#1D0E0A'] };
   let mid = 0;
   /** a medal: a hexagon with a double rim in the rarity's metal, the medal's own glyph, and a small mark. Locked: dark, with a lock */
   function medal(id, rarity, earned, size) {
     const p = PAL[rarity] || PAL.common, k = 'rkm' + (++mid), s = size || 64, mark = MARK[id];
     const hex = r => { const pts = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i - Math.PI / 2; pts.push((24 + r * Math.cos(a)).toFixed(2) + ',' + (25 + r * Math.sin(a)).toFixed(2)); } return pts.join(' '); };
-    if (!earned) return '<svg viewBox="0 0 48 50" width="' + s + '" height="' + Math.round(s * 50 / 48) + '" class="rk-medal off" aria-hidden="true"><polygon points="' + hex(22) + '" fill="#18181B" stroke="#3F3F46" stroke-width="1.6"/><polygon points="' + hex(17.5) + '" fill="none" stroke="#2E2E33" stroke-width="1"/>'
+    if (!earned) return '<svg viewBox="0 0 48 50" width="' + s + '" height="' + Math.round(s * 50 / 48) + '" class="rk-medal off" aria-hidden="true"><polygon points="' + hex(22) + '" fill="#18181B" stroke="#3F3F46" stroke-width="1.6"/><polygon points="' + hex(17.5) + '" fill="none" stroke="#31302F" stroke-width="1"/>'
       + glyphOf(id).map(d => '<path d="' + d + '" transform="translate(4.8 5.6) scale(.8)" fill="none" stroke="#3F3F46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>').join('')
       + '<g transform="translate(31 33)"><circle cx="6" cy="6" r="7" fill="#18181B" stroke="#52525B" stroke-width="1"/><path d="M3.4 5.6h5.2v4.2H3.4zM4.5 5.6V4.4a1.5 1.5 0 0 1 3 0v1.2" fill="none" stroke="#A1A1AA" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
     const leg = rarity === 'legendary';
@@ -838,7 +838,7 @@ PD.records = (() => {
 .rk-ped{width:100%;display:grid;place-items:center;border-radius:16px 16px 6px 6px;margin-top:8px;transform-origin:bottom}
 .rk-ped b{font:800 44px/1 var(--f-display);font-variant-numeric:tabular-nums}
 .rk-pcol.p1 .rk-ped{height:132px;background:linear-gradient(180deg,#3A2E1A,#1D170F);box-shadow:inset 0 1px 0 rgba(233,196,106,.35)}.rk-pcol.p1 .rk-ped b{color:var(--rk-gold)}
-.rk-pcol.p2 .rk-ped{height:100px;background:linear-gradient(180deg,#2A2C31,#16171A);box-shadow:inset 0 1px 0 rgba(201,206,214,.28)}.rk-pcol.p2 .rk-ped b{color:var(--rk-silver)}
+.rk-pcol.p2 .rk-ped{height:100px;background:linear-gradient(180deg,#2E2D2C,#16171A);box-shadow:inset 0 1px 0 rgba(201,206,214,.28)}.rk-pcol.p2 .rk-ped b{color:var(--rk-silver)}
 .rk-pcol.p3 .rk-ped{height:78px;background:linear-gradient(180deg,#33241A,#1A120D);box-shadow:inset 0 1px 0 rgba(192,129,84,.3)}.rk-pcol.p3 .rk-ped b{color:var(--rk-bronze)}
 .rk-pcol.me .rk-pname{color:var(--rk-cu2)}
 /* the list */

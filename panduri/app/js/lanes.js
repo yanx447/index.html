@@ -465,7 +465,7 @@ PD.Lanes = function (canvas, opt) {
       const w = Math.max(38, Math.min(Math.abs(X(st.t + st.d) - x), G.ppb * 1.5));
       const left = self.mirror ? x - w : x, active = now + 1e-6 >= st.t && now < st.t + st.d;
       ctx.save(); ctx.globalAlpha = st.t + st.d <= now ? .45 : 1;
-      ctx.fillStyle = active ? '#ECC098' : '#27222C'; ctx.strokeStyle = active ? '#FFF1DB' : '#8C78A8';
+      ctx.fillStyle = active ? '#ECC098' : '#282726'; ctx.strokeStyle = active ? '#FFF1DB' : '#8C78A8';
       ctx.beginPath(); ctx.roundRect(left, y - 11, w, 22, 5); ctx.fill(); ctx.stroke();
       text(TH.name(TH.midi(n.s, n.f)) + (w >= 77 ? ' · ' + TH.stringName(n.s) + n.f : ''), left + w / 2, y, 11, active ? '#20150D' : '#F3EBF7', 700); ctx.restore();
     });

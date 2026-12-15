@@ -159,9 +159,9 @@ PD.games = (() => {
   /* ---------- art: one small picture per game (copper on charcoal) ---------- */
   // Small, self-contained screen prints. Keep the motif inside the central square for phone crops.
   const inks = {
-    rush: ['#ffb764','#632c21'], rhythm: ['#ff886e','#672538'], memory: ['#bfabff','#3c3073'],
-    hunt: ['#72e5ce','#155051'], chord: ['#ffd27b','#69421b'], song: ['#80c9ff','#1c4269'],
-    band: ['#ff9cc9','#692c52'], arena: ['#b4df89','#31553e']
+    rush: ['#F2C27A','#4A3218'], rhythm: ['#E9B16E','#46281A'], memory: ['#F6E2BC','#352C1F'],   // black, gold and white (owner, 2026-12-15)
+    hunt: ['#E8C98E','#3A2E18'], chord: ['#FFD58A','#4B3416'], song: ['#FFF1D8','#2F2A21'],
+    band: ['#EDBB8A','#47301E'], arena: ['#E6CB82','#3D3318']
   };
   const glyph = {
     rush: '<path d="M116 40v96m44-96v96m44-96v96" stroke-width="2" opacity=".52"/><path d="M100 127h120" stroke-width="3"/><path d="M105 110h22m22-41h22m22 21h22" stroke-width="16"/><path d="M116 61v27m44-52v13m44-12v30" stroke-width="5" opacity=".56"/>',
@@ -169,12 +169,12 @@ PD.games = (() => {
     memory: '<path d="M100 114q25-76 60-24t60-24" stroke-width="3" stroke-dasharray="4 8"/><path d="M133 106V60l55-11v48m-55-24 55-11"/><g fill="currentColor" stroke="none"><ellipse cx="120" cy="110" rx="17" ry="13"/><ellipse cx="175" cy="101" rx="17" ry="13"/></g>',
     hunt: '<path d="M64 70h192M64 90h192M64 110h192M100 62v56m42-56v56m36-56v56m32-56v56" stroke-width="2.4" opacity=".64"/><circle cx="160" cy="90" r="39" stroke-width="4" stroke-dasharray="48 13.26"/><circle cx="160" cy="90" r="11" fill="currentColor"/>',
     chord: '<path d="M108 50h104M108 90h104m-104 40h104m-90-90v100m38-100v100m38-100v100" stroke-width="3" opacity=".68"/><g fill="currentColor"><circle cx="122" cy="109" r="9"/><circle cx="160" cy="69" r="9"/><circle cx="198" cy="109" r="9"/></g>',
-    song: '<circle cx="160" cy="90" r="51" stroke-width="3"/><circle cx="160" cy="90" r="42" stroke-dasharray="64 68" opacity=".65" stroke-width="3"/><circle cx="160" cy="90" r="28" fill="currentColor"/><path d="M154 77v26l20-13z" fill="#162034" stroke="none"/>',
+    song: '<circle cx="160" cy="90" r="51" stroke-width="3"/><circle cx="160" cy="90" r="42" stroke-dasharray="64 68" opacity=".65" stroke-width="3"/><circle cx="160" cy="90" r="28" fill="currentColor"/><path d="M154 77v26l20-13z" fill="#2A2116" stroke="none"/>',
     band: '<path d="M110 101V83a50 50 0 0 1 100 0v18"/><path d="M118 92v26m84-26v26" stroke-width="20"/><path d="M141 95v15m13-34v50m13-40v30m13-23v16" stroke-width="6"/>',
     arena: '<path d="M132 47h56v26q0 27-28 36-28-9-28-36zM132 58h-21q0 29 27 31m50-31h21q0 29-27 31m-22 20v20m-20 4h40"/><path d="M160 60l4 8 10 2-7 7 2 9-9-5-9 5 2-9-7-7 10-2z" fill="currentColor" stroke="none"/>'
   };
   const ART = Object.fromEntries(Object.keys(inks).map(g => [g, () =>
-    '<svg class="gm-art-svg" style="color:' + inks[g][0] + ';background:radial-gradient(ellipse at 50% 50%,' + inks[g][1] + ',#101118 85%)" viewBox="0 0 320 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' +
+    '<svg class="gm-art-svg" style="color:' + inks[g][0] + ';background:radial-gradient(ellipse at 50% 50%,' + inks[g][1] + ',#0A0A09 85%)" viewBox="0 0 320 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' +
     '<g fill="none" stroke="currentColor">' + Array.from({length: 9}, (_, i) => '<ellipse cx="160" cy="90" rx="' + (76+i*14) + '" ry="' + (68+i*4) + '" transform="rotate(' + (i*3-26) + ' 160 90)" opacity="' + (.22-i*.019) + '"/>').join('') +
     '<path d="M75 54h14m-7-7v14m147 54h18m-9-9v18M62 112h6m-3-3v6m144-77h7m-3-3v6" stroke-width="2" opacity=".75"/><g stroke-width="8" stroke-linecap="round" stroke-linejoin="round">' + glyph[g] + '</g></g></svg>']));
   const landscape = '<svg viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" class="gm-land">' +
@@ -184,9 +184,9 @@ PD.games = (() => {
     '<path fill="#ffc483" d="m494 93 66-58 56 32-52-17 9 17-17-10-16 18 3-14z"/>' +
     '<path fill="#85464a" d="M0 115L124 94l102 30 81-37 75 58 44-12 34 10 110-54 29 12 41-38v157H0Z"/>' +
     '<path fill="#472d3d" d="m0 70 238 87 77-34 133 43 73-14 56-32 63-8v108H0Z"/>' +
-    '<path fill="#241e2a" d="M0 123l236 26 84 26 80 11 91-18 39-1 110-30v83H0Z"/>' +
-    '<path fill="#13131b" d="M0 133l219 27 171 52 250-44v52H0Z"/>' +
-    '<path fill="#241e2a" d="M540 169l4-55 9-4 10 4 3 47h7l1-32 6-4 6 4 2 30z"/><path stroke="#f8c983" stroke-width="3" d="M553 120v6m27 8v5"/>' +
+    '<path fill="#252423" d="M0 123l236 26 84 26 80 11 91-18 39-1 110-30v83H0Z"/>' +
+    '<path fill="#171615" d="M0 133l219 27 171 52 250-44v52H0Z"/>' +
+    '<path fill="#252423" d="M540 169l4-55 9-4 10 4 3 47h7l1-32 6-4 6 4 2 30z"/><path stroke="#f8c983" stroke-width="3" d="M553 120v6m27 8v5"/>' +
     '<path d="M391 66q8-2 12 3 3-7 12-7m-38 18q5-2 9 2 3-5 8-5m32-26q5-2 9 2 3-5 8-5" fill="none" stroke="#713a33" stroke-width="2"/></svg>';
   const ORDER = ['rush', 'rhythm', 'memory', 'hunt', 'chord', 'song', 'band', 'arena'];
   const STAR = on => '<svg viewBox="0 0 24 24" class="gm-star' + (on ? ' on' : '') + '" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.4L12 17.2l-5.8 3.1 1.2-6.4L2.6 9.4l6.5-.8z"/></svg>';
@@ -253,7 +253,7 @@ PD.games = (() => {
 .gm-head p{margin:6px 0 0;color:var(--gm-tx2);max-width:56ch}
 .gm-ib{flex:none;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--gm-el);color:var(--gm-tx);border:1px solid var(--gm-line);cursor:pointer;transition:transform var(--d-press) var(--ease-out),background-color var(--d-micro)}
 .gm-ib:active{transform:scale(.92)}.gm-ib:hover{background:#2a221b}
-.gm-card{position:relative;border-radius:20px;background:#15151a;border:1px solid var(--gm-line);min-width:0}
+.gm-card{position:relative;border-radius:20px;background:#181716;border:1px solid var(--gm-line);min-width:0}
 .gm-player{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:18px;background:radial-gradient(130% 140% at 0% 0%,rgba(197,138,82,.2),transparent 58%),linear-gradient(180deg,#1b1612,#110e0c)}
 .gm-badge{position:relative;width:64px;height:64px}.gm-badge svg{width:64px;height:64px}
 .gm-player b{font-size:var(--t-title2);display:block}.gm-player small{color:var(--gm-tx2)}
@@ -410,7 +410,7 @@ html.gm-on .sm-fab{display:none!important}
 .gm-nsbar u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--gm-tx);text-decoration:none}
 .gm-rrows div{align-items:baseline}.gm-rrows span{flex:1 1 auto;min-width:0}.gm-rrows b{flex:0 0 auto;text-align:end}
 /* Game library */
-.gm { --gm-tx2:#c0bbc0; --gm-line:#ffffff19; --gm-line2:#ffffff36; --gm-el:#202026; --gm-cu2:#ffca8e; color:var(--gm-tx) }
+.gm { --gm-tx2:#C2BEB8; --gm-line:#ffffff19; --gm-line2:#ffffff36; --gm-el:#1E1D1B; --gm-cu2:#ffca8e; color:var(--gm-tx) }
 .gm [hidden] { display:none }
 .gm button:focus-visible,.gm summary:focus-visible { outline:3px solid var(--ink,#ffc483); outline-offset:2px }
 .gm-hub { grid-template-columns:minmax(0,1fr); gap:20px }
@@ -421,11 +421,11 @@ html.gm-on .sm-fab{display:none!important}
 .gm-head .rk-hub small,.gm-head .rk-chev { display:none }
 .gm-row2 { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:12px }
 .gm-row2 > :only-child { grid-column:1/-1 }
-.gm-daily { isolation:isolate; overflow:hidden; grid-template-columns:minmax(0,1fr) auto; padding:clamp(18px,2vw,28px); border-color:#ffbd752e; background:#241c29 }
+.gm-daily { isolation:isolate; overflow:hidden; grid-template-columns:minmax(0,1fr) auto; padding:clamp(18px,2vw,28px); border-color:#ffbd752e; background:#242322 }
 .gm-sky,.gm-sky::after { position:absolute; inset:0; z-index:-1 }
 .gm-sky { overflow:hidden; background:linear-gradient(160deg,#462639,#ae4641 58%,#feb368) }
 .gm-land { mask-image:linear-gradient(90deg,transparent,#000 30%); position:absolute; height:100%; width:min(100%,700px); right:0; top:0 }
-.gm-sky::after { content:''; z-index:0; background:linear-gradient(90deg,#201a28 4%,#241b28ed 32%,transparent 73%) }
+.gm-sky::after { content:''; z-index:0; background:linear-gradient(90deg,#222120 4%,#241b28ed 32%,transparent 73%) }
 .gm-mission { text-shadow:0 1px 6px #241122; min-width:0 }
 .gm-mission .gm-k { color:#ffcc94; letter-spacing:.06em }
 .gm-mission b { margin:6px 0 3px; font:750 clamp(20px,2vw,29px)/1.2 var(--f-display) }
@@ -441,7 +441,7 @@ html.gm-on .sm-fab{display:none!important}
 .gm-cards { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px }
 .gm-tile { isolation:isolate; transition:border-color .2s; min-width:0 }
 .gm-gc { height:100%; width:100%; background:none; border:none; border-radius:inherit; box-shadow:none }
-.gm-gc .gm-art { display:block; aspect-ratio:2.2; flex:none; background:#141419 }
+.gm-gc .gm-art { display:block; aspect-ratio:2.2; flex:none; background:#171615 }
 .gm-gc-b { flex:auto; align-content:start; grid-template-rows:auto 1fr auto; width:100%; gap:5px; padding:14px }
 .gm-gc-b b { line-height:1.35; font-size:clamp(16px,1.2vw,19px) }
 .gm-gc-b small { font-size:13px }
@@ -449,16 +449,16 @@ html.gm-on .sm-fab{display:none!important}
 .gm-gc-f .gm-n { font:600 12px var(--f-ui); display:flex; align-items:center; gap:4px; color:#d9d4d9 }
 .gm-gc-f .gm-star { display:block; width:14px; height:14px }
 .gm-gc-f .tp-src,.gm-song .tp-src { white-space:normal; line-height:1.4; overflow-wrap:anywhere }
-.gm-fav { position:absolute; top:4px; right:4px; width:44px; height:44px; background:radial-gradient(circle, #0c0c14a8 52%,transparent 55%); border:0; color:#ffffffcc; border-radius:50%; display:grid; place-items:center; cursor:pointer }
+.gm-fav { position:absolute; top:4px; right:4px; width:44px; height:44px; background:radial-gradient(circle, #100f0ea8 52%,transparent 55%); border:0; color:#ffffffcc; border-radius:50%; display:grid; place-items:center; cursor:pointer }
 .gm-fav[aria-pressed=true] { color:var(--ink) }
 .gm-fav[aria-pressed=true] svg { fill:currentColor }
-.gm-player { background:linear-gradient(120deg,#262126,#131318); grid-template-columns:auto minmax(0,1fr) minmax(0,1.6fr) }
+.gm-player { background:linear-gradient(120deg,#262126,#161514); grid-template-columns:auto minmax(0,1fr) minmax(0,1.6fr) }
 .gm-badge { padding:0; border:0; color:inherit; background:none }
 .gm-stats { grid-column:auto }
 .gm-stat small { white-space:normal }
 .gm-ach { opacity:.8 }
 .gm-ach.on { opacity:1 }
-.gm-hm { grid-column:1/-1; background:linear-gradient(115deg,#221c27,#15151b); gap:14px; padding:14px }
+.gm-hm { grid-column:1/-1; background:linear-gradient(115deg,#232221,#141413); gap:14px; padding:14px }
 .gm-hm .gm-hm-b { align-content:center; gap:5px; padding:14px }
 .gm-hm .gm-hm-b b { display:block; overflow:visible; overflow-wrap:anywhere }
 @media(min-width:850px) { .gm-hm { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) } }
@@ -482,7 +482,7 @@ html.gm-on .sm-fab{display:none!important}
   .gm-row2 { grid-template-columns:minmax(0,1fr) }
   .gm-hub { gap:14px }
   .gm-land { width:100%; right:-12% }
-  .gm-sky::after { background:linear-gradient(90deg,#1c1626f7 1%,#261825ce 44%,transparent 85%) }
+  .gm-sky::after { background:linear-gradient(90deg,#1e1d1cf7 1%,#261825ce 44%,transparent 85%) }
   .gm-mission b { font-size:19px; max-width:80% }
   .gm-mission .gm-k,.gm-target { font-size:12px }
   .gm-cont { padding:10px }
@@ -521,7 +521,7 @@ html.gm-on .sm-fab{display:none!important}
 .gm-pre .pg-top h1 { min-width:0; font-size:clamp(19px,5.5vw,26px) }
 .gm-options .gm-seg button { min-height:44px; padding:6px 12px; line-height:1.25; flex:auto; border-radius:12px }
 .gm-options .gm-seg [aria-pressed=true],.gm-pre .gm-go .btn.primary { background:var(--ink); color:#121215 }
-.gm-options .gm-lv[aria-pressed=true],.gm-options .gm-song[aria-pressed=true] { background:color-mix(in srgb,var(--ink) 10%,#15151b); border-color:var(--ink); box-shadow:none }
+.gm-options .gm-lv[aria-pressed=true],.gm-options .gm-song[aria-pressed=true] { background:color-mix(in srgb,var(--ink) 10%,#141413); border-color:var(--ink); box-shadow:none }
 .gm-options .gm-lvn { color:var(--ink); padding-inline-end:18px }
 .gm-options .gm-lv { align-content:start; padding:12px; gap:6px }
 .gm-options .gm-lv.lock { opacity:.68 }
@@ -549,7 +549,7 @@ html.gm-on .sm-fab{display:none!important}
   .gm-pre:has(.gm-options) .gm-hero-b { padding:16px }
 }
 /* The same game color follows the player through the round, pause and results. */
-.gm-stage { background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--ink) 10%,#101018),transparent 68%),#090a10; grid-template-columns:minmax(0,1fr) }
+.gm-stage { background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--ink) 10%,#141312),transparent 68%),#0d0c0b; grid-template-columns:minmax(0,1fr) }
 .gm-track { display:flex; gap:12px; align-items:center; max-width:1100px; width:100%; margin:0 auto; padding:0 14px 6px }
 .gm-prog { height:6px; border-radius:6px }
 .gm-prog i { background:linear-gradient(90deg,var(--ink),#ffe6bd); border-radius:inherit }
@@ -559,9 +559,9 @@ html.gm-on .sm-fab{display:none!important}
 .gm-stage .gm-ib { background:#ffffff0d; border-color:#ffffff26 }
 .gm-sc b { color:#fff; letter-spacing:-.025em }
 .gm-hud { padding-bottom:3px }
-.gm-side,.gm-panel { background:linear-gradient(150deg,color-mix(in srgb,var(--ink) 9%,#14151e),#101117 65%); border-color:color-mix(in srgb,var(--ink) 23%,transparent) }
+.gm-side,.gm-panel { background:linear-gradient(150deg,color-mix(in srgb,var(--ink) 9%,#191817),#141312 65%); border-color:color-mix(in srgb,var(--ink) 23%,transparent) }
 .gm-side h3,.gm-side .gm-nx.gm-now b { color:var(--ink) }
-.gm-field .gm-pop { z-index:2; max-width:95%; padding:5px 10px; background:#080a11dc; border-radius:10px; font-size:clamp(14px,3.8vw,19px); letter-spacing:0 }
+.gm-field .gm-pop { z-index:2; max-width:95%; padding:5px 10px; background:#0d0c0bdc; border-radius:10px; font-size:clamp(14px,3.8vw,19px); letter-spacing:0 }
 .gm-stage .gm-orb { box-shadow:0 0 0 12px #ffffff05,0 0 0 24px #ffffff04,0 0 80px color-mix(in srgb,var(--ink) 22%,transparent); color:var(--ink); margin:16px 0 }
 .gm-stage .gm-strings > div { box-shadow:inset 0 -3px var(--string) }
 .gm-mode .neckview { border-top:1px solid var(--gm-line); background:#ffffff03 }

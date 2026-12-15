@@ -478,7 +478,7 @@ PD.app = (() => {
   function coverSVG(l) {
     const cat = catOf(l), [cols, motif] = ART[cat] || ART.exercise, R = seedOf(l.id || 'x'), id = 'g' + Math.floor(R() * 1e9);
     const [a, b] = cols; let art = '';
-    if (motif === 'hills') { for (let k = 0; k < 4; k++) { const y = 110 + k * 22, amp = 26 - k * 4; let d = 'M0 ' + y; for (let x = 0; x <= 320; x += 40) d += ' Q' + (x + 20) + ' ' + (y - amp * (R() + .3)) + ' ' + (x + 40) + ' ' + y; art += '<path d="' + d + ' V200 H0Z" fill="rgba(7,9,13,' + (.18 + k * .14).toFixed(2) + ')"/>'; } art = '<circle cx="' + (200 + R() * 70) + '" cy="' + (60 + R() * 20) + '" r="' + (26 + R() * 12) + '" fill="rgba(226,226,229,.85)"/>' + art; }
+    if (motif === 'hills') { for (let k = 0; k < 4; k++) { const y = 110 + k * 22, amp = 26 - k * 4; let d = 'M0 ' + y; for (let x = 0; x <= 320; x += 40) d += ' Q' + (x + 20) + ' ' + (y - amp * (R() + .3)) + ' ' + (x + 40) + ' ' + y; art += '<path d="' + d + ' V200 H0Z" fill="rgba(11,10,9,' + (.18 + k * .14).toFixed(2) + ')"/>'; } art = '<circle cx="' + (200 + R() * 70) + '" cy="' + (60 + R() * 20) + '" r="' + (26 + R() * 12) + '" fill="rgba(226,226,229,.85)"/>' + art; }
     else if (motif === 'waves') { for (let k = 0; k < 7; k++) { const y = 40 + k * 22, ph = R() * 6; let d = 'M0 ' + y; for (let x = 0; x <= 320; x += 10) d += ' L' + x + ' ' + (y + Math.sin(x / 34 + ph) * (8 + k)).toFixed(1); art += '<path d="' + d + '" fill="none" stroke="rgba(255,255,255,' + (.12 + k * .06).toFixed(2) + ')" stroke-width="' + (2 + k * .4).toFixed(1) + '"/>'; } }
     else if (motif === 'burst') { const cx = 220 + R() * 50, cy = 80 + R() * 30; for (let k = 0; k < 18; k++) { const an = k / 18 * Math.PI * 2 + R() * .2, r2 = 140 + R() * 60; art += '<path d="M' + cx + ' ' + cy + ' L' + (cx + Math.cos(an) * r2).toFixed(1) + ' ' + (cy + Math.sin(an) * r2).toFixed(1) + '" stroke="rgba(255,255,255,' + (.08 + R() * .18).toFixed(2) + ')" stroke-width="' + (2 + R() * 6).toFixed(1) + '"/>'; } art += '<circle cx="' + cx + '" cy="' + cy + '" r="22" fill="rgba(255,240,250,.9)"/>'; }
     else if (motif === 'beats') { for (let k = 0; k < 6; k++) { const x = 30 + k * 50, up = R() < .4, acc = R() < .35, y = 100, s2 = acc ? 34 : 24, w2 = acc ? 9 : 5; art += '<path d="M' + x + ' ' + (y - (up ? -s2 : s2)) + ' L' + x + ' ' + (y + (up ? -s2 : s2)) + ' M' + (x - s2 * .5) + ' ' + (y + (up ? -s2 * .45 : s2 * .45)) + ' L' + x + ' ' + (y + (up ? -s2 : s2)) + ' L' + (x + s2 * .5) + ' ' + (y + (up ? -s2 * .45 : s2 * .45)) + '" fill="none" stroke="rgba(255,255,255,' + (acc ? .85 : .4) + ')" stroke-width="' + w2 + '" stroke-linecap="round" stroke-linejoin="round"/>'; } }
@@ -733,10 +733,10 @@ PD.app = (() => {
   /** the note road: notes come toward the play line — the picture of playing along */
   function roadSVG() {
     const pill = (x, y, w, c, n, ink) => '<rect x="' + x + '" y="' + (y - 9) + '" width="' + w + '" height="18" rx="9" fill="' + c + '"/><text x="' + (x + 9) + '" y="' + (y + 4.5) + '" font-size="12" font-weight="800" text-anchor="middle" fill="' + ink + '">' + n + '</text>';
-    return '<svg viewBox="0 0 320 112" aria-hidden="true"><path d="M0 14H60L320 30V82L60 98H0Z" fill="#17181C"/>'
+    return '<svg viewBox="0 0 320 112" aria-hidden="true"><path d="M0 14H60L320 30V82L60 98H0Z" fill="#1A1918"/>'
       + [[30, 'var(--sE)', 36], [56, 'var(--sC)', 56], [82, 'var(--sA)', 76]].map(([y, c, y2]) => '<path d="M0 ' + y + 'H60L320 ' + y2 + '" style="stroke:' + c + '" stroke-opacity=".55" stroke-width="2" fill="none"/>').join('')
       + '<rect x="58" y="8" width="3" height="96" rx="1.5" style="fill:var(--acc)"/>'
-      + pill(66, 30, 50, PD.fingers.color(1), '1', PD.fingers.ink(1)) + pill(128, 34, 40, PD.fingers.color(2), '2', PD.fingers.ink(2)) + pill(182, 58, 36, '#2E3138', '0', '#F5F5F7') + pill(232, 41, 30, PD.fingers.color(3), '3', PD.fingers.ink(3)) + pill(274, 74, 26, '#2E3138', '0', '#F5F5F7')
+      + pill(66, 30, 50, PD.fingers.color(1), '1', PD.fingers.ink(1)) + pill(128, 34, 40, PD.fingers.color(2), '2', PD.fingers.ink(2)) + pill(182, 58, 36, '#333231', '0', '#F5F5F7') + pill(232, 41, 30, PD.fingers.color(3), '3', PD.fingers.ink(3)) + pill(274, 74, 26, '#333231', '0', '#F5F5F7')
       + '<text x="70" y="108" font-size="10.5" font-weight="700" style="fill:var(--ok)" text-anchor="middle">' + PD.esc(t('g.perfect')) + '</text></svg>';
   }
 

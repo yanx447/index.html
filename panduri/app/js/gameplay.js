@@ -114,7 +114,7 @@ PD.gameModes = (() => {
   // Shared target for the two scrolling stroke games. The arrow and accent stay visible inside it.
   function target(c, cx, cy, sz) {
     c.save();
-    c.fillStyle = '#12131c'; c.strokeStyle = '#ffdaa3'; c.lineWidth = 2;
+    c.fillStyle = '#171615'; c.strokeStyle = '#ffdaa3'; c.lineWidth = 2;
     c.beginPath(); c.arc(cx, cy, sz * .85, 0, 2 * Math.PI); c.fill(); c.stroke();
     c.strokeStyle = '#ffdaa344'; c.lineWidth = 5;
     c.beginPath(); c.arc(cx, cy, sz * .97, 0, 2 * Math.PI); c.stroke();
@@ -196,7 +196,7 @@ PD.gameModes = (() => {
             // the string itself, faint, down the lane
             c.strokeStyle = TH.color(s); c.globalAlpha = .36; c.lineWidth = s === 1 ? 2.2 : s === 2 ? 1.7 : 1.3; c.beginPath(); c.moveTo(x + lw / 2, 0); c.lineTo(x + lw / 2, H); c.stroke(); c.globalAlpha = 1;
             // Each socket matches the arriving fret marker, even with the strings mirrored.
-            c.fillStyle = '#10121a'; c.strokeStyle = TH.color(s); c.lineWidth = 2;
+            c.fillStyle = '#151413'; c.strokeStyle = TH.color(s); c.lineWidth = 2;
             rrect(c, geo.lx(s) - geo.nw / 2 - 4, hitY - geo.nh / 2 - 4, geo.nw + 8, geo.nh + 8, 14); c.fill(); c.stroke();
             // the lane's name under the line
             const ly = hitY + geo.nh * .5 + 22;
@@ -216,7 +216,7 @@ PD.gameModes = (() => {
         if (n.d >= 1.5 && !r) { const len = n.d * C.spb / D.lead * (geo.hitY - geo.topY); const tg = c.createLinearGradient(0, y - len, 0, y); tg.addColorStop(0, 'rgba(241,182,116,0)'); tg.addColorStop(1, 'rgba(241,182,116,.28)'); c.fillStyle = tg; rrect(c, x - 5, y - len, 10, len, 5); c.fill(); }
         if (near && S.fx) { c.fillStyle = 'rgba(241,182,116,.22)'; rrect(c, x - w / 2 - 6, y - hh / 2 - 6, w + 12, hh + 12, (hh + 12) / 2); c.fill(); }
         const gr = c.createLinearGradient(0, y - hh / 2, 0, y + hh / 2);
-        if (r === 'miss') { gr.addColorStop(0, '#6b3434'); gr.addColorStop(1, '#3d2121'); } else if (r === 'unsure') { gr.addColorStop(0, '#4a4a50'); gr.addColorStop(1, '#2e2e33'); } else { gr.addColorStop(0, near ? '#ffffff' : ['','#ffbc86','#c4e9ff','#fff7dd'][n.s]); gr.addColorStop(1, TH.color(n.s)); }
+        if (r === 'miss') { gr.addColorStop(0, '#6b3434'); gr.addColorStop(1, '#3d2121'); } else if (r === 'unsure') { gr.addColorStop(0, '#4a4a50'); gr.addColorStop(1, '#31302f'); } else { gr.addColorStop(0, near ? '#ffffff' : ['','#ffbc86','#c4e9ff','#fff7dd'][n.s]); gr.addColorStop(1, TH.color(n.s)); }
         c.fillStyle = gr; rrect(c, x - w / 2, y - hh / 2, w, hh, 11); c.fill();
         c.strokeStyle = r ? 'rgba(255,255,255,.08)' : 'rgba(255,236,210,.55)'; c.lineWidth = 1; rrect(c, x - w / 2 + .5, y - hh / 2 + .5, w - 1, hh - 1, 11); c.stroke();
         c.fillStyle = r ? 'rgba(255,255,255,.55)' : '#1A0F07'; c.textAlign = 'center'; c.textBaseline = 'middle';
