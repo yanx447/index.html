@@ -35,7 +35,7 @@ PD.motion = (() => {
   function morph(btn) { if (!ok()) return; const svg = btn.querySelector('svg'); if (svg && svg.animate) svg.animate([{ transform: 'scale(.55) rotate(-25deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: OUT }); }
 
   /* ---------- numbers ---------- */
-  const NUM = '.mt-bpm, .ai-fact b, .pf2-stats b, .prow-n, .hx-goal2 b, .ai-bar';
+  const NUM = '.mt-bpm, .ai-fact b, .pf2-stats b, .prow-n, .hx-goal2 b, .ai-bar, .hm-stat b:not(.txt), .gm-stat b';
   const lastText = new WeakMap();
   function roll(el) {
     const tx = el.textContent; if (lastText.get(el) === tx) return; const had = lastText.has(el); lastText.set(el, tx);
@@ -83,12 +83,38 @@ PD.motion = (() => {
   function swap(el, dir) { if (!el || !ok() || !el.animate) return; el.animate([{ opacity: 0, transform: 'translateX(' + (dir || 0) * 16 + 'px) translateY(' + (dir ? 0 : 6) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: OUT }); }
   /** the active tab's icon answers with a small, controlled spring */
   function spring(el) { if (!el || !ok() || !el.animate) return; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14) translateY(-1px)' }, { transform: 'scale(1)' }], { duration: 360, easing: 'cubic-bezier(.34,1.36,.64,1)' }); }
-  /** A bounded entrance, owned by the router, never by a same-screen redraw: the first blocks settle in order. */
+  /** A bounded entrance, owned by the router, never by a same-screen redraw: the blocks on screen settle in order
+      (a short rise with a breath of scale), and the blocks below the fold rise as they scroll into view, once. */
   function reveal(root, delay = 0) {
     if (!root || !ok()) return [];
-    return [...root.children].slice(0, 6).filter(el => el.animate).map((el, i) =>
-      el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 320, delay: delay + i * 30, easing: OUT, fill: 'backwards' }));
+    const H = window.innerHeight || 800, A = [];
+    let n = 0;
+    [...root.children].forEach(el => {
+      if (!el.animate || !el.getClientRects().length) return;
+      const top = el.getBoundingClientRect().top;
+      if (top < H && n < 7) {
+        A.push(el.animate([{ opacity: 0, transform: 'translateY(12px) scale(.988)' }, { opacity: 1, transform: 'none' }],
+          { duration: 360, delay: delay + n * 32, easing: OUT, fill: 'backwards' }));
+        n++;
+      } else if (top >= H) inview(el);
+    });
+    return A;
+  }
+  /* ---------- in view: one observer per scrolling page, fires a little before the block is seen ---------- */
+  const ios = new WeakMap();
+  function inview(el) {
+    if (!window.IntersectionObserver || !ok()) return;
+    const page = el.closest('.page'); if (!page) return;
+    let io = ios.get(page);
+    if (!io) {
+      io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        if (ok() && e.target.isConnected && e.target.animate) e.target.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: OUT });
+      }), { root: page, rootMargin: '0px 0px 80px 0px' });
+      ios.set(page, io);
+    }
+    io.observe(el);
   }
   /* ---------- shared element: card → detail ----------
      share(el) remembers a picture and where it sat; fly(target) moves a copy of it from there to where the
@@ -126,5 +152,5 @@ PD.motion = (() => {
     const card = e.target.closest && e.target.closest('.hm-tool, .hm-ib');
     if (card && !card.disabled) spring(card.querySelector('.hm-tool-ic, svg'));
   });
-  return { ok, swap, spring, place, reveal, share, takeShare, fly };
+  return { ok, swap, spring, place, reveal, inview, share, takeShare, fly };
 })();

@@ -70,14 +70,14 @@ PD.fx = (() => {
     const cv = document.createElement('canvas'), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
     cv.className = 'fx-confetti'; cv.width = W * dpr; cv.height = H * dpr; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
     const x = cv.getContext('2d'); x.scale(dpr, dpr);
-    const COL = ['#c28a5f', '#c78b5e', '#ddb08a', '#8f5b38', '#f3f3f4', '#7fe3a8'], N = opts.n || 56, ox = opts.x != null ? opts.x : W / 2, oy = opts.y != null ? opts.y : H * .42;
+    const COL = ['#E9A66F', '#F4BF90', '#BF7C47', '#F7F5F2', '#7DD3A0', '#7E9CEB'], N = opts.n || 56, ox = opts.x != null ? opts.x : W / 2, oy = opts.y != null ? opts.y : H * .42;
     const P = Array.from({ length: N }, (_, i) => { const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.25, v = 6 + Math.random() * 9; return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3, w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, c: COL[i % COL.length], s: i % 5 === 0 ? 'dot' : 'rect' }; });
     // a short ring of light at the origin
     const t0 = performance.now(), D = 1700;
     const step = now => {
       if (!motion()) { cv.remove(); busy = false; return; }
       const k = (now - t0) / D; x.clearRect(0, 0, W, H);
-      if (k < .35) { const rk = k / .35; x.beginPath(); x.arc(ox, oy, 20 + rk * 140, 0, Math.PI * 2); x.strokeStyle = 'rgba(199,139,94,' + (.5 * (1 - rk)).toFixed(3) + ')'; x.lineWidth = 3 * (1 - rk) + 1; x.stroke(); }
+      if (k < .35) { const rk = k / .35; x.beginPath(); x.arc(ox, oy, 20 + rk * 140, 0, Math.PI * 2); x.strokeStyle = 'rgba(233,166,111,' + (.5 * (1 - rk)).toFixed(3) + ')'; x.lineWidth = 3 * (1 - rk) + 1; x.stroke(); }
       P.forEach(p => { p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; const a = Math.max(0, 1 - Math.max(0, k - .55) / .45); x.save(); x.globalAlpha = a; x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; if (p.s === 'dot') { x.beginPath(); x.arc(0, 0, p.h * .6, 0, Math.PI * 2); x.fill(); } else { x.scale(1, Math.cos(p.r * 2)); x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); } x.restore(); });
       if (k < 1) requestAnimationFrame(step); else { cv.remove(); busy = false; }
     };
