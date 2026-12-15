@@ -1256,6 +1256,7 @@ PD.app = (() => {
       PD.store.get('settings.recommendedBackup',null) && row('set.undoRecommended', t('set.undoRecommendedD'), h('button',{class:'btn small','data-t':'set.undoRecommended',onclick:()=>PD.ui.confirm(t('set.undoRecommendedQ'),()=>restoreRecommended(true))}))
     ]));
     if (PD.cloud.isOwner) w.append(sect('pa.title', [h('button', { class: 'li pa-entry', onclick: () => go('pmadmin') }, [h('span', { class: 'pa-entry-ic', text: '♾️' }), h('div', { class: 'grow' }, [h('span', { 'data-t': 'pa.title' }), h('small', { 'data-t': 'pa.row' })]), h('span', { html: ic.chevron, class: 'chev' })])]));
+    if (PD.cloud.isOwner && PD.appver) w.append(PD.appver.section(sect));
     { const C = PD.cloud; const goalSeg = h('div', { class: 'seg', role: 'group', 'aria-label': t('pf.goal') }, [5, 10, 15, 20, 30].map(m => h('button', { 'aria-pressed': String(PD.store.get('goalMin', 15) === m), text: t('dl.min', { n: m }), onclick: e => { PD.store.set('goalMin', m); goalSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } })));
       w.append(sect('pf.goal', [h('div', { class: 'li' }, [goalSeg])]));
       w.append(PD.notify.settingsSection({ sect, row, toggle }));
@@ -1263,7 +1264,7 @@ PD.app = (() => {
         row('sm.on', '', toggle('sima.on', true, () => PD.sima.refresh())),
         row('sm.nudgeOn', '', toggle('sima.nudge', true)),
         row('sm.dailyOn', t('sm.dailyD'), toggle('sima.daily', true))]));
-      w.append(sect('set.app', [row('set.version', PD.BUILD ? 'build ' + PD.BUILD : '', h('button', { class: 'btn small', 'data-t': 'set.update', onclick: async e2 => {
+      w.append(sect('set.app', [row('set.version', [PD.APP_VERSION, PD.BUILD && 'build ' + PD.BUILD].filter(Boolean).join(' · '), h('button', { class: 'btn small', 'data-t': 'set.update', onclick: async e2 => {
         const btn = e2.currentTarget; btn.disabled = true; btn.textContent = t('set.updating');
         const got = await PD.pwa.update();
         if (!got) { btn.disabled = false; btn.textContent = t('set.update'); PD.ui.toast(t('set.upToDate'), 2600); }
@@ -1367,7 +1368,7 @@ PD.app = (() => {
       ['set.gAudio', ['set.audio', 'set.soundLevels', 'rf.sound']],
       ['set.gLearn', ['pf.goal', 'set.learningSec', 'set.panduri']],
       ['set.gAlerts', ['nt.title', 'sm.title']],
-      ['set.gApp', ['s3.title', 'set.app', 'set.data', 'set.recommended']],
+      ['set.gApp', ['s3.title', 'set.app', 'avr.title', 'set.data', 'set.recommended']],
       ['set.extra', ['pa.title', 'set.author', 'up.title', 'set.dev']]
     ];
     const sections = new Map([...w.querySelectorAll(':scope > .set-sec')].map(el => [el.querySelector(':scope > h2').dataset.t, el]));
