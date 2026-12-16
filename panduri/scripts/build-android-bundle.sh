@@ -32,3 +32,5 @@ cd ..
 mkdir -p "$OUT"
 cp android/app/build/outputs/bundle/release/app-release.aab "$OUT/Panduri-$VERSION-GooglePlay.aab"
 echo "bundle: $OUT/Panduri-$VERSION-GooglePlay.aab"
+# only the new version and the one before it stay on this Mac (desktop/scripts/prune-installers.js)
+node desktop/scripts/prune-installers.js || true

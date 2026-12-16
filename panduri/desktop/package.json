@@ -10,7 +10,8 @@
   "scripts": {
     "installers": "node scripts/build-installers.js",
     "installers:mac": "node scripts/build-installers.js --mac",
-    "installers:win": "node scripts/build-installers.js --win"
+    "installers:win": "node scripts/build-installers.js --win",
+    "prune-installers": "node scripts/prune-installers.js"
   },
   "devDependencies": {
     "electron": "45.2.3",

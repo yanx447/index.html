@@ -120,3 +120,6 @@ if (wantWin) {
     place(setup, 'windows');
   }
 }
+
+// the owner's rule: only the new version and the one before it stay on this Mac, older installers go to the Trash
+try { require('./prune-installers').prune(); } catch (e) { console.error(`installers: old versions were not cleaned up (${e.message})`); }
