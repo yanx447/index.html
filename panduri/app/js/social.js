@@ -514,7 +514,7 @@ PD.social = (() => {
     const updateRestore = () => { restore.hidden = restoreWide.hidden = tab !== 'foryou' || !hidden.size; };
     quick.append(restore);
     const header = h('header', { class: 'fd-banner' }, [
-      h('strong', { text: 'PANDURI · ' + t('cm.title') }),
+      h('strong', {}, [h('span', { class: 'fd-brand', text: 'PANDURI' }), h('span', { class: 'fd-name-t', text: t('cm.title') })]),
       routeButton('cn.search', ic.search, place('s')), routeButton('cp.act', IC.comment, place('activity')),
       routeButton('cn.me', PD.cmp.IC.me[0], place('me')), compact
     ]);
@@ -522,10 +522,13 @@ PD.social = (() => {
       routeButton('cn.home', PD.cmp.IC.home[0], place('')), routeButton('cn.friends', IC.users, place('friends')),
       routeButton('cn.inbox', IC.dm, place('chats')), routeButton('fd.saved', IC.save, place('saved'))
     ]);
+    if (fixed === 'saved') menu.lastChild.setAttribute('aria-current', 'true');
     const feedLinks = fixed ? [] : [['foryou', 'mc.recommended', IC.music], ['following', 'cp.following', IC.addUser]];
     const destinations = feedLinks.map(([id, key, icon]) =>
       routeButton(key, icon, () => switchTab(id)));
     menu.children[0].after(...destinations);
+    if (!fixed) menu.children[0].hidden = true;   // the feed is the community's home: its two tabs stand in for „home"
+    menu.children[destinations.length].after(h('i', { class: 'fd-menu-sep', 'aria-hidden': 'true' }));
     const paintDestinations = () => destinations.forEach((button, i) => {
       if (feedLinks[i][0] === tab) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
@@ -534,7 +537,8 @@ PD.social = (() => {
     if (PD.records) menu.append(routeButton('rk.title', PD.records.ICON.trophy, () => PD.records.go('board')));
     menu.append(restoreWide);
     updateRestore();
-    menu.append(routeButton('fd.post', PD.cmp.IC.plus, () => PD.cmp.newVideo()));
+    const post = routeButton('fd.post', PD.cmp.IC.plus, () => PD.cmp.newVideo()); post.classList.add('fd-post');
+    menu.append(post);
     const extra = h('aside', { class: 'fd-extra' }, [routeButton('mc.discover', IC.music, place('s'))]);
     if (PD.records) extra.append(routeButton('rk.challenges', PD.records.ICON.swords, () => PD.records.go('challenges')));
     box.append(header, menu, stage, extra);
@@ -579,12 +583,14 @@ PD.social = (() => {
       const nav = document.querySelector('.cnav.in') || document.querySelector('.dock');
       const dock = nav?.getBoundingClientRect();
       const overlaps = dock?.width > 0 && dock.left < r.right && dock.right > r.left;
-      const height = Math.max(1, innerHeight - r.top);
+      const height = Math.max(1, innerHeight - r.top - (parseFloat(getComputedStyle(stage).marginBottom) || 0));   // ≥ 640 px the stage floats as a card
       stage.style.height = height + 'px';
       stage.style.setProperty('--fdh', height + 'px');
       stage.style.setProperty('--fd-under', Math.max(0, innerHeight - (overlaps ? dock.top : innerHeight)) + 'px');
     };
     fit(); requestAnimationFrame(fit); addEventListener('resize', fit); own(() => removeEventListener('resize', fit));
+    // the page arrives sliding in: measured mid-slide the stage came out short by the slide — measure again once it lands
+    requestAnimationFrame(() => { const moving = (document.getAnimations ? document.getAnimations() : []).filter(a => a.effect?.target?.contains?.(stage) && a.effect.getTiming().iterations !== Infinity); if (moving.length) Promise.all(moving.map(a => a.finished.catch(() => {}))).then(() => { if (stage.isConnected) fit(); }); });
     const st = { ids: new Set(), n: 0, done: false, busy: false, before: null, off: list ? list.off : 0 };
     const seen = new Set(), queue = new Set(), viewer = C.uid;
     const P = players(scroll, card => {
@@ -755,7 +761,8 @@ PD.social = (() => {
     function empty() {
       const f = tab === 'friends', fo = tab === 'following';
       const e = h('div', { class: 'fd-empty' }, [h('span', { class: 'cm-big', html: tab === 'saved' ? IC.save : f || fo ? IC.users : ic.video }), h('p', { 'data-t': one || list ? 'fd.unavailable' : tab === 'saved' ? 'fd.emptyS' : fo ? 'fd.emptyFo' : f ? 'fd.emptyF' : 'mc.empty' }),
-        fixed ? null : fo ? h('button', { class: 'btn', html: ic.search + '<span data-t="fd.findPeople"></span>', onclick: () => PD.app.go('community', 's') }) : f ? h('button', { class: 'btn', 'data-t': 'fd.findFriends', onclick: () => PD.app.go('community', 'friends') }) : h('button', { class: 'btn primary', html: ic.plus + '<span data-t="mc.new"></span>', onclick: newVideo })].filter(Boolean));
+        fixed ? null : fo ? h('div', { class: 'fd-empty-acts' }, [h('button', { class: 'btn primary', html: ic.search + '<span data-t="fd.findPeople"></span>', onclick: () => PD.app.go('community', 's') }),
+          h('button', { class: 'btn', html: IC.music + '<span data-t="mc.recommended"></span>', onclick: () => switchTab('foryou') })]) : f ? h('button', { class: 'btn', 'data-t': 'fd.findFriends', onclick: () => PD.app.go('community', 'friends') }) : h('button', { class: 'btn primary', html: ic.plus + '<span data-t="mc.new"></span>', onclick: newVideo })].filter(Boolean));
       scroll.appendChild(e); PD.i18n.apply(scroll); PD.motion && PD.motion.reveal(e, 40);
     }
     function add(p, first) {
