@@ -679,16 +679,9 @@ PD.app = (() => {
       h('div', { class: 'hmt-foot' }, [h('span', { class: 'hmt-time', 'aria-hidden': 'true' }, [bar]),
         h('div', { class: 'hmt-ctl' }, [h('button', { class: 'hmt-b', 'aria-label': t('hmt.prev'), html: ico('<path d="M15 5l-7 7 7 7"/>'), onclick: () => step(-1, true) }), count,
           h('button', { class: 'hmt-b', 'aria-label': t('hmt.next'), html: ico('<path d="M9 5l7 7-7 7"/>'), onclick: () => step(1, true) }), pauseB])])]);
-    // Three layers of string vibrations for text cards. Keep the teacher's own art where present.
-    const strings = '<svg class="hmt-strings" viewBox="0 0 640 190" preserveAspectRatio="none" aria-hidden="true">' +
-      ['M-5 76 C124 76 168 185 287 103 S423 -20 504 69 S628 162 675 100',
-       'M-5 106 C90 162 149 32 242 72 S360 177 483 95 S595 69 650 75',
-       'M-5 90 C120 52 130 154 240 111 S370 18 461 87 S551 132 650 68'].map((d, k) =>
-        '<g fill="none" stroke="' + PD.theory.color(k + 1) + '">' +
-        Array.from({ length: 13 }, (_, j) => '<path d="' + d + '" transform="translate(0 ' + ((j - 6) * 4) + ')" opacity="' + (j === 6 ? .94 : .3 - Math.abs(j - 6) * .04) + '" stroke-width="' + (j === 6 ? 2 : 1) + '"/>').join('') + '</g>').join('') + '</svg>';
     function slide(x) {
       return h('button', { class: 'hmt-s', 'data-kind': x.kind, onclick: () => { if (swiped) { swiped = false; return; } go(x.go[0], x.go[1]); } }, [
-        x.art ? h('span', { class: 'hmt-art', html: x.art }) : h('span', { class: 'hmt-illustration', 'aria-hidden': 'true' }, [h('span', { html: strings }), h('span', { class: 'hmt-glyph', text: GLYPH[x.kind] })]),
+        x.art ? h('span', { class: 'hmt-art', html: x.art }) : h('span', { class: 'hmt-glyph', text: GLYPH[x.kind], 'aria-hidden': 'true' }),
         h('span', { class: 'hmt-tx' }, [
           h('span', { class: 'hmt-k' }, [h('small', { text: x.k }), h('em', { class: 'tp-src ' + x.src, text: PD.ui.srcLabel('hmt.s.' + x.src) })]),
           h('b', { text: x.title }),

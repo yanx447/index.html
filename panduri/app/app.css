@@ -6951,10 +6951,6 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
 }
 }
 @layer ds {
-.hm .hm-hero-art.hmt { background:radial-gradient(ellipse at 80% 20%,#8c553550,transparent 65%),linear-gradient(150deg,#211a22,#141312 70%) }
-.hm .hmt-illustration,.hm .hmt-strings { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
-.hm .hmt-illustration { height:56%; mask-image:linear-gradient(black 55%,transparent 100%) }
-.hm .hmt-glyph { font-size:clamp(52px,6vw,80px); inset-inline-end:7%; opacity:.22 }
 .hm .hmt-tx { text-shadow:0 1px 6px #151413 }
 .hm .hmt-tx b { font-size:clamp(19px,1.6vw,24px); letter-spacing:-.015em }
 .hm .hmt-b { width:36px; height:36px }
@@ -7029,7 +7025,7 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
    --------------------------------------------------------------------- */
 @media (min-width: 821px) {
   .side {
-    background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 30%), linear-gradient(180deg, #0C0C0C, #050505);
+    background: linear-gradient(150deg, #1E1E1F, #101012 52%);
     border-right: 1px solid var(--line);
     box-shadow: inset -1px 0 0 rgba(255,255,255,.025);
   }
@@ -7040,9 +7036,9 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
   .side .nv[aria-current="page"] { color: var(--fg); }
   .side .nv[aria-current="page"] .nv-ic { color: var(--acc2); }
   .shell .side .nv-ind {
-    background: linear-gradient(90deg, rgba(213,167,120,.16), rgba(213,167,120,.05) 70%, rgba(213,167,120,.02));
-    border: 1px solid rgba(213,167,120,.22);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px -10px rgba(213,167,120,.45);
+    background: linear-gradient(145deg, #303031, #202022 66%);
+    border: 1px solid rgba(255,255,255,.045);
+    box-shadow: inset 0 0 20px rgba(213,167,120,.055);
   }
 }
 @media (min-width: 821px) and (hover: hover) {
@@ -7093,102 +7089,89 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
 /* ---------------------------------------------------------------------
    Cards: one edge, one radius family, one lift
    --------------------------------------------------------------------- */
-:is(.lib-card, details.lu, .lvcard, .tb-card, .mth-tile:not(.big), .mth-stat, .mth-sfc, details.csec, details.ce-acc, .s3-card:not(.primary), .s3-tcard, .pf2-menu, .set-sec .list, .hm-rh-c, .hm-ri, .cm-name, .pf2-stats > div, .lv-node:not(.sel)) {
+:is(.lib-card, details.lu, .lvcard, .tb-card, .mth-tile:not(.big), .mth-stat, .mth-sfc, details.csec, details.ce-acc, .s3-card:not(.primary), .s3-tcard, .pf2-menu, .set-sec .list, .hm-rh-c, .cm-name, .pf2-stats > div, .lv-node:not(.sel)) {
   background: var(--card-bg); border: 1px solid var(--line); box-shadow: var(--card-edge);
 }
-:is(.lib-card, details.lu, .lvcard, .tb-card, .mth-tile, .mth-stat, .mth-sfc, details.csec, details.ce-acc, .s3-card, .s3-tcard, .pf2-menu, .set-sec .list, .hm-rh-c, .hm-ri, .hm-stat, .hm-tool, .lp-c, .ps-card, .gm-ach, .gm-stat, .cm-name, .lv-node) { border-radius: var(--r-tile); }
+:is(.lib-card, details.lu, .lvcard, .tb-card, .mth-tile, .mth-stat, .mth-sfc, details.csec, details.ce-acc, .s3-card, .s3-tcard, .pf2-menu, .set-sec .list, .hm-rh-c, .hm-stat, .hm-tool, .lp-c, .ps-card, .gm-ach, .gm-stat, .cm-name, .lv-node) { border-radius: var(--r-tile); }
 :is(.pf2-head, .s3-hero, .gm-card, .gm-hm, .rk-hub) { border-radius: var(--r-panel); }
 .s3-step, .s3-rchip, .settings-nav button { border-radius: var(--r-row); }
 
-.hm-stat:not(.hm-series[data-streak-tier]:not([data-streak-tier="0"])) {   /* a streak tier keeps its own colour (finish.css) */
-  background: linear-gradient(160deg, rgba(255,255,255,.04), rgba(255,255,255,0) 55%), var(--surface);
-  border: 1px solid var(--line); box-shadow: var(--card-edge);
-}
-
 /* things you can press rise a little under the pointer (never while pressed, never with reduced motion) */
-:is(.hm-tool, .hm-stat, .hm-ri, .hm-next, .lib-card, .lv-node, .tb-card, .mth-tile, .mth-sfc, .s3-card, .s3-tcard, .lp-c, .prow, .pf2-i, .door, .acard, .ai-card, .gm-tile, .gm-daily, .rk-hub, .gm-hm-b) {
+:is(.hm-tool, .hm-stat, .hm-next, .lib-card, .lv-node, .tb-card, .mth-tile, .mth-sfc, .s3-card, .s3-tcard, .lp-c, .prow, .pf2-i, .door, .acard, .ai-card, .gm-tile, .gm-daily, .rk-hub, .gm-hm-b) {
   transition: transform .34s var(--spring-soft), box-shadow .26s var(--ease-std), border-color .2s var(--ease-std), background-color .2s var(--ease-std);
 }
 @media (hover: hover) {
-  :is(.hm-tool, .hm-stat, .hm-ri, .hm-next, .lib-card, .tb-card, .mth-tile, .mth-sfc, .s3-card, .s3-tcard, .lp-c, .prow, .door, .acard, .ai-card, .gm-tile, .gm-daily, .rk-hub, .gm-hm-b, .hm-rh-c):hover { border-color: var(--line3); box-shadow: var(--lift); }
-  :root:not(.rm) :is(.hm-tool, .hm-stat, .hm-ri, .hm-next, .lib-card, .tb-card, .mth-tile, .mth-sfc, .s3-card, .s3-tcard, .door, .acard, .ai-card, .gm-tile, .gm-daily, .rk-hub, .gm-hm-b):hover:not(:active) { transform: translateY(-2px); }
+  :is(.hm-tool, .hm-stat, .hm-next, .lib-card, .tb-card, .mth-tile, .mth-sfc, .s3-card, .s3-tcard, .lp-c, .prow, .door, .acard, .ai-card, .gm-tile, .gm-daily, .rk-hub, .gm-hm-b, .hm-rh-c):hover { border-color: var(--line3); box-shadow: var(--lift); }
+  :root:not(.rm) :is(.hm-tool, .hm-stat, .hm-next, .lib-card, .tb-card, .mth-tile, .mth-sfc, .s3-card, .s3-tcard, .door, .acard, .ai-card, .gm-tile, .gm-daily, .rk-hub, .gm-hm-b):hover:not(:active) { transform: translateY(-2px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.hm-tool, .hm-stat, .hm-ri, .hm-next, .lib-card, .tb-card, .mth-tile, .mth-sfc, .s3-card, .s3-tcard, .door, .acard, .ai-card, .gm-tile, .gm-daily, .rk-hub, .gm-hm-b):hover { transform: none !important; }
+  :is(.hm-tool, .hm-stat, .hm-next, .lib-card, .tb-card, .mth-tile, .mth-sfc, .s3-card, .s3-tcard, .door, .acard, .ai-card, .gm-tile, .gm-daily, .rk-hub, .gm-hm-b):hover { transform: none !important; }
 }
 
 /* ---------------------------------------------------------------------
    Home
    --------------------------------------------------------------------- */
-.hm-date { color: var(--acc2); letter-spacing: .01em; }
-.hm-ib { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255,255,255,.05); transition: background-color .18s, transform var(--d-press) var(--ease-out); }
+.hm { --home-panel: #151517; --home-chip: #1A1A1D; --home-copper: #E2AE84; }
+:root.hc .hm { --home-panel: var(--surface); --home-chip: var(--surface2); }
+.hm-date { color: var(--muted); }
+.hm-ib {
+  background: var(--home-panel);
+  transition: background-color .18s, transform var(--d-press) var(--ease-out);
+}
 @media (hover: hover) { .hm-ib:hover { background: var(--surface2); } }
 
-/* One dark surface connects the tip carousel to the featured lesson. */
-.hm-hero, .hm .hm-hero {
-  background: linear-gradient(180deg, #111111 0%, #0B0B0B 58%, #080808 100%);
-  border: 1px solid rgba(255,255,255,.085);
+.hm .hm-hero {
+  background: var(--home-panel);
+  border: 1px solid var(--line2);
   border-radius: var(--r-hero);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 30px 60px -34px rgba(0,0,0,.95), 0 0 60px -40px rgba(213,167,120,.55);
+  box-shadow: 0 12px 30px rgba(0,0,0,.45);
 }
 .hm .hm-hero-art.hmt {
-  background:
-    radial-gradient(68% 120% at 88% -24%, rgba(213,167,120,.22), transparent 82%),
-    radial-gradient(55% 100% at 59% 3%, rgba(255,255,255,.065), transparent 75%),
-    linear-gradient(164deg, #141414, #0B0B0B 68%);
+  background: radial-gradient(95% 72% at 72% 0%, rgba(213,167,120,.13), transparent 76%),
+    linear-gradient(#121316 54%, var(--home-panel));
 }
-.hm .hmt-stage, .hm .hmt-foot { z-index: 1; }
-.hm .hm-hero-art.hmt::after { display: block; inset: auto 0 0 0; width: auto; height: 34%; background: linear-gradient(transparent, #0B0B0B); }
-@media (min-width: 600px) and (max-width: 1099px) {   /* side by side: the picture melts into the lesson on its right */
-  .hm .hm-hero-art.hmt::after { inset: 0 0 0 auto; width: 38%; height: auto; background: linear-gradient(90deg, transparent, #0B0B0B); }
+.hm .hmt-glyph {
+  top: var(--s6);
+  inset-inline-end: var(--s6);
+  font-size: clamp(52px, 6vw, 84px);
 }
-.hm .hmt-tx { text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 22px rgba(0,0,0,.9); }
-.hm .hmt-k, .hm .hm-k { color: var(--acc2); }
-.hm .hmt-ctl { background: rgba(8,8,8,.6); border: 1px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%); box-shadow: 0 8px 24px -14px rgba(0,0,0,.9); }
+.hm .hmt-k, .hm .hm-k { color: var(--home-copper); }
+.hm .hmt-ctl { background: var(--home-chip); }
 .hm .hmt-b { transition: background-color .18s, transform var(--d-press) var(--ease-out); }
 @media (hover: hover) { .hm .hmt-b:hover { background: rgba(255,255,255,.08); } }
 .hm .hmt-b:active { transform: scale(.9); }
 .hm .hmt-time { background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; }
-.hm .hm-hero-body { position: relative; z-index: 1; }
-
-/* stat tiles: a clear number, a quiet label */
-.hm-stat small { letter-spacing: .01em; }
-.hm-stat b { color: var(--fg); }
-.hm-stat b em { color: var(--faint); }
-.hm-stat.hm-series:not([data-streak-tier]) b, .hm-stat.hm-series[data-streak-tier="0"] b { color: var(--acc2); }
-@media (min-width: 1200px) {
-  .hm-stat b.txt { font-size: 15px; line-height: 1.38; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.hm .hm-hero-body {
+  position: relative;
+  z-index: 1;
+  background: rgba(213,167,120,.035);
 }
 
-/* each stat carries a small sign in its corner: the day's goal, the streak's flame, the level's badge */
-.hm-stats > .hm-stat::after {
-  content: ''; position: absolute; top: 13px; inset-inline-end: 13px; width: 18px; height: 18px; pointer-events: none;
-  background: var(--series, var(--acc2)); opacity: .75;
-  -webkit-mask: var(--pl-ic) center / contain no-repeat; mask: var(--pl-ic) center / contain no-repeat;
+.hm-stat:not(.hm-series[data-streak-tier]:not([data-streak-tier="0"])) {
+  background: var(--home-panel);
+  border: 0;
+  box-shadow: none;
 }
-.hm-stats > .hm-stat small { max-width: calc(100% - 22px); }
-.hm-stats > .hm-stat:nth-child(1) { --pl-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Ccircle cx='12' cy='12' r='.8' fill='%23000'/%3E%3C/svg%3E"); }
-.hm-stats > .hm-stat:nth-child(2) { --pl-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12.6 2.5c.5 3.3 4.9 5.6 4.9 10.9A5.6 5.6 0 0 1 12 19.2a5.6 5.6 0 0 1-5.6-5.7c0-2.4 1.2-4.1 2.4-5.4.2 1.7 1 2.9 2.2 3.4-.6-3.4.3-6.4 1.6-9z'/%3E%3C/svg%3E"); }
-.hm-stats > .hm-stat:nth-child(3) { --pl-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z'/%3E%3C/svg%3E"); }
-.hm-stats > .hm-stat:nth-child(3) b.txt { padding-inline-end: 4px; }
-.hm-recent .hm-empty { border: 1px dashed var(--line2); border-radius: var(--r-tile); background: rgba(255,255,255,.015); }
+.hm-stat b.txt { overflow-wrap: anywhere; }
+.hm-stat.hm-series:not([data-streak-tier]) b,
+.hm-stat.hm-series[data-streak-tier="0"] b { color: var(--home-copper); }
 
-/* tools: neutral tile, one gold light in every icon (no per-tool rainbow) */
-.hm-tool[data-tool] { --tool: var(--acc2); }
+.hm-recent .plist { gap: 0; background: var(--home-panel); }
+.hm-recent .hm-ri { border: 0; }
+.hm-recent .hm-empty { border: 1px dashed var(--line2); border-radius: var(--r-tile); background: var(--home-panel); }
+
 .hm-tool[data-tool] {
-  background: var(--card-bg);
-  border: 1px solid var(--line); box-shadow: var(--card-edge);
+  --tool: var(--home-copper);
+  background: var(--home-panel);
+  border: 0;
 }
-.hm-tool[data-tool] .hm-tool-ic {
-  color: var(--tool);
-  background: linear-gradient(150deg, color-mix(in srgb, var(--tool) 26%, transparent), color-mix(in srgb, var(--tool) 8%, transparent));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tool) 26%, transparent), 0 6px 16px -10px var(--tool);
-  transition: transform .34s var(--spring-soft);
-}
+.hm-tool[data-tool] .hm-tool-ic { color: var(--tool); background: var(--home-chip); }
 @media (hover: hover) {
-  .hm-tool[data-tool]:hover { border-color: color-mix(in srgb, var(--tool) 45%, transparent); box-shadow: var(--lift), 0 10px 30px -18px color-mix(in srgb, var(--tool) 70%, transparent); }
-  :root:not(.rm) .hm-tool[data-tool]:hover .hm-tool-ic { transform: scale(1.06) rotate(-3deg); }
+  .hm-tool[data-tool]:hover,
+  .hm-stat:not(.hm-series[data-streak-tier]:not([data-streak-tier="0"])):hover,
+  .hm-recent .hm-ri:hover { background: var(--surface3); box-shadow: none; }
 }
+:root.hc .hm :is(.hm-stat, .hm-tool, .hm-ib) { box-shadow: inset 0 0 0 1px var(--line); }
 
 /* the games card on Home and the rhythm cards: same panel language as the rest */
 .hm .gm-hm { border: 1px solid var(--line2); box-shadow: var(--e2); }
@@ -7227,9 +7210,13 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
 @media (prefers-reduced-motion: reduce) { .pd-iv { animation: none !important; } }
 
 /* the owner's PANDURI CREATOR PRO card on Home (styles injected by cprohub.js; .hm raises them) */
-.hm .cph-home { background: radial-gradient(120% 160% at 0% 0%, rgba(213,167,120,.16), transparent 55%), linear-gradient(120deg, #17150F, #0F0F0E); border-color: rgba(213,167,120,.32); box-shadow: var(--card-edge); transition: transform .34s var(--spring-soft), box-shadow .26s, border-color .2s; }
-.hm .cph-home-ic { background: var(--grad-acc); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 20px -10px rgba(213,167,120,.8); }
-@media (hover: hover) { .hm .cph-home:hover { border-color: var(--acc-line); box-shadow: var(--lift), 0 12px 32px -20px rgba(213,167,120,.7); } :root:not(.rm) .hm .cph-home:hover:not(:active) { transform: translateY(-2px); } }
+.hm .cph-home {
+  background: var(--home-panel);
+  border-color: var(--line);
+  transition: background-color .18s, border-color .18s;
+}
+.hm .cph-home-ic { background: var(--home-chip); color: var(--home-copper); }
+@media (hover: hover) { .hm .cph-home:hover { background: var(--surface3); border-color: var(--line2); } }
 
 /* =====================================================================
    Second pass (owner: „უფრო მეტად დახვეწე")
@@ -7257,13 +7244,12 @@ button.ms-avatar{padding:0;font:inherit;cursor:pointer}
 
 /* numbers that matter: larger, tabular, a thin copper light along the top edge */
 :is(.pf2-stats > div, .mth-stat, .gm-stat) { position: relative; overflow: hidden; }
-:is(.hm-stats > .hm-stat, .pf2-stats > div, .mth-stat)::before {
+:is(.pf2-stats > div, .mth-stat)::before {
   content: ''; position: absolute; top: 0; left: 18%; right: 18%; height: 1px; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(234,197,157,.55), transparent);
 }
 :is(.pf2-stats > div, .mth-stat) b { font-size: 28px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 :is(.pf2-stats > div, .mth-stat) small { color: var(--muted); font-weight: 550; }
-.hm-stat b:not(.txt) { font-size: 26px; font-weight: 750; letter-spacing: -.025em; }
 
 /* profile: the settings button goes to the end, the avatar wears a copper ring */
 .pf2-head > .grow { flex: 1 1 auto; }
@@ -7339,10 +7325,6 @@ input[type=checkbox]:checked { background: var(--grad-acc); box-shadow: inset 0 
    Black, gold and white everywhere (owner: „მაინც ლურჯი ფერია … უფრო შავი
    ბექგროუნდი, ოქროსფერი და თეთრი, აბსოლუტურად ყველა გვერდზე")
    ===================================================================== */
-/* Home hero waves: decoration, so gold, honey and white instead of the strings' colours */
-.hmt-strings g:nth-of-type(1) { stroke: #B4875D; }
-.hmt-strings g:nth-of-type(2) { stroke: #EAC59D; }
-.hmt-strings g:nth-of-type(3) { stroke: #FFF3E6; }
 /* the next-lesson strip on Home: its strings drawn in gold and cream */
 .hm-next-art path[style*="var(--s"] { stroke: rgba(234,197,157,.75) !important; }
 .hm-next-art > svg > path:first-child { fill: #121110; }
