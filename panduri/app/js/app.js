@@ -356,7 +356,6 @@ PD.app = (() => {
     if (old && oldKey) scrolls[oldKey] = old.scrollTop;
     const chatRoute = route === 'community' && /^(chats$|activity$|c:)/.test(String(param));
     const top = chatRoute ? 'chats' : TOP[route] || 'home';
-    tabInd(top);
     const page = h('div', { class: 'page', id: 'page' }), wrap = h('div', { class: 'wrap' }); page.appendChild(wrap);
     if (old) old.removeAttribute('id');
     main.appendChild(page);
@@ -366,6 +365,7 @@ PD.app = (() => {
     const WIDE = { chords: 1, circle: 1, mtheory: 1, library: 1, songs: 1, learn: 1, home: 1, explore: 1, community: 1, ai: 1, studio3: 1, pstudio: 1, progress: 1 };
     document.documentElement.dataset.route = route;
     document.documentElement.dataset.col = READ[route] ? 'read' : WIDE[route] ? 'wide' : 'mid';
+    tabInd(top);   // The tuner route hides Sima and redistributes the dock's columns.
     PD.bus.emit('route', route);
     // the helper rides along on every screen, and keeps out of the way inside a lesson
     try { if (PD.sima) { PD.sima.close(); if (route === 'practice' || PD.practice.active) { const f = document.querySelector('button.sm-fab'); if (f) { f.remove(); PD.bus.emit('sima-nav'); } } else { PD.sima.mount(); setTimeout(() => PD.sima.nudge(), 1800); } } } catch (_) {}
