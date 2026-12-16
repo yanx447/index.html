@@ -58,7 +58,7 @@ PD.cpro = PD.cpro || {};
   let el = null, cv = null, g = null, rv = null, rg = null, ov = null, og = null, scroll = null, heads = null, hbar = null, hspace = null, ph = null, info = null, drag = null, W = 0, H = 0, dpr = 1, ro = null, bottom = null, right = null, left = null, unsub = [];
   let splits, paneSizes;
   const tm = () => C.tm, xOf = s => (s - A.x0) * A.pps, sOf = x => A.x0 + x / A.pps, P = () => S().P;
-  const projEnd = () => { const p = P(); if (!p) return 60; let e = 8; p.events.forEach(ev => { const x = C.ev.e(ev); if (isFinite(x) && x > e) e = x; }); p.assets.forEach(a => { if (a.dur > e) e = a.dur; }); return e; };
+  const projEnd = C.projEnd = () => { const p = P(); if (!p) return 60; let e = 8; p.events.forEach(ev => { const x = C.ev.e(ev); if (isFinite(x) && x > e) e = x; }); p.assets.forEach(a => { if (a.dur > e) e = a.dur; }); return e; };
   A.mark = () => { A.dirty = true; };
 
   /* ---------------- snapping ---------------- */
@@ -107,6 +107,7 @@ PD.cpro = PD.cpro || {};
       group(action('undo', 'edit.undo'), action('redo', 'edit.redo')),
       h('span', { class: 'sp' }),
       group(action('wave', 'audio.import', t('cpro.b.import')), globals),
+      ui().panelToggles(),
       group(action('minus', 'view.zoomOut'), action('plus', 'view.zoomIn'), action('search', 'view.focusTime'), action(null, 'view.fit', PD.i18n.lang === 'ka' ? 'მორგება' : 'Fit')),
       group(action(null, 'view.vzoomOut', '↕−'), action(null, 'view.vzoomIn', '↕+')),
       group(action('exp', 'view.maxTimeline'), action('arrange', 'view.fullscreen'))

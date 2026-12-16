@@ -165,9 +165,10 @@ PD.cpro = PD.cpro || {};
   add('marker.add', 'edit', s => { const at = typeof s === 'number' ? s : E().position(), n = P().events.filter(e => e.type === 'marker').length + 1; const e = S().tx('Marker', () => S().add({ type: 'marker', trackId: '_markers', tb: 'abs', s: at, d: 0, name: (ka() ? 'მარკერი ' : 'Marker ') + n })); C.sel.set([e.id]); });
   /* ---- view ---- */
   add('view.focusTime', 'view', () => A().focusTime());
-  add('view.zoomIn', 'view', () => A().zoomAt(1.4)); add('view.zoomOut', 'view', () => A().zoomAt(1 / 1.4));
+  const wsView = () => { const w = C.ws.get(C.ws.active); return w && w.view ? w.view() : null; };   // an editor with its own view (the Piano Roll) takes the zoom commands while it is open
+  add('view.zoomIn', 'view', () => { const z = wsView(); if (z) z.h(1.4); else A().zoomAt(1.4); }); add('view.zoomOut', 'view', () => { const z = wsView(); if (z) z.h(1 / 1.4); else A().zoomAt(1 / 1.4); });
   add('view.zoomSel', 'view', () => { const r = C.sel.range || (sel() ? { a: Math.min(...C.sel.events().map(C.ev.s)), b: Math.max(...C.sel.events().map(C.ev.e)) } : null); if (r) A().zoomTo(r.a, Math.max(r.b, r.a + .05)); });
-  add('view.fit', 'view', () => A().fit()); add('view.fitLoop', 'view', () => A().zoomTo(E().T.loop.a, E().T.loop.b)); add('view.vzoomIn', 'view', () => A().vzoom(1.25)); add('view.vzoomOut', 'view', () => A().vzoom(.8));
+  add('view.fit', 'view', () => { const z = wsView(); if (z) z.fit(); else A().fit(); }); add('view.fitLoop', 'view', () => A().zoomTo(E().T.loop.a, E().T.loop.b)); add('view.vzoomIn', 'view', () => { const z = wsView(); if (z) z.v(1.25); else A().vzoom(1.25); }); add('view.vzoomOut', 'view', () => { const z = wsView(); if (z) z.v(.8); else A().vzoom(.8); });
   const lay = (k, label, pane) => add('view.' + label, 'view', () => {
     const visible = U().layoutOn(k);
     U().layout[k] = !visible;

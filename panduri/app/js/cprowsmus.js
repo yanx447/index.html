@@ -32,6 +32,10 @@ PD.i18n.add({
   'cpro.pr.zoomIn': ['დროის მასშტაბის გაზრდა', 'Zoom time in'],
   'cpro.pr.fitNotes': ['ნოტების მორგება', 'Fit notes'],
   'cpro.pr.pitchSize': ['ნოტის ხაზის სიმაღლე', 'Pitch row height'],
+  'cpro.pr.hzoom': ['დრო — ჰორიზონტალური zoom (⌘/Ctrl + ბორბალი)', 'Time — horizontal zoom (⌘/Ctrl + wheel)'],
+  'cpro.pr.vzoom': ['ნოტები — ვერტიკალური zoom (⌥/Alt + ბორბალი)', 'Pitch — vertical zoom (⌥/Alt + wheel)'],
+  'cpro.pr.vzoomIn': ['ნოტის ხაზების გაზრდა', 'Taller pitch rows'], 'cpro.pr.vzoomOut': ['ნოტის ხაზების შემცირება', 'Shorter pitch rows'],
+  'cpro.pr.fitAll': ['ყველა ნოტი ეკრანზე — დროშიც და სიმაღლეშიც', 'Every note on screen — in time and in pitch'],
   'cpro.pr.focus': ['გაფართოება', 'Expand'],
   'cpro.pr.exitFocus': ['პანელების დაბრუნება', 'Restore panels'],
   'cpro.pr.audition': ['დაჭერისას', 'On click'], 'cpro.pr.auditionD': ['ნოტის ჩასმისას, გადატანისას და კლავიშზე დაჭერისას ბგერა ისმის — იმდენ ხანს, რამდენსაც ღილაკს უჭერ', 'A note sounds while you draw, move or press it — for as long as you hold the button'],
@@ -118,7 +122,9 @@ PD.cpro = PD.cpro || {};
     let VH = (o.velH && o.velH()) || 56;
     const ruler = o.rowLabels ? h('canvas', { class: 'pr-time', 'aria-label': t('cpro.tr.time') }) : null;
     if (ruler) wrap.append(ruler);
-    lanesBox.append(cv); top.append(keys, lanesBox); wrap.append(top); if (vhd) wrap.append(vhd); if (vel) wrap.append(vel); host.append(wrap);
+    lanesBox.append(cv); top.append(keys, lanesBox); wrap.append(top); if (vhd) wrap.append(vhd); if (vel) wrap.append(vel);
+    const hb = o.hbar ? h('div', { class: 'pr-hb' }) : null, HB = hb ? 30 : 0; if (hb) wrap.append(hb); let lhF = 0;
+    host.append(wrap);
     const g = cv.getContext('2d'), vg = vel && vel.getContext('2d'); let W = 100, H = 100, dpr = 1, dirty = true, drag = null;
     const V = { x0: o.x0 != null ? o.x0 : Math.max(0, E().position() - 1), pps: o.pps || 120 }; const LH = () => typeof o.laneH === 'function' ? o.laneH() : o.laneH || 18, total = () => o.lanes().length * LH();
     const xOf = s => (s - V.x0) * V.pps, sOf = x => V.x0 + x / V.pps, snap = (s, free) => (C.arr && C.arr.snap) ? C.arr.snap(s, { free }) : s;
@@ -142,8 +148,8 @@ PD.cpro = PD.cpro || {};
         k.fillStyle = lit.has(ln.m) ? '#E5B385' : sel.has(ln.m) ? '#C89265' : ln.black ? '#1D1C1B' : '#2F2E2D';
         k.fillRect(kw - 34, y, 34, lh - 1);
         k.fillStyle = lit.has(ln.m) || sel.has(ln.m) ? '#20130C' : '#F5F1EA';
-        k.font = '600 10px ui-monospace, monospace'; k.textAlign = 'center'; k.textBaseline = 'middle';
-        k.fillText(PD.theory.name(ln.m), kw - 17, y + lh / 2);
+        k.font = '600 ' + C.clamp(lh - 4, 7, 11) + 'px ui-monospace, monospace'; k.textAlign = 'center'; k.textBaseline = 'middle';
+        if (lh >= 11 || ln.m % 12 === 0) k.fillText(PD.theory.name(ln.m), kw - 17, y + lh / 2);
       });
       lanes.forEach((ln, i) => { if (ln.mark) { k.globalAlpha = .7; k.fillStyle = ln.mark; k.fillRect(0, i * lh + 1, 2, lh - 2); k.globalAlpha = 1; } });
     }
@@ -184,7 +190,7 @@ PD.cpro = PD.cpro || {};
       if (o.ghosts) o.ghosts().forEach(e => { const li = o.laneOf(e); if (li < 0) return; const y = li * lh - st, a = C.ev.s(e), b = C.ev.e(e); if (b < s0 || a > s1) return; g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(xOf(a), y + 2, Math.max(2, (b - a) * V.pps), lh - 4); });
       o.events().forEach(e => { const li = o.laneOf(e); if (li < 0) return; const y = li * lh - st; if (y > H || y + lh < 0) return; const a = C.ev.s(e), b = C.ev.e(e); if (b < s0 || a > s1) return; const x = xOf(a), w = Math.max(o.minW || 3, (b - a) * V.pps), sl = C.sel.ids.has(e.id), col = o.color ? o.color(e) : '#B3A0DC';
         g.fillStyle = sl ? (o.selFill || '#F3C89E') : col; g.globalAlpha = sl ? 1 : .35 + .65 * ((e.vel || 90) / 127); g.beginPath(); g.roundRect ? g.roundRect(x, y + 2, w, lh - 4, 3) : g.rect(x, y + 2, w, lh - 4); g.fill(); g.globalAlpha = 1; g.strokeStyle = sl ? '#fff' : col; g.stroke();
-        if (o.text && w > 14) { g.save(); g.beginPath(); g.rect(x + 1, y, w - 2, lh); g.clip(); g.fillStyle = sl ? '#111' : (o.textColor ? o.textColor(e) : '#fff'); g.font = '600 10px system-ui'; g.fillText(o.text(e, w), x + 4, y + lh / 2 + 3.5); g.restore(); }
+        if (o.text && w > 14) { g.save(); g.beginPath(); g.rect(x + 1, y, w - 2, lh); g.clip(); g.fillStyle = sl ? '#111' : (o.textColor ? o.textColor(e) : '#fff'); g.font = '600 ' + C.clamp(lh - 6, 8, 12) + 'px system-ui'; if (lh >= 10) g.fillText(o.text(e, w), x + 4, y + lh / 2 + 3.5); g.restore(); }
         if (e.orig && Math.abs(e.orig.s - a) > .001) { g.strokeStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.moveTo(xOf(e.orig.s), y + lh - 2); g.lineTo(x, y + lh - 2); g.stroke(); } });
       if (drag && drag.marq) { const m = drag.marq; g.strokeStyle = '#D7A574'; g.setLineDash([4, 3]); g.strokeRect(Math.min(m.x0, m.x1), Math.min(m.y0, m.y1) - st, Math.abs(m.x1 - m.x0), Math.abs(m.y1 - m.y0)); g.setLineDash([]); }
       if (vg) { vg.setTransform(dpr, 0, 0, dpr, 0, 0); vg.fillStyle = '#0E0E10'; vg.fillRect(0, 0, W, VH); vg.strokeStyle = '#1F1E1D'; [.25, .5, .75].forEach(q => { const yy = Math.round(VH - 2 - q * (VH - 8)) + .5; vg.beginPath(); vg.moveTo(0, yy); vg.lineTo(W, yy); vg.stroke(); });
@@ -259,18 +265,25 @@ PD.cpro = PD.cpro || {};
     });
     cv.addEventListener('dblclick', ev => { const H2 = hit(ev.offsetX, ev.offsetY); if (H2.e) { if (H2.e.lock) return; if (o.dblEvent) return o.dblEvent(H2.e); S().tx('Delete', () => S().del(H2.e.id)); dirty = true; return; }
       const ln = o.lanes()[H2.li]; if (ln) { const e = o.create(ln, snap(H2.s, ev.altKey)); if (e) C.sel.set([e.id]); dirty = true; } });   // a double-click on an empty place adds (pointerdown.detail is 0 in Chromium, so it is the dblclick event that counts)
-    cv.addEventListener('wheel', ev => { if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); const s = sOf(ev.offsetX); V.pps = C.clamp(V.pps * Math.exp(-ev.deltaY * .0025), 8, 6000); V.x0 = Math.max(0, s - ev.offsetX / V.pps); dirty = true; } else if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || ev.shiftKey) { ev.preventDefault(); V.x0 = Math.max(0, V.x0 + (ev.deltaX || ev.deltaY) / V.pps); dirty = true; } }, { passive: false });
+    cv.addEventListener('wheel', ev => { if (ev.altKey && o.setLaneH) { ev.preventDefault(); api.vzoom(Math.exp(-ev.deltaY * .0025), ev.offsetY); return; } if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); const s = sOf(ev.offsetX); V.pps = C.clamp(V.pps * Math.exp(-ev.deltaY * .0025), 8, 6000); V.x0 = Math.max(0, s - ev.offsetX / V.pps); dirty = true; if (o.onView) o.onView(); } else if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || ev.shiftKey) { ev.preventDefault(); V.x0 = Math.max(0, V.x0 + (ev.deltaX || ev.deltaY) / V.pps); dirty = true; } }, { passive: false });
     if (vel) vel.addEventListener('pointerdown', ev => { vel.setPointerCapture(ev.pointerId); S().begin('Velocity'); const go = m => { const x = m.offsetX, v = C.clamp(Math.round((VH - 2 - m.offsetY) / (VH - 8) * 127), 1, 127); o.events().forEach(e => { if (e.vel != null && Math.abs(xOf(C.ev.s(e)) - x) < 5 && (!C.sel.ids.size || C.sel.ids.has(e.id))) S().set(e.id, { vel: v, edited: true }); }); dirty = true; }; go(ev); vel.onpointermove = go; vel.onpointerup = () => { vel.onpointermove = null; S().commit(); }; });
-    if (vhd) vhd.addEventListener('pointerdown', ev => { ev.preventDefault(); vhd.setPointerCapture(ev.pointerId); const y0 = ev.clientY, h0 = VH; vhd.onpointermove = m => { VH = C.clamp(Math.round(h0 - (m.clientY - y0)), 32, 200); ph.style.bottom = (VH + 7) + 'px'; resize(); }; vhd.onpointerup = vhd.onlostpointercapture = () => { vhd.onpointermove = null; if (o.velH) o.velH(VH); }; });
+    if (vhd) vhd.addEventListener('pointerdown', ev => { ev.preventDefault(); vhd.setPointerCapture(ev.pointerId); const y0 = ev.clientY, h0 = VH; vhd.onpointermove = m => { VH = C.clamp(Math.round(h0 - (m.clientY - y0)), 32, 200); ph.style.bottom = (VH + 7 + HB) + 'px'; resize(); }; vhd.onpointerup = vhd.onlostpointercapture = () => { vhd.onpointermove = null; if (o.velH) o.velH(VH); }; });
     top.addEventListener('scroll', () => { dirty = true; }, { passive: true });
+    if (o.setLaneH) keys.addEventListener('wheel', ev => { if (!(ev.altKey || ev.ctrlKey || ev.metaKey)) return; ev.preventDefault(); api.vzoom(Math.exp(-ev.deltaY * .0025), ev.clientY - top.getBoundingClientRect().top); }, { passive: false });
+    if (ruler) ruler.addEventListener('wheel', ev => { const x = ev.offsetX - (o.keysW || 96); if (x < 0) return; ev.preventDefault(); if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { V.x0 = Math.max(0, V.x0 + ev.deltaX / V.pps); dirty = true; return; } api.zoom(Math.exp(-ev.deltaY * .003), sOf(x), x); }, { passive: false });
     const ro = new ResizeObserver(resize); ro.observe(top); resize(); paintKeys();
     const un = [S().on(() => { dirty = true; }), C.sel.on(() => { dirty = true; })];
-    const ph = h('div', { style: 'position:absolute;top:' + (ruler ? 24 : 0) + 'px;bottom:' + (vel ? VH + (vhd ? 7 : 0) : 0) + 'px;width:1.5px;background:#F5F5F7;pointer-events:none;left:' + (o.keysW || 96) + 'px;will-change:transform;z-index:3' }); wrap.append(ph);
-    return { V, zoom(factor, pos) {
-      const x = C.clamp(xOf(pos), 0, W * .85);
+    const ph = h('div', { style: 'position:absolute;top:' + (ruler ? 24 : 0) + 'px;bottom:' + ((vel ? VH + (vhd ? 7 : 0) : 0) + HB) + 'px;width:1.5px;background:#F5F5F7;pointer-events:none;left:' + (o.keysW || 96) + 'px;will-change:transform;z-index:3' }); wrap.append(ph);
+    const api = { V, zoom(factor, pos, atX) {
+      const x = atX != null ? atX : C.clamp(xOf(pos), 0, W * .85);
       V.pps = C.clamp(V.pps * factor, 8, 6000);
-      V.x0 = Math.max(0, pos - x / V.pps); dirty = true;
-    }, fit(a, b) {
+      V.x0 = Math.max(0, pos - x / V.pps); dirty = true; if (o.onView) o.onView();
+    }, vzoom(factor, y) {
+      if (!o.setLaneH) return; const lo = o.minLaneH || 8, hi = o.maxLaneH || 48, yy = y == null ? top.clientHeight / 2 : y, lh0 = LH(), u = (top.scrollTop + yy) / lh0;
+      lhF = C.clamp((Math.abs(lhF - lh0) < 1 ? lhF : lh0) * factor, lo, hi); const nh = Math.round(lhF);   // a trackpad's small steps add up instead of being lost to rounding
+      if (nh === lh0) return; o.setLaneH(nh);
+      paintKeys(); top.scrollTop = u * LH() - yy; dirty = true; if (o.onView) o.onView();
+    }, setLaneH(v) { if (!o.setLaneH) return; api.vzoom(v / LH()); }, get laneH() { return LH(); }, fit(a, b) {
       V.pps = C.clamp((W - 24) / Math.max(.1, b - a), 8, 6000);
       V.x0 = Math.max(0, a - 12 / V.pps); dirty = true;
     }, revealTime(pos) {
@@ -278,7 +291,27 @@ PD.cpro = PD.cpro || {};
     }, refreshPitch(update) {
       const center = (top.scrollTop + top.clientHeight / 2) / LH();
       update(); paintKeys(); top.scrollTop = center * LH() - top.clientHeight / 2; dirty = true;
-    }, frame(pos) { if (E().T.playing && (pos > V.x0 + W / V.pps * .9 || pos < V.x0)) { V.x0 = Math.max(0, pos - W / V.pps * .1); dirty = true; } if (dirty) { dirty = false; draw(); } const x = xOf(pos); ph.style.transform = 'translateX(' + x + 'px)'; ph.style.display = x < 0 || x > W ? 'none' : ''; }, mark() { dirty = true; }, relanes() { paintKeys(); dirty = true; }, keys() { if (kcv) drawKeys(); }, scrollToLane(i) { top.scrollTop = Math.max(0, i * LH() - top.clientHeight / 2); }, destroy() { ro.disconnect(); un.forEach(f => f()); }, xOf, sOf, get W() { return W; } };
+    }, frame(pos) { if (E().T.playing && (pos > V.x0 + W / V.pps * .9 || pos < V.x0)) { V.x0 = Math.max(0, pos - W / V.pps * .1); dirty = true; } if (dirty) { dirty = false; draw(); if (hbar) hbar.paint(); } const x = xOf(pos); ph.style.transform = 'translateX(' + x + 'px)'; ph.style.display = x < 0 || x > W ? 'none' : ''; }, mark() { dirty = true; }, relanes() { paintKeys(); dirty = true; }, keys() { if (kcv) drawKeys(); }, scrollToLane(i) { top.scrollTop = Math.max(0, i * LH() - top.clientHeight / 2); }, destroy() { ro.disconnect(); un.forEach(f => f()); }, xOf, sOf, get W() { return W; }, get viewH() { return top.clientHeight; }, get span() { return span(); } };
+    /* the whole length in view: the project, or further if the view went past it */
+    function span() { return Math.max(o.span ? o.span() : 60, V.x0 + W / V.pps); }
+    /* FL-style scrollbar: drag the bar to scroll, either end of it to zoom, double-click it for everything; zoom sliders beside it */
+    const hbar = hb && (() => {
+      const thumb = h('div', { class: 'pr-hb-th', 'data-tip': PD.i18n.lang === 'ka' ? 'გადაათრიე — გადახვევა · კიდე — zoom · ორმაგი დაჭერა — ყველაფერი' : 'Drag to scroll · drag an edge to zoom · double-click for everything' }, [h('i', { class: 'l' }), h('i', { class: 'r' })]), track = h('div', { class: 'pr-hb-tr' }, [thumb]);
+      hb.append(h('span', { class: 'pr-hb-k', style: 'width:' + (o.keysW || 96) + 'px' }), track, ...(o.viewTools ? o.viewTools(api) : []));
+      thumb.addEventListener('pointerdown', ev => { if (ev.button !== 0) return; ev.preventDefault(); ev.stopPropagation(); thumb.setPointerCapture(ev.pointerId);
+        const part = ev.target.classList.contains('l') ? 'l' : ev.target.classList.contains('r') ? 'r' : 'm', tw = track.clientWidth, T = span(), x00 = V.x0, e00 = V.x0 + W / V.pps, cx = ev.clientX;
+        thumb.classList.add('drag');
+        thumb.onpointermove = m => { const ds = (m.clientX - cx) / tw * T;
+          if (part === 'm') V.x0 = C.clamp(x00 + ds, 0, Math.max(0, T - (e00 - x00)));
+          else if (part === 'l') { const a = C.clamp(x00 + ds, 0, e00 - W / 6000); V.pps = C.clamp(W / (e00 - a), 8, 6000); V.x0 = Math.max(0, e00 - W / V.pps); }
+          else { const b = Math.max(x00 + W / 6000, e00 + ds); V.pps = C.clamp(W / (b - x00), 8, 6000); V.x0 = x00; }
+          dirty = true; if (o.onView) o.onView(); };
+        thumb.onpointerup = thumb.onlostpointercapture = () => { thumb.onpointermove = null; thumb.classList.remove('drag'); }; });
+      thumb.addEventListener('dblclick', () => { api.fit(0, o.span ? o.span() : span()); if (o.onView) o.onView(); });
+      track.addEventListener('pointerdown', ev => { if (ev.target !== track) return; const r = track.getBoundingClientRect(), c = (ev.clientX - r.left) / r.width * span(); V.x0 = Math.max(0, c - W / V.pps / 2); dirty = true; if (o.onView) o.onView(); });
+      return { paint() { const tw = track.clientWidth, T = span(), w = Math.max(18, (W / V.pps) / T * tw); thumb.style.width = w + 'px'; thumb.style.transform = 'translateX(' + Math.min(tw - w, V.x0 / T * tw) + 'px)'; } };
+    })();
+    return api;
   }
   C.Roll = Roll;
 
@@ -447,7 +480,31 @@ PD.cpro = PD.cpro || {};
     const release = () => { const v = held; held = null; if (v && v.g) { try { const c = E().ctx; v.g.gain.setTargetAtTime(0, c.currentTime, .04); v.src.stop(c.currentTime + .3); } catch (_) {} } };
     const hold = q => { release(); if (!auditionNotes()) return; held = C.vi.note(E().ctx, E().dest((melTrack() || { id: 'master' }).id), Object.assign({ vel: .8, dur: 3 }, q)); addEventListener('pointerup', release, { once: true }); addEventListener('pointercancel', release, { once: true }); };
     const lanes = pianoLanes, key = () => P().meta.key && C.parseChord(P().meta.key);
+    let syncView = () => {};
+    const viewTools = api => {
+      const ico = (icon, tip, run) => U().btn({ icon, tip, cls: 'pr-ico', run });
+      const HL = Math.log(6000 / 8), hs = h('input', { type: 'range', min: 0, max: 1000, step: 1, class: 'pr-zs', 'aria-label': t('cpro.pr.hzoom'), 'data-tip': t('cpro.pr.hzoom') });
+      const vs = h('input', { type: 'range', min: 8, max: 48, step: 1, class: 'pr-zs v', 'aria-label': t('cpro.pr.vzoom'), 'data-tip': t('cpro.pr.vzoom') });
+      hs.oninput = () => { const pps = 8 * Math.exp(+hs.value / 1000 * HL), c = api.sOf(api.W / 2); api.zoom(pps / api.V.pps, c, api.W / 2); };
+      vs.oninput = () => api.setLaneH(+vs.value);
+      syncView = () => { if (document.activeElement !== hs) hs.value = String(Math.round(Math.log(api.V.pps / 8) / HL * 1000)); if (document.activeElement !== vs) vs.value = String(api.laneH); };
+      const fit = ico('zoom', t('cpro.pr.fitAll'), () => {
+        const notes = pianoNotes(), pos = E().position();
+        const a = notes.length ? Math.min(...notes.map(C.ev.s)) : Math.max(0, pos - 2), b = notes.length ? Math.max(...notes.map(C.ev.e)) : a + 8;
+        api.fit(a, Math.max(a + .5, b));
+        if (notes.length) { const hi = Math.max(...notes.map(e => e.m)), lo = Math.min(...notes.map(e => e.m)), rows = hi - lo + 3, room = api.viewH || 300; api.setLaneH(C.clamp(Math.floor(room / rows), 8, 28)); api.scrollToLane(96 - (lo + hi) / 2); }
+        syncView();
+      });
+      fit.classList.add('pr-fit');
+      api.view = { h: f => api.zoom(f, E().position()), v: f => api.vzoom(f), fit: () => fit.click() };   // the View menu's zoom commands and their keys act here while the Piano Roll is open
+      setTimeout(syncView, 0);
+      return [h('div', { class: 'pr-zg', role: 'group', 'aria-label': t('cpro.pr.hzoom') }, [h('span', { class: 'pr-zl', text: '↔' }), ico('minus', t('cpro.pr.zoomOut'), () => api.zoom(1 / 1.45, E().position())), hs, ico('plus', t('cpro.pr.zoomIn'), () => api.zoom(1.45, E().position()))]),
+        h('div', { class: 'pr-zg', role: 'group', 'aria-label': t('cpro.pr.vzoom') }, [h('span', { class: 'pr-zl', text: '↕' }), ico('minus', t('cpro.pr.vzoomOut'), () => api.vzoom(1 / 1.25)), vs, ico('plus', t('cpro.pr.vzoomIn'), () => api.vzoom(1.25))]),
+        fit];
+    };
     const roll = Roll(host, { keysW: 78, laneH: () => PRM.pitchH, velocity: true, velResize: true, pianoKeys: true, rowLabels: true, selFill: '#FFFFFF', lanes,
+      hbar: true, viewTools, onView: () => syncView(), span: () => C.projEnd ? C.projEnd() : 60, minLaneH: 8, maxLaneH: 48,
+      setLaneH: v => { PRM.pitchH = v; savePRM(); },
       velH: v => { if (v == null) return PRM.velH; PRM.velH = v; savePRM(); },
       keyState: () => ({ lit: new Set([...KEYS.press, ...KEYS.lit]), sel: new Set(C.sel.events().filter(e => e.type === 'note').map(e => Math.round(e.m))), scale: scaleSet() }),
       onKey: (m, on, v) => { if (hk.onKey) return hk.onKey(m, on, v); if (on && auditionNotes()) C.vi.note(E().ctx, E().dest((melTrack() || { id: 'master' }).id), { m, vel: (v || 96) / 127, dur: .8 }); },
@@ -593,11 +650,18 @@ PD.cpro = PD.cpro || {};
 .cpr-pr .pr-seg button.on{background:rgba(216,165,115,.18);color:var(--c2)}.cpr-pr .pr-seg button.rec.on{background:rgba(239,98,98,.16);color:#EF8A8A}
 .cpr-pr .pr-pill{display:inline-flex;align-items:center;gap:7px;padding:0 11px;border-radius:999px;background:transparent;border:1px solid #323130;color:#9C9EA7}.cpr-pr .pr-pill i{width:7px;height:7px;border-radius:50%;border:1.5px solid #5B5E67;flex:none}
 .cpr-pr .pr-pill:hover{border-color:#41444C;color:var(--fg)}.cpr-pr .pr-pill.on{background:rgba(216,165,115,.14);border-color:rgba(216,165,115,.45);color:#F1DCC6}.cpr-pr .pr-pill.on i{background:var(--c);border-color:var(--c)}
-.cpr-pr .pr-info{flex:1 1 120px;min-width:0;font:500 11.5px var(--mono);color:#D4D4D8;padding:6px 10px;border-radius:6px;background:#1F1E1D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpr-pr .pr-info.out{color:#EF6262;background:rgba(239,98,98,.08)}.cpr-pr .pr-info.idle{color:var(--dim)}
+.cpr-pr .pr-info{flex:1 1 80px;min-width:0;font:500 11.5px var(--mono);color:#D4D4D8;padding:6px 10px;border-radius:6px;background:#1F1E1D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpr-pr .pr-info.out{color:#EF6262;background:rgba(239,98,98,.08)}.cpr-pr .pr-info.idle{color:var(--dim)}
 .cpr-pr .pr-rec{background:rgba(239,98,98,.12);border-color:#6B2E2E;color:#EF8A8A}.cpr-pr .pr-rec.on{background:#EF6262;color:#1A0B0B;border-color:#EF6262;animation:recP 1s infinite}
 .cpr-pr .pr-len{max-width:104px}
-.cpr-pr .pr-zoom{position:absolute;top:0;right:0;height:24px;z-index:6;display:flex;align-items:center;gap:1px;padding:0 4px 0 18px;background:linear-gradient(90deg,rgba(31,30,29,0),#1F1E1D 16px)}
-.cpr-pr .pr-zoom button{width:24px;height:22px;min-height:22px}.cpr-pr .pr-zoom select{height:20px;min-height:20px;max-width:74px;font-size:11px;padding:0 4px;margin-left:3px}
+.pr-hb{flex:0 0 30px;height:30px;display:flex;align-items:center;gap:8px;padding-right:8px;background:#161514;border-top:1px solid var(--line)}
+.pr-hb-k{flex:none;align-self:stretch;border-right:1px solid var(--line);background:#121215}
+.pr-hb-tr{flex:1;position:relative;height:16px;min-width:60px;border-radius:8px;background:#0B0B0D;border:1px solid #262524;cursor:pointer}
+.pr-hb-th{position:absolute;left:0;top:1px;bottom:1px;border-radius:7px;background:linear-gradient(#4A3A2C,#3A2D22);border:1px solid #6E5037;cursor:grab;touch-action:none}.pr-hb-th:hover,.pr-hb-th.drag{background:linear-gradient(#5C4734,#4A3829);border-color:var(--c)}.pr-hb-th.drag{cursor:grabbing}
+.pr-hb-th i{position:absolute;top:-1px;bottom:-1px;width:9px;cursor:ew-resize}.pr-hb-th i.l{left:-1px;border-radius:7px 0 0 7px}.pr-hb-th i.r{right:-1px;border-radius:0 7px 7px 0}.pr-hb-th i::after{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:1.5px;border-radius:1px;background:#E9C49C;opacity:.75}.pr-hb-th i:hover{background:rgba(215,165,116,.35)}
+.pr-hb .pr-zg{display:flex;align-items:center;gap:2px;flex:none;padding-left:8px;border-left:1px solid var(--line)}.pr-hb .pr-zl{color:var(--mut);font-size:13px;width:16px;text-align:center}
+.pr-hb .pr-ico{width:26px;height:24px;min-height:24px;padding:0;display:inline-grid;place-items:center;background:transparent;border-color:transparent;color:#B9BAC2}.pr-hb .pr-ico:hover{background:#272625;border-color:#383736;color:var(--fg)}
+.pr-hb .pr-zs{width:96px;min-width:60px}.pr-hb .pr-zs.v{width:72px}.pr-hb .pr-fit{margin-left:4px;border-left:1px solid var(--line)!important;border-radius:0!important;padding-left:6px!important;width:34px!important}
+@media (max-width:1180px){.pr-hb .pr-zs{width:64px}.pr-hb .pr-zs.v{width:52px}}
 .cpr-pr .pr-main{display:flex;flex-direction:column;min-height:0;min-width:0}
 .cpr-pr .pr-neck{padding:8px 12px 4px 0;border-bottom:1px solid var(--line);background:linear-gradient(#141312,#0E0F12)}
 .cpr-pr .pr-roll{flex:1;min-height:90px;position:relative}
@@ -609,7 +673,7 @@ PD.cpro = PD.cpro || {};
 .cpr-pr .hide{display:none!important}
 .pr-vhd{height:7px;cursor:ns-resize;background:#181716;border-top:1px solid var(--line);position:relative;flex:none}.pr-vhd::after{content:'';position:absolute;left:50%;top:2px;width:28px;height:2px;margin-left:-14px;border-radius:2px;background:#3E3D3C}.pr-vhd:hover::after{background:var(--c)}
 @media (max-width:1180px){.cpr-pr .pr-side{width:260px}}
-@media (max-width:1360px){.cpr-pr .pr-cap{display:none}}
+@media (max-width:1440px){.cpr-pr .pr-cap{display:none}}
 @media (max-width:1180px){.cpr-pr .pr-grp+.pr-grp,.cpr-pr .pr-info+.pr-grp{padding-left:8px}.cpr-pr .pr-bar{column-gap:8px}}
 ` })); }
   C.ws.add('piano', {
@@ -631,19 +695,6 @@ PD.cpro = PD.cpro || {};
       const side = h('aside', { class: 'pr-side' });
       const apply = () => { neckBox.classList.toggle('hide', focused || !PRM.neck); tabBox.classList.toggle('hide', focused || !PRM.tab); side.classList.toggle('hide', focused || !PRM.side); focus.classList.toggle('on', focused); focus.setAttribute('aria-pressed', String(focused)); if (PNeck) PNeck.mark(); };
       const focus = U().btn({ icon: 'exp', tip: t('cpro.pr.focus'), cls: 'pr-ico', run: () => { focused = !focused; const l = t(focused ? 'cpro.pr.exitFocus' : 'cpro.pr.focus'); focus.setAttribute('data-tip', l); focus.setAttribute('aria-label', l); apply(); } });
-      const zoom = (k, icon, factor) => U().btn({ icon, tip: t(k), cls: 'pr-ico', run: () => PRoll.zoom(factor, E().position()) });
-      const fit = U().btn({ icon: 'zoom', tip: t('cpro.pr.fitNotes'), cls: 'pr-ico', run: () => {
-        const notes = pianoNotes(), pos = E().position();
-        const a = notes.length ? Math.min(...notes.map(C.ev.s)) : Math.max(0, pos - 2);
-        const b = notes.length ? Math.max(...notes.map(C.ev.e)) : a + 8;
-        PRoll.fit(a, Math.max(a + .5, b));
-        if (notes.length) PRoll.scrollToLane(96 - (Math.min(...notes.map(e => e.m)) + Math.max(...notes.map(e => e.m))) / 2);
-      } });
-      fit.classList.add('pr-fit');
-      const pitch = U().sel([14, 20, 28, 36].map(v => [v, v + ' px']), PRM.pitchH, v => {
-        PRoll.refreshPitch(() => { PRM.pitchH = +v; savePRM(); });
-      });
-      pitch.setAttribute('aria-label', t('cpro.pr.pitchSize')); pitch.setAttribute('data-tip', t('cpro.pr.pitchSize'));
       /* the length of a new note: chosen here, or the last one drawn or stretched */
       const gcd = (a, b) => b ? gcd(b, a % b) : a, lenText = tk => { const q = tk / (C.PPQ / 4); if (Number.isInteger(q)) { const g = gcd(q, 16); return (q / g) + '/' + (16 / g); } return (tk / C.PPQ).toFixed(2).replace(/\.?0+$/, '') + ' ♩'; };
       lenSel = h('select', { class: 'pr-len', 'aria-label': t('cpro.pr.len'), 'data-tip': t('cpro.pr.lenD') });
@@ -666,7 +717,6 @@ PD.cpro = PD.cpro || {};
       PNeck = C.neck(neckBox, { height: 138, onPick: (s2, f) => PLink && PLink.fret(s2, f) });
       PLink = melodyLink({ neck: () => PNeck, roll: () => PRoll, info: setInfo });
       PRoll = pianoRoll(rollBox, { onKey: (m, on, v) => PLink.key(m, on, v) });
-      rollBox.append(h('div', { class: 'pr-zoom' }, [zoom('cpro.pr.zoomOut', 'minus', 1 / 1.45), zoom('cpro.pr.zoomIn', 'plus', 1.45), fit, pitch]));   // the grid's own view controls sit on its time ruler
       C.pianoTyping = (m, on) => {
         if (PRM.mode === 'record' || C.midi.Rec.on) return false;
         PLink.key(m, on, 100); return true;
@@ -681,7 +731,7 @@ PD.cpro = PD.cpro || {};
       }); PTab = tablature(tabBox, PRoll); C.ed.eventList(listBox, { type: 'note' }); this._list = listBox; apply();
       this._offTrk = S().on(f => { if (f.trk || f.hist) playPill.sync(); });
     },
-    get neck() { return PNeck; }, get roll() { return PRoll; },
+    get neck() { return PNeck; }, get roll() { return PRoll; }, view() { return PRoll && PRoll.view; },
     unmount() { this._offRec?.(); this._offTrk?.(); lenSel = null; C.pianoReveal = C.pianoTyping = null; if (PRoll) PRoll.destroy(); if (PTab) PTab.destroy(); if (PNeck) PNeck.destroy(); if (PLink) PLink.destroy(); PPanels.forEach(p => p._un && p._un()); if (this._list && this._list._un) this._list._un(); PRoll = PTab = PNeck = PLink = null; },
     frame(pos) { if (PRoll) PRoll.frame(pos); if (PTab) PTab.frame(pos); if (PLink) PLink.frame(pos); },
     dock(host) { const a = h('div', { style: 'height:calc(100% - 100px)' }), b = h('div'); host.append(a, b); const r = pianoRoll(a, { noDraw: true }), tb = tablature(b, r); dockApi.set(host, { frame: p => { r.frame(p); tb.frame(p); }, unmount: () => { r.destroy(); tb.destroy(); } }); }
