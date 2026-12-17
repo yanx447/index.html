@@ -185,7 +185,7 @@ PD.engine = (() => {
       // so is the app's own playing (the first stroke falls right on the end of the count-in)
       if (now >= end - .15 && S.ci.gi == null && guideOn()) {
         let i = S.cur; const lim = S.now + Math.max(.05, .15 * rf() * bpm() / 60);
-        for (; i < S.steps.length && S.steps[i].t <= lim; i++) { const g = S.steps[i], at = end + secs(S.now, g.t); if (g.kind === 'note') PD.audio.note(g.notes[0].s, g.notes[0].f, { when: at, vel: g.acc ? .85 : .65, guide: !waitEff() }); else PD.audio.strum(g.frets, g.st, { when: at, vel: g.acc ? 1 : .6, gap: g.acc ? .011 : .02, guide: !waitEff() }); }
+        for (; i < S.steps.length && S.steps[i].t <= lim; i++) { const g = S.steps[i], at = end + secs(S.now, g.t); if (g.kind === 'note') PD.audio.note(g.notes[0].s, g.notes[0].f, { when: at, vel: g.acc ? .85 : .65, guide: !waitEff(), teacher: true }); else PD.audio.strum(g.frets, g.st, { when: at, vel: g.acc ? 1 : .6, gap: STRUM_GAP, guide: !waitEff(), teacher: true }); }
         S.ci.gi = i;
       }
       if (now >= end) endCountIn();
@@ -226,6 +226,10 @@ PD.engine = (() => {
     if (S.autoplay) return !recOn;
     return L.stems ? PD.audio.ref.mix === 'synth' : !!S.guide;
   }
+  /* the app's own playing in a lesson sounds like the teacher's (2026-12-17): his recorded strokes reach the E string
+     75–90 ms after the A string (media/strings/chord-0-0-0-down-*), so a stroke built from single strings spreads ~30 ms
+     a string; whole strokes cut from his rhythm recordings are used where the chord allows it (PD.samples.pickStroke) */
+  const STRUM_GAP = .03;
   function scheduleGuide() {
     if (!guideOn()) return;
     const limit = beatOf(clock() + .15), st = S.steps[S.cur], stop = waitEff() && st && !S.autoplay ? st.t + 1e-6 : 1e9;
@@ -236,8 +240,8 @@ PD.engine = (() => {
       const g = S.steps[S.gi], at = timeOf(g.t); S.gi++;
       if (at < clock() - .02 || (S.loop.on && S.loop.b != null && g.t >= S.loop.b - 1e-6)) continue;
       if (g.silent || (g.kind === 'note' && S.lesson.visualMelody)) continue;
-      if (g.kind === 'note') PD.audio.note(g.notes[0].s, g.notes[0].f, { when: at, vel: g.acc ? .85 : .65, guide: !own });
-      else PD.audio.strum(g.frets, g.st, { when: at, vel: g.acc ? 1 : .6, gap: g.acc ? .011 : .02, guide: !own });
+      if (g.kind === 'note') PD.audio.note(g.notes[0].s, g.notes[0].f, { when: at, vel: g.acc ? .85 : .65, guide: !own, teacher: true });
+      else PD.audio.strum(g.frets, g.st, { when: at, vel: g.acc ? 1 : .6, gap: STRUM_GAP, guide: !own, teacher: true });
     }
   }
   function enterWait(st) {

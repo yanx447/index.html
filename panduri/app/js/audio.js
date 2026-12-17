@@ -62,6 +62,7 @@ PD.audio = (() => {
       if (w) { const asked = ctx.currentTime, at = when, tap = at - asked < .03; w.then(() => { const late = ctx.currentTime - at; if (!tap && late > .12) return; note(s, f, Object.assign({}, opt, { noWait: true, when: Math.max(at, ctx.currentTime) })); }); return null; }
     }
     const src = ctx.createBufferSource(), g = ctx.createGain();
+    if (opt.teacher) choke([s], when, g, src);
     if (smp) { src.buffer = smp.buf; src.playbackRate.value = smp.rate; g.gain.value = smp.gain; src.connect(g); g.connect(opt.out || bus.inst); }   // recordings bypass the synthetic body EQ
     else { src.buffer = ks(midi, vel); g.gain.value = .32 + .22 * vel; src.connect(g); g.connect(opt.out || body); }   // opt.out: a studio track's own channel
     src.start(when, smp ? smp.offset || 0 : 0);
@@ -74,10 +75,22 @@ PD.audio = (() => {
     if (!ensure()) return;
     opt = opt || {}; const gap = opt.gap == null ? .018 : opt.gap, when = Math.max(ctx.currentTime, opt.when || 0), vel = opt.vel == null ? .75 : opt.vel;
     // a recorded whole-chord stroke wins when the teacher supplied one for exactly this shape and direction
-    const ch = !opt.mute && PD.samples && PD.samples.pickChord(frets, dir, vel);   // a muted stroke is never the ringing chord
-    if (ch) { const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = ch.buf; src.playbackRate.value = ch.rate || 1; g.gain.value = ch.gain; src.connect(g); g.connect(opt.out || bus.inst); src.start(when, ch.offset || 0); if (PD.detector && PD.detector.active && !opt.guide) PD.detector.selfPlay(frets.map((f, i) => f == null ? null : PD.theory.midi(i + 1, f)).filter(x => x != null), when, 1.3); return; }
+    // in a lesson: a whole stroke of the teacher's own, cut from his rhythm recordings, when the chord is the open strings raised as one
+    const tk = opt.teacher && !opt.mute && PD.samples && PD.samples.pickStroke && PD.samples.pickStroke(frets, dir, vel >= .95);
+    const ch = tk || (!opt.mute && PD.samples && PD.samples.pickChord(frets, dir, vel));   // a muted stroke is never the ringing chord
+    if (ch) { const src = ctx.createBufferSource(), g = ctx.createGain(); if (opt.teacher) choke([1, 2, 3].filter(s => frets[s - 1] != null), when, g, src); src.buffer = ch.buf; src.playbackRate.value = ch.rate || 1; g.gain.value = ch.gain; src.connect(g); g.connect(opt.out || bus.inst); src.start(when, ch.offset || 0); if (PD.detector && PD.detector.active && !opt.guide) PD.detector.selfPlay(frets.map((f, i) => f == null ? null : PD.theory.midi(i + 1, f)).filter(x => x != null), when, 1.3); return; }
     const order = dir === 'up' ? [3, 2, 1] : [1, 2, 3];
-    order.filter(s => frets[s - 1] != null).forEach((s, k) => note(s, frets[s - 1], { vel, when: when + k * gap, art: opt.mute ? 'mute' : dir === 'up' ? 'up' : 'down', guide: opt.guide, out: opt.out, dur: opt.dur }));
+    order.filter(s => frets[s - 1] != null).forEach((s, k) => note(s, frets[s - 1], { vel, when: when + k * gap, art: opt.mute ? 'mute' : dir === 'up' ? 'up' : 'down', guide: opt.guide, out: opt.out, dur: opt.dur, teacher: opt.teacher }));
+  }
+  /* A string struck again stops its last sound, as on the instrument (the lesson's own playing, opt.teacher): before, every
+     stroke of a fast rhythm kept ringing for seconds on top of the next ones, and the rhythm drowned in its own echo. */
+  const ringing = {};   // string → { g, src, at }
+  function choke(strs, when, g, src) {
+    strs.forEach(s => {
+      const p = ringing[s];
+      if (p && p.g !== g && p.at < when - .005) { try { p.g.gain.cancelScheduledValues(when); p.g.gain.setTargetAtTime(0, when, .012); p.src.stop(when + .12); } catch (_) {} }
+      if (!p || p.at <= when) ringing[s] = { g, src, at: when };
+    });
   }
   function blip(freq, dur, gain, type, when, dest) {
     if (!ensure()) return 0;

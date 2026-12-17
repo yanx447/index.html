@@ -96,7 +96,7 @@ PD.samples = (() => {
   function coverage(art) { const out = {}; index.filter(x => x.art === (art || 'pluck')).forEach(x => { const k = x.s + ':' + x.f; out[k] = (out[k] || 0) + 1; }); return out; }
   /** decode everything a lesson needs before it starts */
   function preload(lesson) {
-    warm();
+    warm(); if (lesson && (lesson.events || []).some(e => e.technique === 'strum')) cutStrokes();
     if (!index.length || !lesson) return;
     const need = new Set(); (lesson.events || []).forEach(e => need.add(e.s + ':' + e.f));
     index.forEach(x => { if (x.art === 'chord' || need.has(x.s + ':' + x.f)) decode(x); });
@@ -139,6 +139,52 @@ PD.samples = (() => {
     const k = 'bc:' + key + dir, i = ((rr.get(k) || 0) + 1) % ready.length; rr.set(k, i);
     return { buf: ready[i].buf, rate: Math.pow(rates.reduce((a, b) => a * b, 1), 1 / rates.length), gain: .45 + .5 * vel, offset: ready[i].it.start || 0, bank: true };
   }
+  /* ---- the teacher's own strokes, cut from his rhythm recordings (2026-12-17, the owner: „take my rhythms and the
+     sounds of the rhythm section"). Five of his takes are played on the open strings A · C♯ · E (measured: the other
+     takes sit on other chords); every stroke of their cycles (PD.SOUNDS.rhythms) is one down or up stroke, accented as
+     his rhythm says. A chord whose three strings are stopped at one fret (A, B♭, B, C, C♯ …) is the open chord raised by
+     that many semitones, so one playback rate plays his stroke at its pitch. Other chords keep the single strings. ---- */
+  const STROKE_TAKES = [['kazbeguri', 'kazbeguri-slow'], ['kazbeguri', 'kazbeguri-very-slow-2'], ['khorumi', 'khorumi-slow'], ['khorumi-2', 'khorumi-2-slow'], ['tushuri', 'tushuri-basic']];
+  let strokes = null;
+  function cutStrokes() {
+    if (strokes) return strokes; strokes = [];
+    const R = PD.SOUNDS && PD.SOUNDS.rhythms; if (!R || !PD.curriculum || typeof AudioBuffer === 'undefined') return strokes;
+    STROKE_TAKES.forEach(([rid, tid]) => {
+      const take = (R[rid] || []).find(x => x.id === tid), def = PD.curriculum.anyRhythm(rid);
+      if (!take || !def || !bankUrl(take)) return;
+      const rec = loadBank(0, Object.assign({ shape: 'take' }, take)); if (!rec) return;
+      rec.p.then(() => {
+        const b = rec.buf; if (!b) return;
+        const sr = b.sampleRate, on = []; take.cycles.forEach(c => c.forEach((t, k) => on.push({ t, k })));
+        on.forEach((o, i) => {
+          const st = def.strokes[o.k]; if (!st) return;
+          const nx = on[i + 1] ? on[i + 1].t : o.t + 1.5, a = Math.max(0, Math.round((o.t - .012) * sr)), e = Math.min(b.length, Math.round((nx - .004) * sr)), n = e - a;
+          if (n < sr * .12) return;   // two marks on one stroke
+          let out; try { out = new AudioBuffer({ length: n, numberOfChannels: b.numberOfChannels, sampleRate: sr }); } catch (_) { return; }
+          const fi = Math.round(sr * .004), fo = Math.min(Math.round(sr * .03), n >> 2);
+          for (let ch = 0; ch < b.numberOfChannels; ch++) {
+            const d = out.getChannelData(ch); d.set(b.getChannelData(ch).subarray(a, e));
+            for (let j = 0; j < fi; j++) d[j] *= j / fi;
+            for (let j = 0; j < fo; j++) d[n - 1 - j] *= j / fo;
+          }
+          strokes.push({ buf: out, dir: st.direction, acc: !!st.accent, rid, len: n / sr });
+        });
+      });
+    });
+    return strokes;
+  }
+  function pickStroke(frets, dir, acc) {
+    if (!frets || frets.length !== 3 || frets.some(f => f == null) || frets[0] !== frets[1] || frets[1] !== frets[2] || frets[0] > 5) return null;
+    const L = cutStrokes(); if (!L.length) return null;
+    let c = L.filter(x => x.dir === dir && x.acc === !!acc), boost = 1;
+    if (!c.length) { c = L.filter(x => x.dir === dir); boost = acc ? 1.3 : .8; }   // he recorded no accented up stroke on the open strings
+    if (!c.length) return null;
+    const hz = (PD.SOUNDS.chords && PD.SOUNDS.chords[0] && PD.SOUNDS.chords[0].hz) || [221.44, 277.86, 330.02];   // the same instrument, same tuning
+    const rates = hz.map((h, i) => PD.theory.freq(PD.theory.midi(i + 1, frets[0])) / h);
+    if (Math.max(...rates) / Math.min(...rates) > Math.pow(2, 25 / 1200)) return null;   // the learner's strings tuned apart from his
+    const k = 'tk:' + dir + (acc ? '!' : ''), i = ((rr.get(k) || 0) + 1) % c.length; rr.set(k, i);
+    return { buf: c[i].buf, rate: Math.pow(rates.reduce((x, y) => x * y, 1), 1 / 3), gain: .85 * boost, offset: 0, bank: true, stroke: true };
+  }
   let warmed = false;
   /** start fetching and decoding the whole bank (54 short notes, about 1.4 MB) */
   function warm() { if (warmed || !PD.SOUNDS) return; warmed = true; [1, 2, 3].forEach(s => (bankList(s) || []).forEach(it => loadBank(s, it))); (PD.SOUNDS.chords || []).forEach(it => loadBank(0, it)); }
@@ -156,5 +202,5 @@ PD.samples = (() => {
   function bankState() { let n = 0, ok = 0; [1, 2, 3].forEach(s => (bankList(s) || []).forEach(it => { if (!bankUrl(it)) return; n++; const r = bank.get(s + ':' + it.f); if (r && r.buf) ok++; })); return { n, ok }; }
 
   async function play(id) { const it = index.find(x => x.id === id); if (!it) return; const b = await decode(it); const ctx = PD.audio.ensure(); if (!b || !ctx) return; const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(); }
-  return { ARTS, DYNS, get list() { return index.slice(); }, get count() { return index.length; }, pick, pickChord, add, update, remove, coverage, preload, parseName, play, maxRepitch, warm, waitFor, bankState, get hasBank() { return bankState().n > 0; }, setMaxRepitch(v) { PD.store.set('samples.maxRepitch', v); } };
+  return { ARTS, DYNS, get list() { return index.slice(); }, get count() { return index.length; }, pick, pickChord, pickStroke, cutStrokes, add, update, remove, coverage, preload, parseName, play, maxRepitch, warm, waitFor, bankState, get hasBank() { return bankState().n > 0; }, setMaxRepitch(v) { PD.store.set('samples.maxRepitch', v); } };
 })();
