@@ -180,6 +180,8 @@ PD.musicLib = (() => {
   function chordIdx(D, x) { const C = D.chords || []; let lo = 0, hi = C.length - 1, k = -1; while (lo <= hi) { const md = (lo + hi) >> 1; if (C[md].t <= x + 1e-4) { k = md; lo = md + 1; } else hi = md - 1; } return k; }
   const chordAt = (D, x) => { const k = chordIdx(D, x); return k >= 0 ? D.chords[k] : null; };
   const playName = c => c ? (c.play || c.chord) : null;
+  /** the note value of a song's beat: from its label (5/8 → 8), else 8 for a compound meter (6/8, 9/8) and 4 otherwise */
+  const meterDen = m => +((/\/(\d+)$/.exec((m && m.label) || '') || [])[1]) || (m && m.sub === 3 ? 8 : 4);
 
 
   /* ---------- bars and the metronome (the editor and the learner's player share them) ---------- */
@@ -301,12 +303,15 @@ PD.musicLib = (() => {
       });
       return { ev, shapes };
     }
-    for (let r = 0; r < n;) {
-      const R = rhythmAt(D, r), P = pattern(R), from = R ? R.from : 0, span = P.span;
+    // A first rhythm that starts after beat 0 (its bar begins there) is counted back from that beat: the beats before
+    // it are the end of a cycle, not a cycle of their own that the start would cut short.
+    const R0 = rhythmAt(D, 0), span0 = R0 && R0.from > 0 ? pattern(R0).span : 0;
+    for (let r = span0 ? R0.from - Math.ceil(R0.from / span0 - 1e-6) * span0 : 0; r < n;) {
+      const R = rhythmAt(D, Math.max(0, r)), P = pattern(R), from = R ? R.from : 0, span = P.span;
       if ((r - from) % span > 1e-6 && r > from) { r++; continue; }
-      const st = P.strokes.filter(s => s.dir !== 'rest'), nextR = (D.rhythm || []).find(x => x.from > r + 1e-6);
+      const st = P.strokes.filter(s => s.dir !== 'rest'), nextR = (D.rhythm || []).find(x => x.from > Math.max(r, from) + 1e-6);
       st.forEach((s, j) => {
-        const b = r + s.pos; if (b >= n || (nextR && b >= nextR.from)) return;
+        const b = r + s.pos; if (b < 0 || b >= n || (nextR && b >= nextR.from)) return;
         const nb = j + 1 < st.length ? r + st[j + 1].pos : r + span, all = P.strokes, rest = all.find(x => x.dir === 'rest' && x.pos > s.pos && r + x.pos < nb);
         put(b, Math.max(.05, (rest ? r + rest.pos : nb) - b), s, timeAt(D, b));
       });
@@ -337,7 +342,7 @@ PD.musicLib = (() => {
     const facts = [D.key, Math.round(D.bpm || 0) ? Math.round(D.bpm) + ' BPM' : '', D.meter && D.meter.label].filter(Boolean).join(' · ');
     return { id, v: 2, type: D.kind === 'dance' ? 'melody' : 'song', level: D.level || 2, demo: false, musiclib: true, path: 'songs', locked: true, free: false, creator: false,
       source: 'transcription', chartSrc: 'transcription', title: D.title, artist: D.artist || null, desc: { ka: facts, en: facts },
-      bpm: D.bpm || 90, meter: [D.meter && D.meter.beatsPerBar || 4, D.meter && D.meter.sub === 3 ? 8 : 4], meterLabel: D.meter && D.meter.label,
+      bpm: D.bpm || 90, meter: [D.meter && D.meter.beatsPerBar || 4, meterDen(D.meter)], meterLabel: D.meter && D.meter.label,
       song: id, stems: null, refOffset: 0, beatMap: [], countIn: 4, cycle: null, shapes: [], events: [], sections: [],
       stages: ['demo', 'technique', 'chords', 'slow', 'perform'], technique: { kind: 'rhythm' }, skills: ['chords', 'strumming', 'rhythm'] };
   }
@@ -379,7 +384,7 @@ PD.musicLib = (() => {
       source: D._verified ? 'verified' : 'transcription', chartSrc: D._verified ? 'verified' : 'transcription',
       title: D.title, artist: D.artist || null,
       desc: C && C.desc && (C.desc.ka || C.desc.en) ? C.desc : { ka: facts, en: facts },
-      bpm: D.bpm, meter: [D.meter && D.meter.beatsPerBar || 4, D.meter && D.meter.sub === 3 ? 8 : 4], meterLabel: D.meter && D.meter.label,
+      bpm: D.bpm, meter: [D.meter && D.meter.beatsPerBar || 4, meterDen(D.meter)], meterLabel: D.meter && D.meter.label,
       song: D.id || id, stems: key ? { full: key } : null,
       chartEnd: C?.visualMelody && key && !part ? beatAt(D, D.duration) : null, refOffset: 0, beatMap: D.beats, countIn: 4, cycle: null,
       songRhythm: R0 ? R0.id : null, beatStrokes: r0 ? r0.strokes : null,

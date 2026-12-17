@@ -267,6 +267,8 @@ PD.practice = (() => {
     } else { E.load(lesson, { mode: 'learn', wait: false, tempo: .7 }); S.steps = []; S.res = []; }
     S.input = 'mic';
     w.guideKey = opts.guideKey || 'guide'; S.guide = !!PD.store.get(w.guideKey, opts.guide != null ? !!opts.guide : false); S.gi = null;
+    // „Listen" to a song whose recording is not here: only the app's own playing can be heard, never the metronome alone
+    if (opts.autoplay && SOUND && !lesson.stems && !lesson.visualMelody) S.guide = true;
     S.mayPlay = () => W !== w || (!w.takesClose && !needGate());
 
     /* ---------- microphone gate: the real panduri is the input ---------- */
