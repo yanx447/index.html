@@ -7,6 +7,7 @@
    between the two devices; the server only passes the connection setup.
    ===================================================================== */
 PD.i18n.add({
+  'cm.agoM': ['{n} წთ', '{n}m'], 'cm.agoH': ['{n} სთ', '{n}h'], 'cm.agoD': ['{n} დღე', '{n}d'],
   'cm.title': ['საზოგადოება', 'Community'],
   'cm.chats': ['მესიჯები', 'Messages'], 'cm.noServer': ['საზოგადოებას სერვერი სჭირდება — როცა სერვერი დაემატება, აქ ერთმანეთს მისწერთ.', 'The community needs the server — once it is added you can message each other here.'],
   'cm.signin': ['მიმოწერისთვის საჭიროა ანგარიში.', 'Messaging needs an account.'], 'cm.noChats': ['მესიჯები ჯერ არ გაქვს. დაამატე მეგობარი და მიწერე.', 'No messages yet. Add a friend and write to them.'], 'cm.addFriends': ['მეგობრების დამატება', 'Add friends'],
@@ -39,7 +40,7 @@ PD.community = (() => {
   const FLAG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h13l-3 4 3 4H5"/></svg>';
   const CHEV = '<svg class="cm-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   const MORE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
-  const ago = iso => { const d = (Date.now() - new Date(iso).getTime()) / 60000; return d < 1 ? t('cm.now') : d < 60 ? Math.round(d) + "'" : d < 1440 ? Math.round(d / 60) + 'h' : new Date(iso).toLocaleDateString(PD.i18n.locale); };
+  const ago = iso => { const d = (Date.now() - new Date(iso).getTime()) / 60000; return d < 1 ? t('cm.now') : d < 60 ? t('cm.agoM', { n: Math.round(d) }) : d < 1440 ? t('cm.agoH', { n: Math.round(d / 60) }) : d < 10080 ? t('cm.agoD', { n: Math.round(d / 1440) }) : new Date(iso).toLocaleDateString(PD.i18n.locale); };
   // Georgian has no capitals in running text: toUpperCase() would turn „ნ“ into Mtavruli „Ნ“
   const initial = n => { const c = [...((n || '?').trim())][0] || '?'; return PD.esc(/[\u10A0-\u10FF\u1C90-\u1CBF]/.test(c) ? c : c.toUpperCase()); };
   // what the learner reads: no connection, no server, or a plain „try again" — never the server's own SQL text (that goes to the console)
@@ -133,6 +134,7 @@ PD.community = (() => {
       PD.i18n.apply(w); return;
     }
     if (param === 'friends') {
+      w.classList.add('cm-pg');
       const body = h('div', { class: 'cm-body fr' });
       w.append(h('div', { class: 'cm-top' }, [h('span', { class: 'cm-spacer', 'aria-hidden': 'true' }), h('h1', { class: 'cm-h1', 'data-t': 'cm.friends' }), h('button', { class: 'pz-ic', 'aria-label': t('cn.search'), html: ic.search, onclick: () => PD.app.go('community', 's') })]), body);
       PD.social.friends(body);
@@ -180,7 +182,7 @@ PD.community = (() => {
     const callsB = h('button', { class: 'pz-ic cm-calls-b', 'aria-label': t('zr.title'), title: t('zr.title'), html: PD.calls.ICONS.phone, onclick: () => PD.app.go('community', 'calls') });
     w.append(h('div', { class: 'cm-top' }, [callsB, h('h1', { class: 'cm-h1', 'data-t': 'cn.inbox' }), newB]));
     PD.cmp.inboxSeg(w, 'chats');
-    w.classList.add('cm-inbox');
+    w.classList.add('cm-inbox', 'cm-pg');
     w.append(h('label', { class: 'cm-sbox' }, [h('span', { html: ic.search }), q]), strip);
     let rows = [], friends = [], restricted = new Set(), showRestricted = false;
     const restrictedButton = h('button', { class:'btn small quiet ms-inbox-filter', hidden:true, text:t('ms.restricted'), onclick:()=>{showRestricted=!showRestricted;restrictedButton.textContent=t(showRestricted?'cm.chats':'ms.restricted');paint();} });

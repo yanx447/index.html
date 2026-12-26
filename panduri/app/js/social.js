@@ -2,6 +2,7 @@
    An unchanged recording is posted as captured when it fits the server limit. */
 PD.i18n.add({
   'fd.global': ['ყველა', 'Global'], 'fd.friendsV': ['მეგობრების ვიდეოები', 'Friends\' videos'], 'fd.friends': ['მეგობრები', 'Friends'], 'fd.new': ['ახალი ვიდეო', 'New video'],
+  'fd.prevV': ['წინა ვიდეო', 'Previous video'], 'fd.nextV': ['შემდეგი ვიდეო', 'Next video'],
   'fd.cmAuthor': ['ავტორი', 'Creator'], 'fd.removeGif': ['GIF-ის მოცილება', 'Remove GIF'], 'fd.firstC': ['დაწერე პირველი', 'Write the first one'], 'fd.quickEmoji': ['სწრაფი ემოჯი', 'Quick emoji'], 'fd.gifSugg': ['GIF-ები სიტყვაზე „{q}“', 'GIFs for “{q}”'],
   'fd.freshN': ['{n} ახალი ვიდეო', '{n} new videos'], 'fd.fresh1': ['ახალი ვიდეო', 'A new video'], 'fd.pull': ['ჩამოწიე განსაახლებლად', 'Pull to refresh'], 'fd.release': ['გაუშვი — განახლდება', 'Release to refresh'],
   'fd.emptyG': ['ჯერ არავის დაუდია ვიდეო — იყავი პირველი!', 'Nobody has posted a video yet — be the first!'],
@@ -479,6 +480,12 @@ PD.social = (() => {
       h('span', { html: icon, 'aria-hidden': 'true' }), h('b', { text: t(key) })
     ]);
     const place = param => () => PD.app.go('community', param);
+    // a mouse has no swipe: two buttons at the feed's edge move one video, and go dim at either end
+    const stepTo = d => { const c = scroll.querySelector('.fd-card.act'), next = c && (d > 0 ? c.nextElementSibling : c.previousElementSibling); if (next) scroll.scrollTo({ top: next.offsetTop, behavior: moves() ? 'smooth' : 'auto' }); };
+    const stepB = (key, d, path) => h('button', { type: 'button', 'aria-label': t(key), title: t(key), html: I('<path d="' + path + '"/>'), onclick: () => stepTo(d) });
+    const step = h('div', { class: 'fd-step', hidden: true }, [stepB('fd.prevV', -1, 'M6 15l6-6 6 6'), stepB('fd.nextV', 1, 'M6 9l6 6 6-6')]);
+    const paintStep = () => { const c = scroll.querySelector('.fd-card.act'); step.hidden = st.n < 2; step.firstChild.disabled = !c?.previousElementSibling; step.lastChild.disabled = !c?.nextElementSibling; };
+    stage.append(step);
     const compact = h('details', { class: 'fd-compact' });
     const summary = h('summary', { 'aria-label': t('cm.title'), title: t('cm.title'), html: I('<path d="M4 6h16M4 12h16M4 18h16"/>') });
     const quick = h('nav', { 'aria-label': t('cm.title') });
@@ -612,7 +619,7 @@ PD.social = (() => {
     const io = new IntersectionObserver(es => es.forEach(e => {
       const card = e.target; if (!card.dataset.id) return;
       if (e.isIntersecting && e.intersectionRatio >= .6) {
-        card.classList.add('act'); P.show(card);
+        card.classList.add('act'); P.show(card); paintStep();
         const all = scroll.children, i = [...all].indexOf(card); if (i >= all.length - 3) more();
       } else if (card.classList.contains('act')) { card.classList.remove('act'); P.hide(card); }
     }), { root: scroll, threshold: [0, .6] });
@@ -773,6 +780,7 @@ PD.social = (() => {
         P.drop(c);
         c.remove();
         st.n--;
+        paintStep();
         if (!st.n) {
           scroll.replaceChildren();
           if (st.done) empty();
@@ -820,6 +828,7 @@ PD.social = (() => {
         if (!st.n && !st.done) st.done = true;
         if (st.done) { if (!st.n) { if (!scroll.querySelector('.fd-empty')) empty(); } else if (!fixed && !scroll.querySelector('.fd-endnote')) scroll.appendChild(h('div', { class: 'fd-card fd-endnote' }, [h('p', { class: 'muted', text: t('fd.end') })])); }
         if (!hinted && !fixed && st.n > 1) stage.classList.add('hinting');
+        paintStep();
       } catch (e) {
         if (!current()) return;
         if (sk) sk.remove();
@@ -948,6 +957,7 @@ PD.social = (() => {
     if (progw) { el._seek = progw; scrubber(el, progw); }
     el.append(h('div', { class: 'fd-shade' }), info, rail, h('span', { class: 'fd-spin', 'aria-hidden': 'true' }), h('div', { class: 'fd-broken' }, [h('p', { 'data-t': 'fd.cantPlay' }), h('button', { type: 'button', class: 'btn', 'data-t': 'fd.retry', onclick: () => P.tap(el) })]));
     if (progw) el.append(progw);
+    requestAnimationFrame(() => { const m = song.querySelector('.fd-marq'), r = document.createRange(); r.selectNodeContents(m.firstChild); m.classList.toggle('fits', r.getBoundingClientRect().width <= m.clientWidth + 1); });
     PD.i18n.apply(el);
     return el;
   }

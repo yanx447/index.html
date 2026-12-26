@@ -377,7 +377,7 @@ PD.cmp = (() => {
     function tile(p, i) {
       const th = p.thumb_path && C.storage.url(p.thumb_path);
       const el = h('button', { class: 'cp-tile' + (p.media_meta && p.media_meta.mirror ? ' flipx' : ''), type: 'button', 'aria-label': (p.caption || t('fd.video')).slice(0, 60) }, [
-        th ? h('img', { alt: '', src: th, loading: 'lazy', decoding: 'async' }) : h('span', { class: 'cp-tnone', html: IC.play }),
+        th ? h('img', { alt: '', src: th, loading: 'lazy', decoding: 'async' }) : noStill(p),
         tab !== 'user' && p.author_nick ? h('small', { class: 'cp-tby', text: '@' + p.author_nick }) : null,
         h('small', { class: 'cp-tn', html: (tab === 'liked' ? IC.heart : IC.play) + '<span>' + nf(tab === 'liked' ? p.reactions : p.views) + '</span>' }),
         self && tab === 'reposts' ? h('span', { class: 'cp-tx', role: 'button', 'aria-label': t('cp.removeOne'), html: IC.x, onclick: async e => { e.stopPropagation(); try { await C.social.repost(p.id, false); n--; PD.ui.toast(t('cp.removed')); gone(el); setTimeout(() => { empty(); paintTools(); }, 300); } catch (er) { PD.ui.toast(err(er)); } } }) : null].filter(Boolean));
@@ -572,6 +572,7 @@ PD.cmp = (() => {
   const recent = () => { const r = PD.store.get(RK, []); return Array.isArray(r) ? r : []; };
   const remember = q => { q = q.trim(); if (!q) return; PD.store.set(RK, [q].concat(recent().filter(x => x !== q)).slice(0, 8)); };
   function search(w, q0, own) {
+    w.classList.add('cm-pg');
     const page = document.getElementById('page'); if (page) page.classList.add('cp-page'); own(() => { if (page) page.classList.remove('cp-page'); });
     const inp = h('input', { class: 'cp-sin', type: 'search', enterkeyhint: 'search', autocapitalize: 'none', spellcheck: 'false', placeholder: t('cp.searchPh'), 'aria-label': t('cn.search'), value: q0 || '' });
     const clr = h('button', { class: 'cp-sclr', type: 'button', 'aria-label': t('cp.clear'), html: IC.x, hidden: !q0, onclick: () => { inp.value = ''; clr.hidden = true; run(); inp.focus(); } });
@@ -600,7 +601,7 @@ PD.cmp = (() => {
       if (V.length) {
         await S().urls(V); if (my !== gen) return;
         vids.append(h('h3', { 'data-t': 'mc.posts' }), h('div', { class: 'cp-grid' }, V.map((p, i) => { const th = p.thumb_path && C.storage.url(p.thumb_path);
-          const el = h('button', { class: 'cp-tile', type: 'button', onclick: () => { remember(q); PD.app.go('community', 'l:' + (isTag ? 'tag' : 'search') + ':-:' + i + ':' + (isTag ? term : q)); } }, [th ? h('img', { alt: '', src: th, loading: 'lazy' }) : h('span', { class: 'cp-tnone', html: IC.play }), p.author_nick ? h('small', { class: 'cp-tby', text: '@' + p.author_nick }) : null, h('small', { class: 'cp-tn', html: IC.play + '<span>' + nf(p.views) + '</span>' })].filter(Boolean));
+          const el = h('button', { class: 'cp-tile', type: 'button', onclick: () => { remember(q); PD.app.go('community', 'l:' + (isTag ? 'tag' : 'search') + ':-:' + i + ':' + (isTag ? term : q)); } }, [th ? h('img', { alt: '', src: th, loading: 'lazy' }) : noStill(p), p.author_nick ? h('small', { class: 'cp-tby', text: '@' + p.author_nick }) : null, h('small', { class: 'cp-tn', html: IC.play + '<span>' + nf(p.views) + '</span>' })].filter(Boolean));
           if (moves()) el.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: Math.min(i, 12) * 25, easing: OUTQ, fill: 'backwards' });
           return el; })));
       } else vids.remove();
@@ -651,8 +652,11 @@ PD.cmp = (() => {
     if (q0) run(); else idle();
     if (q0 && !PD.isTouch()) setTimeout(() => inp.focus(), 120);
   }
+  /** a tile without a picture: a sound shows a record, a video the play sign */
+  function noStill(p) { return p.kind === 'audio' ? h('span', { class: 'cp-tnone cp-trec', 'aria-hidden': 'true' }, [h('i'), h('b', { text: p.song || p.caption || '' })]) : h('span', { class: 'cp-tnone', html: IC.play }); }
   const tagChip = x => h('button', { class: 'cp-tagchip', onclick: () => { remember('#' + x.tag); PD.app.go('community', 't:' + x.tag); } }, [h('span', { class: 'cp-hash', html: IC.hash }), h('b', { text: x.tag }), h('small', { text: nf(x.videos) })]);
   async function tagPage(w, tag, own) {
+    w.classList.add('cm-pg');
     const page = document.getElementById('page'); if (page) page.classList.add('cp-page'); own(() => { if (page) page.classList.remove('cp-page'); });
     tag = String(tag || '').toLowerCase();
     const stats = h('small', { class: 'cp-tagst', text: ' ' });
@@ -667,7 +671,7 @@ PD.cmp = (() => {
       if (!rows.length) { body.append(h('div', { class: 'cp-empty' }, [h('span', { class: 'cp-eic', html: IC.hash }), h('p', { 'data-t': 'cp.tagEmpty' })])); PD.i18n.apply(body); return; }
       await S().urls(rows);
       rows.forEach((p, i) => { const th = p.thumb_path && C.storage.url(p.thumb_path);
-        const el = h('button', { class: 'cp-tile', type: 'button', onclick: () => PD.app.go('community', 'l:tag:-:' + i + ':' + tag) }, [th ? h('img', { alt: '', src: th, loading: 'lazy' }) : h('span', { class: 'cp-tnone', html: IC.play }), p.author_nick ? h('small', { class: 'cp-tby', text: '@' + p.author_nick }) : null, h('small', { class: 'cp-tn', html: IC.play + '<span>' + nf(p.views) + '</span>' })].filter(Boolean));
+        const el = h('button', { class: 'cp-tile', type: 'button', onclick: () => PD.app.go('community', 'l:tag:-:' + i + ':' + tag) }, [th ? h('img', { alt: '', src: th, loading: 'lazy' }) : noStill(p), p.author_nick ? h('small', { class: 'cp-tby', text: '@' + p.author_nick }) : null, h('small', { class: 'cp-tn', html: IC.play + '<span>' + nf(p.views) + '</span>' })].filter(Boolean));
         if (moves()) el.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: Math.min(i, 12) * 25, easing: OUTQ, fill: 'backwards' });
         g.append(el); });
     } catch (e) { body.append(h('div', { class: 'cp-empty' }, [h('p', { text: err(e) })])); }
@@ -757,6 +761,7 @@ PD.cmp = (() => {
     w.append(seg); PD.i18n.apply(seg);
   }
   function activity(w) {
+    w.classList.add('cm-pg');
     w.append(h('div', { class: 'cp-top' }, [h('span', { class: 'cp-ib' }), h('b', { class: 'cp-toptitle', 'data-t': 'cn.inbox' }), h('span', { class: 'cp-ib' })]));
     inboxSeg(w, 'activity');
     const box = h('div', { class: 'cp-act' }); w.append(box);
