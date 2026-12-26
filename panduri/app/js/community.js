@@ -348,7 +348,7 @@ PD.call = (() => {
       if(!sameViewer(checkingUid))return;
       if(incoming === current && ringSettled(current.r,rows,checkingUid))dismissRing();
     }
-    const q={kind:'eq.ring',sender:'neq.'+checkingUid,select:'id,conversation_id,payload,created_at',order:'id.desc',limit:'1'};if(ringMark!=null)q.id='gt.'+ringMark;
+    const q={kind:'eq.ring',sender:'neq.'+checkingUid,select:'id,conversation_id,sender,payload,created_at',order:'id.desc',limit:'1'};if(ringMark!=null)q.id='gt.'+ringMark;
     const rows=await C.db.select('call_signals',q),r=rows?.[0];if(!sameViewer(checkingUid))return;if(ringMark==null)ringMark=0;if(!r)return;
     if(Date.now()-new Date(r.created_at).getTime()>45000){ringMark=r.id;return;}
     const id = r.payload?.call;
@@ -363,7 +363,7 @@ PD.call = (() => {
     const name=r.payload?.name||'—',video=r.payload?.video!==false;
     const box=h('div',{class:'ring',role:'dialog','aria-label':t('cl.incoming',{n:name})},[h('span',{class:'ring-ic',html:video?ic.video:PD.messenger.icons.phone}),h('b',{text:t('cl.incoming',{n:name})}),h('div',{class:'row'},[
       h('button',{class:'btn primary',text:t('cl.accept'),onclick:()=>{dismissRing();accept(r.conversation_id,name,r.id,video,r.payload?.call);}}),
-      h('button',{class:'btn quiet',text:t('cl.decline'),onclick:()=>{dismissRing();C.signal.send(r.conversation_id,'busy',{call:r.payload?.call,reason:'decline'}).catch(()=>{});}})])]);document.body.append(box);incoming={r,box,silence:pref?.preferences?.muted||pref?.preferences?.notifications===false?()=>{}:tone(),timer:setTimeout(dismissRing,40000)};
+      h('button',{class:'btn quiet',text:t('cl.decline'),onclick:()=>{dismissRing();C.signal.send(r.conversation_id,'busy',{call:r.payload?.call,reason:'decline'}).catch(()=>{});}})])]);document.body.append(box);PD.notify?.ringing(box,r.sender||'',name,video);incoming={r,box,silence:pref?.preferences?.muted||pref?.preferences?.notifications===false?()=>{}:tone(),timer:setTimeout(dismissRing,40000)};
   }catch(_){}finally{checkingRing=false;} }
   /** the phone's own call screen answered or declined: find the ring and go on as if it was answered here */
   async function fromNative(callId,action){if(!C.session||!/^[A-Za-z0-9-]{8,64}$/.test(callId||''))return;

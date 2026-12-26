@@ -2,9 +2,10 @@
    The microphone is analysed in the page, on this computer, exactly as in the browser; this file adds
    nothing that listens, reports or updates by itself. */
 'use strict';
-const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, session, shell, systemPreferences } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, screen, session, shell, systemPreferences } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const personCard = require('./card');
 const { Readable } = require('stream');
 
 const SCHEME = 'panduri', HOST = 'app', ORIGIN = `${SCHEME}://${HOST}`;
@@ -88,7 +89,11 @@ function open() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, devTools: !app.isPackaged, backgroundThrottling: false }   // listening and the metronome keep time when another window is in front
   });
   win.once('ready-to-show', () => win.show());
-  win.on('closed', () => { win = null; pageListens = false; });
+  // the page is told whether the learner is looking at it: a window behind others still counts as visible to the page
+  const front = () => { if (win) win.webContents.send('front', win.isFocused() && !win.isMinimized()); };
+  for (const change of ['focus', 'blur', 'minimize', 'restore', 'hide', 'show']) win.on(change, front);
+  win.webContents.on('did-finish-load', front);
+  win.on('closed', () => { win = null; pageListens = false; personCard.close(); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (ours(url)) return { action: 'allow' }; openOutside(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (event, url) => { if (!ours(url)) { event.preventDefault(); openOutside(url); } });
   win.webContents.on('did-start-navigation', (_e, _url, inPlace, mainFrame) => { if (mainFrame && !inPlace) pageListens = false; });
@@ -101,6 +106,12 @@ else {
   app.on('open-url', (event, url) => { event.preventDefault(); deliver(url); });   // macOS
   ipcMain.on('app-url-ready', () => { pageListens = true; waitingLinks.splice(0).forEach(deliver); });
   ipcMain.on('focus', focusWindow);
+  // a person's notification while the app is behind other windows: their photo and banner, moving if they are (card.js)
+  ipcMain.handle('person-card', (e, card) => {
+    if (!win || e.sender !== win.webContents) return false;
+    if (card === null) { personCard.close(); return false; }   // the ring is over
+    return personCard.show({ BrowserWindow, screen }, card, id => { focusWindow(); if (win && id) win.webContents.send('card-open', id); });
+  });
   ipcMain.handle('open-external', (_e, url) => { try { if (new URL(url).protocol === 'https:') return shell.openExternal(url); } catch (_) {} });
   // Creator Pro's printable lesson: the page hands over finished HTML (no scripts run), the PDF comes back as bytes
   ipcMain.handle('print-pdf', async (e, html, landscape) => {

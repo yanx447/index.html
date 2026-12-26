@@ -21,6 +21,13 @@ if (platform === 'android') {
   change('android/variables.gradle', text => text.replace(/(compileSdkVersion|targetSdkVersion) = 35/g, '$1 = 36')
     .replace('minSdkVersion = 23', 'minSdkVersion = 24'));
   copy('PanduriMessagingService.java', base + '/java/com/yanx/panduri/PanduriMessagingService.java');
+  // a person's notification as their card: the drawing code, its layouts and shapes
+  copy('PanduriCard.java', base + '/java/com/yanx/panduri/PanduriCard.java');
+  fs.cpSync(path.join(template, 'res'), base + '/res', { recursive: true });
+  // the owner's Firebase app (google-services.json): from PANDURI_GOOGLE_SERVICES (CI) or beside the signing key on this Mac
+  const firebase = [process.env.PANDURI_GOOGLE_SERVICES, path.join(require('node:os').homedir(), 'Library/Application Support/panduri-signing/google-services.json')].find(file => file && fs.existsSync(file));
+  if (firebase) fs.copyFileSync(firebase, 'android/app/google-services.json');
+  console.log(firebase ? 'android: Firebase app found, notifications reach a closed app' : 'android: NO google-services.json — notifications reach the app only while it is open');
   // incoming calls: the CallStyle notification, its Decline receiver, and the page's plugin (registered in MainActivity)
   copy('PanduriCalls.java', base + '/java/com/yanx/panduri/PanduriCalls.java');
   copy('PanduriCallsPlugin.java', base + '/java/com/yanx/panduri/PanduriCallsPlugin.java');
@@ -52,9 +59,13 @@ if (platform === 'android') {
 } else if (platform === 'ios') {
   const xcode = require('xcode');
   const plist = require('plist');
-  const base = 'ios/App', name = 'NotificationService', folder = base + '/' + name;
-  fs.mkdirSync(folder, { recursive: true });
-  for (const file of ['NotificationService.swift', 'NotificationService-Info.plist', 'NotificationService.entitlements']) copy(file, folder + '/' + file);
+  const base = 'ios/App';
+  // NotificationService fetches the sender's photo and banner; NotificationCard draws them, moving, when the notification is opened
+  const EXTENSIONS = { NotificationService: 'com.yanx.panduri.notifications', NotificationCard: 'com.yanx.panduri.notificationcard' };
+  for (const name of Object.keys(EXTENSIONS)) {
+    fs.mkdirSync(base + '/' + name, { recursive: true });
+    for (const file of ['.swift', '-Info.plist', '.entitlements']) copy(name + file, base + '/' + name + '/' + name + file);
+  }
   const appEntitlements = plist.parse(fs.readFileSync(path.join(template, 'App.entitlements'), 'utf8'));
   change(base + '/App/Info.plist', text => {
     const info = plist.parse(text), activities = info.NSUserActivityTypes || [];
@@ -82,19 +93,20 @@ if (platform === 'android') {
     const list = objects.XCConfigurationList[target.buildConfigurationList];
     return list.buildConfigurations.map(c => objects.XCBuildConfiguration[c.value]);
   }
-  let extension = Object.values(objects.PBXNativeTarget).find(target => target?.name?.replaceAll('"', '') === name);
-  if (!extension) {
+  const targetOf = name => Object.values(objects.PBXNativeTarget).find(target => target?.name?.replaceAll('"', '') === name);
+  for (const [name, id] of Object.entries(EXTENSIONS)) {
+    if (targetOf(name)) continue;
     objects.PBXTargetDependency ||= {};
     objects.PBXContainerItemProxy ||= {};
-    const target = project.addTarget(name, 'app_extension', name, 'com.yanx.panduri.notifications');
-    extension = target.pbxNativeTarget;
-    const group = project.addPbxGroup(['NotificationService-Info.plist', 'NotificationService.entitlements'], name, name);
+    const target = project.addTarget(name, 'app_extension', name, id);
+    const group = project.addPbxGroup([name + '-Info.plist', name + '.entitlements'], name, name);
     project.addToPbxGroup(group.uuid, project.getFirstProject().firstProject.mainGroup);
     project.addBuildPhase([], 'PBXSourcesBuildPhase', 'Sources', target.uuid);
-    project.addSourceFile('NotificationService.swift', { target: target.uuid }, group.uuid);
-    const files = project.buildPhaseObject('PBXCopyFilesBuildPhase', 'Copy Files', appId).files;
-    for (const item of files) objects.PBXBuildFile[item.value].settings = { ATTRIBUTES: ['RemoveHeadersOnCopy', 'CodeSignOnCopy'] };
+    project.addSourceFile(name + '.swift', { target: target.uuid }, group.uuid);
   }
+  // every embedded extension is signed as it is copied (each one added brings its own "Copy Files" phase)
+  for (const [key, phase] of Object.entries(objects.PBXCopyFilesBuildPhase || {})) if (!key.endsWith('_comment') && +phase.dstSubfolderSpec === 13)
+    for (const item of phase.files) objects.PBXBuildFile[item.value].settings = { ATTRIBUTES: ['RemoveHeadersOnCopy', 'CodeSignOnCopy'] };
   const appConfigs = configurations(app);
   for (const config of appConfigs) {
     const settings = config.buildSettings;
@@ -106,7 +118,7 @@ if (platform === 'android') {
     if (parseFloat(settings.IPHONEOS_DEPLOYMENT_TARGET) < 15) settings.IPHONEOS_DEPLOYMENT_TARGET = '15.0';
     settings.PANDURI_APS_ENVIRONMENT = config.name === 'Debug' ? 'development' : 'production';
   }
-  for (const config of configurations(extension)) {
+  for (const name of Object.keys(EXTENSIONS)) for (const config of configurations(targetOf(name))) {
     const appSettings = appConfigs.find(x => x.name === config.name).buildSettings;
     for (const key of ['IPHONEOS_DEPLOYMENT_TARGET', 'SWIFT_VERSION', 'CODE_SIGN_STYLE', 'DEVELOPMENT_TEAM',
       'MARKETING_VERSION', 'CURRENT_PROJECT_VERSION', 'TARGETED_DEVICE_FAMILY']) {
@@ -115,7 +127,9 @@ if (platform === 'android') {
     config.buildSettings.IPHONEOS_DEPLOYMENT_TARGET ||= '16.0';
     config.buildSettings.SWIFT_VERSION ||= '5.0';
     config.buildSettings.APPLICATION_EXTENSION_API_ONLY = 'YES';
-    config.buildSettings.CODE_SIGN_ENTITLEMENTS = name + '/NotificationService.entitlements';
+    // linked by name: iOS starts an extension through its framework, and the linker drops one that only gives a protocol
+    config.buildSettings.OTHER_LDFLAGS = ['"-Wl,-needed_framework,' + (name === 'NotificationCard' ? 'UserNotificationsUI' : 'UserNotifications') + '"'];
+    config.buildSettings.CODE_SIGN_ENTITLEMENTS = name + '/' + name + '.entitlements';
   }
   fs.writeFileSync(file, project.writeSync());
 } else {

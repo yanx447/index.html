@@ -20,8 +20,11 @@ final class NotificationService: UNNotificationServiceExtension, @unchecked Send
         let still = info["image"] as? String
         let avatarSource = info["avatar"] as? String
         work = Task {
-            async let avatarFile = download(avatar, limit: 1_500_000)
-            async let mediaFile = attachment(cover: cover ?? avatarSource, fallback: still ?? avatar)
+            // the photo the system shows by the name is still (its first frame when it is a GIF); the banner is the attachment.
+            // Both files go along, so the opened card (NotificationCard) moves at once, without the network.
+            async let avatarFile = download(avatar ?? avatarSource, limit: 4_300_000)
+            async let mediaFile = attachment("profile-banner", cover, limit: 10_600_000, fallback: still)
+            async let faceFile = attachment("profile-avatar", avatarSource, limit: 4_300_000, fallback: avatar)
             if let file = await avatarFile, let data = try? Data(contentsOf: file), !Task.isCancelled {
                 let sender = INPerson(personHandle: INPersonHandle(value: info["actor"] as? String ?? content.title, type: .unknown),
                     nameComponents: nil, displayName: content.title, image: INImage(imageData: data),
@@ -36,31 +39,32 @@ final class NotificationService: UNNotificationServiceExtension, @unchecked Send
                     lock.withLock { if self.handler != nil { best = updated } }
                 }
             }
-            let file = await mediaFile
-            finish(file)
+            let files = await [mediaFile, faceFile].compactMap { $0 }
+            finish(files)
         }
     }
 
     override func serviceExtensionTimeWillExpire() {
         work?.cancel()
-        finish(nil)
+        finish([])
     }
 
-    private func finish(_ attachment: UNNotificationAttachment?) {
+    private func finish(_ attachments: [UNNotificationAttachment]) {
         lock.lock()
         let completion = handler
         let content = best
         handler = nil
-        if let attachment { content?.attachments = [attachment] }
+        if !attachments.isEmpty { content?.attachments = attachments }
         lock.unlock()
         if let content { completion?(content) }
     }
 
-    private func attachment(cover: String?, fallback: String?) async -> UNNotificationAttachment? {
-        if let file = await download(cover, limit: 8_388_608),
-            let result = try? UNNotificationAttachment(identifier: "profile-banner", url: file) { return result }
-        if fallback != cover, let file = await download(fallback, limit: 1_500_000) {
-            return try? UNNotificationAttachment(identifier: "profile-preview", url: file)
+    /// a moving file as it is; its still picture when it is too large, gone, or a kind iOS cannot play (webm)
+    private func attachment(_ name: String, _ source: String?, limit: Int, fallback: String?) async -> UNNotificationAttachment? {
+        if let file = await download(source, limit: limit),
+            let result = try? UNNotificationAttachment(identifier: name, url: file) { return result }
+        if fallback != source, let file = await download(fallback, limit: 4_300_000) {
+            return try? UNNotificationAttachment(identifier: name, url: file)
         }
         return nil
     }

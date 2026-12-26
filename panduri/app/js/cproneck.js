@@ -87,7 +87,8 @@ PD.cpro = PD.cpro || {};
         g.save(); if (lit) { g.shadowColor = col; g.shadowBlur = 16; } g.fillStyle = col; g.beginPath(); g.arc(x, y, R + 1, 0, 7); g.fill(); g.restore();
         g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke();
         const lab = p.label != null ? String(p.label) : p.fi ? String(p.fi) : String(p.f); g.fillStyle = '#16100B'; g.font = '700 ' + (o.compact ? 10 : 11) + 'px var(--mono, ui-monospace), monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lab, x, y + .5); g.textAlign = 'left'; });
-      S.lit.forEach(p => { if (S.chosen.some(c => c.s === p.s && c.f === p.f)) return; const x = cellX(p.f, q), y = sy(p.s, q); g.save(); g.shadowColor = '#F3C89E'; g.shadowBlur = 14; g.fillStyle = '#F3C89E'; g.beginPath(); g.arc(x, y, R - 2, 0, 7); g.fill(); g.restore(); });
+      S.lit.forEach(p => { if (S.chosen.some(c => c.s === p.s && c.f === p.f)) return; const x = cellX(p.f, q), y = sy(p.s, q), col = FINGER[p.fi] || '#F3C89E'; g.save(); g.shadowColor = col; g.shadowBlur = 14; g.fillStyle = col; g.beginPath(); g.arc(x, y, FINGER[p.fi] ? R + 1 : R - 2, 0, 7); g.fill(); g.restore();
+        if (FINGER[p.fi]) { g.fillStyle = '#16100B'; g.font = '700 ' + (o.compact ? 10 : 11) + 'px var(--mono, ui-monospace), monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(p.fi), x, y + .5); g.textAlign = 'left'; } });
     }
     function at(ev) {
       const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = (ev.clientY - r.top) * (H / r.height), q = G();

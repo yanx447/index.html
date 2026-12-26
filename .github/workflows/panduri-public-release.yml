@@ -103,6 +103,17 @@ jobs:
           python -m pip install Pillow
           mkdir -p source/dist && cp -R app source/dist/app
           node -e 'const fs = require("node:fs"); const file = "capacitor.config.json"; const config = require("./" + file); config.webDir = "source/dist/app"; fs.writeFileSync(file, JSON.stringify(config));'
+      # Firebase carries notifications to a closed Android app. Without the secret the APK is built as before.
+      - name: Add the Firebase app file when it is set
+        env:
+          GOOGLE_SERVICES_B64: ${{ secrets.GOOGLE_SERVICES_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_B64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_B64" | base64 -d > "$RUNNER_TEMP/google-services.json"
+            echo "PANDURI_GOOGLE_SERVICES=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
+          else
+            echo "No Firebase file: notifications reach the Android app only while it is open."
+          fi
       - run: bash scripts/native-setup.sh android
         env:
           BUILD_NUMBER: ${{ needs.version.outputs.android_code }}

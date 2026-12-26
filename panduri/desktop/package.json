@@ -1,6 +1,6 @@
 {
   "name": "panduri-desktop",
-  "version": "1.1.33",
+  "version": "1.1.34",
   "private": true,
   "description": "ფანდური — Panduri Learning for Windows and macOS: the built app in its own window, with a real installer.",
   "author": {
@@ -29,6 +29,7 @@
     },
     "files": [
       "main.js",
+      "card.js",
       "preload.js"
     ],
     "extraResources": [

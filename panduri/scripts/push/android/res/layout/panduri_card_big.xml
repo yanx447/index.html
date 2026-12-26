@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the open card: the banner across, the photo over its lower edge, the words below, as on the profile -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/panduri_card" android:clipToOutline="true">
+    <ViewFlipper android:id="@+id/pd_banner" android:layout_width="match_parent" android:layout_height="96dp" android:autoStart="true" />
+    <ViewFlipper android:id="@+id/pd_face" android:layout_width="68dp" android:layout_height="68dp" android:layout_marginStart="10dp" android:layout_marginTop="60dp" android:autoStart="true" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="88dp" android:layout_marginTop="102dp" android:layout_marginEnd="12dp" android:minHeight="34dp" android:orientation="vertical" android:paddingBottom="10dp">
+        <include layout="@layout/panduri_card_name" />
+        <TextView android:id="@+id/pd_nick" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#A3A09A" android:textSize="12sp" android:visibility="gone" />
+        <TextView android:id="@+id/pd_act" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="#ECCB95" android:textSize="13sp" android:visibility="gone" />
+        <TextView android:id="@+id/pd_said" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="3" android:textColor="#FFFFFF" android:textSize="14sp" />
+    </LinearLayout>
+</FrameLayout>

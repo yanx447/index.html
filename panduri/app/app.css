@@ -2261,11 +2261,6 @@ details[open]>summary .ce-acc-chev{transform:rotate(-135deg) translate(-2px,-2px
 .h3-views{align-self:stretch;display:grid!important;grid-template-columns:1fr 1fr}.h3-views button{min-height:44px}
 .ce-dhead .backbtn{width:auto!important;min-width:0!important;padding:0 16px 0 10px!important;height:40px!important;display:inline-flex!important;align-items:center;gap:6px;border:1px solid var(--line2)!important;border-radius:20px!important;background:var(--surface)!important;font-size:13.5px!important;color:var(--fg2)!important}.ce-dhead .backbtn span{position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important}
 .h3-alt{margin-top:10px}
-/* Static welcome, available immediately. */
-.ag-card.splash .sp-name{font-family:var(--f-ui);font-size:clamp(40px,9vw,76px);font-weight:500;letter-spacing:.02em;color:var(--fg)}
-.ag-card.splash .sp-tag{color:var(--fg2);font-size:14px;letter-spacing:.04em}
-.ag-card.splash .sp-start::after{display:none}
-
 /* ===== v29 · AI transcription: one set of measured notes, six ways to read it ===== */
 .ai-trans{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .ai-trhead{display:flex;flex-direction:column;gap:12px}
@@ -3186,33 +3181,11 @@ body.exam-on .rail,body.exam-on .tabbar{display:none!important}
 :root[data-route="tuner"] .sm-fab{display:none!important}
 @media(max-width:820px){.ss-integrated{height:calc(100% - 88px - var(--safe-b))}}
 
-/* Restore the original welcome: whole panduri, copper title, gold controls. No opening film. */
+/* The sign-in screens' own colours; the welcome screen itself is welcome.css. */
 :root[data-theme] .ag{--fg:#ececee;--fg2:#d8ab86;--muted:#b4b4b9;--surface:#19191c;--line2:rgba(230,230,231,.22);color:#ececee;color-scheme:dark;animation:none}
 :root[data-theme] .ag-card{animation:none}
-:root[data-theme] .ag.ag-splash{padding:0;place-items:stretch;background:#08090b;isolation:isolate}
-.ag.ag-splash::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--ag-photo-wide) center/contain no-repeat;opacity:.95;pointer-events:none}
-.ag.ag-splash::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#11100fed 0%,#11100f60 25%,transparent 42%,transparent 60%,#11100fc9 78%,#08090b 100%);pointer-events:none}
-.ag.ag-splash .ag-glow{display:none}
-:root[data-theme] .ag-card.splash{position:relative;z-index:1;max-width:none;min-height:100%;width:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:32px;padding:clamp(76px,10vh,120px) 24px calc(38px + var(--safe-b));background:transparent;border:0;border-radius:0;box-shadow:none}
-:root[data-theme] .ag-card.splash .ag-lang{position:absolute;top:calc(22px + var(--safe-t));left:24px;height:40px;max-width:170px;padding:0 14px;border:1px solid #8f5b38;border-radius:20px;background:#1f1f22;color:#dcdcde;font-size:13px;font-weight:500}
-.sp-brand{text-align:center}
-:root[data-theme] .ag-card.splash .sp-name{margin:0;font-family:var(--f-ui)!important;font-size:clamp(38px,5vw,68px)!important;line-height:1.25;font-weight:400!important;letter-spacing:.1em!important;color:#ddb08a!important;background:none;text-shadow:0 3px 24px #00000088;filter:none;text-align:center}
-:root[data-theme] .ag-card.splash .sp-tag{margin:15px 0 0;color:#ca9a75;font-size:14px;line-height:1.8;letter-spacing:.12em}
-.sp-go{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:360px;margin:0;gap:12px}
-:root[data-theme] .ag-card.splash .sp-start{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:58px;border:1px solid #c99974;border-radius:29px;background:linear-gradient(180deg,#c49068,#a86c42);color:#1c1c1e;font-size:17px;font-weight:650;box-shadow:inset 0 1px #ffffff77,0 8px 28px #00000044}
-.ag-card.splash .sp-start::after{display:none}
-:root[data-theme] .ag-card.splash .sp-signin{min-height:48px;padding:10px 12px;border:1px solid #8f5b38;border-radius:24px;background:#18181a;color:#d9d9dc;font-size:14px}
-.ag-card.splash .sp-start svg{width:20px;height:20px}
-.ag-card.splash .ag-x{top:24px;right:24px}
 :root[data-theme] .ag .ag-sub,:root[data-theme] .ag .ag-back{color:#d8ab86}
 :root[data-theme] .ag .ag-fine{color:#b4b4b9}
-@media(max-width:720px){
- .ag.ag-splash::before{background-image:var(--ag-photo);background-size:auto 92%;background-position:center 52%}
- :root[data-theme] .ag-card.splash{padding:calc(90px + var(--safe-t)) 24px calc(25px + var(--safe-b));min-height:100svh}
- :root[data-theme] .ag-card.splash .sp-name{font-size:40px!important;letter-spacing:.08em!important}
- :root[data-theme] .ag-card.splash .sp-tag{font-size:12px;letter-spacing:.06em}
-}
-@media(max-height:580px) and (min-width:721px){:root[data-theme] .ag-card.splash{padding-top:65px;padding-bottom:20px}.ag.ag-splash::before{background-size:80% auto}.sp-go{gap:8px}}
 
 /* =====================================================================
    Social: the feed (one post per screen), reactions, friends, media in
@@ -4992,107 +4965,6 @@ button.xp-tile:active { background: var(--surface2); }
 .hm-rh-st i { font-style: normal; color: var(--fg2, #bbb); white-space: nowrap; } .hm-rh-st i.acc { color: #ff6b5b; }
 .hm-rh-c > .rh-pv { position: absolute; top: 9px; right: 9px; }
 
-/* Welcome — a quiet stage for the original instrument photograph. */
-@layer ds {
-.ag.ag-splash{background:#000;overflow-x:hidden}
-.ag.ag-splash::before{animation:welcome-instrument 1.6s cubic-bezier(.16,1,.3,1) both}
-.ag.ag-splash::after{background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.2) 28%,transparent 50%,rgba(0,0,0,.5) 72%,#000 100%)}
-.ag-card.splash .sp-brand{animation:welcome-rise .9s .12s cubic-bezier(.16,1,.3,1) both}
-.ag-card.splash .sp-brand::before{content:'';display:block;width:36px;height:2px;margin:0 auto 22px;background:#d5a778;box-shadow:0 0 22px rgba(213,167,120,.5);transform-origin:center;animation:welcome-line 1.1s .2s both}
-.ag-card.splash .sp-tag{color:#a3a3aa;letter-spacing:.08em}
-.ag-card.splash .sp-go{max-width:340px;animation:welcome-rise .9s .38s cubic-bezier(.16,1,.3,1) both}
-.ag-card.splash .sp-start{position:relative;overflow:hidden;background:#d5a778;border-color:#e6bd96;min-height:54px;box-shadow:inset 0 1px rgba(255,255,255,.45),0 8px 40px rgba(213,167,120,.14);transition:transform .25s,box-shadow .25s}
-.ag-card.splash .sp-start::before{content:'';position:absolute;inset:-100% -50%;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.4) 50%,transparent 58%);transform:translateX(-75%);animation:welcome-sheen 1.4s .8s both;pointer-events:none}
-.ag-card.splash .sp-start svg{transition:transform .25s}
-.ag-card.splash .sp-signin{border-color:rgba(255,255,255,.13);background:rgba(20,20,23,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:background .2s,transform .2s}
-.ag-card.splash .ag-lang{background:rgba(20,20,23,.8);border-color:rgba(255,255,255,.15);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-@media(hover:hover){.ag-card.splash .sp-start:hover{transform:translateY(-2px);box-shadow:0 12px 44px rgba(213,167,120,.23)}.ag-card.splash .sp-start:hover svg{transform:translateX(4px)}.ag-card.splash .sp-signin:hover{background:#282828}}
-.ag-card.splash :is(.sp-start,.sp-signin):active{transform:scale(.98)}
-.ag-card.splash :is(button,select):focus-visible{outline:2px solid #f5f5f7;outline-offset:5px}
-@keyframes welcome-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes welcome-instrument{from{opacity:0;transform:scale(1.025) translateY(10px)}to{opacity:.95;transform:none}}
-@keyframes welcome-line{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
-@keyframes welcome-sheen{to{transform:translateX(75%)}}
-@media(prefers-reduced-motion:reduce){.ag.ag-splash::before,.ag-card.splash :is(.sp-brand,.sp-go),.ag-card.splash .sp-brand::before,.ag-card.splash .sp-start::before{animation:none;transform:none}.ag-card.splash .sp-start::before{display:none}}
-:root.rm .ag.ag-splash::before,:root.rm .ag-card.splash *{animation:none!important}
-@media(prefers-reduced-transparency:reduce),(update:slow){.ag-card.splash :is(.sp-signin,.ag-lang){background:var(--surface2);backdrop-filter:none;-webkit-backdrop-filter:none}}
-}
-@layer ds {
-@media(max-width:720px){.ag.ag-splash::before{background-size:auto 62%;background-position:center 51%}.ag-card.splash .sp-brand{max-width:100%}}
-@media(max-height:650px){.ag-card.splash .sp-brand::before{margin-bottom:12px}.ag-card.splash .sp-go{gap:8px}.ag-card.splash .sp-start{min-height:48px}}
-}
-
-@layer ds {
-.welcome-atmosphere{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
-.ag-splash .welcome-atmosphere{display:block}
-.welcome-light{position:absolute;display:block;width:90%;height:80%;border-radius:50%;background:radial-gradient(ellipse,rgba(213,151,94,.2),rgba(142,90,54,.07) 38%,transparent 68%);animation:welcome-drift 18s ease-in-out infinite alternate}
-.light-a{left:-28%;top:8%}
-.light-b{right:-25%;top:15%;background:radial-gradient(ellipse,rgba(122,144,171,.13),rgba(130,112,94,.04) 40%,transparent 68%);animation-delay:-9s;animation-duration:23s;animation-direction:alternate-reverse}
-.welcome-dust{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#e6bc8d;box-shadow:0 0 8px rgba(213,167,120,.6);opacity:0;animation:welcome-dust-rise var(--duration) var(--delay) ease-in-out infinite}
-.welcome-dust:nth-child(3n){width:2px;height:2px;background:#e5e7ee}
-.welcome-motion{position:absolute;right:24px;top:calc(22px + var(--safe-t));width:44px;height:40px;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:rgba(20,20,23,.8);color:#a3a3aa;font:16px system-ui;cursor:pointer}
-@keyframes welcome-drift{from{transform:translate3d(-5%,-4%,0) scale(.9);opacity:.6}to{transform:translate3d(16%,10%,0) scale(1.12);opacity:1}}
-@keyframes welcome-dust-rise{0%{transform:translate3d(0,35px,0);opacity:0}25%{opacity:.55}75%{opacity:.3}100%{transform:translate3d(28px,-90px,0);opacity:0}}
-.motion-paused .welcome-atmosphere *{animation-play-state:paused}
-:root.rm .welcome-atmosphere *{animation:none}.rm .welcome-motion{display:none}
-@media(prefers-reduced-motion:reduce),(update:slow){.welcome-atmosphere *{animation:none}.welcome-dust{opacity:.2}.welcome-motion{display:none}}
-}
-
-@layer ds {
-/* Visible flowing light — separate from the instrument image, without star textures. */
-.welcome-light{width:110%;height:100%;background:radial-gradient(ellipse,rgba(197,116,57,.36),rgba(143,74,36,.16) 35%,transparent 68%);animation-duration:12s}
-.light-a{left:-35%;top:2%}
-.light-b{right:-32%;top:18%;background:radial-gradient(ellipse,rgba(98,120,157,.28),rgba(81,94,127,.12) 35%,transparent 68%);animation-duration:16s;animation-delay:-6s}
-.welcome-wave{position:absolute;display:block;left:-20%;top:25%;width:140%;height:44%;border:1px solid rgba(213,167,120,.24);border-radius:50%;box-shadow:0 -9px 36px -18px rgba(213,167,120,.65),inset 0 8px 30px -18px rgba(213,167,120,.45);animation:welcome-wave-flow 13s ease-in-out infinite alternate;transform:rotate(-18deg);opacity:.6}
-.wave-b{top:30%;height:50%;animation-delay:-5s;animation-duration:17s;border-color:rgba(188,197,215,.12);transform:rotate(14deg)}
-.wave-c{top:33%;height:40%;animation-delay:-9s;animation-duration:19s;border-color:rgba(213,167,120,.13)}
-@keyframes welcome-wave-flow{0%{transform:translate3d(-3%,4%,0) rotate(-18deg) scaleY(.8);opacity:.35}100%{transform:translate3d(4%,-7%,0) rotate(12deg) scaleY(1.12);opacity:.8}}
-@media(max-width:600px){.welcome-wave{width:190%;left:-45%;height:45%}.welcome-light{width:150%;left:-55%}.light-b{left:auto;right:-55%}}
-@media(prefers-reduced-motion:reduce),(update:slow){.welcome-atmosphere *{animation:none}}
-}
-
-@layer ds {
-/* Animate only the welcome photograph; the tuner model is independent. */
-.ag.ag-splash::before{animation:welcome-instrument 1.6s cubic-bezier(.16,1,.3,1) both,welcome-float 8s 1.6s ease-in-out infinite;transform-origin:50% 50%;pointer-events:none}
-@keyframes welcome-float{0%,100%{transform:translate3d(0,0,0) rotate(-.35deg)}50%{transform:translate3d(0,-10px,0) rotate(.35deg)}}
-.welcome-instrument-touch{position:absolute;left:6%;right:6%;top:34%;height:34%;border:0;border-radius:50%;padding:0;background:transparent;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.welcome-instrument-touch::after{content:'';position:absolute;inset:15% 20%;border:1px solid rgba(213,167,120,.55);border-radius:50%;opacity:0;pointer-events:none}
-.instrument-answer .welcome-instrument-touch::after{animation:welcome-resonance .7s ease-out}
-.ag.ag-splash.instrument-answer::before{animation:welcome-answer .7s ease-out}
-@keyframes welcome-answer{0%,100%{transform:none}25%{transform:translateY(-5px) rotate(.5deg)}55%{transform:translateY(2px) rotate(-.2deg)}}
-@keyframes welcome-resonance{from{opacity:.65;transform:scale(.8)}to{opacity:0;transform:scale(1.7)}}
-.ag.ag-splash.motion-paused::before{animation-play-state:paused}
-@media(max-width:720px){.welcome-instrument-touch{left:22%;right:22%;top:25%;height:49%}}
-@media(prefers-reduced-motion:reduce),(update:slow){.ag.ag-splash::before{animation:none;transform:none}.welcome-instrument-touch{display:none}}
-:root.rm .welcome-instrument-touch{display:none}
-}
-@layer ds {
-.ag.ag-splash::before,.ag.ag-splash.instrument-answer::before{animation:none;transform:none}
-.welcome-frets{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,177.7778vh);aspect-ratio:16/9;pointer-events:none}
-.welcome-note{position:absolute;left:var(--wx);top:var(--wy);transform:translate(-50%,-50%);width:1.5%;height:1.45%;padding:0;border:0;border-radius:4px;background:transparent;pointer-events:auto;cursor:pointer}
-.welcome-note:hover,.welcome-note:focus-visible{background:rgba(213,167,120,.4);outline:1px solid #d5a778;outline-offset:1px}
-.welcome-note.sounding{background:#efc18e;box-shadow:0 0 14px #d5a778}
-.welcome-note.loading{background:rgba(255,255,255,.3)}
-@media(max-width:720px){.welcome-frets{height:62%;width:auto;aspect-ratio:9/16;top:calc(51% - .62%)}.welcome-note{left:var(--px);top:var(--py);width:3%;height:1.8%}}
-}
-
-@layer ds {
-.welcome-note-pop{position:absolute;left:var(--wx);top:var(--wy);z-index:4;display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:3px;min-width:48px;padding:9px 13px 8px;border:1px solid rgba(235,193,147,.38);border-radius:17px;background:rgba(28,24,22,.94);color:#f1cda4;box-shadow:inset 0 1px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap;transform:translate(-50%,-110%);animation:welcome-note-lift 1.35s cubic-bezier(.2,.7,.2,1) both}
-.welcome-note-pop b{font:600 25px/1.1 var(--f-ui)}
-.welcome-note-pop small{font:500 12px/1 var(--f-ui);color:#b69d83}
-.welcome-note-solfege{grid-column:1/-1;font:400 11px/1.4 var(--f-ui);color:#d4c5b4;text-align:center;margin-top:3px}
-@keyframes welcome-note-lift{0%{opacity:0;transform:translate(-50%,-65%) scale(.86)}18%{opacity:1;transform:translate(-50%,-130%) scale(1.03)}32%{opacity:1;transform:translate(-50%,-125%) scale(1)}75%{opacity:1;transform:translate(-50%,-148%)}100%{opacity:0;transform:translate(-50%,-180%)}}
-@media(max-width:720px){.welcome-note-pop{left:var(--px);top:var(--py)}}
-@media(prefers-reduced-motion:reduce){.welcome-note-pop{animation:none}}
-:root.rm .welcome-note-pop{animation:none}
-}
-@layer ds {
-.welcome-note{min-width:0;min-height:0}
-@media(max-width:720px){.welcome-note{width:1.8%;height:1.3%}}
-}
-
-/* the welcome screen's third way in (iPhone / iPad): a quiet text button under "Have an account? Sign in" */
-.ag-card.splash .sp-guest{min-height:44px;padding:8px 12px;border:0;background:transparent;color:#c9c9cf;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25)}
 
 /* Isolated to the transcription workspace; the tuner geometry is untouched. */
 .as-workspace { --as-copper: #c58b62; min-width: 0; }
@@ -7401,6 +7273,131 @@ input[type=checkbox]:checked { background: var(--grad-acc); box-shadow: inset 0 
 .rh-card small { color: var(--acc); }
 /* every icon chip is gold on black */
 .hm-tool-ic, .lib-ic { color: var(--acc2); }
+
+/* A person's notification: their banner, their photo (both move if they set them moving) and what they did.
+   The same card in the app (.sn-card, notify.js) and, on a computer, in the app's own window (desktop/card.js). */
+.sn-card { position: fixed; left: 50%; top: calc(12px + var(--safe-t)); z-index: 105; width: min(420px, calc(100% - 24px)); transform: translateX(-50%); overflow: hidden;
+  border: 1px solid rgba(236, 203, 149, .22); border-radius: 22px; background: #0b0a09; color: #fff; box-shadow: 0 18px 50px rgba(0, 0, 0, .65); animation: snIn .36s cubic-bezier(.22, 1, .36, 1) both; touch-action: pan-x; }
+.sn-card.out { opacity: 0; transform: translate(-50%, -14px); transition: opacity .25s, transform .25s; }
+.sn-card-main { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sn-card-bn { position: relative; display: block; height: 118px; overflow: hidden; background: #171716; }
+.sn-card-bn > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.sn-card-bn::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(11, 10, 9, .72)); }
+.sn-card-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px 14px; }
+.sn-card-av { flex: none; box-sizing: border-box; width: 72px; height: 72px; padding: 2px; border-radius: 50%; background: linear-gradient(150deg, #f6dcab, #b3884f 55%, #eccb95); }
+.has-bn .sn-card-av { margin-top: -40px; box-shadow: 0 0 22px rgba(217, 176, 116, .28); }
+.sn-card-av > span { display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 100%; overflow: hidden; border: 3px solid #0b0a09; border-radius: 50%; background: #2a2927; color: #eccb95; font-size: 24px; font-weight: 800; }
+.sn-card-av img, .sn-card-av video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sn-card-tx { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sn-card-nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; padding-right: 26px; }
+.has-bn .sn-card-nm { padding-right: 0; }
+.sn-card-nm b { overflow: hidden; max-width: 100%; font-size: 16px; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.sn-card-chip { padding: 2px 8px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 99px; color: #f4c9a4; font-size: 11px; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+.sn-card-chip.vip { border-color: transparent; background: linear-gradient(135deg, #f0cda6, #b98a5f); color: #1b1206; }
+.sn-card-nick { color: #a3a09a; font-size: 12.5px; line-height: 1.3; }
+.sn-card-act { color: #eccb95; font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.sn-card-said { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: #fff; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.sn-card-x { position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; }
+.sn-card-x::before { content: ''; position: absolute; inset: -6px; }
+.sn-card-x svg { width: 15px; height: 15px; }
+.sn-card-main:focus-visible, .sn-card-x:focus-visible { outline: 2px solid #eccb95; outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .sn-card { animation: none; } }
+:root.rm .sn-card { animation: none; }
+/* an incoming call in the app: the caller's own banner and photo instead of a bare phone icon */
+.ring.has-who { box-sizing: border-box; width: min(340px, calc(100% - 24px)); overflow: hidden; padding: 0 0 18px; text-align: center; }
+.ring.has-who > .ring-ic { display: none; }
+.ring.has-who > b { max-width: 100%; padding: 0 18px; overflow-wrap: anywhere; }
+.ring-who { display: flex; flex-direction: column; align-items: center; width: 100%; padding-top: 18px; }
+.ring-who.has-bn { padding-top: 0; }
+.ring-who .sn-card-bn { width: 100%; height: 124px; }
+.ring-who .sn-card-av { position: relative; width: 88px; height: 88px; animation: ringPulse 1.2s infinite; }
+.ring-who.has-bn .sn-card-av { margin-top: -46px; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .ring-who .sn-card-av { animation: none; } }
+:root.rm .ring-who .sn-card-av { animation: none; }
+
+/* The welcome screen: the name, the instrument in the free middle (welcome.js keeps it whole), the way in.
+   Everything stands in one column, so nothing can lie over anything else; a phone on its side has two. */
+.ag.ag-splash { display: block; padding: 0; overflow: hidden auto; background: #050404; isolation: isolate; }
+.ag.ag-splash .ag-glow { display: none; }
+.ag-splash .ag-card.splash { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.2vh, 26px); box-sizing: border-box; width: 100%; max-width: none; min-height: 100%; margin: 0;
+  padding: calc(clamp(74px, 11vh, 104px) + var(--safe-t, 0px)) 24px calc(clamp(18px, 4vh, 40px) + var(--safe-b, 0px)); border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ag-splash .ag-card.splash { height: 100%; min-height: 500px; }
+
+.ag-splash .sp-brand { flex: none; order: 1; max-width: 100%; text-align: center; animation: welcome-rise .9s .1s cubic-bezier(.16, 1, .3, 1) both; }
+.ag-splash .sp-brand .sp-name { margin: 0; padding: .06em 0 .1em .12em; font-family: var(--f-ui); font-size: clamp(38px, 2.4vw + 28px, 66px); font-weight: 500; line-height: 1.2; letter-spacing: .12em; color: #e4b88c;
+  background: linear-gradient(180deg, #fbe6c9 12%, #e2b283 52%, #b77f50 96%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ag-splash .sp-brand .sp-tag { margin: 4px 0 0; padding-left: .08em; color: #c9c2ba; font-size: clamp(13.5px, .3vw + 12.6px, 17px); line-height: 1.6; letter-spacing: .08em; }
+
+.welcome-mid { order: 2; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-height: 0; animation: welcome-in 1.4s .05s cubic-bezier(.16, 1, .3, 1) both; }
+.welcome-stage { position: relative; display: grid; flex: 1 1 0; place-items: center; width: 100%; min-height: 0; }
+.welcome-inst { position: relative; flex: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.welcome-inst::before { content: ''; position: absolute; inset: -34% max(-7%, -20px); z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(226, 160, 98, .3), rgba(170, 100, 52, .12) 55%, transparent); pointer-events: none; }
+.welcome-inst.stand::before { inset: -5% -90%; }
+.welcome-pic { position: absolute; inset: 0; display: none; width: 100%; height: 100%; pointer-events: none; }
+.welcome-inst.lie .welcome-pic.lie, .welcome-inst.stand .welcome-pic.stand { display: block; }
+.welcome-inst svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.welcome-wire { fill: none; stroke: #ffe3b8; stroke-width: 2px; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0; filter: drop-shadow(0 0 5px rgba(255, 196, 120, .9)); }
+.welcome-mid.ready .welcome-inst { cursor: pointer; touch-action: none; }
+.welcome-key { position: absolute; width: 24px; height: 24px; min-width: 0; min-height: 0; margin: -12px 0 0 -12px; padding: 0; border: 0; border-radius: 50%; background: none; opacity: 0; pointer-events: none; }
+.welcome-key:focus-visible { opacity: 1; background: rgba(255, 227, 184, .3); outline: 2px solid #ffe3b8; outline-offset: 1px; }
+.welcome-hint { flex: none; margin: 0; color: #a59b90; font-size: 13px; line-height: 1.5; text-align: center; opacity: 0; transition: opacity .6s; }
+.welcome-mid.ready .welcome-hint { opacity: 1; }
+.welcome-mid.touched .welcome-hint { opacity: 0; }
+.welcome-note-pop { position: absolute; z-index: 4; display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: center; column-gap: 3px; min-width: 48px; padding: 9px 13px 8px; border: 1px solid rgba(235, 193, 147, .38); border-radius: 17px; background: rgba(28, 24, 22, .94); color: #f1cda4;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .4); white-space: nowrap; pointer-events: none; transform: translate(-50%, -130%); animation: welcome-note-lift 1.35s cubic-bezier(.2, .7, .2, 1) both; }
+.welcome-note-pop b { font: 600 25px/1.1 var(--f-ui); }
+.welcome-note-pop small { color: #b69d83; font: 500 12px/1 var(--f-ui); }
+.welcome-note-solfege { grid-column: 1 / -1; margin-top: 3px; color: #d4c5b4; font: 400 11px/1.4 var(--f-ui); text-align: center; }
+
+.ag-splash .sp-go { order: 3; display: flex; flex: none; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; animation: welcome-rise .9s .3s cubic-bezier(.16, 1, .3, 1) both; }
+.ag-splash .sp-go .sp-start { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 56px; overflow: hidden; border: 0; border-radius: 28px; background: linear-gradient(180deg, #f0cb9f, #d5a06c); color: #1d1309; font-size: 17px; font-weight: 700;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .55), 0 10px 36px rgba(213, 160, 108, .22); transition: transform .25s, box-shadow .25s; }
+.ag-splash .sp-go .sp-start::before { content: ''; position: absolute; inset: -100% -50%; background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, .4) 50%, transparent 58%); transform: translateX(-75%); animation: welcome-sheen 1.4s 1s both; pointer-events: none; }
+.ag-splash .sp-go .sp-start svg { width: 20px; height: 20px; transition: transform .25s; }
+[dir="rtl"] .ag-splash .sp-go .sp-start svg { transform: scaleX(-1); }
+.ag-splash .sp-go .sp-signin { min-height: 48px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 24px; background: rgba(255, 255, 255, .05); color: #e3e0dc; font-size: 14.5px; line-height: 1.35; transition: background .2s, transform .2s; }
+/* the third way in (iPhone / iPad): a quiet text button */
+.ag-splash .sp-go .sp-guest { min-height: 44px; padding: 8px 12px; border: 0; background: none; color: #c9c9cf; font-size: 14px; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .25); text-underline-offset: 3px; }
+@media (hover: hover) { .ag-splash .sp-go .sp-start:hover { transform: translateY(-2px); box-shadow: inset 0 1px rgba(255, 255, 255, .55), 0 14px 44px rgba(213, 160, 108, .34); } .ag-splash .sp-go .sp-signin:hover { background: rgba(255, 255, 255, .1); } }
+.ag-splash .sp-go :is(.sp-start, .sp-signin):active { transform: scale(.98); }
+.ag-splash :is(.sp-go button, .welcome-motion, .ag-x):focus-visible { outline: 2px solid #f5f5f7; outline-offset: 4px; }
+
+.ag-splash :is(.welcome-motion, .ag-x) { position: absolute; inset: calc(22px + var(--safe-t, 0px)) 24px auto auto; display: grid; place-items: center; width: 40px; height: 40px; min-width: 0; min-height: 0; padding: 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 50%; background: rgba(20, 20, 23, .6); color: #a8a39c; cursor: pointer; }
+[dir="rtl"] .ag-splash :is(.welcome-motion, .ag-x) { right: auto; left: 24px; }
+.ag-splash .ag-x ~ .welcome-motion { right: 74px; }
+[dir="rtl"] .ag-splash .ag-x ~ .welcome-motion { right: auto; left: 74px; }
+.ag-splash .welcome-motion svg { width: 15px; height: 15px; }
+:root.rm .welcome-motion { display: none; }
+
+/* slow warm light behind everything, never over the instrument */
+.welcome-atmosphere { position: absolute; inset: 0; z-index: 0; display: none; overflow: hidden; contain: strict; pointer-events: none; }
+.ag-splash .welcome-atmosphere { display: block; }
+.welcome-light { position: absolute; top: 4%; left: -30%; display: block; width: 105%; height: 92%; border-radius: 50%; background: radial-gradient(closest-side, rgba(186, 108, 54, .26), rgba(130, 70, 34, .1) 50%, transparent); animation: welcome-drift 16s ease-in-out infinite alternate; }
+.welcome-light.light-b { top: 20%; right: -34%; left: auto; background: radial-gradient(closest-side, rgba(150, 112, 78, .2), rgba(96, 70, 48, .08) 50%, transparent); animation-duration: 21s; animation-delay: -8s; animation-direction: alternate-reverse; }
+.welcome-wave { position: absolute; top: 24%; left: -20%; display: block; width: 140%; height: 48%; border-radius: 50%; box-shadow: 0 -14px 44px -22px rgba(224, 170, 112, .5), inset 0 14px 40px -24px rgba(224, 170, 112, .38); opacity: .6; animation: welcome-wave-flow 17s ease-in-out infinite alternate; }
+.welcome-wave.wave-b { top: 32%; animation-duration: 23s; animation-delay: -9s; animation-direction: alternate-reverse; }
+.welcome-wave.wave-c { display: none; }
+.motion-paused .welcome-atmosphere * { animation-play-state: paused; }
+
+/* a phone on its side: the instrument on the left, the name and the way in on the right */
+@media (max-height: 520px) and (min-width: 560px) {
+  .ag-splash .ag-card.splash { display: grid; grid-template: auto auto / minmax(0, 1fr) minmax(240px, 300px); align-content: center; align-items: center; gap: 16px 28px; min-height: 0; padding: calc(66px + var(--safe-t, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(16px + var(--safe-b, 0px)) calc(24px + env(safe-area-inset-left, 0px)); }
+  .welcome-mid { grid-area: 1 / 1 / 3 / 2; height: 100%; min-height: 170px; }
+  .ag-splash .sp-brand { grid-area: 1 / 2; align-self: end; } .ag-splash .sp-go { grid-area: 2 / 2; align-self: start; }
+  .ag-splash .sp-brand .sp-name { font-size: 38px; }
+  .ag-splash .sp-go .sp-start { min-height: 50px; }
+}
+@media (max-width: 480px) { .ag-splash .ag-card.splash { padding-right: 20px; padding-left: 20px; } .ag-splash :is(.welcome-motion, .ag-x) { right: 16px; } [dir="rtl"] .ag-splash :is(.welcome-motion, .ag-x) { left: 16px; } .ag-splash .ag-x ~ .welcome-motion { right: 64px; } [dir="rtl"] .ag-splash .ag-x ~ .welcome-motion { left: 64px; } }
+
+@keyframes welcome-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(10px) scale(1.02); } }
+@keyframes welcome-sheen { to { transform: translateX(75%); } }
+@keyframes welcome-drift { from { transform: translate3d(-4%, -4%, 0) scale(.92); opacity: .65; } to { transform: translate3d(14%, 8%, 0) scale(1.1); opacity: 1; } }
+@keyframes welcome-wave-flow { from { transform: translate3d(-3%, 4%, 0) rotate(-14deg) scaleY(.85); opacity: .35; } to { transform: translate3d(4%, -6%, 0) rotate(10deg) scaleY(1.1); opacity: .8; } }
+@keyframes welcome-note-lift { 0% { opacity: 0; transform: translate(-50%, -75%) scale(.86); } 18% { opacity: 1; transform: translate(-50%, -140%) scale(1.03); } 75% { opacity: 1; transform: translate(-50%, -155%); } 100% { opacity: 0; transform: translate(-50%, -190%); } }
+:root.rm .ag-splash :is(.sp-brand, .sp-go, .sp-start, .sp-start::before, .welcome-mid, .welcome-note-pop, .welcome-atmosphere *) { animation: none; }
+:root.rm .ag-splash .sp-start::before { display: none; }
+@media (prefers-reduced-motion: reduce), (update: slow) { .ag-splash :is(.sp-brand, .sp-go, .welcome-mid, .welcome-note-pop, .welcome-atmosphere *) { animation: none; } .ag-splash .sp-start::before, .welcome-motion { display: none !important; } }
 
 /* ფანდურის ბაზარი (market.js) — the design system's tokens only: black surfaces, copper accent.
    One column up to 1080 px; cards in a grid that holds two columns on a 320 px phone. */

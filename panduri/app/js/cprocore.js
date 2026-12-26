@@ -334,6 +334,11 @@ PD.cpro = PD.cpro || {};
       /** change keys of an event; inside one transaction the first old value is kept, so a drag is one step */
       set(id, patch) {
         const e = byId.get(id); if (!e) return;
+        /* a finger belongs to its string and fret: another place clears it, and a drag that comes back to where it began brings it back */
+        if (e.type === 'note' && !('fi' in patch) && ('str' in patch || 'fret' in patch)) {
+          const s = 'str' in patch ? patch.str : e.str, f = 'fret' in patch ? patch.fret : e.fret;
+          if (s !== e.str || f !== e.fret) { const op = open && open.touched.get('e:' + id), was = k => op && k in op.before ? op.before[k] : e[k], fi = s === was('str') && f === was('fret') ? was('fi') : null; if ((e.fi ?? null) !== (fi ?? null)) patch = Object.assign({}, patch, { fi: fi ?? null }); }
+        }
         if (open) {
           const key = 'e:' + id; let op = open.touched.get(key);
           if (!op) { op = { t: 'set', id, before: {}, after: {} }; open.touched.set(key, op); open.ops.push(op); }

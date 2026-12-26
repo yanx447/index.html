@@ -44,5 +44,15 @@ contextBridge.exposeInMainWorld('Capacitor', {
   }
 });
 
-// Creator Pro: a real PDF file of the printable lesson (Electron's printToPDF), nothing else
-contextBridge.exposeInMainWorld('panduriDesktop', { pdf: (html, landscape) => ipcRenderer.invoke('print-pdf', String(html), !!landscape) });
+// is the learner looking at this window (main.js tells), and the card of a person's notification while they are not
+let front = true, cardOpened = null;
+ipcRenderer.on('front', (_event, on) => { front = !!on; });
+ipcRenderer.on('card-open', (_event, id) => { if (cardOpened) cardOpened(id); });
+
+contextBridge.exposeInMainWorld('panduriDesktop', {
+  // Creator Pro: a real PDF file of the printable lesson (Electron's printToPDF), nothing else
+  pdf: (html, landscape) => ipcRenderer.invoke('print-pdf', String(html), !!landscape),
+  front: () => front,
+  card: data => ipcRenderer.invoke('person-card', data),
+  onCard: fn => { cardOpened = fn; }
+});

@@ -215,6 +215,8 @@ PD.cpro = PD.cpro || {};
   add('lesson.preview', 'lesson', () => C.lesson.preview()); add('lesson.publish', 'lesson', () => C.lesson.publish());
   add('ai.region', 'ai', () => { U().go('ai'); C.ai.run({ scope: 'region' }); }); add('ai.run', 'ai', () => { U().go('ai'); C.ai.run(); });
   add('note.transpose', 'edit', k => { const evs = C.sel.events().filter(e => e.type === 'note'); S().tx('Transpose', () => evs.forEach(e => { if (e.lock) return; const m = e.m + (+k || 0); S().set(e.id, Object.assign({ m, edited: true }, C.ed.tabFor(m, e.str))); })); }, { when: sel, hidden: true });
+  /* the finger of the selected notes: T the thumb, 1–4, none */
+  ['T', 1, 2, 3, 4, null].forEach(v => add('note.finger' + (v == null ? '0' : v), 'edit', () => C.setFinger(v), { when: sel, label: () => v == null ? t('cpro.pr.fiNone') : t('cpro.pr.fiN', { n: v, name: t('fg.' + v) }) }));
   add('lyrics.splitWords', 'edit', () => C.lesson.splitWords(), { when: sel }); add('lyrics.splitSyl', 'edit', () => C.lesson.splitSyl(), { when: sel });
 
   /* ================= hide behind the student preview, and the entrance from the app ================= */

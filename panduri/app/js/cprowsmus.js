@@ -23,6 +23,8 @@ PD.i18n.add({
   'cpro.pr.m.previewD': ['მონიშნე და გადაიტანე ნოტები, კიდით შეცვალე სიგრძე; კლავიში ან ლადი მხოლოდ ჟღერს', 'Select and move notes, drag an edge to change the length; a key or a fret only sounds'], 'cpro.pr.m.drawD': ['დააჭირე ბადეზე და გადაათრიე მარჯვნივ — ნოტი იმ სიგრძისაა, რამდენზეც გაწელავ. მარჯვენა ღილაკი შლის. კლავიში ან ლადი ნოტს Playhead-ზე სვამს', 'Press on the grid and drag right — the note is as long as you stretch it. The right button deletes. A key or a fret puts a note at the playhead'], 'cpro.pr.m.recordD': ['ჩაწერა რეალურ დროში: MIDI კლავიატურა, ეკრანის პიანინო ან ფანდური', 'Real-time recording: MIDI keyboard, the piano on screen or the panduri'],
   'cpro.pr.neck': ['გრიფი', 'Neck'], 'cpro.pr.tabT': ['ტაბულატურა', 'Tablature'], 'cpro.pr.side': ['პანელი', 'Panel'], 'cpro.pr.recGo': ['● ჩაწერის დაწყება', '● Start recording'], 'cpro.pr.recStop': ['■ ჩაწერის შეჩერება', '■ Stop recording'],
   'cpro.pr.out': ['{n} — ფანდურის დიაპაზონს გარეთაა, პოზიცია არ არსებობს', '{n} — outside the panduri\'s range, no position exists'], 'cpro.pr.at': ['{n} · {s} სიმი · ლადი {f}', '{n} · {s} string · fret {f}'], 'cpro.pr.places': ['{k} ადგილი', '{k} places'],
+  'cpro.pr.fi': ['თითი', 'Finger'], 'cpro.pr.fiN': ['თითი {n} · {name}', 'Finger {n} · {name}'], 'cpro.pr.fiNone': ['თითის მოხსნა', 'Remove the finger'], 'cpro.pr.fiPick': ['ჯერ მონიშნე ნოტი', 'Select a note first'], 'cpro.pr.fiOpen': ['ღია სიმს თითი არ სჭირდება', 'An open string needs no finger'], 'cpro.pr.fiLock': ['ნოტი დაბლოკილია', 'The note is locked'],
+  'cpro.pr.fiTip': ['მონიშნული ნოტის თითი. თუ არ მიუთითებ, მოსწავლე ავტომატურად შერჩეულ თითს ხედავს.', 'The finger of the selected notes. If you set none, the learner sees one chosen automatically.'], 'cpro.pr.fiType': ['თითი: 1–4 ან T (ცერა) · 0 — მოხსნა · ← → სხვა ნოტი', 'Finger: 1–4 or T (thumb) · 0 — remove · ← → another note'],
   'cpro.pr.moved': ['{n}: ახლა {s} სიმზე, ლადი {f}', '{n}: now on the {s} string, fret {f}'], 'cpro.pr.hint': ['აირჩიე კლავიში ან ლადი', 'Pick a key or a fret'], 'cpro.pr.midi': ['MIDI კლავიატურა', 'MIDI keyboard'],
   'cpro.rh.dockKeys': ['MIDI კლავიატურა და რითმის ნიმუშები', 'MIDI keyboard and rhythm presets'],
   'cpro.rh.title': ['Rhythm Editor', 'Rhythm Editor'], 'cpro.rh.sub': ['Step Sequencer · თავისუფალი დრო · Live ჩაწერა · ზუსტი დრო', 'Step sequencer · free timing · live recording · exact timing'], 'cpro.rh.pattern': ['PATTERN / {n}', 'PATTERN / {n}'], 'cpro.rh.bars': ['ტაქტები', 'Bars'], 'cpro.rh.steps': ['ნაბიჯი ტაქტში', 'Steps per bar'],
@@ -56,7 +58,7 @@ PD.i18n.add({
   'cpro.lib.drafttxt': ['მფლობელის აღწერა, მასწავლებლის დადასტურების გარეშე (draft).', 'The owner\'s description, not confirmed by the teacher (draft).'], 'cpro.lib.gen': ['ზოგადი რითმი (გიტარა / პოპულარული მუსიკა) — არა ფანდურის ტრადიცია.', 'A general strumming pattern (guitar / popular music) — not a panduri tradition.'], 'cpro.lib.inserted': ['ჩაისვა: {n} დარტყმა', 'Inserted: {n} strokes'],
   'cpro.pr.title': ['Piano Roll + ტაბულატურა', 'Piano Roll + Tablature'], 'cpro.pr.sub': ['ერთი და იგივე ნოტები ორ ხედში · A · C♯ · E · 17 ლადი', 'The same notes in two views · A · C♯ · E · 17 frets'], 'cpro.pr.range': ['ფანდურის დიაპაზონი', 'Panduri range'], 'cpro.pr.scale': ['გამის ჩვენება', 'Scale'], 'cpro.pr.chordHl': ['აკორდის ბგერები', 'Chord tones'], 'cpro.pr.ghost': ['Ghost notes', 'Ghost notes'],
   'cpro.pr.tools': ['ნოტების ხელსაწყოები', 'Note tools'], 'cpro.pr.legato': ['Legato', 'Legato'], 'cpro.pr.human': ['Humanize', 'Humanize'], 'cpro.pr.arp': ['Arpeggiator (აკორდებიდან)', 'Arpeggiator (from the chords)'], 'cpro.pr.repeat': ['Note repeat', 'Note repeat'], 'cpro.pr.fit': ['ფანდურზე მორგება', 'Fit to the panduri'], 'cpro.pr.autotab': ['ავტომატური ტაბულატურა', 'Automatic tablature'],
-  'cpro.pr.tab': ['ტაბულატურა / სამი სიმი', 'Tablature / three strings'], 'cpro.pr.tabHint': ['დააჭირე ციფრს და ჩაწერე ლადი · ↑↓ სიმი · Alt+დაჭერა — ტექნიკა', 'Click a number and type the fret · ↑↓ string · Alt+click — technique'], 'cpro.pr.valid': ['Playability Validator', 'Playability validator'], 'cpro.pr.ok': ['ყველა ნოტი ფანდურზე იკვრება.', 'Every note is playable on the panduri.'],
+  'cpro.pr.tab': ['ტაბულატურა / სამი სიმი', 'Tablature / three strings'], 'cpro.pr.tabHint': ['დააჭირე ციფრს და ჩაწერე ლადი · ციფრის ქვეშ რგოლს — თითი · ↑↓ სიმი · Alt+დაჭერა — ტექნიკა', 'Click a number and type the fret · the ring under it — the finger · ↑↓ string · Alt+click — technique'], 'cpro.pr.valid': ['Playability Validator', 'Playability validator'], 'cpro.pr.ok': ['ყველა ნოტი ფანდურზე იკვრება.', 'Every note is playable on the panduri.'],
   'cpro.pr.v.range': ['{t} · {n}: ფანდურის დიაპაზონს გარეთაა — ვერ დაიკვრება', '{t} · {n}: outside the panduri’s range — cannot be played'], 'cpro.pr.v.fret': ['{t} · {n}: ლადი {f} არ არსებობს (0–{k})', '{t} · {n}: fret {f} does not exist (0–{k})'], 'cpro.pr.v.untab': ['{t} · {n}: იკვრება, მაგრამ სიმი და ლადი ჯერ არ არის მითითებული', '{t} · {n}: playable, but string and fret are not set yet'], 'cpro.pr.v.half': ['{t} · {n}: მითითებულია მხოლოდ სიმი ან მხოლოდ ლადი', '{t} · {n}: only the string or only the fret is set'], 'cpro.pr.v.str': ['{t} · {n}: სიმი {s} არ არსებობს (1–{k})', '{t} · {n}: string {s} does not exist (1–{k})'], 'cpro.pr.v.mismatch': ['{t}: სიმი {s}, ლადი {f} = {p}, ნოტი კი {n}-ია', '{t}: string {s}, fret {f} = {p}, but the note is {n}'], 'cpro.pr.okAll': ['ყველა ნოტი ფანდურზე იკვრება და ყველას აქვს სიმი და ლადი.', 'Every note is playable on the panduri and has a string and fret.'], 'cpro.pr.sumE': ['{n} შეცდომა', '{n} errors'], 'cpro.pr.sumW': ['{n} გაფრთხილება', '{n} warnings'], 'cpro.pr.sumU': ['{n} ნოტს ტაბულატურა აკლია', '{n} notes without tablature'], 'cpro.pr.fixTab': ['დაუნიშნავებს ავტომატური ტაბულატურა', 'Auto tab for the unset ones'], 'cpro.pr.v.same': ['{t}: ორი ნოტი ერთ სიმზე ერთდროულად', '{t}: two notes on one string at once'], 'cpro.pr.v.many': ['{t}: {k} ბგერა ერთდროულად (სიმი 3-ია)', '{t}: {k} notes at once (3 strings)'], 'cpro.pr.v.stretch': ['{t}: თითების გაშლა {d} ლადი', '{t}: a stretch of {d} frets'], 'cpro.pr.v.jump': ['{t}: დიდი ნახტომი ({d} ლადი) — შეამოწმე თითები', '{t}: a big jump ({d} frets) — check the fingering'],
   'cpro.pr.live': ['Live ჩაწერა', 'Live recording'], 'cpro.pr.melodyMode': ['Melody MIDI რეჟიმი', 'Melody MIDI mode'], 'cpro.pr.step': ['Step ჩაწერა', 'Step recording'], 'cpro.pr.noTrack': ['მელოდიის ტრეკი არ არის — დაამატე.', 'No melody track — add one.'],
   'cpro.ch.title': ['Chord Editor', 'Chord Editor'], 'cpro.ch.sub': ['ჰარმონია · ფანდურის ყელი · მოსმენა და დასმა', 'Harmony · the fingerboard · audition & placement'], 'cpro.ch.lib': ['აკორდების ბიბლიოთეკა / Playhead-ზე დასმა', 'Chord library / place at playhead'], 'cpro.ch.events': ['აკორდები', 'Chord events'], 'cpro.ch.fret': ['ფანდურის ყელი / {c}', 'Fretboard / {c}'],
@@ -190,7 +192,9 @@ PD.cpro = PD.cpro || {};
       if (o.ghosts) o.ghosts().forEach(e => { const li = o.laneOf(e); if (li < 0) return; const y = li * lh - st, a = C.ev.s(e), b = C.ev.e(e); if (b < s0 || a > s1) return; g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(xOf(a), y + 2, Math.max(2, (b - a) * V.pps), lh - 4); });
       o.events().forEach(e => { const li = o.laneOf(e); if (li < 0) return; const y = li * lh - st; if (y > H || y + lh < 0) return; const a = C.ev.s(e), b = C.ev.e(e); if (b < s0 || a > s1) return; const x = xOf(a), w = Math.max(o.minW || 3, (b - a) * V.pps), sl = C.sel.ids.has(e.id), col = o.color ? o.color(e) : '#B3A0DC';
         g.fillStyle = sl ? (o.selFill || '#F3C89E') : col; g.globalAlpha = sl ? 1 : .35 + .65 * ((e.vel || 90) / 127); g.beginPath(); g.roundRect ? g.roundRect(x, y + 2, w, lh - 4, 3) : g.rect(x, y + 2, w, lh - 4); g.fill(); g.globalAlpha = 1; g.strokeStyle = sl ? '#fff' : col; g.stroke();
-        if (o.text && w > 14) { g.save(); g.beginPath(); g.rect(x + 1, y, w - 2, lh); g.clip(); g.fillStyle = sl ? '#111' : (o.textColor ? o.textColor(e) : '#fff'); g.font = '600 ' + C.clamp(lh - 6, 8, 12) + 'px system-ui'; if (lh >= 10) g.fillText(o.text(e, w), x + 4, y + lh / 2 + 3.5); g.restore(); }
+        const bd = o.badge && w >= 34 && lh >= 14 ? o.badge(e) : null, br = bd ? Math.min(7, lh / 2 - 3) : 0;
+        if (o.text && w > 14) { g.save(); g.beginPath(); g.rect(x + 1, y, w - 2 - (bd ? br * 2 + 4 : 0), lh); g.clip(); g.fillStyle = sl ? '#111' : (o.textColor ? o.textColor(e) : '#fff'); g.font = '600 ' + C.clamp(lh - 6, 8, 12) + 'px system-ui'; if (lh >= 10) g.fillText(o.text(e, w), x + 4, y + lh / 2 + 3.5); g.restore(); }
+        if (bd) { const bx = x + w - br - 4, by = y + lh / 2; g.fillStyle = bd.color; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke(); g.fillStyle = '#16100B'; g.font = '700 ' + Math.round(br * 1.5) + 'px system-ui'; g.textAlign = 'center'; g.fillText(bd.text, bx, by + br * .54); g.textAlign = 'left'; }
         if (e.orig && Math.abs(e.orig.s - a) > .001) { g.strokeStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.moveTo(xOf(e.orig.s), y + lh - 2); g.lineTo(x, y + lh - 2); g.stroke(); } });
       if (drag && drag.marq) { const m = drag.marq; g.strokeStyle = '#D7A574'; g.setLineDash([4, 3]); g.strokeRect(Math.min(m.x0, m.x1), Math.min(m.y0, m.y1) - st, Math.abs(m.x1 - m.x0), Math.abs(m.y1 - m.y0)); g.setLineDash([]); }
       if (vg) { vg.setTransform(dpr, 0, 0, dpr, 0, 0); vg.fillStyle = '#0E0E10'; vg.fillRect(0, 0, W, VH); vg.strokeStyle = '#1F1E1D'; [.25, .5, .75].forEach(q => { const yy = Math.round(VH - 2 - q * (VH - 8)) + .5; vg.beginPath(); vg.moveTo(0, yy); vg.lineTo(W, yy); vg.stroke(); });
@@ -472,6 +476,17 @@ PD.cpro = PD.cpro || {};
   const PRM = Object.assign({ mode: 'draw', neck: true, tab: true, side: false, velH: 48, pitchH: 20, audition: true, len: C.PPQ || 480 }, PD.store.get('cpro.prm', {})), savePRM = () => PD.store.set('cpro.prm', PRM);
   const KEYS = { press: new Set(), lit: new Set() };            // keys lit now: pressed on screen, sounding at the playhead
   const strLabel = st => (PD.instrument.profile.strings[st - 1] || {}).label || '?' + st;
+  const placeOf = e => e.str && e.fret != null ? { str: e.str, fret: e.fret } : C.ed.tabFor(e.m);
+  /** the finger of notes (the selected ones by default): 'T' the thumb, 1–4, null = not set. An open string has none; a locked note stays */
+  C.setFinger = (v, list, o) => {
+    const ns = (list || C.sel.events()).filter(e => e.type === 'note'); if (!ns.length) { U().toast(t('cpro.pr.fiPick')); return false; }
+    const free = ns.filter(e => !e.lock && !S().track(e.trackId)?.lock); if (!free.length) { U().toast(t('cpro.pr.fiLock')); return false; }
+    const on = free.filter(e => placeOf(e).fret > 0); if (v != null && !on.length) { U().toast(t('cpro.pr.fiOpen')); return false; }
+    if (o && o.toggle && v != null && on.every(e => e.fi === v)) v = null;
+    const todo = v == null ? free.filter(e => e.fi != null) : on.filter(e => e.fi !== v);
+    if (todo.length) S().tx('Finger', () => todo.forEach(e => S().set(e.id, Object.assign({ fi: v, edited: true }, e.str ? {} : placeOf(e)))));
+    return true;
+  };
   const scaleSet = () => { const k = P().meta.key && C.parseChord(P().meta.key); if (!PR.scale || !k) return null; return new Set((SCALES[/^m/.test(k.q) ? 'm' : ''] || SCALES['']).map(i => (k.root + i) % 12)); };
   function pianoRoll(host, hk) {
     hk = hk || {};
@@ -516,6 +531,7 @@ PD.cpro = PD.cpro || {};
       events: pianoNotes, laneOf: e => 96 - Math.round(e.m),
       ghosts: () => PR.ghost ? P().tracks.filter(x => ['melody', 'solo', 'midi'].includes(x.kind) && x.id !== (melTrack() || {}).id).flatMap(x => S().of(x.id).filter(e => e.type === 'note')) : [],
       color: e => !PD.theory.positions(e.m).length ? '#EF6262' : e.str ? PD.instrument.color(e.str) : '#B3A0DC', textColor: e => e.str && PD.theory.positions(e.m).length ? '#17110C' : '#fff',
+      badge: e => e.fi && C.neck.FINGER[e.fi] ? { text: String(e.fi), color: C.neck.FINGER[e.fi] } : null,
       text: (e, w) => PD.theory.name(e.m) + (e.str && w > 70 ? '   ' + strLabel(e.str) + ' · ' + e.fret : ''),
       decorate: (g, ln, y, lh, W) => { const k = key(); if (PR.scale && k) { const sc = SCALES[/^m/.test(k.q) ? 'm' : ''] || SCALES[''], rel = ((ln.m - k.root) % 12 + 12) % 12; if (sc.includes(rel)) { g.fillStyle = 'rgba(215,165,116,.05)'; g.fillRect(0, y, W, lh); } } if (PR.range && !PD.theory.positions(ln.m).length) { g.fillStyle = 'rgba(255,69,58,.035)'; g.fillRect(0, y, W, lh); }
         if (PR.chordHl) { const ct = P().tracks.find(x => x.kind === 'chords'); if (ct) S().of(ct.id).forEach(c => { const q = C.parseChord(c.name); if (!q) return; const T = PD.theory.CHORD_TYPES.find(x => x.k === q.q); if (!T || !T.iv.map(i => (q.root + i) % 12).includes(ln.m % 12)) return; const x0 = roll ? roll.xOf(C.ev.s(c)) : 0, x1 = roll ? roll.xOf(C.ev.e(c)) : 0; g.fillStyle = 'rgba(139,199,169,.07)'; g.fillRect(x0, y, x1 - x0, lh); }); } },
@@ -539,7 +555,9 @@ PD.cpro = PD.cpro || {};
     const lat = () => E().ctx.currentTime - E().outLat();
     const timers = new Set(), recordingKeys = new Set();
     const after = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
-    function show(m, chosen) { const ps = PD.theory.positions(m); if (o.neck()) o.neck().show({ chosen: chosen && chosen.s ? [chosen] : [], cand: ps.filter(p => !chosen || p.s !== chosen.s || p.f !== chosen.f) }); o.info(m, chosen, ps); }
+    /* a dot on the neck carries the finger; without one it stays blank (the fret's number is under the neck) */
+    const dot = q => Object.assign({}, q, { label: q.fi ? String(q.fi) : q.f ? '' : '0' }), at = e => ({ s: e.str, f: e.fret, fi: e.fi });
+    function show(m, chosen) { const ps = PD.theory.positions(m); if (o.neck()) o.neck().show({ chosen: chosen && chosen.s ? [dot(chosen)] : [], cand: ps.filter(p => !chosen || p.s !== chosen.s || p.f !== chosen.f) }); o.info(m, chosen, ps); }
     function insert(m, sf) {
       const e = insertPianoNote(m, E().position(), 96, sf ? { str: sf.s, fret: sf.f } : null);
       if (e) { C.sel.set([e.id]); E().seek(C.ev.e(e)); o.roll().revealTime(E().position()); }
@@ -561,28 +579,52 @@ PD.cpro = PD.cpro || {};
       else { if (auditionNotes()) C.vi.note(E().ctx, dest(), { s, f, vel: .8, dur: 1.5 }); if (PRM.mode === 'draw') insert(m, { s, f }); }
       show(m, { s, f });
     }
-    function selection() { const ns = C.sel.events().filter(e => e.type === 'note'); if (!ns.length) return; if (ns.length === 1) { const e = ns[0]; show(Math.round(e.m), e.str ? { s: e.str, f: e.fret } : null); return; }
-      if (o.neck()) o.neck().show({ chosen: ns.filter(e => e.str).map(e => ({ s: e.str, f: e.fret })), cand: [] }); o.info(null); }
+    function selection() { const ns = C.sel.events().filter(e => e.type === 'note'); if (!ns.length) return; if (ns.length === 1) { const e = ns[0]; show(Math.round(e.m), e.str ? at(e) : null); return; }
+      if (o.neck()) o.neck().show({ chosen: ns.filter(e => e.str).map(e => dot(at(e))), cand: [] }); o.info(null); }
     let lastLit = '';
     function frame(pos) { const T = melTrack(); let on = []; if (E().T.playing && T) on = S().of(T.id).filter(e => e.type === 'note' && C.ev.s(e) <= pos && C.ev.e(e) > pos); const k = on.map(e => e.id).join();
-      if (k === lastLit) return; lastLit = k; KEYS.lit = new Set(on.map(e => Math.round(e.m))); o.roll().keys(); if (o.neck()) o.neck().show({ lit: on.filter(e => e.str).map(e => ({ s: e.str, f: e.fret })) }); if (on.length && o.neck()) on.forEach(e => e.str && o.neck().pluck(e.str, e.fret)); }
-    const un = C.sel.on(selection);
-    return { key, fret, frame, destroy() { un(); timers.forEach(clearTimeout); recordingKeys.forEach(m => M.noteOff(m, lat())); voices.forEach((voice, m) => key(m, false)); KEYS.press.clear(); KEYS.lit.clear(); } };
+      if (k === lastLit) return; lastLit = k; KEYS.lit = new Set(on.map(e => Math.round(e.m))); o.roll().keys(); if (o.neck()) o.neck().show({ lit: on.filter(e => e.str).map(at) }); if (on.length && o.neck()) on.forEach(e => e.str && o.neck().pluck(e.str, e.fret)); }
+    const un = [C.sel.on(selection), S().on(f => { if (f.ev) selection(); })];
+    return { key, fret, frame, destroy() { un.forEach(f => f()); timers.forEach(clearTimeout); recordingKeys.forEach(m => M.noteOff(m, lat())); voices.forEach((voice, m) => key(m, false)); KEYS.press.clear(); KEYS.lit.clear(); } };
   }
+  const TABH = 106;
   /** the tablature under the roll: E on top, C♯, A (the bass) at the bottom — as everywhere in the app */
   function tablature(host, roll) {
-    const cv = h('canvas', { style: 'display:block;width:100%;height:96px;cursor:text', tabindex: '0', 'aria-label': t('cpro.pr.tab') }), edit = h('input', { type: 'text', style: 'position:absolute;width:34px;display:none;font:600 12px var(--mono);text-align:center;z-index:4' }), box = h('div', { style: 'position:relative' }, [cv, edit]); host.append(box);
-    const g = cv.getContext('2d'); let W = 0, dpr = 1, dirty = true, focus = null; const ys = { 3: 20, 2: 48, 1: 76 }, KX = 78;
+    const cv = h('canvas', { style: 'display:block;width:100%;height:' + TABH + 'px;cursor:text', tabindex: '0', 'aria-label': t('cpro.pr.tab'), 'data-tip': t('cpro.pr.tabHint') }), fin = h('input', { type: 'text', class: 'pr-fin', maxlength: '1', autocomplete: 'off', 'aria-label': t('cpro.pr.fiType'), title: t('cpro.pr.fiType'), style: 'position:absolute;width:22px;height:20px;min-height:0;padding:0;display:none;font:700 11px var(--mono);text-align:center;z-index:4' }), edit = h('input', { type: 'text', style: 'position:absolute;width:34px;display:none;font:600 12px var(--mono);text-align:center;z-index:4' }), box = h('div', { style: 'position:relative' }, [cv, edit, fin]); host.append(box);
+    const g = cv.getContext('2d'); let W = 0, dpr = 1, dirty = true, focus = null; const ys = { 3: 18, 2: 50, 1: 82 }, KX = 78, FY = 15;   // FY: the finger sits under its fret number
     const ART = { slide: '/', hammer: 'h', pull: 'p', vib: '~', trem: 'tr', acc: '>', mute: 'x', pause: '—' };
     const notes = pianoNotes;
-    function draw() { dpr = devicePixelRatio || 1; W = box.getBoundingClientRect().width; cv.width = W * dpr; cv.height = 96 * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0E0E10'; g.fillRect(0, 0, W, 96);
+    function draw() { dpr = devicePixelRatio || 1; W = box.getBoundingClientRect().width; cv.width = W * dpr; cv.height = TABH * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0E0E10'; g.fillRect(0, 0, W, TABH);
       [3, 2, 1].forEach(s => { g.strokeStyle = '#4A4A52'; g.lineWidth = s === 1 ? 2 : 1.2; g.beginPath(); g.moveTo(KX, ys[s]); g.lineTo(W, ys[s]); g.stroke(); g.fillStyle = '#C9C9CF'; g.font = '600 11px system-ui'; g.fillText(PD.instrument.profile.strings[s - 1].label, 10, ys[s] + 4); }); g.lineWidth = 1;
       const xo = x => KX + x; notes().forEach(e => { const x = xo(roll.xOf(C.ev.s(e))); if (x < KX - 10 || x > W + 10) return; const sl = C.sel.ids.has(e.id), out = !PD.theory.positions(e.m).length;
         if (out) { g.fillStyle = '#FF6B61'; g.font = '700 12px system-ui'; g.fillText('!', x, 52); return; }   // not on the panduri: an error
         if (!e.str || e.fret == null || !ys[e.str]) { if (!e.str && e.fret == null) { g.strokeStyle = sl ? '#D7A574' : '#C99A4E'; g.setLineDash([2, 2]); g.strokeRect(x - 7, 41, 16, 15); g.setLineDash([]); g.fillStyle = '#E0B25E'; g.font = '700 11px system-ui'; g.fillText('?', x - 2, 52); } else { g.fillStyle = '#FF6B61'; g.font = '700 12px system-ui'; g.fillText('!', x, 52); } return; }
-        const y = ys[e.str]; g.fillStyle = sl ? '#D7A574' : '#0E0E10'; g.fillRect(x - 8, y - 8, 18, 15); g.fillStyle = sl ? '#111' : Math.abs(PD.theory.midi(e.str, e.fret) - e.m) > .5 ? '#FF6B61' : '#F2F2F4'; g.font = '700 12px var(--mono), monospace'; g.textAlign = 'center'; g.fillText(String(e.fret), x + 1, y + 4); g.textAlign = 'left';
+        const y = ys[e.str]; g.fillStyle = sl ? '#D7A574' : '#0E0E10'; g.fillRect(x - 8, y - 8, 18, 15); g.fillStyle = sl ? '#111' : Math.abs(PD.theory.midi(e.str, e.fret) - e.m) > .5 ? '#FF6B61' : '#F2F2F4'; g.font = '700 12px var(--mono), monospace'; g.textAlign = 'center'; g.fillText(String(e.fret), x + 1, y + 4);
+        const fc = C.neck.FINGER[e.fi]; if (fc) { g.fillStyle = fc; g.beginPath(); g.arc(x + 1, y + FY, 6.5, 0, 7); g.fill(); g.fillStyle = '#16100B'; g.font = '700 10px system-ui'; g.fillText(String(e.fi), x + 1, y + FY + 3.6); }
+        else if (e.fret > 0) { g.strokeStyle = sl ? '#D7A574' : '#4B4844'; g.beginPath(); g.arc(x + 1, y + FY, 4, 0, 7); g.stroke(); }   // a finger can still be written here
+        g.textAlign = 'left';
         if (e.art && ART[e.art]) { g.fillStyle = '#F3C89E'; g.font = '10px system-ui'; g.fillText(ART[e.art], x + 10, y - 6); } }); }
-    cv.onpointerdown = ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, s = [3, 2, 1].reduce((b, q) => Math.abs(ys[q] - y) < Math.abs(ys[b] - y) ? q : b, 3);
+    /* the finger row: 1–4 or T writes the finger and steps to the next fretted note, so a whole melody is fingered from the keyboard */
+    let fid = null;
+    const putFin = () => { const e = S().ev(fid); if (!e || !ys[e.str]) { fin.style.display = 'none'; return; } fin.style.left = (KX + roll.xOf(C.ev.s(e)) - 10) + 'px'; fin.style.top = (ys[e.str] + FY - 10) + 'px'; };
+    const openFin = e => { fid = e.id; C.sel.set([e.id]); roll.revealTime(C.ev.s(e)); fin.value = e.fi ? String(e.fi) : ''; fin.style.display = 'block'; putFin(); fin.focus({ preventScroll: true }); fin.select(); };
+    const stepFin = d => { const L = notes().filter(n => n.str && n.fret > 0 && !n.lock).sort((a, b) => C.ev.s(a) - C.ev.s(b) || b.str - a.str), nx = L[L.findIndex(n => n.id === fid) + d]; if (nx) openFin(nx); else if (d > 0) fin.blur(); };
+    fin.onblur = () => { fin.style.display = 'none'; fid = null; };
+    fin.oninput = () => { const e = S().ev(fid); fin.value = e && e.fi ? String(e.fi) : ''; };                 // only the keys below write
+    fin.onkeydown = ev => {
+      const e = S().ev(fid), k = /^(Digit|Numpad)[1-4]$/.test(ev.code) ? +ev.code.slice(-1) : ev.code === 'KeyT' ? 'T' : null; if (!e || ev.code === 'Escape') return;
+      if (ev.metaKey || ev.ctrlKey) { if (ev.code === 'KeyZ') { ev.preventDefault(); C.cmd.run(ev.shiftKey ? 'edit.redo' : 'edit.undo'); fin.oninput(); fin.select(); } return; }
+      ev.preventDefault();
+      if (k) { if (C.setFinger(k, [e])) stepFin(1); }
+      else if (/^(Digit0|Numpad0|Backspace|Delete)$/.test(ev.code)) { C.setFinger(null, [e]); fin.value = ''; }
+      else if (ev.code === 'ArrowRight' || (ev.code === 'Tab' && !ev.shiftKey)) stepFin(1);
+      else if (ev.code === 'ArrowLeft' || ev.code === 'Tab') stepFin(-1);
+      else if (/Enter$/.test(ev.code)) fin.blur();
+    };
+    cv.onmousedown = ev => ev.preventDefault();   // the press must not take the focus back from the field it opens
+    cv.onpointerdown = ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, far = n => Math.abs(KX + roll.xOf(C.ev.s(n)) - x), row = ev.altKey ? 0 : [3, 2, 1].find(q => Math.abs(ys[q] + FY - y) <= 7), fe = row && notes().filter(n => n.str === row && n.fret > 0 && far(n) < 10).sort((a, b) => far(a) - far(b))[0];
+      if (fe) { if (fe.lock || S().track(fe.trackId)?.lock) { C.sel.set([fe.id]); U().toast(t('cpro.pr.fiLock')); } else openFin(fe); return; }
+      const s = [3, 2, 1].reduce((b, q) => Math.abs(ys[q] - y) < Math.abs(ys[b] - y) ? q : b, 3);
       const e = notes().find(n => Math.abs(KX + roll.xOf(C.ev.s(n)) - x) < 10 && (n.str === s || !n.str)); if (!e) return; C.sel.set([e.id]); if (e.lock || S().track(e.trackId)?.lock) return; focus = e.id;
       if (ev.altKey) { const ks = [null, 'slide', 'hammer', 'pull', 'vib', 'trem', 'acc', 'mute', 'pause'], i = ks.indexOf(e.art || null); S().tx('Technique', () => S().set(e.id, { art: ks[(i + 1) % ks.length], edited: true })); return; }
       edit.style.display = 'block'; edit.style.left = (KX + roll.xOf(C.ev.s(e)) - 16) + 'px'; edit.style.top = (ys[e.str || s] - 10) + 'px'; edit.value = e.fret != null ? e.fret : ''; edit.dataset.s = e.str || s; edit.focus(); edit.select(); };
@@ -591,7 +633,7 @@ PD.cpro = PD.cpro || {};
       else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); const s = C.clamp((e.str || 1) + (ev.key === 'ArrowUp' ? 1 : -1), 1, 3), f = PD.theory.positions(e.m).find(q => q.s === s); if (f) { S().tx('String', () => S().set(e.id, { str: s, fret: f.f, edited: true })); edit.dataset.s = s; edit.value = f.f; edit.style.top = (ys[s] - 10) + 'px'; } else U().toast(ka() ? 'ამ სიმზე ეს ნოტი არ არის' : 'This note is not on that string'); } };
     edit.onblur = () => { edit.style.display = 'none'; };
     const un = [S().on(() => { dirty = true; }), C.sel.on(() => { dirty = true; })];
-    return { frame() { if (dirty || roll._lastX0 !== roll.V.x0 || roll._lastPps !== roll.V.pps) { dirty = false; roll._lastX0 = roll.V.x0; roll._lastPps = roll.V.pps; draw(); } }, destroy() { un.forEach(f => f()); } };
+    return { frame() { if (dirty || roll._lastX0 !== roll.V.x0 || roll._lastPps !== roll.V.pps) { dirty = false; roll._lastX0 = roll.V.x0; roll._lastPps = roll.V.pps; draw(); if (fid) putFin(); } }, destroy() { un.forEach(f => f()); } };
   }
   /** the playability check: range, frets, strings, simultaneous notes, stretches, jumps */
   C.validateNotes = notes => {
@@ -663,7 +705,12 @@ PD.cpro = PD.cpro || {};
 .pr-hb .pr-zs{width:96px;min-width:60px}.pr-hb .pr-zs.v{width:72px}.pr-hb .pr-fit{margin-left:4px;border-left:1px solid var(--line)!important;border-radius:0!important;padding-left:6px!important;width:34px!important}
 @media (max-width:1180px){.pr-hb .pr-zs{width:64px}.pr-hb .pr-zs.v{width:52px}}
 .cpr-pr .pr-main{display:flex;flex-direction:column;min-height:0;min-width:0}
-.cpr-pr .pr-neck{padding:8px 12px 4px 0;border-bottom:1px solid var(--line);background:linear-gradient(#141312,#0E0F12)}
+.cpr-pr .pr-neck{display:flex;align-items:center;gap:12px;padding:8px 12px 4px 0;border-bottom:1px solid var(--line);background:linear-gradient(#141312,#0E0F12)}
+.cpr-pr .pr-nk{flex:1;min-width:0}
+.cpr-pr .pr-fg{flex:none;width:92px;display:flex;flex-direction:column;gap:4px;padding-left:12px;border-left:1px solid var(--line)}.cpr-pr .pr-fgc{font:600 11px/1.5 system-ui;color:#B9BAC2;text-align:center}
+.cpr-pr .pr-fg>div{display:grid;grid-template-columns:1fr 1fr;gap:5px}.cpr-pr .pr-fg button{height:31px;min-height:0;padding:0;display:grid;place-items:center;border-radius:8px;border:1px solid #383634;background:#1B1A19;color:var(--fc,#9C9EA7);font:700 14px/1 var(--mono)}
+.cpr-pr .pr-fg button:hover{border-color:var(--fc,#5B5E67);background:#242321}.cpr-pr .pr-fg button.on{background:var(--fc);border-color:var(--fc);color:#16100B}.cpr-pr .pr-fg.idle button{opacity:.55}.cpr-pr .pr-fg button svg.i{width:13px;height:13px}
+.pr-fin{border:1.5px solid var(--c)!important;border-radius:11px!important;background:#211A14!important;color:#fff!important}
 .cpr-pr .pr-roll{flex:1;min-height:90px;position:relative}
 .pr-time{display:block;flex:0 0 24px;height:24px;cursor:col-resize}
 .cpr-pr .pr-hover{position:absolute;top:0;left:0;pointer-events:none;z-index:5;white-space:nowrap;font:11px ui-monospace,monospace;padding:4px 7px;background:#262127;color:#ffe4cc;border:1px solid #6b5245;border-radius:5px}
@@ -685,7 +732,7 @@ PD.cpro = PD.cpro || {};
       const info = h('div', { class: 'pr-info idle', text: t('cpro.pr.hint') });
       const setInfo = (m, ch, ps) => { if (m == null) { info.className = 'pr-info idle'; info.textContent = C.sel.events().filter(e => e.type === 'note').length + ' ' + t('le.t.notes'); return; }
         if (!ps.length) { info.className = 'pr-info out'; info.textContent = t('cpro.pr.out', { n: PD.theory.name(m) }); return; }
-        info.className = 'pr-info'; info.textContent = (ch && ch.s ? t('cpro.pr.at', { n: PD.theory.name(m), s: strLabel(ch.s), f: ch.f }) : PD.theory.name(m)) + '  ·  ' + t('cpro.pr.places', { k: ps.length }) + ': ' + ps.map(p => strLabel(p.s) + p.f).join(' '); };
+        info.className = 'pr-info'; info.textContent = (ch && ch.s ? t('cpro.pr.at', { n: PD.theory.name(m), s: strLabel(ch.s), f: ch.f }) + (ch.fi ? ' · ' + t('cpro.pr.fi') + ' ' + ch.fi : '') : PD.theory.name(m)) + '  ·  ' + t('cpro.pr.places', { k: ps.length }) + ': ' + ps.map(p => strLabel(p.s) + p.f).join(' '); };
       const modeBtn = k => h('button', { type: 'button', 'aria-pressed': String(PRM.mode === k), class: (PRM.mode === k ? 'on' : '') + (k === 'record' ? ' rec' : ''), 'data-mode': k, 'data-tip': t('cpro.pr.m.' + k + 'D'), onclick: () => { PRM.mode = k; savePRM(); seg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.mode === k); b.setAttribute('aria-pressed', String(b.dataset.mode === k)); }); recBtn.classList.toggle('hide', k !== 'record'); if (k === 'record') C.midi.setCfg('mode', 'melody'); else if (C.midi.Rec.on) C.cmd.run('transport.record'); } }, [U().icon(k === 'preview' ? 'ptr' : k === 'draw' ? 'pen' : 'rec'), h('span', { text: t('cpro.pr.m.' + k) })]);
       const seg = h('div', { class: 'pr-seg', role: 'group' }, ['preview', 'draw', 'record'].map(modeBtn));
       const recBtn = h('button', { class: 'pr-rec' + (PRM.mode === 'record' ? '' : ' hide') + (C.midi.Rec.on ? ' on' : ''), text: C.midi.Rec.on ? t('cpro.pr.recStop') : t('cpro.pr.recGo'), onclick: () => { const M = C.midi; M.setCfg('mode', 'melody'); if (M.Rec.on) { const n = M.Rec.stop(); E().pause(); U().toast((ka() ? 'ჩაიწერა: ' : 'Recorded: ') + n); } else M.Rec.start({ trackId: melTrack()?.id }); recBtn.classList.toggle('on', M.Rec.on); recBtn.textContent = M.Rec.on ? t('cpro.pr.recStop') : t('cpro.pr.recGo'); } });
@@ -714,7 +761,11 @@ PD.cpro = PD.cpro || {};
         h('div', { class: 'pr-main' }, [neckBox, rollBox, tabBox]), side);
       const vp = validPanel(), lp = midiPanel('melody'); PPanels = [vp, lp];
       side.append(noteTools(vp), quantPanel(), h('details', {}, [h('summary', { text: t('cpro.pr.midi') }), h('div', {}, [lp])]), h('details', {}, [h('summary', { text: t('cpro.el.title') }), h('div', {}, [listBox])]));
-      PNeck = C.neck(neckBox, { height: 138, onPick: (s2, f) => PLink && PLink.fret(s2, f) });
+      const nkBox = h('div', { class: 'pr-nk' }), fgB = ['T', 1, 2, 3, 4, null].map(v => { const tip = v == null ? t('cpro.pr.fiNone') : t('cpro.pr.fiN', { n: v, name: t('fg.' + v) }), b = h('button', { type: 'button', 'data-fi': v == null ? '' : String(v), 'aria-label': tip, 'data-tip': tip + ' · ' + U().keysOf('note.finger' + (v == null ? '0' : v)), style: v == null ? '' : '--fc:' + C.neck.FINGER[v], onclick: () => C.setFinger(v, null, { toggle: true }) }, [v == null ? U().icon('x') : h('span', { text: String(v) })]); b._v = v; return b; });
+      const fgSync = () => { const ns = C.sel.events().filter(e => e.type === 'note' && e.fret > 0); fgB.forEach(b => { const on = b._v != null && ns.length > 0 && ns.every(e => e.fi === b._v); b.classList.toggle('on', on); if (b._v != null) b.setAttribute('aria-pressed', String(on)); }); fg.classList.toggle('idle', !ns.length); };
+      const fg = h('div', { class: 'pr-fg', role: 'group', 'aria-label': t('cpro.pr.fi') }, [h('span', { class: 'pr-fgc', text: t('cpro.pr.fi'), 'data-tip': t('cpro.pr.fiTip') }), h('div', {}, fgB)]);
+      neckBox.append(nkBox, fg); this._offFg = [C.sel.on(fgSync), S().on(f => { if (f.ev) fgSync(); })]; fgSync();
+      PNeck = C.neck(nkBox, { height: 138, onPick: (s2, f) => PLink && PLink.fret(s2, f) });
       PLink = melodyLink({ neck: () => PNeck, roll: () => PRoll, info: setInfo });
       PRoll = pianoRoll(rollBox, { onKey: (m, on, v) => PLink.key(m, on, v) });
       C.pianoTyping = (m, on) => {
@@ -732,9 +783,9 @@ PD.cpro = PD.cpro || {};
       this._offTrk = S().on(f => { if (f.trk || f.hist) playPill.sync(); });
     },
     get neck() { return PNeck; }, get roll() { return PRoll; }, view() { return PRoll && PRoll.view; },
-    unmount() { this._offRec?.(); this._offTrk?.(); lenSel = null; C.pianoReveal = C.pianoTyping = null; if (PRoll) PRoll.destroy(); if (PTab) PTab.destroy(); if (PNeck) PNeck.destroy(); if (PLink) PLink.destroy(); PPanels.forEach(p => p._un && p._un()); if (this._list && this._list._un) this._list._un(); PRoll = PTab = PNeck = PLink = null; },
+    unmount() { this._offRec?.(); this._offTrk?.(); (this._offFg || []).forEach(f => f()); lenSel = null; C.pianoReveal = C.pianoTyping = null; if (PRoll) PRoll.destroy(); if (PTab) PTab.destroy(); if (PNeck) PNeck.destroy(); if (PLink) PLink.destroy(); PPanels.forEach(p => p._un && p._un()); if (this._list && this._list._un) this._list._un(); PRoll = PTab = PNeck = PLink = null; },
     frame(pos) { if (PRoll) PRoll.frame(pos); if (PTab) PTab.frame(pos); if (PLink) PLink.frame(pos); },
-    dock(host) { const a = h('div', { style: 'height:calc(100% - 100px)' }), b = h('div'); host.append(a, b); const r = pianoRoll(a, { noDraw: true }), tb = tablature(b, r); dockApi.set(host, { frame: p => { r.frame(p); tb.frame(p); }, unmount: () => { r.destroy(); tb.destroy(); } }); }
+    dock(host) { const a = h('div', { style: 'height:calc(100% - ' + (TABH + 4) + 'px)' }), b = h('div'); host.append(a, b); const r = pianoRoll(a, { noDraw: true }), tb = tablature(b, r); dockApi.set(host, { frame: p => { r.frame(p); tb.frame(p); }, unmount: () => { r.destroy(); tb.destroy(); } }); }
   });
 
   /* ================= Chord Editor ================= */

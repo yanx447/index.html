@@ -123,7 +123,10 @@ PD.i18n.add({
   'sn.chat_reaction.t': ['სიმა · რეაქცია', 'Sima · Reaction'], 'sn.chat_reaction': ['{n} რეაგირებს შენს {w}: {e}', '{n} reacted {e} to your {w}'],
   'sn.post_reaction.t': ['სიმა · რეაქცია', 'Sima · Reaction'], 'sn.post_reaction': ['{n} რეაგირებს შენს {w}: {e}', '{n} reacted {e} to your {w}'],
   'sn.post_reactions': ['{n} და კიდევ {k} რეაგირებენ შენს {w} {e}', '{n} and {k} others reacted to your {w} {e}'],
-  'sn.follow.t': ['სიმა · ახალი გამომწერი', 'Sima · New follower'], 'sn.repost.t': ['სიმა · რეპოსტი', 'Sima · Repost'],
+  'sn.follow.t': ['სიმა · ახალი გამომწერი', 'Sima · New follower'], 'sn.repost.t': ['სიმა · რეპოსტი', 'Sima · Repost'], 'sn.mention.t': ['სიმა · მოგნიშნეს', 'Sima · You were mentioned'],
+  'sn.act.comment': ['კომენტარი შენს {w}', 'Commented on your {w}'], 'sn.act.message': ['მოგწერა', 'Sent you a message'],
+  'nt.card': ['ბარათი ავატარით და ბანერით', 'Card with photo and banner'], 'nt.cardD': ['როცა სხვა ფანჯარაში ხარ, ეკრანის კუთხეში ჩნდება იმ ადამიანის ავატარი და ბანერი, მოძრავიც. გამორთული — ჩვეულებრივი სისტემური შეტყობინება.', 'While you are in another window, the person\'s photo and banner appear in the corner of the screen, moving ones too. Off: an ordinary system notification.'],
+  'nt.mine': ['ჩემი ბარათის ნახვა', 'See my card'], 'nt.mineSay': ['ასე ხედავენ სხვები შენს კომენტარს.', 'This is how others see your comment.'],
   'nt.noneCm': ['აქ გამოჩნდება, ვინ მოიწონა, დააკომენტარა ან გააზიარა შენი ვიდეო, ვინ გამოგიწერა და ვინ გთხოვს მეგობრობას.', 'Who liked, commented on or reposted your videos, who followed you and who wants to be friends — it all shows up here.'],
   'sn.comment.t': ['სიმა · ახალი კომენტარი', 'Sima · New comment'], 'sn.comment': ['{n} წერს შენს {w}: „{s}“', '{n} commented on your {w}: “{s}”'],
   'sn.friend_post.t': ['სიმა · მეგობრის ახალი პოსტი', 'Sima · A friend posted'], 'sn.friend_post': ['{n} ახალ {w} აზიარებს — ნახე!', '{n} shared a new {w} — take a look!'], 'sn.friend_postS': ['{n} ახალ {w} აზიარებს: „{s}“', '{n} shared a new {w}: “{s}”'],
@@ -140,6 +143,7 @@ PD.i18n.add({
   'sn.test.t': ['სიმა · შეტყობინებები მუშაობს ✓', 'Sima · Notifications work ✓'], 'sn.test': ['ასე მოგივა ჩემი შეტყობინებები ყველა მოწყობილობაზე, სადაც შესული ხარ.', 'This is how my notifications reach every device you are signed in on.'],
   'sn.waiting': ['გელოდება: {s}', 'Waiting for you: {s}'],
   'sn.call.t': ['{n}', '{n}'], 'sn.callA': ['დაგირეკათ აუდიოზარით.', 'Is calling you (audio).'], 'sn.callV': ['დაგირეკათ ვიდეოზარით.', 'Is calling you (video).'],
+  'sn.ringA': ['გირეკავს', 'Is calling you (audio).'], 'sn.ringV': ['გირეკავს ვიდეოზარით', 'Is calling you (video).'],
   'sn.call_missed.t': ['{n}', '{n}'], 'sn.missedA': ['გამოტოვებული აუდიოზარი.', 'Missed audio call.'], 'sn.missedV': ['გამოტოვებული ვიდეოზარი.', 'Missed video call.'], 'sn.missedK': ['{k} გამოტოვებული ზარი.', '{k} missed calls.'],
   'sn.report.t': ['სიმა · ახალი საჩივარი', 'Sima · A new report'], 'sn.report': ['გაასაჩივრეს: {w} — {r}. ნახე და გადაწყვიტე.', 'Reported: {w} — {r}. Take a look and decide.'],
   'sn.todo.exam': ['გამოცდა „{s}“', 'exam “{s}”'], 'sn.todo.song': ['სიმღერა „{s}“', 'song “{s}”'], 'sn.todo.theory': ['თეორიის გამეორება: „{s}“', 'theory review: “{s}”'], 'sn.todo.chapter': ['თეორია „{s}“', 'theory “{s}”'], 'sn.todo.lesson': ['გაკვეთილი „{s}“', 'lesson “{s}”'],
@@ -175,7 +179,7 @@ PD.notify = (() => {
   const unread = only => log().filter(x => !x.read && (!only || only(x))).length;
   /** what the community's own activity shows: people and your videos — likes, comments, follows, reposts, friends,
      your videos' records. Not chats (they have their own tab), not Sima's practice reminders or the app's news. */
-  const CM = new Set(['post_reaction', 'comment', 'follow', 'repost', 'friend_request', 'friend_accept', 'friend_post', 'record', 'record_app', 'record_top']);
+  const CM = new Set(['post_reaction', 'comment', 'follow', 'repost', 'mention', 'friend_request', 'friend_accept', 'friend_post', 'record', 'record_app', 'record_top']);
   const isCommunity = x => !!x && CM.has(x.sk);
   function note(kind, title, body, go, key, owner) {
     const all = raw();
@@ -232,16 +236,80 @@ PD.notify = (() => {
     if (!(await system(kind, title, body, go, key || kind)) && document.visibilityState === 'visible' && PD.ui && PD.ui.toast) PD.ui.toast(title, 4000);
     return row;
   }
-  /** Sima, in the app: a small card at the top that opens what it is about */
-  function pop(x) {
-    document.querySelectorAll('.sn-pop').forEach(e => e.remove());
-    const av = h('span', { class: 'sn-av', 'aria-hidden': 'true', text: t('sn.sima')[0] });
-    if (x.actor && PD.social && PD.social.faces) PD.social.faces([x.actor]).then(m => { const f = m.get(x.actor); if (f && f.avatar) { av.textContent = ''; av.classList.add('pic'); av.append(h('img', { src: f.avatar, alt: '' })); } else if (f) av.textContent = [...(f.name || f.nick || '?')][0]; }).catch(() => {});
-    const box = h('button', { class: 'sn-pop', role: 'status', 'aria-live': 'polite', onclick: () => { box.remove(); markRead(x.id); openFrom(x.go); } }, [
-      av,
-      h('span', { class: 'grow' }, [h('b', { text: x.actor ? noSima(x.title) : x.title }), x.body ? h('small', { text: x.body }) : null].filter(Boolean))]);
+  /* a person's profile for their card, kept five minutes: a photo or banner changed since then is asked again */
+  const cards = new Map();
+  async function profileOf(id) {
+    const had = cards.get(id); if (had && had.until > Date.now()) return had.card;
+    const card = await C().social.card(id); if (cards.size > 60) cards.clear();
+    cards.set(id, { card, until: Date.now() + 300000 }); return card;
+  }
+  /** everything one person's card shows, as plain data (the desktop app draws the same card in its own window) */
+  async function person(x) {
+    const p = await profileOf(x.actor).catch(() => null) || {};
+    const private_ = prefs().kinds.preview === false && !looking();
+    return { id: x.id, name: p.display_name || (p.nickname ? '@' + p.nickname : '') || x.name || t('sn.someone'), nick: p.nickname || '', avatar: p.avatar_url || '', banner: p.banner_url || '',
+      level: p.level ? t('cp.lv', { n: p.level }) : '', vip: !!p.vip, admin: !!(PD.staff && PD.staff.is(x.actor)), act: x.act || noSima(x.title), said: private_ ? '' : x.said || '', close: t('close'), still: !moves() };
+  }
+  const moves = () => !PD.motion || PD.motion.ok();
+  const media = (url, still) => {
+    if (!/\.(mp4|webm)$/i.test(url)) return h('img', { alt: '', src: url, decoding: 'async' });
+    const v = h('video', { muted: true, loop: true, playsinline: true, preload: 'auto', 'aria-hidden': 'true', disablepictureinpicture: true });
+    v.muted = true; v.defaultMuted = true; v.autoplay = !still; v.src = url; return v;
+  };
+  const drop = box => { if (!box.isConnected || box.classList.contains('out')) return; box.classList.add('out'); setTimeout(() => box.remove(), 300); };
+  const clearPops = () => document.querySelectorAll('.sn-pop, .sn-card').forEach(e => e.remove());
+  /** the person's card over the app: banner, photo, name and marks, what they did, what they wrote */
+  function showCard(p, uid0, open) {
+    clearPops();
+    const box = h('div', { class: 'sn-card' + (p.banner ? ' has-bn' : ''), role: 'status', 'aria-live': 'polite' });
+    const bn = p.banner ? h('span', { class: 'sn-card-bn' }, [media(p.banner, p.still)]) : null;
+    const face = h('span', {}, p.avatar ? [media(p.avatar, p.still)] : [[...p.name.replace(/^@/, '')][0] || '?']);
+    // a file that is gone leaves the card whole: no broken picture
+    if (bn) bn.firstChild.onerror = () => { bn.remove(); box.classList.remove('has-bn'); };
+    if (p.avatar) face.firstChild.onerror = () => { face.textContent = [...p.name.replace(/^@/, '')][0] || '?'; };
+    box.append(h('button', { class: 'sn-card-main', type: 'button', onclick: () => { box.remove(); open(); } }, [bn, h('span', { class: 'sn-card-row' }, [
+      h('span', { class: 'sn-card-av', 'aria-hidden': 'true' }, [face]),
+      h('span', { class: 'sn-card-tx' }, [
+        h('span', { class: 'sn-card-nm' }, [h('b', { text: p.name }), p.admin && PD.staff ? PD.staff.tag(uid0) : null, p.level ? h('span', { class: 'sn-card-chip', text: '🪕 ' + p.level }) : null, p.vip ? h('span', { class: 'sn-card-chip vip', text: 'VIP' }) : null].filter(Boolean)),
+        p.nick && p.name !== '@' + p.nick ? h('span', { class: 'sn-card-nick', text: '@' + p.nick }) : null,
+        p.act ? h('span', { class: 'sn-card-act', text: p.act }) : null, p.said ? h('span', { class: 'sn-card-said', text: p.said }) : null].filter(Boolean))])].filter(Boolean)),
+      h('button', { class: 'sn-card-x', type: 'button', 'aria-label': p.close, html: ic.close, onclick: () => drop(box) }));
     document.body.appendChild(box);
-    setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 300); }, 6000);
+    // stays while the pointer rests on it; a flick up puts it away
+    let left = setTimeout(() => drop(box), 8000), y0 = null;
+    box.onpointerenter = e => { if (e.pointerType === 'mouse') clearTimeout(left); };
+    box.onpointerleave = e => { if (e.pointerType === 'mouse') { clearTimeout(left); left = setTimeout(() => drop(box), 3000); } };
+    box.onpointerdown = e => { y0 = e.clientY; };
+    box.onpointermove = e => { if (y0 != null && y0 - e.clientY > 28) { y0 = null; drop(box); } };
+    return box;
+  }
+  /** an incoming call, in the app: the caller's banner and photo on the ring; on a computer whose window is behind
+      others, their card in the corner until the ring is over */
+  function ringing(box, id, name, video) {
+    if (!id) return;
+    const act = t(video ? 'sn.ringV' : 'sn.ringA');
+    person({ id: '', actor: id, name, title: '', act }).then(p => {
+      if (!box.isConnected) return;
+      const face = h('span', { class: 'sn-card-av' }, [h('span', {}, p.avatar ? [media(p.avatar, p.still)] : [[...p.name.replace(/^@/, '')][0] || '?'])]);
+      if (p.avatar) face.querySelector('img,video').onerror = () => { face.firstChild.textContent = [...p.name.replace(/^@/, '')][0] || '?'; };
+      const top = h('span', { class: 'ring-who' + (p.banner ? ' has-bn' : ''), 'aria-hidden': 'true' }, [p.banner ? h('span', { class: 'sn-card-bn' }, [media(p.banner, p.still)]) : null, face].filter(Boolean));
+      const bn = top.querySelector('.sn-card-bn'); if (bn) bn.firstChild.onerror = () => { bn.remove(); top.classList.remove('has-bn'); };
+      box.prepend(top); box.classList.add('has-who');
+      const d = desk(); if (!d || !d.card || d.front() || prefs().card === false || !wants(video ? 'call_video' : 'call_audio') || (+prefs().kinds.dnd_until || 0) > Date.now()) return;
+      d.card({ ...p, ring: true }).catch(() => {});
+      const gone = new MutationObserver(() => { if (!box.isConnected) { gone.disconnect(); d.card(null).catch(() => {}); } });
+      gone.observe(document.body, { childList: true });
+    }).catch(() => {});   // the ring itself never waits for a picture
+  }
+  /** one that has just arrived, over the open app: a person's card, or Sima's small one */
+  function pop(x) {
+    if (x.actor) { person(x).then(p => { if (uid() === x.uid) showCard(p, x.actor, () => { markRead(x.id); openFrom(x.go); }); }).catch(() => {}); return; }
+    clearPops();
+    const box = h('button', { class: 'sn-pop', role: 'status', 'aria-live': 'polite', onclick: () => { box.remove(); markRead(x.id); openFrom(x.go); } }, [
+      h('span', { class: 'sn-av', 'aria-hidden': 'true', text: t('sn.sima')[0] }),
+      h('span', { class: 'grow' }, [h('b', { text: x.title }), x.body ? h('small', { text: x.body }) : null].filter(Boolean))]);
+    document.body.appendChild(box);
+    setTimeout(() => drop(box), 6000);
   }
 
   /* ---------------- permission ---------------- */
@@ -263,7 +331,7 @@ PD.notify = (() => {
   /* ---------------- Sima's notifications from the server ---------------- */
   // which switch each server kind belongs to (the push function uses the same map)
   const CAT = { message: 'social', chat_reaction: 'social', friend_request: 'social', friend_accept: 'social', friend_post: 'feed', post_reaction: 'feed', comment: 'feed',
-    follow: 'feed', repost: 'feed', record: 'records', record_app: 'records', record_top: 'records', reminder: 'practice', streak: 'practice', weekly: 'practice', idle: 'idle', update: 'news', test: 'news',
+    follow: 'feed', repost: 'feed', mention: 'feed', record: 'records', record_app: 'records', record_top: 'records', reminder: 'practice', streak: 'practice', weekly: 'practice', idle: 'idle', update: 'news', test: 'news',
     lb_passed: 'lb_passed', lb_rank: 'lb_rank', lb_level: 'lb_level', lb_ach: 'lb_ach', lb_challenge: 'lb_challenge', lb_challenge_done: 'lb_challenge', lb_champion: 'lb_champion',
     market_active: 'market', market_extended: 'market', market_expiring: 'market', market_expired: 'market', market_pending: 'market', market_rejected: 'market', market_removed: 'market', market_message: 'market' };
   const catOf = r => r.kind === 'call' || r.kind === 'call_missed' ? (r.params && r.params.video ? 'call_video' : 'call_audio') : CAT[r.kind] || 'news';
@@ -271,6 +339,16 @@ PD.notify = (() => {
   const pulls = new Set();
   let readyRes; const ready = new Promise(r => { readyRes = r; }); setTimeout(() => readyRes(), 9000);
   const lastKey = me => 'notify.srv.' + me;
+  /** a comment's sticker and GIF marks, in words */
+  const plain = s => String(s || '').replace(/:sticker:[a-z0-9_-]{1,32}:/gi, ' ' + t('cm.mSticker') + ' ').replace(/:gif:[a-z0-9_-]{1,64}:/gi, ' GIF ').replace(/\s+/g, ' ').trim();
+  /** a person's notification without repeating the name: act — what they did; said — their own words */
+  function deed(r, body) {
+    const p = r.params || {}, w = ['photo', 'video', 'audio'].includes(p.what) ? p.what : 'text';
+    if (r.kind === 'comment') return { act: t('sn.act.comment', { w: t('sn.on.' + w) }), said: plain(p.s) };
+    if (r.kind === 'message' && p.s) return { act: t('sn.act.message'), said: plain(p.s) };
+    if (p.name && body.startsWith(p.name + ' ')) body = body.slice(p.name.length + 1).replace(/^[a-z]/, c => c.toUpperCase());
+    return { act: body, said: '' };
+  }
   /** Sima's words in the app's language (the server's own copy is Georgian or English only) */
   function words(r) {
     const p = r.params || {}, k = r.kind, w = p.what || 'message';
@@ -283,7 +361,7 @@ PD.notify = (() => {
       case 'message': body = t('sn.message', { n, s: p.s || t({ photo: 'cm.mPhoto', video: 'cm.mVideo', audio: 'cm.mAudio', post: 'cm.mPost', sticker: 'cm.mSticker', gif: 'cm.mGif' }[w] || 'cm.mPost') }); break;
       case 'chat_reaction': body = t('sn.chat_reaction', { n, w: on, e }); break;
       case 'post_reaction': body = p.more ? t('sn.post_reactions', { n, k: p.more, w: on, e }) : t('sn.post_reaction', { n, w: on, e }); break;
-      case 'comment': body = t('sn.comment', { n, w: on, s: p.s || '' }); break;
+      case 'comment': body = t('sn.comment', { n, w: on, s: plain(p.s) }); break;
       case 'friend_post': body = t(p.s ? 'sn.friend_postS' : 'sn.friend_post', { n, w: fw('dat'), s: p.s || '' }); break;
       case 'friend_request': body = t('sn.friend_request', { n: n + (p.nick ? ' (@' + p.nick + ')' : '') }); break;
       case 'friend_accept': body = t('sn.friend_accept', { n }); break;
@@ -297,7 +375,7 @@ PD.notify = (() => {
       case 'update': body = p.s ? t('sn.update', { v: p.v, s: p.s }) : t('sn.update0', { v: p.v }); break;
       case 'test': body = t('sn.test'); break;
       case 'report': body = t('sn.report', { w: t('md.k.' + (['feed', 'comment', 'message', 'user', 'reply'].includes(p.k) ? p.k : 'post')), r: t('md.' + (['abuse', 'sexual', 'spam', 'danger'].includes(p.r) ? p.r : 'other')) }); break;   // to the owner only
-      case 'follow': case 'repost': body = p.s || r.body || ''; break;
+      case 'follow': case 'repost': case 'mention': body = p.s || r.body || ''; break;
       case 'lb_level': case 'lb_rank': body = t('sn.' + k, { n: p.n }); break;
       case 'lb_ach': body = t('sn.lb_ach'); break;
       case 'lb_passed': body = t('sn.lb_passed', { n, s: p.s }); break;
@@ -337,7 +415,7 @@ PD.notify = (() => {
       const first = !last, all = raw(), have = new Set(all.filter(x => x.uid === me && x.srv).map(x => x.srv)), add = [];
       // a ring is not kept in the inbox: the call screen shows it, and a missed call follows if nobody answered
       rows.forEach(r => { if (have.has(r.id) || r.kind === 'call') return; const w = words(r);
-        add.push({ id: 'n' + r.id, srv: r.id, uid: me, kind: catOf(r), sk: r.kind, title: w.title, body: w.body, go: r.go, tag: r.tag, actor: r.actor || null, at: Date.parse(r.created_at) || Date.now(), read: !!r.read_at }); });
+        add.push({ id: 'n' + r.id, srv: r.id, uid: me, kind: catOf(r), sk: r.kind, title: w.title, body: w.body, go: r.go, tag: r.tag, actor: r.actor || null, ...(r.actor ? { name: (r.params && r.params.name) || '', ...deed(r, w.body || '') } : {}), at: Date.parse(r.created_at) || Date.now(), read: !!r.read_at }); });
       // a newer one with the same tag replaces the older unread one, as on the server (one row per chat, per post)
       const tags = new Set(); const next = add.slice().reverse().concat(all).filter(x => { if (!x.srv || !x.tag || x.read) return true; const key = x.uid + '|' + x.tag; if (tags.has(key)) return false; tags.add(key); return true; });
       PD.store.set(LOG, next.slice(0, 150));
@@ -347,11 +425,17 @@ PD.notify = (() => {
     } finally { pulls.delete(me); }
   }
   function here(go) { if (!go || !PD.app) return false; const [r, ...rest] = String(go).split(':'); const p = rest.join(':'); return PD.app.route === r && (!p || String(PD.app.param || '').split(':').slice(0, 2).join(':') === p.split(':').slice(0, 2).join(':')); }
+  // the desktop app's page counts as visible even when its window is minimised or behind others: the window itself is asked
+  const desk = () => electron() && window.panduriDesktop || null;
+  const looking = () => { const d = desk(); return d && d.front ? d.front() : document.visibilityState === 'visible'; };
   function arrive(x) {
-    if (here(x.go) && document.visibilityState === 'visible') { markRead(x.id); return; }   // already looking at it
-    if (document.visibilityState === 'visible') { pop(x); return; }
+    if (here(x.go) && looking()) { markRead(x.id); return; }   // already looking at it
+    if (looking()) { pop(x); return; }
     // the app is in the background: this device shows it itself unless push already did
-    if (!srv.push && wants(x.kind) && !quietNow()) system(x.kind, x.title, x.body, x.go, x.tag, { id: x.srv });
+    if (srv.push || !wants(x.kind) || quietNow()) return;
+    const plainly = () => system(x.kind, x.title, x.body, x.go, x.tag, { id: x.srv });
+    if (x.actor && desk() && desk().card && prefs().card !== false) person(x).then(p => desk().card(p)).then(ok => { if (!ok) plainly(); }, plainly);
+    else plainly();
   }
 
   /* ---------------- this device on the account's list (Web Push; FCM in the native app once Firebase is set up) ---------------- */
@@ -374,6 +458,7 @@ PD.notify = (() => {
           nativeHooked = true;
           await pn.addListener('registration', tk => { const s = C(); if (!s || !s.session) return; s.notes.register(kind, tk.value, null, null, PD.i18n.lang, deviceLabel()).then(() => { PD.store.set('push.endpoint', tk.value); srv.push = true; }).catch(() => {}); });
           await pn.addListener('registrationError', () => { srv.push = false; });
+          await pn.addListener('pushNotificationReceived', () => pull());   // it came while the app is open: its card shows at once
           await pn.addListener('pushNotificationActionPerformed', a => { const d = a && a.notification && a.notification.data; if (d && d.go) openFrom(d.go); });
         }
         await pn.register(); return 'native';
@@ -578,7 +663,7 @@ PD.notify = (() => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pull(); watch(); } else watch(); });
   // another account on this device, or a sign-in: its notifications, its device registration
   PD.bus.on('cloud', e => { const id = e && e.session && e.session.user && e.session.user.id; if (id === account) return; account = id || null; srv.ok = srv.push = srv.tried = false;
-    document.querySelectorAll('.sn-pop').forEach(el => el.remove());
+    clearPops(); cards.clear();
     PD.bus.emit('notify.read', null);
     if (!id) return; pull(); subscribePush(); syncServer(); nativeCall.init(); offerOnce(); });
   PD.bus.on('session', () => syncServer());
@@ -686,6 +771,9 @@ PD.notify = (() => {
     if (ring) { const go2 = () => { if (C() && C().session && PD.call) PD.call.fromNative(ring, 'answer'); else setTimeout(go2, 700); }; setTimeout(go2, 900); }
   } catch (_) {}
 
+  // the desktop card was clicked: the same as a tap on the notification
+  if (window.panduriDesktop && window.panduriDesktop.onCard) window.panduriDesktop.onCard(id => { const x = raw().find(y => y.id === id); if (x) { markRead(x.id); openFrom(x.go); } });
+
   /** Do Not Disturb, kept with the switches so the server holds back pushes too */
   const dndLeft = () => { const u = +prefs().kinds.dnd_until || 0; return u > Date.now() ? u : 0; };
   const dndText = () => { const u = dndLeft(); return u > 1e12 * 4 ? t('nt.dndEver') : new Date(u).toLocaleString(PD.i18n.locale, { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }); };
@@ -711,13 +799,16 @@ PD.notify = (() => {
         sel.value = !left ? '0' : left >= 4e12 ? 'ever' : '__';
         sel.onchange = () => { const q2 = prefs(), v = sel.value; if (v === '__') return; q2.kinds.dnd_until = v === '0' ? 0 : v === 'ever' ? 4102444800000 : Date.now() + (+v) * 60000; save(q2); syncServer(true); PD.app.render(); }; return sel; })()));
       rows.push(row('nt.quiet', t('nt.quietD'), (() => { const c = h('input', { type: 'checkbox', 'aria-label': t('nt.quiet') }); c.checked = p.quiet !== false; c.onchange = () => { const q2 = prefs(); q2.quiet = c.checked; save(q2); syncServer(true); }; return c; })()));
+      if (desk() && desk().card) rows.push(row('nt.card', t('nt.cardD'), (() => { const c = h('input', { type: 'checkbox', 'aria-label': t('nt.card') }); c.checked = p.card !== false; c.onchange = () => { const q2 = prefs(); q2.card = c.checked; save(q2); }; return c; })()));
       const ios = native() && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';
       const status = h('small', { class: 'muted', 'data-t': srv.push ? (ios ? 'nt.devIos' : 'nt.devPush') : native() && !electron() && !ios ? 'nt.devNative' : 'nt.devOpen' });
       rows.push(h('div', { class: 'li' }, [h('div', { class: 'grow' }, [status]),
-        h('span', { class: 'row', style: 'gap:6px' }, [h('button', { class: 'btn small', 'data-t': 'nt.test', onclick: async () => {
+        h('span', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, [h('button', { class: 'btn small', 'data-t': 'nt.test', onclick: async () => {
           if (srv.ok) { try { await C().notes.test(); PD.ui.toast(t('nt.sentAll'), 4000); setTimeout(pull, 1500); return; } catch (e) { if (/slow-down/.test(e && e.message)) return; } }
           show('news', t('nt.testT'), t('nt.testB'), 'home'); } }),
-          h('button', { class: 'btn small', 'data-t': 'nt.inbox', onclick: () => PD.app.go('inbox') })])]));
+          C() && C().session ? h('button', { class: 'btn small', 'data-t': 'nt.mine', onclick: () => { const me = uid(); cards.delete(me);
+            person({ id: '', actor: me, title: '', act: t('sn.act.comment', { w: t('sn.on.video') }), said: t('nt.mineSay') }).then(p => showCard(p, me, () => {})); } }) : null,
+          h('button', { class: 'btn small', 'data-t': 'nt.inbox', onclick: () => PD.app.go('inbox') })].filter(Boolean))]));
       if (!native() && !srv.push) rows.push(h('p', { class: 'notice', 'data-t': 'nt.webNote' }));
     }
     const out = document.createDocumentFragment(); out.appendChild(sect('nt.title', rows));
@@ -756,7 +847,7 @@ PD.notify = (() => {
   function groupOf(x) { const k = x.sk || '';
     if (k === 'message' || k === 'chat_reaction') return 'msg'; if (k === 'call' || k === 'call_missed') return 'calls'; if (k === 'post_reaction') return 'likes';
     if (k === 'comment') return 'comments'; if (k === 'friend_request' || k === 'friend_accept' || k === 'follow') return 'friends';
-    if (k === 'friend_post' || k === 'repost' || k === 'share' || /^record/.test(k) || /^lb_/.test(k)) return 'community'; return 'system'; }
+    if (k === 'friend_post' || k === 'repost' || k === 'share' || k === 'mention' || /^record/.test(k) || /^lb_/.test(k)) return 'community'; return 'system'; }
   /** one row gone: here and on the server */
   function remove(x) { const all = raw().filter(y => y.id !== x.id); PD.store.set(LOG, all); PD.bus.emit('notify.read', null);
     if (x.srv && C() && C().session) C().db.rpc('notifications_delete', { ids: [x.srv] }).catch(() => C().notes.read([x.srv]).catch(() => {})); }
@@ -807,5 +898,5 @@ PD.notify = (() => {
     PD.i18n.apply(w);
   }
 
-  return { ask, show, note, log, unread, isCommunity, markRead, readTag, clear, schedule, catchUp, updateBanner, checkRelease, plan, prefs, save, wants, settingsSection, page, subscribePush, pollSocial, pull, watch, openFrom, syncServer, words, KINDS, canSystem, perm, native, get server() { return { ok: srv.ok, push: srv.push }; } };
+  return { ask, show, note, ringing, log, unread, isCommunity, markRead, readTag, clear, schedule, catchUp, updateBanner, checkRelease, plan, prefs, save, wants, settingsSection, page, subscribePush, pollSocial, pull, watch, openFrom, syncServer, words, KINDS, canSystem, perm, native, get server() { return { ok: srv.ok, push: srv.push }; } };
 })();

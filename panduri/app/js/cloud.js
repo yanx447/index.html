@@ -433,6 +433,24 @@ PD.cloud = (() => {
   };
   /* ---------- the members' photos, videos and audio (the private 'social' bucket; the server decides who may read each file) ---------- */
   const BUCKET = 'social', signed = new Map();   // path → { url, until }
+  /** one early frame of a short video as a JPEG (at most 1200 px wide), or null when this browser cannot read it */
+  function stillOf(blob) {
+    return new Promise(done => {
+      const v = document.createElement('video'), src = URL.createObjectURL(blob);
+      let over = false;
+      const end = pic => { if (over) return; over = true; clearTimeout(late); URL.revokeObjectURL(src); v.removeAttribute('src'); done(pic); };
+      const late = setTimeout(() => end(null), 8000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onerror = () => end(null);
+      v.onloadeddata = () => { v.currentTime = Math.min(.1, (v.duration || 0) / 2); };
+      v.onseeked = () => { try {
+        const k = Math.min(1, 1200 / v.videoWidth), c = document.createElement('canvas');
+        c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob(end, 'image/jpeg', .82);
+      } catch (_) { end(null); } };
+      v.src = src;
+    });
+  }
   const storage = {
     /** upload with progress; resolves with the stored path */
     async upload(path, blob, onProgress, bucket) {
@@ -534,12 +552,14 @@ PD.cloud = (() => {
     async avatar(blob, prefix) {
       const me = uid(); if (!me) throw err('no-session');
       const ext = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm' }[blob.type] || 'jpg';
-      const path = me + '/' + (prefix || '') + Date.now().toString(36) + '.' + ext;
+      const base = me + '/' + (prefix || '') + Date.now().toString(36), path = base + '.' + ext;
       await storage.upload(path, blob, null, 'avatars');
+      // a video's still picture beside it, under the same name: a notification on a lock screen or in a browser can show only a picture
+      if (/^video\//.test(blob.type)) try { const pic = await stillOf(blob); if (pic) await storage.upload(base + '.jpg', pic, null, 'avatars'); } catch (_) {}
       return conf().url + '/storage/v1/object/public/avatars/' + path;
     },
     /** a photo of mine that is no longer used (the address names the file; another member's is never touched) */
-    dropAvatar: url => { const m = /\/storage\/v1\/object\/public\/avatars\/(.+)$/.exec(url || ''); const me = uid(); return m && me && m[1].indexOf(me + '/') === 0 ? http('/storage/v1/object/avatars', { method: 'DELETE', body: { prefixes: [decodeURIComponent(m[1])] } }).catch(() => {}) : Promise.resolve(); },
+    dropAvatar: url => { const m = /\/storage\/v1\/object\/public\/avatars\/(.+)$/.exec(url || ''); const me = uid(); const f = m && decodeURIComponent(m[1]); return f && me && f.indexOf(me + '/') === 0 ? http('/storage/v1/object/avatars', { method: 'DELETE', body: { prefixes: /\.(mp4|webm)$/i.test(f) ? [f, f.replace(/\.\w+$/, '.jpg')] : [f] } }).catch(() => {}) : Promise.resolve(); },
     remove: (paths, bucket = BUCKET) => paths?.length ? http('/storage/v1/object/' + encodeURIComponent(bucket), { method: 'DELETE', body: { prefixes: paths } }) : Promise.resolve(),
     async clearStudio(owner) {
       const bucket = 'studio-projects';
