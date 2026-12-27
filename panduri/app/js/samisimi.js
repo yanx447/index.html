@@ -12,6 +12,7 @@ PD.samiSimi = (() => {
     if (PD.detector.active) PD.detector.stop();
     prepare().hidden = false;
     try { frame.contentWindow.__panduri?.activate(); } catch (_) {}
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) frame.focus({ preventScroll: true });   // its keys (Space, 1 2 3, R, F, T) work at once
   }
   function hide() {
     if (!frame) return;

@@ -21,13 +21,24 @@ export const pitchClass = (m) => ((m % 12) + 12) % 12;
 export const midiToFreq = (m, a4 = 440) => a4 * Math.pow(2, (m - 69) / 12);
 export const freqToMidi = (f, a4 = 440) => 69 + 12 * Math.log2(f / a4);
 
+/**
+ * Cents that turn an equal-tempered major triad into a pure one (4:5:6, no beating), or null
+ * when the three strings are not root, major third and fifth.
+ */
+export function pureOffsets(midis) {
+  const [r, a, b] = midis.map((m) => m - midis[0]);
+  if (r !== 0 || a !== 4 || b !== 7) return null;
+  const c = (ratio, semis) => Math.round((1200 * Math.log2(ratio) - semis * 100) * 10) / 10;
+  return [0, c(5 / 4, 4), c(3 / 2, 7)];
+}
+
 export class TuningModel {
   constructor(opts = {}) { this.set(opts); }
 
   /** all tunings: the built-in ones, then the player's own */
   static all(customs = []) { return PRESETS.concat(customs.map((c) => ({ ...c, custom: true }))); }
 
-  set({ presetId = PRESETS[0].id, transpose = 0, octave = 0, a4 = 440, customs = [] } = {}) {
+  set({ presetId = PRESETS[0].id, transpose = 0, octave = 0, a4 = 440, customs = [], offsets = [] } = {}) {
     this.preset = TuningModel.all(customs).find((p) => p.id === presetId) || PRESETS[0];
     this.transpose = transpose;
     this.octave = octave;
@@ -35,7 +46,8 @@ export class TuningModel {
     this.flats = FLAT_ROOTS.has(pitchClass(this.preset.strings[0] + transpose));
     this.strings = this.preset.strings.map((base, index) => {
       const midi = base + transpose + 12 * octave;
-      return { index, number: index + 1, midi, freq: midiToFreq(midi, a4), ...this.name(midi) };
+      const offset = +offsets[index] || 0; // the player's own correction, in cents
+      return { index, number: index + 1, midi, offset, freq: midiToFreq(midi, a4) * Math.pow(2, offset / 1200), ...this.name(midi) };
     });
     return this;
   }

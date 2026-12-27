@@ -4,7 +4,7 @@ import qrcode from '../../vendor/qrcode.js';
 
 const L = {
   ka: { title: 'გაზიარება', text: 'გაუზიარე „სამი სიმი“ მეგობრებს, ანსამბლს ან მოსწავლეებს. QR კოდი დაასკანერონ ტელეფონის კამერით.', share: 'გაზიარება', copy: 'ბმულის კოპირება', copied: 'ბმული დაკოპირდა', msg: 'სამი სიმი — ზუსტი ტიუნერი ქართული ფანდურისთვის', page: 'გაზიარდეს:', site: 'საიტი', app: 'ტიუნერი' },
-  en: { title: 'Share', text: 'Share Sami Simi with friends, your ensemble or students. They can scan the QR code with the phone camera.', share: 'Share', copy: 'Copy link', copied: 'Link copied', msg: 'Sami Simi — a precise tuner for the Georgian panduri', page: 'Share:', site: 'Website', app: 'Tuner' },
+  en: { title: 'Share', text: 'Share Sami Simi with friends, your ensemble or students. They can scan the QR code with the phone camera.', share: 'Share', copy: 'Copy link', copied: 'Link copied', msg: 'Sami Simi — a precise tuner for the Georgian fanduri', page: 'Share:', site: 'Website', app: 'Tuner' },
 };
 
 export function create(ctx) {

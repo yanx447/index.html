@@ -8,6 +8,7 @@ export const DEFAULTS = Object.freeze({
   transpose: 0,
   octave: 0,
   a4: 440,
+  offsets: Object.freeze([0, 0, 0]), // per string, cents away from equal temperament
   autoSens: true,
   sens: 6,
   tol: 3,
@@ -27,6 +28,7 @@ export const DEFAULTS = Object.freeze({
   needleSpeed: 5,    // 1 calm … 10 fast — how quickly the needle follows the string
 });
 
+export const OFFSET_MAX = 30; // cents a single string may be corrected by
 const MIDI_MIN = 45, MIDI_MAX = 76; // A2 … E5 — what three panduri strings can reasonably be tuned to
 
 function sanitizeCustoms(list) {
@@ -49,6 +51,7 @@ function sanitize(s) {
     transpose: Math.round(clamp(s.transpose, -6, 6, 0)),
     octave: Math.round(clamp(s.octave, -1, 1, 0)),
     a4: clamp(s.a4, 430, 450, 440),
+    offsets: [0, 1, 2].map((i) => Math.round(clamp(Array.isArray(s.offsets) ? s.offsets[i] : 0, -OFFSET_MAX, OFFSET_MAX, 0) * 10) / 10),
     autoSens: s.autoSens !== false,
     sens: Math.round(clamp(s.sens, 1, 10, 6)),
     tol: oneOf(+s.tol, [2, 3, 5], 3),

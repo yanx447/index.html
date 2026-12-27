@@ -17,7 +17,7 @@ const L = {
     title: 'Tune to the ensemble', start: 'Listen', stop: 'Stop', again: 'Again',
     hint: 'On the other instrument (garmoni, accordion, piano…) play one long note — an A is best. The tuner works out the A4 it is tuned to.',
     listening: 'Listening… play and hold a note', hold: 'Hold it, measuring…', heard: 'Heard: {n}',
-    result: 'Ensemble A4', vs: '{c}¢ from 440 Hz', apply: 'Set A4 = {v} Hz', applied: 'A4 = {v} Hz — your panduri will now match the ensemble',
+    result: 'Ensemble A4', vs: '{c}¢ from 440 Hz', apply: 'Set A4 = {v} Hz', applied: 'A4 = {v} Hz — your fanduri will now match the ensemble',
     current: 'Now: A4 = {v} Hz', range: 'This note is outside 430–450 Hz — check the instrument or play another note.',
     note: 'Instruments are often tuned slightly above or below 440. After this your strings match them exactly.',
   },

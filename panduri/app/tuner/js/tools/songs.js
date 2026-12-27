@@ -11,7 +11,7 @@ const L = {
   en: { title: 'Songs', add: '+ New song', edit: 'Edit', save: 'Save', del: 'Delete', confirm: 'Confirm', back: '← List', name: 'Title', body: 'Lyrics and chords',
     help: 'Put chords in square brackets inside the lyrics, e.g. [A]my [D]song', transpose: 'Transp.', play: '▶ Listen', on3d: '3D', empty: 'No songs yet.',
     sample: 'Example — chord practice', sampleBody: '[A]Write your lyrics here, [D]chords go in brackets,\n[E]tap a chord to [A]see and hear it.\n\n[A] [F#m] [D] [E]',
-    app: 'Songs app', appUrl: 'Link to your panduri songs app', open: 'Open', exp: 'Export', imp: 'Import', copied: 'Copied', impPh: 'Paste exported JSON', imported: 'Added {n} songs', bad: 'Could not read that' },
+    app: 'Songs app', appUrl: 'Link to your fanduri songs app', open: 'Open', exp: 'Export', imp: 'Import', copied: 'Copied', impPh: 'Paste exported JSON', imported: 'Added {n} songs', bad: 'Could not read that' },
 };
 const KEY = 'sami-simi:songs', KEY_URL = 'sami-simi:songs-url';
 

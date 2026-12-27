@@ -994,3 +994,170 @@ body { background: radial-gradient(90% 40% at 50% -6%, rgba(213,167,120,.10), tr
 .instruction { border-radius:18px; }
 .dock-btn { border-radius:22px; }
 @media (update: slow) { .modes, .stage-3d { background: var(--panel); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* ─────────── 1.1.35: more functions, and the whole window on a computer ─────────── */
+.mic { gap: 8px; padding-inline: 6px; min-width: 0; }
+.mic-lbl { min-width: 0; }
+.dock-btn { padding-inline: 4px; min-width: 0; }
+@media (max-width: 430px) { .dock { gap: 8px; grid-template-columns: 1fr 1.8fr 1fr; } .mic { font-size: 15px; } }
+@media (max-width: 350px) {
+  .dock { gap: 6px; grid-template-columns: 1fr 1.8fr 1fr; }
+  .mic { font-size: 14px; gap: 6px; }
+  .mic svg { width: 19px; height: 19px; }
+  .dock-btn { font-size: 10.5px; }
+}
+.keys { display: none; }
+
+/* tools by purpose; four of a kind make full rows on a phone and on a computer */
+.tools-grid { display: block; padding-top: 0; }
+.tools-grid h3 { margin: 16px 0 8px 4px; font: 700 13px var(--f-ui); color: var(--mute); }
+.tools-grid h3:first-child { margin-top: 4px; }
+.tools-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tool-tile { min-height: 124px; }
+
+/* chromatic tuner */
+.cr-main, .cr-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cr-dial { position: relative; border-radius: var(--r-xl); padding: 14px 10px; background: linear-gradient(180deg, #141414, #0B0B0B); border: 1px solid var(--glass-line); }
+.cr-dial .gauge { max-height: none; width: 100%; }
+.cr-read { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.cr-note { font: 700 64px/1 var(--f-display); letter-spacing: -.03em; color: var(--ivory); }
+.cr-note i, .tn-read i { font: 600 .32em/1 var(--f-num); vertical-align: super; margin-inline-start: .15em; color: var(--mute); letter-spacing: 0; }
+.cr-sub { font: 600 14px var(--f-num); color: var(--mute); font-variant-numeric: tabular-nums; }
+.chromatic[data-band="ok"] .cr-note { color: var(--green); }
+.chromatic[data-band="near"] .cr-note { color: var(--amber); }
+.chromatic[data-band=""] .cr-note { color: var(--faint); }
+.cr-status { margin: 0; min-height: 24px; text-align: center; font: 600 16px/1.5 var(--f-ui); color: var(--ivory-2); }
+.chromatic[data-band="ok"] .cr-status { color: var(--green); }
+.cr-graph { display: block; width: 100%; height: 190px; border-radius: 16px; background: var(--panel); }
+.cr-heard { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; align-items: center; }
+.cr-heard .fine-note { text-align: start; }
+.cr-heard span { display: flex; align-items: baseline; gap: 7px; padding: 9px 12px; border-radius: 12px; background: var(--panel); font: 500 13px var(--f-num); color: var(--mute); }
+.cr-heard b { font: 700 16px var(--f-num); color: var(--ivory); }
+.cr-heard .ok { color: var(--green); }
+
+/* tone generator */
+.tn-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 22px 18px; border-radius: var(--r-xl); background: linear-gradient(180deg, #141414, #0B0B0B); border: 1px solid var(--glass-line); transition: border-color .3s, box-shadow .3s; }
+.tone.on .tn-card { border-color: rgba(213,167,120,.6); box-shadow: 0 0 34px -12px rgba(213,167,120,.5); }
+.tn-read { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tn-read strong { font: 700 58px/1 var(--f-display); letter-spacing: -.03em; }
+.tone.on .tn-read strong { color: var(--brass-hi); }
+.tn-read span { font: 600 15px var(--f-num); color: var(--mute); font-variant-numeric: tabular-nums; }
+.tn-card .round:disabled { opacity: .3; }
+.tn-notes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tn-notes button, .tn-strs button { min-height: 44px; border-radius: 12px; font: 600 14px var(--f-ui); color: var(--ivory-2); background: var(--panel); border: 1px solid var(--hair); min-width: 0; }
+.tn-notes button[aria-checked="true"], .tn-strs button[aria-pressed="true"] { color: var(--brass-hi); background: rgba(213,167,120,.17); border-color: rgba(213,167,120,.4); }
+.tone .field-row { align-items: center; }
+.tn-oct button { min-width: 44px; min-height: 40px; }
+.tn-fv { min-height: 36px; padding: 0 10px; border-radius: 10px; }
+.tn-strs { display: grid; grid-template-columns: repeat(3, 1fr); }
+
+/* fret map: the neck stands on a phone (head up) and lies on a computer (head left, thin string on top) */
+.fm-now { margin: 0; text-align: center; font: 700 19px/1.35 var(--f-ui); color: var(--brass-hi); min-height: 26px; }
+.fm-btns { display: flex; gap: 8px; } .fm-btns > :first-child { flex: 1; }
+.fm-neck { display: grid; grid-template-columns: 44px repeat(3, 1fr); gap: 3px 6px; padding: 12px; border-radius: 18px; background: var(--panel); }
+.fm-corner { grid-area: 1 / 1; }
+.fm-str { grid-row: 1; grid-column: calc(var(--s) + 2); text-align: center; font: 700 15px var(--f-ui); padding-bottom: 4px; }
+.fm-num { grid-column: 1; grid-row: calc(var(--f) + 2); align-self: center; font: 600 12px var(--f-num); color: var(--mute); }
+.fm-cell { grid-column: calc(var(--s) + 2); grid-row: calc(var(--f) + 2); height: 30px; min-width: 0; border-radius: 8px; font: 700 13px var(--f-num); font-variant-numeric: tabular-nums; color: var(--ivory-2); background: var(--panel-3); }
+.fm-cell.base { color: var(--brass-hi); }
+.fm-cell.ok { color: var(--green); background: rgba(98,204,155,.15); }
+.fm-cell.warn { color: var(--amber); background: rgba(233,183,101,.16); }
+.fm-cell.bad { color: var(--red); background: rgba(255,109,109,.17); }
+.fm-cell.cur { box-shadow: 0 0 0 2px var(--brass-hi); }
+.fm-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fm-sum > div { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; background: var(--panel); }
+.fm-sum span, .fm-sum small { font: 500 12.5px/1.4 var(--f-ui); color: var(--mute); }
+.fm-sum b { font: 700 22px var(--f-num); }
+.fm-sum .ok { color: var(--green); } .fm-sum .warn { color: var(--amber); } .fm-sum .bad { color: var(--red); }
+.fm-grow:empty { display: none; }
+.fm-clear { align-self: center; }
+
+/* tuning journal */
+.jr-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 34px 20px; border-radius: var(--r-xl); background: var(--panel); text-align: center; }
+.jr-empty svg { width: 44px; height: 44px; color: var(--brass); }
+.jr-empty p { margin: 0; color: var(--ivory-2); font-size: 14.5px; line-height: 1.55; }
+.jr-strs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.jr-strs > div { display: flex; flex-direction: column; gap: 2px; padding: 14px 12px; border-radius: 16px; background: var(--panel); min-width: 0; }
+.jr-strs strong { font: 700 22px var(--f-display); } .jr-strs small { font-size: 12px; color: var(--mute); }
+.jr-strs span { margin-top: 8px; font-size: 11.5px; line-height: 1.3; color: var(--mute); }
+.jr-strs b { font: 600 13.5px/1.35 var(--f-num); color: var(--ivory); }
+.jr-most { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(213,167,120,.12); color: var(--brass-hi); font: 600 14.5px/1.45 var(--f-ui); }
+.jr-list { list-style: none; margin: 0; padding: 4px 14px; border-radius: 16px; background: var(--panel); }
+.jr-list li { display: grid; grid-template-columns: 1fr repeat(3, 46px); align-items: center; gap: 8px; padding: 10px 0; }
+.jr-list li + li { border-top: 1px solid var(--hair); }
+.jr-list time { font: 500 13px/1.4 var(--f-ui); color: var(--ivory-2); }
+.jr-list span { display: flex; flex-direction: column; align-items: flex-end; font: 600 13px/1.5 var(--f-num); font-variant-numeric: tabular-nums; }
+.jr-list i { font-style: normal; color: var(--mute); } .jr-list b { color: var(--faint); } .jr-list b.ok { color: var(--green); }
+.journal .btn-ghost { align-self: center; }
+
+/* a computer or a tablet on its side: the meter on the left, the instrument and the controls on the right */
+@media (orientation: landscape) and (min-width: 760px) and (min-height: 560px) {
+  .app { max-width: 1240px; padding-inline: 28px; display: grid; column-gap: 28px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "top top" "inst stage" "inst modes" "inst dock" "keys keys"; }
+  .top { grid-area: top; padding-block: 16px 12px; }
+  .instrument { grid-area: inst; display: flex; flex-direction: column; min-height: 0; padding-bottom: 12px; }
+  .stage { grid-area: stage; } .modes { grid-area: modes; } .dock { grid-area: dock; }
+  .meter { flex: 0 1 auto; padding-block: 16px; }
+  .gauge { max-height: min(46vh, 440px); width: 100%; margin: 0; }
+  .note { font-size: clamp(84px, 15vh, 148px); }
+  .note-ka { font-size: 17px; }
+  .stats { gap: 10px; margin-top: 12px; } .stats > div { padding-block: 11px 12px; }
+  .stats dt { font-size: 12.5px; } .stats dd { font-size: 20px; }
+  .instruction { width: 100%; min-height: 54px; margin-top: 12px; font-size: 18px; }
+  .trace { display: block; flex: 1 1 0; height: 0; min-height: 44px; border-radius: 18px; }
+  .simple .instrument { justify-content: center; }
+  .head { max-height: 640px; }
+  .modes button { height: 42px; font-size: 15px; }
+  .dock-btn, .mic { height: 66px; } .dock-btn { font-size: 13px; } .mic { font-size: 17px; }
+  .sheet { max-width: 560px; }
+  #toolsSheet { max-width: 960px; } .tools-row { grid-template-columns: repeat(4, 1fr); }
+  .page-top { max-width: 1040px; padding-top: 16px; }
+  .tool { max-width: 620px; } .tool.wide { max-width: 1040px; }
+  .chromatic { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; min-height: min(calc(100vh - 78px), 820px); padding-bottom: 28px; }
+  .cr-dial { flex: 1; display: grid; align-items: center; padding-bottom: 84px; } .cr-read { bottom: 34px; gap: 12px; }
+  .cr-note { font-size: 96px; } .cr-sub { font-size: 17px; } .cr-graph { flex: 1 1 0; height: 0; min-height: 220px; }
+  .fretmap .fm-btns { align-self: center; width: 420px; }
+  .fm-neck { grid-template-columns: 52px repeat(18, 1fr); gap: 8px 4px; padding: 18px; }
+  .fm-str { grid-column: 1; grid-row: calc(4 - var(--s)); align-self: center; padding: 0; text-align: start; }
+  .fm-num { grid-row: 1; grid-column: calc(var(--f) + 2); text-align: center; }
+  .fm-cell { grid-row: calc(4 - var(--s)); grid-column: calc(var(--f) + 2); height: 46px; }
+  .tn-notes { grid-template-columns: repeat(12, 1fr); }
+}
+@media (orientation: landscape) and (min-width: 760px) and (min-height: 560px) and (hover: hover) and (pointer: fine) {
+  .keys { grid-area: keys; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding-bottom: 14px; font: 500 12.5px var(--f-ui); color: var(--mute); }
+  .keys span { display: inline-flex; align-items: center; gap: 7px; }
+  .keys kbd { padding: 3px 7px; border-radius: 6px; font: 600 11px var(--f-num); color: var(--ivory-2); background: var(--panel-3); }
+}
+
+/* a phone on its side: the controls used to fall below the screen */
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 559px) {
+  .app { max-width: 1000px; display: grid; column-gap: 16px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "top top" "inst stage" "inst modes" "inst dock"; }
+  .top { grid-area: top; padding-block: 4px; }
+  .instrument { grid-area: inst; display: flex; flex-direction: column; justify-content: center; min-height: 0; padding-bottom: 8px; }
+  .stage { grid-area: stage; } .modes { grid-area: modes; margin-top: 2px; } .dock { grid-area: dock; padding-block: 8px; gap: 8px; grid-template-columns: 1fr 1.8fr 1fr; }
+  .mic { font-size: 15px; }
+  .gauge { max-height: max(84px, calc(100vh - 262px)); }
+  .note { font-size: clamp(38px, 13vh, 54px); }
+  .note-ka { margin-top: 1px; }
+  .stats { margin-top: 6px; } .instruction { width: 100%; margin-top: 6px; min-height: 36px; padding-block: 5px; }
+  .substatus { min-height: 0; margin-top: 2px; } .trace { display: none; }
+  .modes button { height: 30px; } .dock-btn, .mic { height: 48px; }
+  .tools-row { grid-template-columns: repeat(4, 1fr); } .sheet { max-width: 760px; }
+}
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 330px) { .stats, .fader { display: none; } .gauge { max-height: max(84px, calc(100vh - 212px)); } }
+/* a tablet held upright */
+@media (orientation: portrait) and (min-width: 600px) {
+  .app { max-width: 720px; padding-inline: 24px; } .sheet { max-width: 640px; } .tool { max-width: 620px; }
+  .head { max-height: 560px; } .gauge { max-height: 27vh; } .note { font-size: 112px; } .note-ka { font-size: 17px; } .trace { height: 100px; }
+  .modes button { height: 42px; } .dock-btn, .mic { height: 66px; }
+}
+/* a wide screen: the two halves grow with it */
+@media (orientation: landscape) and (min-width: 1600px) and (min-height: 820px) {
+  .app { max-width: 1640px; padding-inline: 40px; column-gap: 40px; }
+  .gauge { max-height: min(50vh, 580px); } .note { font-size: clamp(140px, 17vh, 200px); }
+  .head { max-height: 760px; }
+  .page-top, .tool.wide { max-width: 1320px; }
+}

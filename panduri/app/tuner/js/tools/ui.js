@@ -1,6 +1,6 @@
 // Shared helpers for the tool pages.
 import { pcLatin, pcKa } from '../music.js';
-import { trEn } from '../i18n.js';
+import { trEn, lang, locale } from '../i18n.js';
 
 export function h(html) {
   const t = document.createElement('template');
@@ -58,6 +58,31 @@ export function chordDiagram(f, labels = ['A', 'C♯', 'E']) {
 }
 
 export const noteLabel = (midi, lang) => (lang === 'ka' ? pcKa(midi) : pcLatin(midi)) + (Math.floor(midi / 12) - 1);
+
+const KA_MONTHS = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+/** A date in the language on screen. Browsers often carry no Georgian dates and would write them in English. */
+export function dateLabel(ms, { time = false, year = false, short = false } = {}) {
+  const d = new Date(ms);
+  if (lang() !== 'ka') return d.toLocaleString(locale(), { day: 'numeric', month: short ? 'short' : 'long', ...(year ? { year: 'numeric' } : {}), ...(time ? { hour: '2-digit', minute: '2-digit' } : {}) });
+  const m = KA_MONTHS[d.getMonth()], two = (n) => String(n).padStart(2, '0');
+  return `${d.getDate()} ${short ? m.slice(0, 3) : m}${year ? ' ' + d.getFullYear() : ''}${time ? `, ${two(d.getHours())}:${two(d.getMinutes())}` : ''}`;
+}
+
+/**
+ * The pitch of one plucked string, always taken over the same stretch of its ring (about half a second after the
+ * attack), so two plucks can be compared. Waiting for a perfectly calm note never ends on a real panduri: measured on
+ * the app's own recordings, the pitch glides down by up to 10 cents and the bass swings by as much.
+ */
+export class Ring {
+  constructor(need = 12, least = 5) { this.need = need; this.least = least; this.reset(); }
+  reset() { this.c = []; this.gone = 0; }
+  get length() { return this.c.length; }
+  value() { const m = median(this.c); return median(this.c.map((x) => Math.abs(x - m))) < 8 ? m : null; }
+  /** a reading in cents → the pitch once there is enough of it, otherwise null */
+  push(c) { this.gone = 0; this.c.push(c); if (this.c.length > 24) this.c.shift(); return this.c.length >= this.need ? this.value() : null; }
+  /** nothing heard: a short note counts with what it gave */
+  quiet() { if (!this.c.length || ++this.gone < 3) return null; const v = this.c.length >= this.least ? this.value() : null; this.reset(); return v; }
+}
 
 /** Rolling median for noisy readings. */
 export function median(a) { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }

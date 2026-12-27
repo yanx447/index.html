@@ -34,6 +34,14 @@ export class Trace {
     ctx.fillRect(0, y(this.tol), w, y(-this.tol) - y(this.tol));
     ctx.fillStyle = 'rgba(242,233,218,.14)';
     ctx.fillRect(0, Math.round(h / 2), w, Math.max(1, Math.round(d * 0.75)));
+    if (h > 90 * d) { // room for a scale: a computer or a tablet
+      ctx.font = `${10.5 * d}px Inter, system-ui, sans-serif`; ctx.textAlign = 'right';
+      for (const c of h > 190 * d ? [-25, -10, -5, 5, 10, 25] : [-20, -5, 5, 20]) {
+        ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fillRect(0, Math.round(y(c)), w - 38 * d, Math.max(1, Math.round(d * 0.75)));
+        ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.fillText((c > 0 ? '+' : '−') + Math.abs(c), w - 10 * d, y(c) + 3.5 * d);
+      }
+      ctx.textAlign = 'left';
+    }
     ctx.lineWidth = 1.75 * d; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const step = w / (LEN - 1);
     let prev = null, last = null;

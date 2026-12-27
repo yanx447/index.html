@@ -1,13 +1,14 @@
 // App controller — wires audio → detector → tracker → views, and owns UI state.
 
-import { TuningModel } from './tuning.js';
+import { TuningModel, pureOffsets } from './tuning.js';
 const namer = new TuningModel(); // sharp note names for the tuning editor
 import { PitchDetector } from './pitch-detector.js';
 import { PitchTracker, State, TUNING_CONFIRM_MS } from './tracker.js';
 import { instruction, accuracyBand } from './guidance.js';
 import { AudioInput, micSupport, audioContext, resumeContext } from './audio-input.js';
 import { ReferenceEngine } from './reference.js';
-import { loadSettings, saveSettings, defaultSettings } from './settings.js';
+import { loadSettings, saveSettings, defaultSettings, OFFSET_MAX } from './settings.js';
+import { Journal, FirstReading } from './journal.js';
 import { Meter } from './view/meter.js';
 import { Strobe } from './view/strobe.js';
 import { Headstock } from './view/headstock.js';
@@ -36,6 +37,9 @@ const reference = new ReferenceEngine();
 reference.load(); // decode the recorded plucks in the background
 let detector = null, detector8 = null, detector16 = null;
 const longResult = {};
+const journal = new Journal();
+const firstReading = new FirstReading();
+const journalKey = () => model.labelWithOctaves() + ' · ' + S.a4 + (S.offsets.some(Boolean) ? ' · ' + S.offsets.join('/') : '');
 
 const done = [false, false, false];
 let running = false, starting = false, resumeOnVisible = false;
@@ -101,6 +105,7 @@ function applyAll() {
   trace.tol = S.tol;
   head.setSimple(S.ui === 'simple');
   setMeterView(S.meter);
+  trace.resize();
   applyTuning(false);
   renderMode();
   renderSettings();
@@ -206,6 +211,7 @@ function resetDone() {
 function markDone(i) {
   queueMicrotask(syncViewer);
   done[i] = true;
+  journal.tuned(i, tracker.snap.cents, journalKey());
   head.setDone(done, i);
   haptic(18);
   if (S.mode === 'guided') {
@@ -366,6 +372,12 @@ function onSnapshot(snap, now) {
   } else outOfTuneSince = 0;
 
   if (live || st === State.UNSTABLE) watchStandard(snap);
+
+  // the journal: where this string was found, before anyone turned its key
+  if (usableReading) {
+    const c = firstReading.push(snap.stringIndex, snap.cents, now);
+    if (c != null) journal.found(snap.stringIndex, c, journalKey());
+  } else if (st !== State.UNSTABLE) firstReading.reset();
 
   // meter + strobe
   if (usableReading) {
@@ -643,16 +655,14 @@ function renderSettings() {
   $('#octVal').textContent = model.labelWithOctaves();
   const a4 = $('#a4'); a4.value = S.a4; setFill(a4);
   $('#a4Val').textContent = (S.a4 % 1 ? S.a4.toFixed(1) : S.a4) + ' ' + t('hz');
-  const ns = $('#needleSpeed');
-  ns.addEventListener('input', () => { setNeedleSpeed(+ns.value, false); setFill(ns); });
-  ns.addEventListener('change', () => { persist(); previewNeedle(); });
+  renderOffsets();
   const sens = $('#sens'); sens.value = S.sens; sens.disabled = S.autoSens; setFill(sens);
   $('#sensVal').textContent = S.autoSens ? t('set.auto') : S.sens + ' / 10';
   applyNeedleSpeed();
   $('#tolVal').textContent = t('set.cents', { n: S.tol });
   const vol = $('#refVolume'); vol.value = S.refVolume; setFill(vol);
   $('#refVolVal').textContent = Math.round(S.refVolume * 100) + '%';
-  for (const seg of document.querySelectorAll('.seg')) {
+  for (const seg of document.querySelectorAll('.seg[data-key]')) {
     const key = seg.dataset.key;
     for (const b of seg.querySelectorAll('button')) {
       const on = String(S[key]) === b.dataset.v;
@@ -680,6 +690,7 @@ function driftValue(c) {
   if (c.key === 'presetId') return t('preset.' + c.value);
   if (c.key === 'transpose') return t('set.semitones', { n: (c.value > 0 ? '+' : '−') + Math.abs(c.value) });
   if (c.key === 'octave') return t(c.value < 0 ? 'set.oct.low' : 'set.oct.high');
+  if (c.key === 'offsets') return S.offsets.map(signed).join(' / ') + ' ¢';
   if (c.key === 'a4') return c.value % 1 ? c.value.toFixed(1) : String(c.value);
   return '';
 }
@@ -754,8 +765,21 @@ function renderTunings() {
     <button type="button" class="round sm" data-te="${i}" data-d="-1" aria-label="−1">−</button><b>${noteLabel(m)}</b><button type="button" class="round sm" data-te="${i}" data-d="1" aria-label="+1">+</button>
     <button type="button" class="round sm" data-te-play="${i}" aria-label="${t('dock.ref')}">▶</button></div>`).join('');
 }
+// ─── a correction for one string (cents) ─────────────────────────────────────────────
+const signed = (c) => (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c);
+function renderOffsets() {
+  const pure = pureOffsets(model.strings.map((x) => x.midi)), same = (a) => S.offsets.every((c, i) => c === a[i]);
+  $('#offVal').textContent = S.offsets.some(Boolean) ? S.offsets.map(signed).join(' / ') + ' ¢' : '0 ¢';
+  $('#offRows').innerHTML = model.strings.map((s, i) => `<div class="te-row"><span>${t('string', { n: s.number })} · ${lang() === 'ka' ? s.ka : s.latin}</span>
+    <button type="button" class="round sm" data-off="${i}" data-d="-1" aria-label="−1 ¢">−</button><b>${signed(s.offset)}</b><button type="button" class="round sm" data-off="${i}" data-d="1" aria-label="+1 ¢">+</button>
+    <button type="button" class="round sm" data-off-play="${i}" aria-label="${t('dock.ref')}">▶</button></div>`).join('');
+  $('#offPresets').innerHTML = `<button type="button" role="radio" data-offset="equal" aria-checked="${same([0, 0, 0])}">${t('set.off.equal')}</button>`
+    + (pure ? `<button type="button" role="radio" data-offset="pure" aria-checked="${same(pure)}">${t('set.off.pure')}</button>` : '');
+}
+function setOffsets(list) { S.offsets = list; persist(); applyTuning(true); renderSettings(); updateInstruction(true); }
+
 function selectTuning(id) {
-  S.presetId = id; S.transpose = 0; S.octave = 0; persist(); applyTuning(true); renderSettings(); updateInstruction(true);
+  S.presetId = id; S.transpose = 0; S.octave = 0; S.offsets = [0, 0, 0]; persist(); applyTuning(true); renderSettings(); updateInstruction(true);
 }
 
 // ─── needle speed: the fader next to the needle (and the slider in settings) ─────────
@@ -820,7 +844,7 @@ function setMeterView(v) {
 function bindSettings() {
   $('#tDown').onclick = () => { S.transpose = Math.max(-6, S.transpose - 1); persist(); applyTuning(true); renderSettings(); };
   $('#tUp').onclick = () => { S.transpose = Math.min(6, S.transpose + 1); persist(); applyTuning(true); renderSettings(); };
-  for (const seg of document.querySelectorAll('.seg')) {
+  for (const seg of document.querySelectorAll('.seg[data-key]')) {
     seg.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const key = seg.dataset.key;
@@ -850,6 +874,22 @@ function bindSettings() {
   document.querySelectorAll('[data-a4]').forEach((b) => b.addEventListener('click', () => {
     S.a4 = Math.min(450, Math.max(430, S.a4 + +b.dataset.a4)); persist(); applyTuning(true); renderSettings();
   }));
+  const ns = $('#needleSpeed');
+  ns.addEventListener('input', () => { setNeedleSpeed(+ns.value, false); setFill(ns); });
+  ns.addEventListener('change', () => { persist(); previewNeedle(); });
+  // one string a little higher or lower than equal temperament
+  $('#offRows').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.offPlay != null) { const i = +b.dataset.offPlay; reference.play(model.strings[i].freq, i); markRefPlaying(); return; }
+    const i = +b.dataset.off;
+    setOffsets(S.offsets.map((v, k) => (k === i ? Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, Math.round(v + +b.dataset.d))) : v)));
+    const again = $(`#offRows [data-off="${i}"][data-d="${b.dataset.d}"]`); again && again.focus({ preventScroll: true });
+  });
+  $('#offPresets').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    setOffsets(b.dataset.offset === 'pure' ? pureOffsets(model.strings.map((x) => x.midi)) : [0, 0, 0]);
+    $(`#offPresets [data-offset="${b.dataset.offset}"]`).focus({ preventScroll: true });
+  });
   const sens = $('#sens');
   sens.addEventListener('input', () => { S.sens = +sens.value; tracker.configure({ sens: S.sens }); renderSettings(); });
   sens.addEventListener('change', persist);
@@ -1051,27 +1091,38 @@ function closeViewer() {
 
 
 // ─── tools (lazy-loaded pages) ─────────────────────────────────────────────────────
-const TOOLS = [
-  { id: 'strumtune', file: 'strumtune', icon: '<path d="M6 4v16M12 4v16M18 4v16"/><path d="M3 13c3-2 6 2 9 0s6-2 9 0"/>' },
-  { id: 'chords', file: 'chords', icon: '<path d="M7 4v16M12 4v16M17 4v16M4 8h16M4 13h16"/><circle cx="12" cy="10.5" r="1.6" fill="currentColor"/><circle cx="7" cy="15.5" r="1.6" fill="currentColor"/>' },
-  { id: 'ensemble', file: 'ensemble', icon: '<path d="M4 15c2-1 3-5 5-5s3 6 5 6 3-4 6-4"/><circle cx="12" cy="5" r="1.6" fill="currentColor"/>' },
-  { id: 'intonation', file: 'intonation', icon: '<path d="M4 20L20 4"/><path d="M8 20v-3M12 20v-6M16 20v-9M20 20V8"/>' },
-  { id: 'chordrec', file: 'chordrec', icon: '<path d="M4 18V6M8 18V10M12 18V4M16 18v-7M20 18V8"/>' },
-  { id: 'metronome', file: 'metronome', icon: '<path d="M9 3h6l3 18H6z"/><path d="M12 15l5-9"/>' },
-  { id: 'ear', file: 'ear', icon: '<path d="M7 10a5 5 0 1 1 10 0c0 3-2.5 3.5-3 6a3 3 0 0 1-5.5 1"/><path d="M10 10a2 2 0 1 1 4 0"/>' },
-  { id: 'play', file: 'playalong', icon: '<circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="15" r="2.5"/><path d="M9.5 17V6l10-2v11"/>' },
-  { id: 'newstring', file: 'newstring', icon: '<path d="M5 20L19 4"/><path d="M14 4h5v5"/><circle cx="6" cy="18" r="2"/>' },
-  { id: 'recorder', file: 'recorder', icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>' },
-  { id: 'songs', file: 'songs', icon: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6M9 7h4"/>' },
-  { id: 'share', file: 'share', icon: '<circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>' },
+const TOOL_GROUPS = [
+  { id: 'tune', tools: [
+    { id: 'strumtune', file: 'strumtune', icon: '<path d="M6 4v16M12 4v16M18 4v16"/><path d="M3 13c3-2 6 2 9 0s6-2 9 0"/>' },
+    { id: 'chromatic', file: 'chromatic', icon: '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l3-6"/><path d="M4 21h16"/>' },
+    { id: 'tone', file: 'tone', icon: '<path d="M10 3v8M14 3v8"/><path d="M10 11a2 2 0 0 0 4 0M12 13v8"/><path d="M5.5 5.5a6 6 0 0 0 0 6M18.5 5.5a6 6 0 0 1 0 6"/>' },
+    { id: 'ensemble', file: 'ensemble', icon: '<path d="M4 15c2-1 3-5 5-5s3 6 5 6 3-4 6-4"/><circle cx="12" cy="5" r="1.6" fill="currentColor"/>' },
+  ] },
+  { id: 'check', tools: [
+    { id: 'fretmap', file: 'fretmap', icon: '<path d="M7 3v18M12 3v18M17 3v18M5 7h14M5 12h14M5 17h14"/><circle cx="12" cy="9.5" r="1.7" fill="currentColor"/><circle cx="17" cy="14.5" r="1.7" fill="currentColor"/>' },
+    { id: 'intonation', file: 'intonation', icon: '<path d="M4 20L20 4"/><path d="M8 20v-3M12 20v-6M16 20v-9M20 20V8"/>' },
+    { id: 'journal', file: 'journal', icon: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>' },
+    { id: 'newstring', file: 'newstring', icon: '<path d="M5 20L19 4"/><path d="M14 4h5v5"/><circle cx="6" cy="18" r="2"/>' },
+  ] },
+  { id: 'play', tools: [
+    { id: 'chords', file: 'chords', icon: '<path d="M7 4v16M12 4v16M17 4v16M4 8h16M4 13h16"/><circle cx="12" cy="10.5" r="1.6" fill="currentColor"/><circle cx="7" cy="15.5" r="1.6" fill="currentColor"/>' },
+    { id: 'chordrec', file: 'chordrec', icon: '<path d="M4 18V6M8 18V10M12 18V4M16 18v-7M20 18V8"/>' },
+    { id: 'metronome', file: 'metronome', icon: '<path d="M9 3h6l3 18H6z"/><path d="M12 15l5-9"/>' },
+    { id: 'ear', file: 'ear', icon: '<path d="M7 10a5 5 0 1 1 10 0c0 3-2.5 3.5-3 6a3 3 0 0 1-5.5 1"/><path d="M10 10a2 2 0 1 1 4 0"/>' },
+    { id: 'play', file: 'playalong', icon: '<circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="15" r="2.5"/><path d="M9.5 17V6l10-2v11"/>' },
+    { id: 'recorder', file: 'recorder', icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>' },
+    { id: 'songs', file: 'songs', icon: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6M9 7h4"/>' },
+    { id: 'share', file: 'share', icon: '<circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>' },
+  ] },
 ];
+const TOOLS = TOOL_GROUPS.flatMap((g) => g.tools);
 const toolCache = {};
 let activeTool = null, toolMicUsers = 0, toolStartedMic = false, toolWake = null;
 
 function renderToolsHub() {
-  $('#toolsGrid').innerHTML = TOOLS.map((x) => `<button type="button" class="tool-tile" data-tool="${x.id}">
+  $('#toolsGrid').innerHTML = TOOL_GROUPS.map((g) => `<h3>${t('tool.g.' + g.id)}</h3><div class="tools-row">` + g.tools.map((x) => `<button type="button" class="tool-tile" data-tool="${x.id}">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${x.icon}</svg>
-      <strong>${t('tool.' + x.id)}</strong><span>${t('tool.' + x.id + '.d')}</span></button>`).join('');
+      <strong>${t('tool.' + x.id)}</strong><span>${t('tool.' + x.id + '.d')}</span></button>`).join('') + '</div>').join('');
 }
 
 const ctx = {
@@ -1080,7 +1131,9 @@ const ctx = {
   toast: (m) => toast(m), haptic: (p) => haptic(p),
   refBusy: () => reference.busy,
   voice: (f, si) => reference.voice(f, si),
-  detector: (sr) => new PitchDetector(sr, { windowSize: WINDOW }),
+  detector: (sr, opts) => new PitchDetector(sr, { windowSize: sr > 96000 ? 16384 : sr > 54000 ? 8192 : WINDOW, ...opts }),
+  journal, journalKey: () => journalKey(),
+  drone: { start: (f, i) => reference.startDrone(f, i), to: (f, i) => reference.droneTo(f, i), stop: () => reference.stopDrone(), get on() { return reference.droning; } },
   playNotes(notes, strum, when = 0) {
     notes.forEach((m, i) => {
       const f = S.a4 * Math.pow(2, (m - 69) / 12);
@@ -1097,11 +1150,13 @@ const ctx = {
     applyTuning(true); renderSettings();
   },
   async mic() {
+    const asked = activeTool;
     if (!input.active) {
       const sup = micSupport();
       if (sup !== 'ok') { showMicSheet(sup); return null; }
       try { await input.start(); } catch (e) { if (e.code !== 'cancelled') showMicSheet(e.code || 'unknown'); return null; }
-      if (embeddedSuspended || document.hidden) { input.stop(); return null; }
+      // the page may have been closed while the browser was asking
+      if (embeddedSuspended || document.hidden || activeTool !== asked) { if (!running) input.stop(); return null; }
       S.micPrimed = true; persist(); toolStartedMic = true;
     }
     toolMicUsers++;
@@ -1120,6 +1175,7 @@ async function openTool(id, opts) {
   closeSheet();
   const def = TOOLS.find((x) => x.id === id); if (!def) return;
   if (activeTool) closeTool(true);
+  if (reference.droning) stopReference(); // a tool that listens would wait for the tone to end, forever
   const page = $('#page');
   page.hidden = false; requestAnimationFrame(() => page.classList.add('open'));
   $('#app').setAttribute('aria-hidden', 'true');
@@ -1223,6 +1279,21 @@ function bind() {
     modes.querySelector(`[data-mode="${S.mode}"]`).focus();
   });
 
+  // a keyboard next to the instrument. Codes, not letters: they work in the Georgian layout too.
+  document.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || openSheetEl || activeTool || viewerOpen || !$('#complete').hidden) return;
+    if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    const string = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+    if (e.code === 'Space') { if (e.target.closest && e.target.closest('button, a, [role="button"], [role="slider"]')) return; onMicButton(); }
+    else if (e.code === 'KeyF') { if (concertOpen) closeConcert(); else openConcert(); }
+    else if (concertOpen) return;
+    else if (string != null) pickString(string);
+    else if (e.code === 'KeyR') el.ref.click();
+    else if (e.code === 'KeyT') $('#openTools').click();
+    else return;
+    e.preventDefault();
+  });
+
   // hidden diagnostics: long-press the title, or ?debug
   let lp = 0;
   const brand = $('#brand');
@@ -1240,10 +1311,15 @@ function bind() {
   bindFader();
 }
 let brandLong = false;
+function renderKeys() {
+  $('#keys').innerHTML = [['Space', 'mic.label'], ['1 2 3', 'keys.strings'], ['R', 'dock.ref'], ['F', 'concert.title'], ['T', 'tool.title']]
+    .map(([k, l]) => `<span><kbd>${k}</kbd>${t(l)}</span>`).join('');
+}
 
 function applyLanguage() {
   setLang();
   applyStatic();
+  renderKeys();
   setMicUI(micState);
   el.refLbl.textContent = t(el.ref.classList.contains('playing') ? 'dock.refStop' : 'dock.ref');
   lastNoteKey = '';
@@ -1260,6 +1336,7 @@ function applyLanguage() {
 bind();
 setLang();
 applyStatic();
+renderKeys();
 // the language follows the panduri app, also if it changes while this page is open
 window.addEventListener('storage', (e) => { if (e.key === 'pd2:lang') location.reload(); });
 setMicUI('off');

@@ -4,7 +4,7 @@ import { h } from './ui.js';
 
 const L = {
   ka: { title: 'მეტრონომი', start: 'დაწყება', stop: 'გაჩერება', tap: 'რიტმზე შეხება', sound: 'ხმა', panduri: 'ფანდური', click: 'კლიკი', meter: 'ზომა', bpm: 'დარტყმა/წთ' },
-  en: { title: 'Metronome', start: 'Start', stop: 'Stop', tap: 'Tap tempo', sound: 'Sound', panduri: 'Panduri', click: 'Click', meter: 'Meter', bpm: 'BPM' },
+  en: { title: 'Metronome', start: 'Start', stop: 'Stop', tap: 'Tap tempo', sound: 'Sound', panduri: 'Fanduri', click: 'Click', meter: 'Meter', bpm: 'BPM' },
 };
 // accent levels per beat: 2 = strong, 1 = secondary, 0 = weak
 const METERS = {

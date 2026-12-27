@@ -14,6 +14,7 @@ export function tuningChanges(S) {
     if (k === 'presetId' && String(S.presetId).startsWith('c-')) continue; // the player's own tuning is deliberate
     if (S[k] !== DEFAULTS[k]) out.push({ key: k, value: S[k] });
   }
+  if ((S.offsets || []).some((c) => c)) out.push({ key: 'offsets', value: S.offsets.join('/') });
   if (!S.autoSens && S.sens <= 3) out.push({ key: 'sens', value: S.sens });           // tuner barely hears the strings
   if (S.refVolume < 0.15) out.push({ key: 'refVolume', value: S.refVolume });          // reference tone inaudible
   return out;
@@ -26,6 +27,7 @@ export const changeSignature = (S) => tuningChanges(S).map((c) => `${c.key}=${c.
 export function recommended(S) {
   const r = { ...S };
   for (const k of TUNING_KEYS) r[k] = DEFAULTS[k];
+  r.offsets = DEFAULTS.offsets.slice();
   r.harmonic = false;
   if (!r.autoSens && r.sens <= 3) { r.autoSens = true; r.sens = DEFAULTS.sens; }
   if (r.refVolume < 0.15) r.refVolume = DEFAULTS.refVolume;
