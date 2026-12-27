@@ -795,7 +795,7 @@ PD.gameModes = (() => {
   // Estimate the timestamp of the next input quantum as the matcher sees it. Detector timestamps
   // already remove input calibration before toSong applies output latency and the play-along offset.
   const expectedAt = S => S.toSong(S.now() + .012 - (PD.detector.calib?.latencyMs || 0) / 1000);
-  const songs = () => PD.lessons.all.filter(l => l.events && l.events.length && !l.song && !l.beatMap && !l.stems && l.id !== 'bani-acharuli');
+  const songs = () => PD.lessons.all.filter(l => l.events && l.events.length && !l.plus && !l.song && !l.beatMap && !l.stems && l.id !== 'bani-acharuli');
   /** what a piece is: the teacher's own (or his checked chart), made by this user, an AI estimate, or a draft (the demo and
       spec material nobody has confirmed). Only the teacher's counts officially — stars, records, achievements, XP */
   const srcOf = l => l.ai || l.chartSrc === 'ai' ? 'ai' : l.user ? 'mine' : /teacher/.test(l.source || '') || l.chartSrc === 'teacher' ? 'teacher' : 'draft';

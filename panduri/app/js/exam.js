@@ -877,7 +877,7 @@ PD.exam = (() => {
     const PATHS = (PD.lessons && PD.lessons.PATHS) || [], sd = PD.app && PD.app.stepDone;
     if (!sd) return false;
     if (EXAMS.filter(e => !e.final).some(e => !passed(e.id))) return false;
-    return PATHS.every(p => p.steps.filter(s2 => s2.kind !== 'exam' && s2.kind !== 'needs').every(sd));
+    return PATHS.filter(p => !p.plus).every(p => p.steps.filter(s2 => s2.kind !== 'exam' && s2.kind !== 'needs').every(sd));
   }
   /** the whole course, the final exam included */
   const graduated = () => EXAMS.every(e => passed(e.id));

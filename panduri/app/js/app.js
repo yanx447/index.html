@@ -142,7 +142,7 @@ PD.i18n.add({
   'hx.hello': ['გამარჯობა, {n}', 'Hello, {n}'], 'hx.goal': ['დღევანდელი მიზანი', "Today's goal"], 'hx.goalV': ['{a} / {b} წუთი', '{a} / {b} min'],
   'hx.continue': ['გააგრძელე სწავლა', 'Continue learning'], 'hx.quick': ['სწრაფი წვდომა', 'Quick access'], 'set.gAccount': ['ანგარიში', 'Account'], 'set.gLearn': ['სწავლა', 'Learning'], 'set.gAudio': ['აუდიო', 'Audio'], 'set.gVisual': ['ვიზუალი და ხელმისაწვდომობა', 'Visual and accessibility'], 'set.gData': ['მონაცემები და კონფიდენციალურობა', 'Data and privacy'], 'set.gOwner': ['მფლობელი და ავტორი', 'Owner and author'], 'ls.path': ['სასწავლო გზის ნახვა', 'View learning path'], 'ls.next': ['შემდეგი ნაბიჯი', 'Next step'], 'hx.metro': ['მეტრონომი', 'Metronome'], 'hx.noRes': ['ჯერ შედეგი არ გაქვს — დაუკარი ნებისმიერი სავარჯიშო და აქ გამოჩნდება.', 'No results yet — play any exercise and it will show here.'], 'hx.trainer': ['ტრენაჟორი', 'Trainer'], 'hx.roadK': ['დაუკარი აპთან ერთად', 'Play along'], 'hx.roadD': ['ნოტები მოდის შენკენ — აპი გისმენს და გეუბნება, ზუსტად დაუკარი თუ არა', 'Notes come toward you — the app listens and tells you if you hit them'], 'hx.start': ['დაიწყე აქედან', 'Start here'], 'hx.go': ['გაგრძელება', 'Continue'], 'hx.all': ['ყველა', 'All'],
   'hx.forYou': ['შენთვის', 'For you'], 'hx.songs': ['სიმღერები', 'Songs'], 'hx.melodies': ['მელოდიები', 'Melodies'], 'hx.rhythms': ['რიტმები', 'Rhythms'], 'hx.exercises': ['სავარჯიშოები', 'Exercises'], 'hx.recent': ['ბოლოს ნავარჯიშები', 'Recently practised'],
-  'ln.tab.theory': ['თეორია', 'Theory'], 'ln.levels': ['სწავლის ლეველები', 'Learning levels'], 'ln.xp': ['ქულების დონე {n} (XP)', 'Points level {n} (XP)'], 'ln.lvN': ['ლეველი {n}', 'Level {n}'], 'ln.lvT1': ['დამწყები', 'Beginner'], 'ln.lvT2': ['საშუალო', 'Intermediate'], 'ln.lvT3': ['რთული', 'Advanced'], 'ln.tab.practice': ['პრაქტიკა', 'Practice'], 'ln.diff1': ['მარტივი', 'Easy'], 'ln.diff2': ['საშუალო', 'Medium'], 'ln.diff3': ['რთული', 'Hard'], 'ln.firstD': ['დაჯდომა, დაჭერა, თითები, სიმები, მოვლა', 'Sitting, holding, fingers, strings, care'],
+  'ln.tab.theory': ['თეორია', 'Theory'], 'ln.levels': ['სწავლის ლეველები', 'Learning levels'], 'ln.xp': ['ქულების დონე {n} (XP)', 'Points level {n} (XP)'], 'ln.lvN': ['ლეველი {n}', 'Level {n}'], 'ln.lvT1': ['დამწყები', 'Beginner'], 'ln.lvT2': ['საშუალო', 'Intermediate'], 'ln.lvT3': ['რთული', 'Advanced'], 'ln.lvT4': ['მთელი ტარი', 'The whole neck'], 'ln.lvT5': ['ჰარმონია', 'Harmony'], 'ln.lvT6': ['ჯაზი', 'Jazz'], 'ln.more': ['დამატებითი გაკვეთილები', 'More lessons'], 'ln.tab.practice': ['პრაქტიკა', 'Practice'], 'ln.diff1': ['მარტივი', 'Easy'], 'ln.diff2': ['საშუალო', 'Medium'], 'ln.diff3': ['რთული', 'Hard'], 'ln.firstD': ['დაჯდომა, დაჭერა, თითები, სიმები, მოვლა', 'Sitting, holding, fingers, strings, care'],
   'ln.tool': ['ხელსაწყო', 'Tool'], 'ln.chapter': ['თეორიის თავი · ხმით', 'Theory chapter · with sound'], 'ln.tip': ['მოკლე ბარათი · ანიმაცია', 'Short card · animation'], 'ln.solfege': ['სმენის ვარჯიში', 'Ear training'], 'ln.part1': ['ნაწილი 1 · თეორია', 'Part 1 · Theory'], 'ln.part1D': ['ჯერ გაიცანი ინსტრუმენტი, ნოტები, გამები, რითმი და სმენა', 'First the instrument, notes, scales, rhythm and the ear'], 'ln.part2': ['ნაწილი 2 · პრაქტიკა', 'Part 2 · Practice'], 'ln.part2D': ['ახლა — ფანდურზე, მიკროფონთან ერთად', 'Now on the fanduri, with the microphone'], 'ln.theory': ['თეორია · {d}/{n} თავი', 'Theory · {d}/{n} chapters']
 });
 PD.app = (() => {
@@ -531,7 +531,7 @@ PD.app = (() => {
     for (const p of LS.PATHS) for (const s of p.steps) { if (s.kind !== 'lesson') continue; const l = LS.get(s.id); if (!l || !l.events.length || !PD.premium.canOpen(l.id)) continue; const pr = LS.progress.lesson(l.id); if (pr.mastery < .9) { out.push(l); break; } }
     return out;
   }
-  function stepDone(s) { if (s.kind === 'exam') return PD.exam.passed(s.id); if (s.kind === 'theory') return PD.theoryBook.progress() >= .8; if (s.kind === 'chapter') return !!PD.store.get('theory.done', {})[s.id]; if (s.kind === 'tip') return !!PD.store.get('seen.tip.' + s.id, false); if (s.kind === 'solfege') { const [e, l] = s.id.split(':'); return PD.solfege.done(e, +l); } if (s.kind === 'lesson') return LS.progress.lesson(s.id).mastery >= .9; if (s.kind === 'rhythm') return LS.progress.lesson('rhythm-' + s.id).mastery >= .9; if (s.kind === 'needs') return false; return !!PD.store.get('seen.' + s.kind, false); }
+  function stepDone(s) { if (s.kind === 'adv') return !!PD.advTheory.done()[s.id]; if (s.kind === 'ear') { const [e, l] = s.id.split(':'); return PD.advTheory.earDone(e, +l); } if (s.kind === 'exam') return PD.exam.passed(s.id); if (s.kind === 'theory') return PD.theoryBook.progress() >= .8; if (s.kind === 'chapter') return !!PD.store.get('theory.done', {})[s.id]; if (s.kind === 'tip') return !!PD.store.get('seen.tip.' + s.id, false); if (s.kind === 'solfege') { const [e, l] = s.id.split(':'); return PD.solfege.done(e, +l); } if (s.kind === 'lesson') return LS.progress.lesson(s.id).mastery >= .9; if (s.kind === 'rhythm') return LS.progress.lesson('rhythm-' + s.id).mastery >= .9; if (s.kind === 'needs') return false; return !!PD.store.get('seen.' + s.kind, false); }
   function levelName() { const ps = LS.PATHS; let lv = ps[0]; for (const p of ps) { lv = p; if (p.steps.some(s => s.kind !== 'needs' && !stepDone(s))) break; } return lv && lv.level ? t('lv.' + lv.level) : PD.i18n.pick(lv.title); }
   const todayMin = () => Math.round(LS.progress.sessions().filter(s => new Date(s.date).toDateString() === new Date().toDateString()).reduce((a, s) => a + (s.dur || 0), 0) / 60);
 
@@ -579,7 +579,7 @@ PD.app = (() => {
     if (ts) {   // the path starts with theory: the next theory step is the main card
       const { p: tp, s: stp, d, n: nn } = ts, ph = PD.assets && PD.assets.photos, A = PD.tips.ART, tip = stp.kind === 'tip' ? PD.tips.all(true).find(x => x.id === stp.id) : null;
       const art = (stp.kind === 'tip' && stp.id === 'parts') || stp.kind === 'tour' ? (ph && ph.body ? '<img class="hx-photo" src="' + ph.body + '" alt="">' : '') : stp.kind === 'tip' ? (tip && tip.art && A[tip.art] ? A[tip.art]() : A.strings()) : stp.kind === 'solfege' ? A.sing() : stp.kind === 'tuner' ? A.tune() : stp.kind === 'chapter' ? A.semitone() : A.dots();
-      w.append(hero(art, t('ln.lvN', { n: DIFF[tp.id] || 1 }) + ' · ' + PD.i18n.pick(tp.title), stepTitle(stp), '', Math.round(d / nn * 100), d ? t('hx.go') : t('home.start'), d + ' / ' + nn, () => stepGo(stp),
+      w.append(hero(art, t('ln.lvN', { n: lvOf(tp) }) + ' · ' + PD.i18n.pick(tp.title), stepTitle(stp), '', Math.round(d / nn * 100), d ? t('hx.go') : t('home.start'), d + ' / ' + nn, () => stepGo(stp),
         h('button', { class: 'btn quiet', 'data-t': 'ls.path', onclick: () => go('learn', tp.id) })));
     } else if (pa) {
       const pr = LS.progress.lesson(pa.l.id), m = Math.round((pr.mastery || 0) * 100);
@@ -755,10 +755,10 @@ PD.app = (() => {
     list();
   }
 
-  const PREMIUM_PATHS = PD.premium.PREMIUM_PATHS;
   const LOCK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   /* ---------- Learn: one visual path, Foundation → Beginner → Intermediate → Advanced ---------- */
   const DIFF = { first: 1, instrument: 1, rhythms: 1, notes: 2, scales: 2, solfege: 2, deeper: 3, foundation: 1, beginner: 1, intermediate: 2, advanced: 3 };
+  const lvOf = p => p.lv || DIFF[p.id] || 1;   // a unit outside the course (morelessons.js) carries its own level
   function learn(w) {
     w.append(h('div', { class: 'ln-head' }, [h('h1', { 'data-t': 'ln.title' }), h('p', { class: 'muted', 'data-t': 'ln.lead' })]));
     if (PD.doli?.available()) w.append(PD.doli.lessonList());
@@ -774,17 +774,19 @@ PD.app = (() => {
         h('span', { class: 'grow' }, [h('b', { 'data-t': 'ex.waiting' }), h('small', { text: t('ex.waitingD', { s: t(we.name) }) })]),
         h('span', { class: 'btn small primary', 'data-t': 'ex.go2' })])); }
     const lp = PD.levels.progress;
-    const TOOL = { exam: ic.check || ic.learn, scalepage: ic.frets, chordhow: ic.chord, tour: ic.cube, tuner: ic.tune, trainer: ic.target, chords: ic.chord, fretboard: ic.frets, theory: ic.learn || ic.chord, chapter: ic.learn || ic.chord, tip: ic.star, solfege: ic.mic, rhythms: ic.pulse };
+    const TOOL = { exam: ic.check || ic.learn, scalepage: ic.frets, chordhow: ic.chord, tour: ic.cube, tuner: ic.tune, trainer: ic.target, chords: ic.chord, fretboard: ic.frets, theory: ic.learn || ic.chord, chapter: ic.learn || ic.chord, tip: ic.star, solfege: ic.mic, rhythms: ic.pulse, adv: ic.learn || ic.chord, ear: ic.mic };
     const libCard = (r, pa, k, d, art) => h('button', { class: 'lib-card', onclick: () => go(r, pa) }, [h('span', { class: 'lib-art', html: art }), h('span', { class: 'grow' }, [h('b', { 'data-t': k }), h('small', { 'data-t': d })])]);
     // the three levels = the difficulty the curriculum already gives each part; inside a level the parts keep their order (theory parts, then practice)
-    const LV = [1, 2, 3].map(n => { const ps = LS.PATHS.filter(p => (DIFF[p.id] || 1) === n); const real = [].concat(...ps.map(p => p.steps.filter(s2 => s2.kind !== 'needs'))); return { n, ps, total: real.length, done: real.filter(stepDone).length }; });
-    const curLv = (LV.find(L => L.done < L.total) || LV[2]).n;
+    const realOf = ps => [].concat(...ps.map(p => p.steps.filter(s2 => s2.kind !== 'needs')));
+    const LV = [...new Set(LS.PATHS.map(lvOf))].sort((a, b) => a - b).map(n => { const ps = LS.PATHS.filter(p => lvOf(p) === n), real = realOf(ps), core = realOf(ps.filter(p => !p.plus));
+      return { n, ps, total: real.length, done: real.filter(stepDone).length, passed: (core.length ? core : real).every(stepDone) }; });   // passed = the course part is done: the extra units never hold a learner back
+    const curLv = (LV.find(L => !L.passed) || LV.find(L => L.done < L.total) || LV[LV.length - 1]).n;
     const byPath = param && LS.PATHS.find(p2 => p2.id === param);
-    let sel = byPath ? (DIFF[byPath.id] || 1) : /^[123]$/.test(String(param)) ? +param : PD.store.get('learn.lv', curLv);
+    let sel = byPath ? lvOf(byPath) : /^\d$/.test(String(param)) ? +param : PD.store.get('learn.lv', curLv);
     if (!LV.some(L => L.n === sel)) sel = curLv;
     // experience points (XP) — the app's reward level, separate from the learning levels below
     w.append(h('section', { class: 'lvcard' }, [h('span', { class: 'lvcard-b', html: PD.levels.badge(48) }), h('div', { class: 'grow' }, [h('b', { text: t('ln.xp', { n: lp.level }) }), h('div', { class: 'hx-bar' }, [h('i', { style: 'width:' + Math.round(lp.pct * 100) + '%' })]), h('small', { text: t('lv.toNext', { n: Math.max(0, lp.need - lp.into) }) })])]));
-    const map = h('div', { class: 'lv-map', role: 'tablist', 'aria-label': t('ln.levels') });
+    const map = h('div', { class: 'lv-map' + (LV.length > 3 ? ' many' : ''), role: 'tablist', 'aria-label': t('ln.levels') });
     const body = h('div', { class: 'ln-body' });
     w.append(h('h2', { class: 'ln-sec', 'data-t': 'ln.levels' }), map, body);
     let focusEl = null;
@@ -792,7 +794,7 @@ PD.app = (() => {
       map.innerHTML = '';
       LV.forEach((L, k) => {
         const pct = L.total ? L.done / L.total : 0, full = L.total && L.done >= L.total, R = 22, C = 2 * Math.PI * R;
-        if (k) map.append(h('span', { class: 'lv-link' + (LV[k - 1].done >= LV[k - 1].total ? ' on' : ''), 'aria-hidden': 'true' }));
+        if (k) map.append(h('span', { class: 'lv-link' + (LV[k - 1].passed ? ' on' : ''), 'aria-hidden': 'true' }));
         map.append(h('button', { class: 'lv-node' + (L.n === sel ? ' sel' : '') + (L.n === curLv ? ' cur' : '') + (full ? ' full' : ''), role: 'tab', 'aria-selected': String(L.n === sel), onclick: () => { sel = L.n; PD.store.set('learn.lv', sel); drawMap(); draw(true); } }, [
           h('span', { class: 'lv-ring', html: '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="' + R + '" class="tr"/><circle cx="26" cy="26" r="' + R + '" class="pr" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 26 26)"/></svg><b>' + (full ? '✓' : L.n) + '</b>' }),
           h('span', { class: 'lv-name', text: t('ln.lvN', { n: L.n }) }), h('small', { class: 'lv-tier', text: t('ln.lvT' + L.n) }), h('small', { class: 'lv-cnt', text: L.done + ' / ' + L.total })]));
@@ -808,8 +810,8 @@ PD.app = (() => {
           const l = s2.kind === 'lesson' ? LS.get(s2.id) : s2.kind === 'rhythm' ? LS.get('rhythm-' + s2.id) : null;
           const thumb = l ? h('div', { class: 'lp-th', html: coverSVG(l) }) : h('div', { class: 'lp-th tool' + (need ? ' need' : ''), html: need ? '…' : (TOOL[s2.kind] || ic.learn) });
           const tipC = s2.kind === 'tip' ? PD.tips.all(true).find(x => x.id === s2.id) : null;
-          const meta2 = need ? t('ln.awaiting') : l ? t('lvl.' + Math.min(4, l.level || 1)) + (l.events.length ? ' · ' + PD.fmtTime(durSec(l)) : '') + (l.demo ? ' · ' + t('demo.badge') : '') + (l.source === 'general' ? ' · ' + t('rh.gen') : '') : s2.kind === 'theory' ? t('ln.theory', { n: PD.theoryBook.CHAPTERS.length, d: Math.round(PD.theoryBook.progress() * PD.theoryBook.CHAPTERS.length) }) : s2.kind === 'chapter' ? t('ln.chapter') : s2.kind === 'tip' ? t('ln.tip') + (tipC && tipC.src === 'draft' ? ' · ' + t('tp.src.draft') : '') : s2.kind === 'solfege' ? t('ln.solfege') : t('ln.tool');
-          const locked = !need && (exWait || (l ? !PD.premium.canOpen(l.id) : PREMIUM_PATHS.has(p.id) && !PD.premium.active));
+          const meta2 = need ? t('ln.awaiting') : l ? t('lvl.' + Math.min(4, l.level || 1)) + (l.events.length ? ' · ' + PD.fmtTime(durSec(l)) : '') + (l.demo ? ' · ' + t('demo.badge') : '') + (l.source === 'general' && !l.plus ? ' · ' + t('rh.gen') : '') + (l.source === 'draft' && l.plus ? ' · ' + t('tp.src.draft') : '') : s2.kind === 'theory' ? t('ln.theory', { n: PD.theoryBook.CHAPTERS.length, d: Math.round(PD.theoryBook.progress() * PD.theoryBook.CHAPTERS.length) }) : s2.kind === 'chapter' ? t('ln.chapter') : s2.kind === 'tip' ? t('ln.tip') + (tipC && tipC.src === 'draft' ? ' · ' + t('tp.src.draft') : '') : s2.kind === 'solfege' ? t('ln.solfege') : s2.kind === 'adv' ? t('ln.chapter') : s2.kind === 'ear' ? t('av.ear') : t('ln.tool');
+          const locked = !need && (exWait || (l ? !PD.premium.canOpen(l.id) : PD.premium.premiumPath(p) && !PD.premium.active));
           const li = h('li', { class: 'lp-s' + (done ? ' done' : '') + (cur ? ' cur' : '') + (need ? ' need' : '') + (locked ? ' locked' : '') }, [
             h('span', { class: 'lp-dot', html: done ? ic.check : '' }),
             h(need ? 'div' : 'button', need ? { class: 'lp-c' } : { class: 'lp-c', onclick: () => exWait ? PD.exam.open(exWait) : locked ? PD.premium.paywall('paths.advanced') : stepGo(s2) }, [thumb, h('div', { class: 'lp-tx' }, [h('b', { text: stepTitle(s2) }), h('small', { text: meta2 })]), locked ? h('span', { class: 'lp-lock', html: LOCK }) : cur ? h('span', { class: 'lp-go', 'data-t': 'home.start' }) : null])]);
@@ -829,7 +831,8 @@ PD.app = (() => {
       body.innerHTML = ''; focusEl = null;
       const L = LV.find(x => x.n === sel), st = { cur: false };
       body.append(h('div', { class: 'lv-head' }, [h('b', { text: t('ln.lvN', { n: L.n }) + ' · ' + t('ln.lvT' + L.n) }), h('small', { text: L.ps.map(p => PD.i18n.pick(p.title)).join(' · ') }), h('div', { class: 'hx-bar' }, [h('i', { style: 'width:' + (L.total ? Math.round(L.done / L.total * 100) : 0) + '%' })])]));
-      L.ps.forEach((p, ui) => body.append(unit(p, ui, st)));
+      const mixed = L.ps.some(p => p.plus) && L.ps.some(p => !p.plus);
+      L.ps.forEach((p, ui) => { if (mixed && p.plus && !L.ps[ui - 1].plus) body.append(h('h3', { class: 'ln-more', 'data-t': 'ln.more' })); body.append(unit(p, ui, st)); });
       PD.i18n.apply(body);
       if (anim && PD.ui && PD.ui.motion && PD.ui.motion()) body.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' });
     }
@@ -849,8 +852,12 @@ PD.app = (() => {
     if (s.kind === 'chapter') { const c = PD.theoryBook.CHAPTERS.find(x => x.id === s.id); return c ? PD.i18n.pick({ ka: c.t[0], en: c.t[1] }) : s.id; }
     if (s.kind === 'tip') { const c = PD.tips.all(true).find(x => x.id === s.id); return c ? PD.i18n.pick({ ka: c.title[0], en: c.title[1] }) : s.id; }
     if (s.kind === 'solfege') { const [e, n] = s.id.split(':'); return t('sf.' + e) + ' · ' + t('sf.lvl', { n }); }
+    if (s.kind === 'adv') return PD.advTheory.title(s.id);
+    if (s.kind === 'ear') return PD.advTheory.earTitle(...s.id.split(':'));
     return PD.i18n.pick(s.title); }
   function stepGo(s) {
+    if (s.kind === 'adv') return go('adv', 'c:' + s.id);
+    if (s.kind === 'ear') return go('adv', 'e:' + s.id);
     if (s.kind === 'exam') return PD.exam.open(s.id);
     if (s.kind === 'lesson') return go('lesson', s.id);
     if (s.kind === 'rhythm') return go('rhythm', s.id);
@@ -879,7 +886,7 @@ PD.app = (() => {
     w.append(h('div', { class: 'lx-hero' }, [h('div', { class: 'lx-art', 'data-share-to': '', html: coverSVG(l) }),
       h('div', { class: 'lx-bar' }, [h('button', { class: 'pz-ic lx-ic', 'aria-label': t('back'), html: ic.back, onclick: () => back('songs') }), h('span', { class: 'spacer' }), favBtn(l, LS.progress.favorites().includes(l.id))])]));
     w.append(h('div', { class: 'lx-head' }, [h('h1', { text: PD.i18n.pick(l.title) }),
-      h('div', { class: 'lx-meta' }, [l.recordingTakes ? null : h('span', { class: 'lx-lv lv' + (l.level || 1), text: t('lvl.' + (l.level || 1)) }), h('span', { text: t('type.' + l.type) }), has ? h('span', { text: PD.fmtTime(durSec(l)) }) : null, l.bpm ? h('span', { text: Math.round(l.bpm) + ' BPM' }) : null, l.demo ? h('span', { class: 'tag demo', title: t('demo.badgeD'), text: t('demo.badge') }) : null]),
+      h('div', { class: 'lx-meta' }, [l.recordingTakes ? null : h('span', { class: 'lx-lv lv' + (l.level || 1), text: t('lvl.' + (l.level || 1)) }), h('span', { text: t('type.' + l.type) }), has ? h('span', { text: PD.fmtTime(durSec(l)) }) : null, l.bpm ? h('span', { text: Math.round(l.bpm) + ' BPM' }) : null, l.demo ? h('span', { class: 'tag demo', title: t('demo.badgeD'), text: t('demo.badge') }) : null, l.plus && l.source === 'draft' ? h('span', { class: 'tag demo', text: PD.ui.srcLabel('tp.src.draft') }) : null]),
       l.desc ? h('p', { class: 'fg2', style: 'white-space:pre-line', text: PD.i18n.pick(l.desc) }) : null,
       sk.length ? h('div', { class: 'lx-skills' }, sk.map(k => h('span', { text: t('sk.' + k) }))) : null,
       p.plays ? h('div', { class: 'lx-prog' }, [h('div', { class: 'hx-bar' }, [h('i', { style: 'width:' + m + '%' })]), h('span', { text: m + '%' })]) : null]));
@@ -1123,7 +1130,7 @@ PD.app = (() => {
     const sk = streaks(), C = PD.cloud, PM = PD.premium, lp = PD.levels.progress, out = [];
     // three numbers
     const done = LS.all.filter(l => visible(l) && LS.progress.lesson(l.id).mastery >= .9).length;
-    const pp = (() => { let n = 0, d = 0; LS.PATHS.forEach(p2 => p2.steps.forEach(st2 => { n++; if (stepDone(st2)) d++; })); return n ? Math.round(d / n * 100) : 0; })();
+    const pp = (() => { let n = 0, d = 0; LS.PATHS.filter(p2 => !p2.plus).forEach(p2 => p2.steps.forEach(st2 => { n++; if (stepDone(st2)) d++; })); return n ? Math.round(d / n * 100) : 0; })();
     const strip = merged ? h('button', { class: 'cp-learn', type: 'button', 'aria-label': t('nav.progress'), onclick: () => go('progress') }, [
       h('span', { class: 'cp-lx' }, [h('b', { text: String(sk.cur) }), h('small', { 'data-t': 'pf.streakL' })]),
       h('span', { class: 'cp-lx' }, [h('b', { text: String(done) }), h('small', { 'data-t': 'pf.lessons' })]),
@@ -1415,9 +1422,9 @@ PD.app = (() => {
     paint();
   }
 
-  function nextTheoryStep() { for (const p of LS.PATHS) { if (!p.theory) continue; const real = p.steps.filter(x => x.kind !== 'needs'), s = real.find(x => !stepDone(x)); if (s) return { p, s, d: real.filter(stepDone).length, n: real.length }; } return null; }
+  function nextTheoryStep() { for (const p of LS.PATHS) { if (!p.theory || p.plus) continue; const real = p.steps.filter(x => x.kind !== 'needs'), s = real.find(x => !stepDone(x)); if (s) return { p, s, d: real.filter(stepDone).length, n: real.length }; } return null; }
   /** the first theory path that still has open steps (the level program points there first) */
-  function theoryProgram() { const p = LS.PATHS.find(x => x.theory && x.steps.some(s2 => s2.kind !== 'needs' && !stepDone(s2))); return p ? p.id : null; }
+  function theoryProgram() { const p = LS.PATHS.find(x => x.theory && !x.plus && x.steps.some(s2 => s2.kind !== 'needs' && !stepDone(s2))); return p ? p.id : null; }
   /** sign out: confirm, sign out at once, then the welcome screen to sign in again (any account) or continue without one */
   function signOut() {
     PD.ui.confirm(t('au.signoutQ'), async () => {
@@ -1434,7 +1441,8 @@ PD.app = (() => {
   function pathNav(kind, id) {
     for (const p of LS.PATHS) { const i = p.steps.findIndex(s2 => s2.kind === kind && s2.id === id); if (i < 0) continue;
       const nx = p.steps.slice(i + 1).find(s2 => s2.kind !== 'needs'); const all = LS.PATHS, pi = all.indexOf(p);
-      const nx2 = nx || (all[pi + 1] && all[pi + 1].steps.find(s2 => s2.kind !== 'needs'));
+      const np = all.slice(pi + 1).find(q => !q.plus || lvOf(q) >= lvOf(p));   // after the course: on to the units of this level or higher, never back to the first ones
+      const nx2 = nx || (np && np.steps.find(s2 => s2.kind !== 'needs'));
       return { path: p.id, next: nx2 ? { title: stepTitle(nx2), go: () => stepGo(nx2) } : null }; }
     return null;
   }

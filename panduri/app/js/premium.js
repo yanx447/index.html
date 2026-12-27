@@ -141,6 +141,7 @@ PD.premium = (() => {
   const PRICE = { monthly: '14.99 ₾', yearly: '119.99 ₾' };
   const FREE_SONGS = new Set(['bani-acharuli']);   // the first song stays free
   const PREMIUM_PATHS = new Set(['intermediate', 'advanced']);
+  const premiumPath = p => PREMIUM_PATHS.has(p.id) || !!p.premium;
   /** the one rule for every door into a lesson (Learn, Home, Songs, Rhythms, resume…): which premium feature it needs, or null */
   function featureOf(id) {
     if (!id || FREE_SONGS.has(id)) return null;
@@ -148,7 +149,7 @@ PD.premium = (() => {
     if (l && l.ai) return 'ai.learn';   // a song the learner made in the AI studio
     const rid = /^rhythm-/.test(id) ? id.slice(7) : null;
     const p = LS.PATHS.find(q => q.steps.some(s => (s.kind === 'lesson' && s.id === id) || (s.kind === 'rhythm' && s.id === rid)));
-    if (p && PREMIUM_PATHS.has(p.id)) return 'paths.advanced';
+    if (p && premiumPath(p)) return 'paths.advanced';
     if (l && l.free) return null;   // a lesson the owner published as free (PANDURI CREATOR PRO → Access)
     if (l && (l.type === 'song' || l.song) && !l.user) return 'songs.more';
     return null;
@@ -161,7 +162,7 @@ PD.premium = (() => {
     get until() { return until(); },
     allows(f) { return !FEATURES[f] || api.active; },
     songFree: id => FREE_SONGS.has(id),
-    featureOf, PREMIUM_PATHS,
+    featureOf, premiumPath,
     canOpen: id => { const f = featureOf(id); return !f || api.allows(f); },
     /** run fn if allowed, otherwise show the paywall */
     require(f, fn) { if (api.allows(f)) return fn && fn(); paywall(f); },

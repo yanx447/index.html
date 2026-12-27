@@ -363,12 +363,14 @@ PD.curriculum = (() => {
     if (p && p.schema === 'panduri-curriculum') return p;
     return DEMO;
   }
+  const more = [];   // units other modules add to the app's own course (morelessons.js); a teacher's own package stays exactly as he made it
   return {
     DEMO_NOTE,
+    extend(fn) { more.push(fn); },
     get isDemo() { return active() === DEMO; },
     get meta() { return active().meta; },
     lessons() { const own = active().lessons, ids = new Set(own.map(l => l.id)); return CORE.filter(l => !ids.has(l.id)).concat(own).map(l => Object.assign({}, l)); },
-    paths() { return active().paths || []; },
+    paths() { const a = active(), ps = a.paths || []; return a === DEMO ? ps.concat(...more.map(f => f())) : ps; },
     /** Teacher rhythms (a package may carry its own list). */
     rhythms() { const a = active(); return rhythmsWithTiming(a.rhythms && a.rhythms.length ? a.rhythms : TEACHER_RHYTHMS); },
     commonRhythms: () => COMMON_RHYTHMS,

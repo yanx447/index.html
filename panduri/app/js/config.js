@@ -10,6 +10,6 @@ PD.CONFIG = Object.assign(PD.CONFIG || {}, Object.fromEntries(Object.entries({
   turn: null         // { urls: 'turn:turn.example.com:3478', username: '...', credential: '...' }
 }).filter(function (e) { return e[1]; })));
 
-PD.BUILD = "22492114c9";
+PD.BUILD = "4a961dfe89";
 PD.CPRO_BUILD = "8ac5e82e40";
-PD.APP_VERSION = "1.1.35";
+PD.APP_VERSION = "1.1.36";

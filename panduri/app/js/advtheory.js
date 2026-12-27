@@ -106,6 +106,7 @@ PD.advTheory = (() => {
     const nx = C[i + 1], pv = C[i - 1];
     w.append(h('div', { class: 'tb-nav' }, [pv ? h('button', { class: 'btn', text: '‹ ' + LP(pv.t), onclick: () => PD.app.go('adv', 'c:' + pv.id) }) : h('span'),
       h('button', { class: 'btn primary', text: nx ? t('av.next') + ' ›' : t('av.finish'), onclick: () => { mark(c.id); PD.app.go('adv', nx ? 'c:' + nx.id : null); } })]));
+    if (PD.app.pathNav('adv', c.id)) w.append(PD.app.pathBar('adv', c.id, () => mark(c.id)));
     PD.i18n.apply(w);
   }
 
@@ -165,8 +166,8 @@ PD.advTheory = (() => {
         return { sound: () => { playMidis([k], .9); setTimeout(() => playMidis(ns, .6), 1100); }, seq, range, k, ok: seq.join(',') }; } }];
   const clampI = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  function exercise(w, x) {
-    let lvl = [1, 2, 3].find(l => !earDone(x.id, l)) || 3, q = null, answered = false, n = 0, right = 0, entry = [];
+  function exercise(w, x, at) {
+    let lvl = at || [1, 2, 3].find(l => !earDone(x.id, l)) || 3, q = null, answered = false, n = 0, right = 0, entry = [];
     const ROUND = 10;
     w.append(h('div', { class: 'row pg-head' }, [back('adv'), h('h1', { text: LP(x.t), style: 'margin:0' })]), h('p', { class: 'fg2', text: x.dict ? t('av.dictD') : LP(x.d) }));
     const lv = h('div', { class: 'chips-row av-lv', role: 'radiogroup' }), box = h('section', { class: 'av-ex' }); w.append(lv, box);
@@ -204,7 +205,9 @@ PD.advTheory = (() => {
         h('button', { class: 'btn primary', text: t('av.restart'), onclick: () => { n = 0; right = 0; if (p >= 80 && lvl < 3) lvl++; drawLv(); next(); } }));
       drawLv();
     }
-    drawLv(); next(); PD.i18n.apply(w);
+    drawLv(); next();
+    if (at && PD.app.pathNav('ear', x.id + ':' + at)) w.append(PD.app.pathBar('ear', x.id + ':' + at));   // opened from the learning path: the way on and back
+    PD.i18n.apply(w);
   }
 
   function style() {
@@ -227,8 +230,11 @@ PD.advTheory = (() => {
     style();
     const p = String(param || '');
     if (p.startsWith('c:')) { const id = p.slice(2), c = D().CONS.concat(D().JAZZ).find(x => x.id === id); if (c) return chapter(w, c); }
-    if (p.startsWith('e:')) { const x = EX.find(e => e.id === p.slice(2)); if (x) return exercise(w, x); }
+    if (p.startsWith('e:')) { const [id, l] = p.slice(2).split(':'), x = EX.find(e => e.id === id); if (x) return exercise(w, x, [1, 2, 3].includes(+l) ? +l : 0); }
     return hub(w);
   }
-  return { page, EX, done, earDone };
+  /** the names the learning path shows */
+  const title = id => { const c = D().CONS.concat(D().JAZZ).find(x => x.id === id); return c ? LP(c.t) : id; };
+  const earTitle = (e, l) => { const x = EX.find(y => y.id === e); return x ? LP(x.t) + ' · ' + t('av.lvl', { n: l }) : e; };
+  return { page, EX, done, earDone, title, earTitle };
 })();

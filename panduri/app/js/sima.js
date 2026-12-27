@@ -155,7 +155,7 @@ PD.sima = (() => {
   /* ---------------- how to learn: the course on the learn page, in order ---------------- */
   function learnAnswer() {
     const paths = (PD.lessons && PD.lessons.PATHS) || [];
-    const lines = [t('sm.howLearn')].concat(paths.map((p, i) => (i + 1) + '. ' + L(p.title)));
+    const lines = [t('sm.howLearn')].concat(paths.filter(p => !p.plus).map((p, i) => (i + 1) + '. ' + L(p.title)));
     const song = songs().find(l => !l.ai);
     if (song) { const s = songInfo(song); lines.push(t('sm.howSong', { t: s.title, c: (s.cyc || s.chords).join(' · '), s: strokeText(s.strokes) })); }
     const st = nextStep(); if (st) lines.push(t('sm.yourNext', { s: st.label }));
@@ -203,7 +203,7 @@ PD.sima = (() => {
     // every lesson and song on the learn page
     songs().concat(((PD.lessons && PD.lessons.all) || []).filter(l => l && l.type !== 'song' && !l.user)).forEach(l => {
       const ti = L(l.title), desc = l.desc ? L(l.desc) : '';
-      const src = l.ai ? null : /teacher/.test(l.source || '') || l.chartSrc === 'teacher' ? 'teacher' : l.demo || l.source === 'spec' ? 'draft' : 'fact';
+      const src = l.ai ? null : /teacher/.test(l.source || '') || l.chartSrc === 'teacher' ? 'teacher' : l.demo || l.source === 'spec' || l.source === 'draft' ? 'draft' : 'fact';
       const chs = [...new Set((l.events || []).map(e => e.chord).filter(Boolean))].slice(0, 8);
       const body = [desc || t('sm.seeLesson')].concat(chs.length && l.type !== 'song' ? [t('sm.lsChords', { c: chs.join(' · ') })] : []).concat(l.demo ? [L(PD.curriculum.DEMO_NOTE)] : []);
       ix.push({ kind: l.type === 'song' ? 'song' : 'lesson', id: l.id, src, ai: !!l.ai, title: ti, body, go: ['lesson', l.id], text: norm(ti + ' ' + desc + ' ' + chs.join(' ') + (l.type === 'song' ? ' ' + t('nav.songs') : '')) });
